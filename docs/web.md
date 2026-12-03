@@ -63,8 +63,45 @@ node crates/wasm/check.mjs target/release/systemimundi target/wasm-check
 
 Die CI führt diese Prüfung bei jedem Push unter Linux und Windows aus.
 
+## Die Webseite
+
+```
+node web/build.mjs
+```
+
+baut alles (Engine, Glue-Code) und schreibt **eine einzige Datei**:
+`target/web/systemimundi-wasser.html` (ca. 1 MB). Darin steckt alles: Engine, Szenario, Gestaltung,
+Programm. Sie öffnet sich per Doppelklick, braucht keinen Server und kein Internet und lässt sich auf
+einen USB-Stick kopieren.
+
+| Datei | Inhalt |
+|---|---|
+| `web/index.html` | Seitengerüst und alle Texte (Deutsch) |
+| `web/style.css` | Gestaltung, heller und dunkler Modus, Handy-Ansicht |
+| `web/app.js` | Bedienung und Grafiken; rechnet selbst nichts |
+| `web/build.mjs` | baut die Engine und fügt alles zu einer Datei zusammen |
+
+**Schule und Datenschutz:** Die Seite lädt nichts nach (keine Schriften, kein CDN, keine Statistik).
+Eine Content-Security-Policy im Kopf der Seite verbietet dem Browser jede Verbindung nach außen.
+Gespeichert wird nur die gewählte Ansicht (Einsteiger/Experte), und nur im Browser selbst.
+
+**Einsteigeransicht:** Regel wählen, zwei Annahmen (Wasser im Mittel, Dürrejahre), ein Verlauf im
+Detail, Vergleich aller Regeln, Fragen zum Nachdenken.
+
+**Expertenansicht:** alle Annahmen mit Standardwert, Bereich und Quelle (direkt aus der Engine),
+Startwert, Dauer, Anzahl der Verläufe, Gruppen (Anteil, Bedarf). Dazu:
+- der passende **Terminal-Befehl** – er liefert Zeichen für Zeichen dasselbe Ergebnis
+- **Ergebnis als JSON speichern** – gleiche Bytes wie `systemimundi run --out datei.json`
+- **Selbsttest** – prüft im jeweiligen Browser die Sollwerte aus `reference/referenz.json` Bit für Bit
+
+Neue Annahmen eines Moduls erscheinen automatisch; für einen deutschen Namen einen Eintrag in
+`PARAM_TEXT` (`web/app.js`) ergänzen.
+
+**Geprüft (4. Dez. 2026)** im Chromium-Browser des Entwicklungsrechners: Selbsttest 12/12 bitgleich;
+Lauf und Regelvergleich mit geänderten Annahmen haben denselben SHA-256-Hash wie die Ausgabe des
+angezeigten Terminal-Befehls; Handybreite 375 px ohne seitliches Scrollen; heller und dunkler Modus.
+
 ## Noch offen in Meilenstein 2
-- Weboberfläche unter `web/` (Vorlage: Prototyp-Artifact „Wasser Simulation“), offline, ohne
-  Tracking, ohne externe Schriften oder CDNs
-- Einsteigeransicht (Regel wählen, Ergebnis verstehen) und Expertenansicht (alle Annahmen ändern)
-- Prüfung im echten Browser (Firefox, Chrome) zusätzlich zu Node.js
+- Selbsttest in Firefox und Safari (iPad) ausführen und hier eintragen
+- Barrierefreiheit mit Screenreader prüfen (NVDA unter Windows)
+- Material für Lehrkräfte (Ablauf einer Stunde, Arbeitsblatt Sek I und Sek II)

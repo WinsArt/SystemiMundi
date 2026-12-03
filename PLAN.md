@@ -42,7 +42,7 @@ und später ein rundenbasiertes Spiel mit KI-Gegenspielern (Browser, Steam Deck,
 | Nr. | Inhalt | Fertig, wenn |
 |---|---|---|
 | 1 ✅ | Kern und Wassermodul in Rust | Ergebnisse stimmen bitgenau mit reference/ überein, Tests grün (3. Dez. 2026) |
-| 2 | Browserfassung (offline, ohne Tracking, Einsteiger- und Expertenansicht) | gleicher Startwert liefert im Browser und Terminal dasselbe |
+| 2 (in Arbeit) | Browserfassung (offline, ohne Tracking, Einsteiger- und Expertenansicht) | gleicher Startwert liefert im Browser und Terminal dasselbe – in Chromium und Node.js erfüllt; offen: Firefox/Safari, Screenreader, Lehrkräfte-Material (docs/web.md) |
 | 2b | Sensitivität (`sweep` über Annahmen-Bereiche) | Rangfolge der Regeln je Parameter sichtbar |
 | – | Designdokument Regionen, Einheiten, Kopplung | vor dem zweiten Modul |
 | 3 | Akteure reagieren (blockieren, Bündnisse, Abspaltungsdrohung) | Verhalten austauschbar, Regeln dokumentiert |

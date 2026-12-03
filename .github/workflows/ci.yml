@@ -40,6 +40,8 @@ jobs:
           cargo build -p systemimundi-cli --release
           wasm-bindgen --target nodejs --out-dir target/wasm-check target/wasm32-unknown-unknown/release/systemimundi_wasm.wasm
           node crates/wasm/check.mjs target/release/systemimundi target/wasm-check
+      - name: Web page builds
+        run: node web/build.mjs
 
   licenses:
     runs-on: ubuntu-latest

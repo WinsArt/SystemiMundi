@@ -1,0 +1,58 @@
+// Builds the web page as ONE self-contained HTML file: target/web/systemimundi-wasser.html
+//
+// Everything is inside the file (engine, scenario, styles, script). It opens with a double click,
+// needs no server and no internet, and can be copied to a USB stick for school computers.
+//
+// Usage (from the project folder):
+//   node web/build.mjs
+// Requires: Rust target wasm32-unknown-unknown and wasm-bindgen-cli in the version from
+// Cargo.lock (see docs/web.md).
+
+import { execFileSync } from "node:child_process";
+import { mkdirSync, readFileSync, writeFileSync } from "node:fs";
+import path from "node:path";
+import { fileURLToPath } from "node:url";
+
+const root = path.resolve(path.dirname(fileURLToPath(import.meta.url)), "..");
+const web = path.join(root, "web");
+const pkg = path.join(root, "target", "web-pkg");
+const outDir = path.join(root, "target", "web");
+const outFile = path.join(outDir, "systemimundi-wasser.html");
+
+function run(cmd, args) {
+  console.log("> " + [cmd, ...args].join(" "));
+  execFileSync(cmd, args, { cwd: root, stdio: "inherit" });
+}
+
+// 1. Engine: Rust -> WebAssembly -> JavaScript glue ("no-modules" = plain script, works from file://)
+run("cargo", ["build", "-p", "systemimundi-wasm", "--target", "wasm32-unknown-unknown", "--release"]);
+const wasmFile = path.join(root, "target", "wasm32-unknown-unknown", "release", "systemimundi_wasm.wasm");
+run("wasm-bindgen", ["--target", "no-modules", "--no-typescript", "--out-dir", pkg, wasmFile]);
+
+// 2. Data the page needs
+const read = (...p) => readFileSync(path.join(...p), "utf8");
+const scenario = read(root, "scenarios", "water_reference.toml");
+const reference = JSON.parse(read(root, "reference", "referenz.json")).compare500;
+const wasmBase64 = readFileSync(path.join(pkg, "systemimundi_wasm_bg.wasm")).toString("base64");
+const data =
+  `const SCENARIO = ${JSON.stringify(scenario)};\n` +
+  `const REFERENCE = ${JSON.stringify(reference)};\n` +
+  `const WASM_BASE64 = "${wasmBase64}";\n`;
+
+// 3. Put everything into index.html. "</script" inside a script would end it early.
+const script = (code) => `<script>\n${code.replace(/<\/script/gi, "<\\/script")}\n</script>`;
+const replacements = [
+  ['<link rel="stylesheet" href="style.css">', `<style>\n${read(web, "style.css")}</style>`],
+  ['<script src="pkg/systemimundi_wasm.js"></script>', script(read(pkg, "systemimundi_wasm.js"))],
+  ['<script src="data.js"></script>', script(data)],
+  ['<script src="app.js"></script>', script(read(web, "app.js"))],
+];
+let html = read(web, "index.html");
+for (const [from, to] of replacements) {
+  if (!html.includes(from)) throw new Error(`web/index.html: placeholder not found: ${from}`);
+  html = html.replace(from, () => to);
+}
+
+mkdirSync(outDir, { recursive: true });
+writeFileSync(outFile, html);
+console.log(`\nwritten: ${path.relative(root, outFile)} (${Math.round(html.length / 1024)} KB)`);

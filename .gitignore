@@ -8,3 +8,5 @@ node_modules/
 .DS_Store
 Thumbs.db
 /web/pkg/
+# Local preview server for the Claude desktop app
+/.claude/launch.json
