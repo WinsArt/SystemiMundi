@@ -35,7 +35,7 @@ Jeder Lauf hat ein Profil:
 | Profil | Lädt | Einsatz |
 |---|---|---|
 | `open` (Standard) | alle Pakete inkl. NC | Simulation für Schule und Forschung |
-| `commercial` | nur Pakete mit `commercial = true` | eigenes kommerzielles Spiel, kommerzielle Lizenznehmer |
+| `commercial` | nur Pakete mit `commercial = true` | jedes kommerzielle Produkt, z. B. das eigene Spiel |
 
 Regeln (umgesetzt mit dem Datenlader, Meilenstein 4):
 1. Im Profil `commercial` verweigert die Engine NC-Pakete mit Fehlermeldung, statt sie still zu überspringen.

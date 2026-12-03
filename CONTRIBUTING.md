@@ -3,16 +3,14 @@
 Danke für dein Interesse! Kurz das Wichtigste:
 
 ## Lizenz deiner Beiträge
-- Code steht unter **AGPL-3.0-only**, Doku und Lernmaterial unter **CC BY-SA 4.0**, Szenarien unter
-  **CC BY 4.0** (Details: `REUSE.toml`).
-- Vor dem ersten Pull Request unterschreibst du die **Beitragsvereinbarung (CLA)** in `CLA.md`
-  (per Klick über die GitHub-App CLA Assistant). Du behältst dein Urheberrecht, räumst dem Projekt
-  aber das Recht ein, deinen Beitrag zusätzlich unter anderen Bedingungen zu lizenzieren. Das
-  ermöglicht kommerzielle Lizenzen (siehe `COMMERCIAL.md`), mit denen das Projekt finanziert wird.
-  Die AGPL-Fassung bleibt immer frei verfügbar.
+- Code steht unter **Apache-2.0**, Doku, Lernmaterial und Szenarien unter **CC BY 4.0**
+  (Zuordnung jeder Datei: `REUSE.toml`).
+- Mit einem Beitrag (Pull Request, Patch) stellst du ihn unter dieselbe Lizenz wie die Datei, die du
+  änderst oder anlegst (Apache-2.0, Abschnitt 5). Eine gesonderte Vereinbarung gibt es nicht.
+- Bitte nur Inhalte einreichen, die du selbst erstellt hast oder für die du die Rechte hast.
 
 ## Daten
-Datensätze nur mit Quelle, Abrufdatum und Lizenz als Datenpaket (`docs/daten.md`).
+Datensätze nur als Datenpaket mit Quelle, Abrufdatum und Lizenz (`docs/daten.md`).
 Daten mit NC-Lizenz (nur nichtkommerziell) sind erlaubt, müssen aber als solche gekennzeichnet sein.
 
 ## Code

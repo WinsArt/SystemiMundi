@@ -69,12 +69,13 @@ Bekannte Schwächen:
 - Mitsprachebonus und Blockadeverlust prägen das Ergebnis stark
 
 ## Veröffentlichung
-- Ziel: offen für Forschung, Bildung und Visualisierungen; kommerzielle Spiele nur durch den Inhaber.
-- Entschieden (Lizenz pro Ebene): Engine AGPL-3.0-only + CLA + kommerzielle Lizenz nur vom Inhaber
-  (Dual-Licensing); Doku/Lernmaterial CC BY-SA 4.0; Szenarien CC BY 4.0; Daten je Paket eigene Lizenz.
+- Entschieden: nur unveränderte Standardlizenzen, keine eigenen Vertragstexte (keine juristische Prüfung nötig).
+  Engine Apache-2.0; Doku, Lernmaterial und Szenarien CC BY 4.0; Daten je Paket eigene Lizenz.
+  Jeder darf alles, auch kommerziell. Das eigene Spiel (Design, Grafik, Texte, KI-Gegner) ist ein
+  eigenes, geschlossenes Projekt und von der Engine-Lizenz nicht betroffen.
   NC-Daten erlaubt, aber nur im Lizenzprofil `open`; das Profil `commercial` lädt sie nie (docs/daten.md).
-- Vor dem ersten Push: Lizenztexte in LICENSES/, CLA-Entwurf und KI-Urheberrechtsfrage juristisch prüfen,
-  Rechteinhaber-Name in REUSE.toml bestätigen, keine Zugangsdaten im Repository
+- Vor dem ersten Push: Lizenztexte in LICENSES/, Rechteinhaber-Name in REUSE.toml bestätigen,
+  keine Zugangsdaten im Repository
 - Später: Wortmarke „SystemiMundi“ beim DPMA erwägen
 - Veröffentlichen nur nach ausdrücklicher Freigabe
 
@@ -84,5 +85,4 @@ Bekannte Schwächen:
 - [x] Zielalter Schulmaterial: gestuft, Sek I und Sek II
 - [x] Sprache im Code: Englisch
 - [x] Plugins: Rust-Trait jetzt, Modelldateien später
-- [x] Lizenz pro Ebene (AGPL + Dual-Licensing, CC BY-SA, CC BY, Daten je Paket)
-- [ ] Juristische Prüfung von CLA und KI-Urheberrecht (vor dem ersten Push)
+- [x] Lizenz: Apache-2.0 (Code), CC BY 4.0 (Doku, Szenarien), Daten je Paket

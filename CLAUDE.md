@@ -29,5 +29,6 @@ Projektplan: `PLAN.md`. Architektur: `docs/architektur.md`. Determinismus: `docs
 
 ## Veröffentlichung
 Nichts pushen, veröffentlichen oder teilen ohne ausdrückliche Freigabe des Inhabers.
-Lizenzen pro Ebene laut `REUSE.toml`; neue Dateien dort abdecken. Daten nur als Paket mit `pack.toml`
+Lizenzen: Code Apache-2.0, Doku/Szenarien CC BY 4.0 laut `REUSE.toml`; neue Dateien dort abdecken.
+Keine eigenen Lizenz- oder Vertragstexte schreiben (keine juristische Prüfung verfügbar). Daten nur als Paket mit `pack.toml`
 (`docs/daten.md`); NC-Daten nie im Profil `commercial`. Abhängigkeiten nur mit Lizenzen aus `deny.toml`.

@@ -2,7 +2,7 @@
 # Run locally with `cargo deny check` (install: `cargo install cargo-deny`); CI runs it on every push.
 
 [licenses]
-# Licenses compatible with AGPL-3.0 and with proprietary use under a commercial license.
+# Permissive licenses compatible with Apache-2.0 and with closed-source use (e.g. a commercial game).
 allow = [
   "MIT",
   "Apache-2.0",
@@ -17,7 +17,7 @@ allow = [
 confidence-threshold = 0.9
 
 [licenses.private]
-# Our own crates (publish = false) are AGPL and checked via REUSE instead.
+# Our own crates (publish = false) are checked via REUSE instead.
 ignore = true
 
 [bans]

@@ -6,7 +6,7 @@ members = ["crates/core", "crates/cli", "modules/water_allocation"]
 version = "0.1.0"
 edition = "2024"
 rust-version = "1.90"
-license = "AGPL-3.0-only"
+license = "Apache-2.0"
 publish = false
 
 [workspace.dependencies]
