@@ -7,7 +7,7 @@ version = 1
 path = [
   "crates/**", "modules/**", "reference/**", ".github/**",
   "Cargo.toml", "Cargo.lock", "rustfmt.toml", "deny.toml", "REUSE.toml",
-  ".gitignore", ".gitattributes",
+  ".gitignore", ".gitattributes", "LICENSE",
 ]
 precedence = "aggregate"
 SPDX-FileCopyrightText = "2026 Bad DevCode and SystemiMundi contributors"
