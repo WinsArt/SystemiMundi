@@ -24,7 +24,8 @@ Projektplan: `PLAN.md`. Architektur: `docs/architektur.md`. Determinismus: `docs
 - Projekt liegt in `C:\dev\SystemiMundi`, außerhalb der vom Defender-Ordnerschutz überwachten Ordner.
   Nie nach `Dokumente`, `Bilder`, `Videos` oder `Desktop` verschieben.
 - `cargo test --workspace` · `cargo clippy --workspace --all-targets -- -D warnings` · `cargo fmt --all --check`
-- `cargo build -p systemimundi-core -p systemimundi-water-allocation --target wasm32-unknown-unknown`
+- `cargo build -p systemimundi-core -p systemimundi-water-allocation -p systemimundi-wasm --target wasm32-unknown-unknown`
+- Browser = Terminal prüfen: `node crates/wasm/check.mjs target/release/systemimundi target/wasm-check` (Bauschritte: `docs/web.md`)
 - Referenzdaten prüfen: `node reference/generate.js --check` (schreibt nichts)
 
 ## Veröffentlichung

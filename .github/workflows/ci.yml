@@ -30,7 +30,16 @@ jobs:
       - name: Tests (release)
         run: cargo test --workspace --release
       - name: WebAssembly build
-        run: cargo build -p systemimundi-core -p systemimundi-water-allocation --target wasm32-unknown-unknown --release
+        run: cargo build -p systemimundi-core -p systemimundi-water-allocation -p systemimundi-wasm --target wasm32-unknown-unknown --release
+      # Must be exactly the wasm-bindgen version in Cargo.lock.
+      - uses: taiki-e/install-action@v2
+        with:
+          tool: wasm-bindgen@0.2.130
+      - name: Terminal and WebAssembly give identical results
+        run: |
+          cargo build -p systemimundi-cli --release
+          wasm-bindgen --target nodejs --out-dir target/wasm-check target/wasm32-unknown-unknown/release/systemimundi_wasm.wasm
+          node crates/wasm/check.mjs target/release/systemimundi target/wasm-check
 
   licenses:
     runs-on: ubuntu-latest

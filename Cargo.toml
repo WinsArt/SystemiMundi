@@ -1,6 +1,6 @@
 [workspace]
 resolver = "3"
-members = ["crates/core", "crates/cli", "modules/water_allocation"]
+members = ["crates/core", "crates/cli", "crates/wasm", "modules/water_allocation"]
 
 [workspace.package]
 version = "0.1.0"
@@ -17,6 +17,8 @@ serde = { version = "1", features = ["derive"] }
 serde_json = { version = "1", features = ["float_roundtrip"] }
 toml = "1"
 clap = { version = "4", features = ["derive"] }
+# Browser binding. The wasm-bindgen-cli used to build web/pkg must have exactly the version in Cargo.lock.
+wasm-bindgen = "0.2"
 
 [workspace.lints.rust]
 unsafe_code = "forbid"

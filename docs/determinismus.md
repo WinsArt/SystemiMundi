@@ -28,4 +28,5 @@ Unterschiede entstehen durch:
 ## Prüfung
 - Golden-Tests vergleichen jedes f64 per Bitmuster mit den Sollwerten aus `reference/`.
 - Tests laufen in Debug und Release (Optimierungen dürfen nichts ändern).
-- Ab Meilenstein 2: derselbe Test im Browser (WebAssembly) gegen dieselben Sollwerte.
+- WebAssembly: `crates/wasm/check.mjs` vergleicht die Browserfassung Zeichen für Zeichen mit dem
+  Terminalprogramm und Bit für Bit mit `reference/referenz.json` (Details: `docs/web.md`).

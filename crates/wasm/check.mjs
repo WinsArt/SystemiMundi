@@ -1,0 +1,143 @@
+// Checks the determinism promise "same seed, same result in the terminal and in the browser".
+//
+// Runs the WebAssembly build (in Node.js, which uses the same WebAssembly engine as Chrome) and the
+// native command line tool on many cases and requires byte-identical JSON output. In addition, the
+// WebAssembly build must reproduce the reference values of the JavaScript prototype bit for bit.
+//
+// Build first (see docs/web.md):
+//   cargo build -p systemimundi-cli --release
+//   cargo build -p systemimundi-wasm --target wasm32-unknown-unknown --release
+//   wasm-bindgen --target nodejs --out-dir target/wasm-check target/wasm32-unknown-unknown/release/systemimundi_wasm.wasm
+// Then:
+//   node crates/wasm/check.mjs target/release/systemimundi target/wasm-check
+
+import { execFileSync } from "node:child_process";
+import { readFileSync } from "node:fs";
+import { createRequire } from "node:module";
+import path from "node:path";
+
+const [cliArg, pkgArg] = process.argv.slice(2);
+if (!cliArg || !pkgArg) {
+  console.error("usage: node crates/wasm/check.mjs <path to systemimundi cli> <wasm-bindgen nodejs output dir>");
+  process.exit(2);
+}
+const root = path.resolve(path.dirname(new URL(import.meta.url).pathname.replace(/^\/([A-Za-z]:)/, "$1")), "../..");
+const cli = path.resolve(cliArg);
+const wasm = createRequire(import.meta.url)(path.resolve(pkgArg, "systemimundi_wasm.js"));
+
+const scenarioFile = path.join(root, "scenarios/water_reference.toml");
+const scenarioText = readFileSync(scenarioFile, "utf8");
+
+let checks = 0;
+let failures = 0;
+
+function cliOutput(args) {
+  // The CLI ends its output with exactly one newline (println).
+  return execFileSync(cli, args, { encoding: "utf8", maxBuffer: 1 << 28 }).replace(/\n$/, "");
+}
+
+function expectSame(label, native, browser) {
+  checks++;
+  if (native === browser) return;
+  failures++;
+  let i = 0;
+  while (i < native.length && native[i] === browser[i]) i++;
+  console.error(`DIFFERENT: ${label} (first difference at character ${i})`);
+  console.error(`  terminal: ${JSON.stringify(native.slice(Math.max(0, i - 40), i + 40))}`);
+  console.error(`  browser:  ${JSON.stringify(browser.slice(Math.max(0, i - 40), i + 40))}`);
+}
+
+// Turns ["seed=3", "modules.water_allocation.rule=\"veto\""] into a TOML override text.
+// Only used for the simple keys in this file: top-level keys and one table path per key.
+function overridesToml(sets) {
+  const tables = new Map();
+  for (const s of sets) {
+    const [key, value] = s.split(/=(.*)/s);
+    const parts = key.split(".");
+    const table = parts.slice(0, -1).join(".");
+    if (!tables.has(table)) tables.set(table, []);
+    tables.get(table).push(`${parts.at(-1)} = ${value}`);
+  }
+  let text = (tables.get("") || []).join("\n") + "\n";
+  for (const [table, lines] of tables) if (table) text += `[${table}]\n${lines.join("\n")}\n`;
+  return text;
+}
+
+function setArgs(sets) {
+  return sets.flatMap((s) => ["--set", s]);
+}
+
+// 1. Full runs: every rule, many seeds.
+const rules = ["majority", "veto", "lottery", "council"];
+for (let seed = 1; seed <= 25; seed++) {
+  for (const rule of rules) {
+    const sets = [`seed=${seed}`, `modules.water_allocation.rule="${rule}"`];
+    expectSame(
+      `run seed ${seed} ${rule}`,
+      cliOutput(["run", "--scenario", scenarioFile, "--format", "json", ...setArgs(sets)]),
+      wasm.run(scenarioText, overridesToml(sets)),
+    );
+  }
+}
+
+// 2. Changed assumptions (what the expert view does), including edge values.
+const variants = [
+  ["modules.water_allocation.params.mean=60"],
+  ["modules.water_allocation.params.drought=60", "modules.water_allocation.params.drought_factor=0.35"],
+  ["modules.water_allocation.params.spread=0", "modules.water_allocation.params.voice=0"],
+  ["modules.water_allocation.params.veto_at=95", "modules.water_allocation.params.veto_loss=50"],
+  ["modules.water_allocation.params.base=0", "modules.water_allocation.params.council_loss=0"],
+  ["modules.water_allocation.params.base=100", "years=80", "seed=123456789"],
+];
+for (const sets of variants) {
+  for (const rule of rules) {
+    const all = [...sets, `modules.water_allocation.rule="${rule}"`];
+    expectSame(
+      `run ${all.join(" ")}`,
+      cliOutput(["run", "--scenario", scenarioFile, "--format", "json", ...setArgs(all)]),
+      wasm.run(scenarioText, overridesToml(all)),
+    );
+  }
+  expectSame(
+    `compare ${sets.join(" ")}`,
+    cliOutput(["compare", "--scenario", scenarioFile, "--runs", "100", "--format", "json", ...setArgs(sets)]),
+    wasm.compare_water(scenarioText, overridesToml(sets), 100),
+  );
+  expectSame(
+    `assumptions ${sets.join(" ")}`,
+    cliOutput(["assumptions", "--scenario", scenarioFile, "--format", "json", ...setArgs(sets)]),
+    wasm.assumptions(scenarioText, overridesToml(sets)),
+  );
+}
+
+// 3. Reference values of the JavaScript prototype (reference/referenz.json), bit for bit.
+const reference = JSON.parse(readFileSync(path.join(root, "reference/referenz.json"), "utf8"));
+const rows = JSON.parse(wasm.compare_water(scenarioText, "", 500));
+for (const [i, expected] of reference.compare500.entries()) {
+  for (const key of ["rule", "name", "peace", "worst", "lost"]) {
+    checks++;
+    // Object.is compares numbers exactly (JSON numbers are parsed to the nearest f64).
+    if (!Object.is(expected[key], rows[i][key])) {
+      failures++;
+      console.error(`DIFFERENT: referenz.json compare500[${i}].${key}: ${expected[key]} vs ${rows[i][key]}`);
+    }
+  }
+}
+
+// 4. Errors arrive as JavaScript exceptions, not as crashes.
+for (const bad of ['[modules.water_allocation]\nrule = "nonsense"', "this is not toml", "typo = 1"]) {
+  checks++;
+  try {
+    wasm.run(scenarioText, bad);
+    failures++;
+    console.error(`NO ERROR for overrides ${JSON.stringify(bad)}`);
+  } catch (e) {
+    if (!(e instanceof Error) || !e.message) {
+      failures++;
+      console.error(`UNEXPECTED error value for ${JSON.stringify(bad)}: ${e}`);
+    }
+  }
+}
+
+console.log(`wasm ${wasm.version()}: ${checks} checks, ${failures} differences`);
+process.exit(failures === 0 ? 0 : 1);

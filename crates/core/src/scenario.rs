@@ -46,7 +46,21 @@ fn default_start_year() -> i32 {
 
 impl Scenario {
     pub fn from_toml(text: &str) -> Result<Scenario, EngineError> {
-        let scenario: Scenario = toml::from_str(text).map_err(|e| EngineError::Scenario(e.to_string()))?;
+        Scenario::from_toml_with_overrides(text, &toml::Table::new())
+    }
+
+    /// Reads a scenario and then replaces single values with `overrides` before checking it.
+    ///
+    /// `overrides` has the same shape as the scenario file. Tables are merged key by key, every
+    /// other value replaces the one in the file. Example: `seed = 7` together with
+    /// `[modules.water_allocation.params]` `mean = 90` changes only these two values.
+    /// The command line (`--seed`, `--rule`, `--set`) and the browser use this same function,
+    /// so both see exactly the same scenario.
+    pub fn from_toml_with_overrides(text: &str, overrides: &toml::Table) -> Result<Scenario, EngineError> {
+        let mut table: toml::Table = toml::from_str(text).map_err(|e| EngineError::Scenario(e.to_string()))?;
+        merge(&mut table, overrides);
+        let scenario: Scenario =
+            toml::Value::Table(table).try_into().map_err(|e: toml::de::Error| EngineError::Scenario(e.to_string()))?;
         if scenario.format_version != FORMAT_VERSION {
             return Err(EngineError::Scenario(format!(
                 "format_version {} not supported (expected {FORMAT_VERSION})",
@@ -67,6 +81,66 @@ impl Scenario {
         }
         builder.build()
     }
+
+    /// Runs the scenario to the end and returns the full report: name, seed, module order,
+    /// summaries and the time series of all variables. The command line (`run --format json`)
+    /// and the browser print exactly this, which lets us compare them byte for byte.
+    pub fn run_report(&self, registry: &ModuleRegistry) -> Result<serde_json::Value, EngineError> {
+        let mut engine = self.build_engine(registry)?;
+        engine.run_to_end()?;
+        Ok(serde_json::json!({
+            "scenario": self.name,
+            "seed": self.seed,
+            "modules": engine.module_ids(),
+            "summary": engine.summaries(),
+            "record": engine.record(),
+        }))
+    }
+}
+
+/// Copies every value of `overrides` into `base`. Nested tables are merged, all other values
+/// (numbers, text, lists) are replaced as a whole.
+pub fn merge(base: &mut toml::Table, overrides: &toml::Table) {
+    for (key, value) in overrides {
+        match (base.get_mut(key), value) {
+            (Some(toml::Value::Table(inner)), toml::Value::Table(over)) => merge(inner, over),
+            _ => {
+                base.insert(key.clone(), value.clone());
+            }
+        }
+    }
+}
+
+/// Turns `modules.water_allocation.params.mean=90` into an override table.
+///
+/// The part after `=` is read as a TOML value (`90`, `0.6`, `"veto"`, `true`); text without
+/// quotes is taken as plain text, so `rule=veto` also works.
+pub fn override_from_assignment(assignment: &str) -> Result<toml::Table, EngineError> {
+    let (path, raw) = assignment
+        .split_once('=')
+        .ok_or_else(|| EngineError::Scenario(format!("expected key=value, got '{assignment}'")))?;
+    let path = path.trim();
+    if path.is_empty() || path.split('.').any(|part| part.trim().is_empty()) {
+        return Err(EngineError::Scenario(format!("invalid key '{path}'")));
+    }
+    let raw = raw.trim();
+    // Parse the value through a one-line TOML document so all TOML value forms work.
+    let value = match toml::from_str::<toml::Table>(&format!("v = {raw}")) {
+        Ok(mut t) => t.remove("v").unwrap_or_else(|| toml::Value::String(raw.to_string())),
+        Err(_) => toml::Value::String(raw.to_string()),
+    };
+    let mut table = toml::Table::new();
+    let parts: Vec<&str> = path.split('.').map(str::trim).collect();
+    let mut current = &mut table;
+    for part in &parts[..parts.len() - 1] {
+        current = current
+            .entry(part.to_string())
+            .or_insert_with(|| toml::Value::Table(toml::Table::new()))
+            .as_table_mut()
+            .expect("just inserted a table");
+    }
+    current.insert(parts[parts.len() - 1].to_string(), value);
+    Ok(table)
 }
 
 /// Creates a module from its scenario configuration.
@@ -118,5 +192,24 @@ mod tests {
         let ok = Scenario::from_toml("format_version = 1\nname='x'\nseed=1\nyears=1\n[modules.a]\nk=1\n").unwrap();
         assert_eq!(ok.start_year, 1);
         assert!(ok.build_engine(&ModuleRegistry::new()).is_err());
+    }
+
+    #[test]
+    fn overrides_merge_tables_and_replace_values() {
+        let text =
+            "format_version = 1\nname='x'\nseed=1\nyears=5\n[modules.a]\nrule='m'\n[modules.a.params]\nx=1\ny=2\n";
+        let mut overrides = override_from_assignment("seed=9").unwrap();
+        merge(&mut overrides, &override_from_assignment("modules.a.params.y = 3.5").unwrap());
+        merge(&mut overrides, &override_from_assignment("modules.a.rule=veto").unwrap());
+        let s = Scenario::from_toml_with_overrides(text, &overrides).unwrap();
+        assert_eq!(s.seed, 9);
+        let a = &s.modules["a"];
+        assert_eq!(a["rule"].as_str(), Some("veto"));
+        assert_eq!(a["params"]["x"].as_integer(), Some(1));
+        assert_eq!(a["params"]["y"].as_float(), Some(3.5));
+        // Overrides are checked like the file itself.
+        assert!(Scenario::from_toml_with_overrides(text, &override_from_assignment("typo=1").unwrap()).is_err());
+        assert!(override_from_assignment("noequals").is_err());
+        assert!(override_from_assignment("a..b=1").is_err());
     }
 }

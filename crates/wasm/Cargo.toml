@@ -1,0 +1,23 @@
+[package]
+name = "systemimundi-wasm"
+description = "WebAssembly binding of the SystemiMundi engine for the browser."
+version.workspace = true
+edition.workspace = true
+rust-version.workspace = true
+license.workspace = true
+publish.workspace = true
+
+[lib]
+# cdylib: the .wasm file for the browser; rlib: lets native tests use the same functions.
+crate-type = ["cdylib", "rlib"]
+
+[dependencies]
+systemimundi-core.workspace = true
+systemimundi-water-allocation.workspace = true
+serde.workspace = true
+serde_json.workspace = true
+toml.workspace = true
+wasm-bindgen.workspace = true
+
+[lints]
+workspace = true
