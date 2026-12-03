@@ -1,0 +1,85 @@
+# SystemiMundi: Projektplan
+
+Stand: 3. Dezember 2026. Umsetzung mit Claude Code (Opus) auf dem eigenen Rechner.
+
+## Ziel
+Eine offene Simulations-Engine, die Teile der Welt möglichst realistisch und nachvollziehbar abbildet.
+Sie ist die Grundlage für zwei getrennte Anwendungen: eine Simulation (auch als Lernmaterial für Schulen)
+und später ein rundenbasiertes Spiel mit KI-Gegenspielern (Browser, Steam Deck, Smartphone).
+
+## Grundsätze
+- Engine ohne Oberfläche, ohne Netzwerkzugriff
+- Gleicher Startwert und gleiche Eingaben ergeben gleiche Ergebnisse, nativ und im Browser
+- Jede Annahme ist sichtbar, änderbar und dokumentiert
+- Daten, Annahmen und Szenarien sind getrennt; jede Datenquelle hat Quelle, Abrufdatum und Lizenz
+- Keine Behauptung "unverzerrt": Sensitivität zeigen, mehrere Sichtweisen zulassen
+- Politik und Konflikt liefern Szenarien, keine Prognosen
+
+## Technik
+- Sprache: Rust
+- Browser: WebAssembly (wasm-bindgen), zuerst eine schlichte Weboberfläche ohne Konto
+- Spiel: später, z. B. Godot mit godot-rust. Web-Export dort ist laut Anleitung experimentell:
+  https://godot-rust.github.io/book/toolchain/export-web.html
+
+- Code, Bezeichner und Kommentare auf Englisch; Doku und Lernmaterial auf Deutsch
+- Module als Plugins: Rust-Trait `Module`, Einbindung beim Bauen; ab M4 zusätzlich Bestands-/Flussmodelle
+  aus Dateien (ohne Rust). Details: docs/architektur.md
+
+## Aufbau
+    crates/core               Engine ohne Fachwissen: Zufall, Weltzustand, Modul-Trait, Ablauf, Szenarien
+    crates/cli                Läufe und Vergleiche im Terminal, Ausgabe CSV/JSON
+    crates/wasm               (M2) Anbindung für den Browser
+    modules/water_allocation  erstes Modul (Lernmodell Wasser-Verteilung)
+    modules/...               population, food, energy_climate, economy (später)
+    scenarios/                Szenariodateien (TOML, versioniert)
+    reference/                JS-Prototyp, Sollwerte, Generator, Web-Prototyp
+    web/                      Oberfläche der Simulation
+    data/                     Datensätze mit Quelle und Lizenzdatei je Quelle
+    docs/                     Architektur, Determinismus, Annahmen, Formeln, Lernaufgaben
+    game/                     später, nutzt nur die Engine
+
+## Meilensteine
+| Nr. | Inhalt | Fertig, wenn |
+|---|---|---|
+| 1 ✅ | Kern und Wassermodul in Rust | Ergebnisse stimmen bitgenau mit reference/ überein, Tests grün (3. Dez. 2026) |
+| 2 | Browserfassung (offline, ohne Tracking, Einsteiger- und Expertenansicht) | gleicher Startwert liefert im Browser und Terminal dasselbe |
+| 2b | Sensitivität (`sweep` über Annahmen-Bereiche) | Rangfolge der Regeln je Parameter sichtbar |
+| – | Designdokument Regionen, Einheiten, Kopplung | vor dem zweiten Modul |
+| 3 | Akteure reagieren (blockieren, Bündnisse, Abspaltungsdrohung) | Verhalten austauschbar, Regeln dokumentiert |
+| 4 | Bevölkerung mit echten Daten; Bestands-/Flussmodelle aus Dateien | Quellen und Lizenzen geprüft |
+| 5 | Rückwärtstest ab 1990 | Kalibrier- und Testzeitraum getrennt, Abweichung ausgewiesen |
+| 6 | Nahrung, Energie und Klima, Wirtschaft (in dieser Reihenfolge) | je Modul eigener Datentest |
+| 7 | Politik und Konflikt | als Szenarien gekennzeichnet |
+| 8 | Spiel mit KI-Gegenspielern | zuerst Regeln, optional lokales Sprachmodell; Godot-Web vs. Bevy prüfen |
+
+Datenkandidaten (Lizenz vor Nutzung prüfen, keine NC-Lizenzen): UN World Population Prospects,
+Weltbank, FAOSTAT/AQUASTAT, Our World in Data, Global Carbon Project, Penn World Table.
+Vorbild für gekoppelte Weltmodelle: World3.
+
+Schule: DSGVO (kein Tracking, keine externen Schriften/CDNs), offline nutzbar, barrierearm,
+Material für Lehrkräfte, gestuft für Sek I und Sek II.
+
+## Prototyp als Referenz
+reference/engine.js enthält das bisherige Wassermodell. Alle Zahlen darin sind erfunden.
+reference/generate.js erzeugt referenz.json (byte-gleich) und Zusatzfälle in reference/cases/.
+Die Weboberfläche des Prototyps liegt als Artifact „Wasser Simulation“ vor (Vorlage für M2).
+Bekannte Schwächen:
+- "Mehrheit" bedient kleine Gruppen immer zuletzt; eine Variante mit Minderheitenschutz fehlt
+- Gruppen reagieren nicht strategisch
+- Mitsprachebonus und Blockadeverlust prägen das Ergebnis stark
+
+## Veröffentlichung
+- Ziel: offen für Forschung, Bildung und Visualisierungen; kommerzielle Spiele nur durch den Inhaber.
+- Empfehlung: Engine AGPL-3.0 + Beitragsvereinbarung (CLA) + kommerzielle Lizenz nur vom Inhaber
+  (Dual-Licensing). Daten je Quelle mit eigener Lizenzdatei, nur kommerziell nutzbare offene Lizenzen.
+  Lernmaterial CC BY-SA 4.0. Vorab juristisch prüfen lassen.
+- Vor dem ersten Push: LICENSE, CLA, Annahmen-Dokumente, keine Zugangsdaten im Repository
+- Veröffentlichen nur nach ausdrücklicher Freigabe
+
+## Entscheidungen
+- [x] Projektname: SystemiMundi
+- [x] Entwicklungsrechner: Windows 11 (Kompilate unter %USERPROFILE%\.cargo-target wegen Ordnerschutz)
+- [x] Zielalter Schulmaterial: gestuft, Sek I und Sek II
+- [x] Sprache im Code: Englisch
+- [x] Plugins: Rust-Trait jetzt, Modelldateien später
+- [ ] Lizenz (vor dem ersten Push)

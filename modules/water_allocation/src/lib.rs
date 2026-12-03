@@ -1,0 +1,18 @@
+//! Water allocation teaching model.
+//!
+//! Groups share a fluctuating amount of water each year. An allocation rule decides who gets
+//! how much; satisfaction follows supply, and a group that stays unhappy for several years
+//! wants to split off. All numbers are invented. This is a model of governance rules, not
+//! of hydrology. Formulas: `docs/formeln/wasser.md`, assumptions: `docs/annahmen/wasser.md`.
+//!
+//! This is a bit-exact port of `reference/engine.js`. Operation order in every formula is
+//! deliberately identical to the prototype; do not "simplify" arithmetic without updating the
+//! reference data, or the golden tests will (rightly) fail.
+
+mod model;
+mod module;
+
+pub use model::{
+    Allocation, CompareRow, Group, Params, Rule, RunResult, WaterModel, YearRecord, allocate, compare, simulate,
+};
+pub use module::{MODULE_ID, WaterAllocation, WaterConfig, factory};

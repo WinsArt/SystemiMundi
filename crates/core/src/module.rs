@@ -1,0 +1,123 @@
+//! The plugin interface.
+//!
+//! Every topic (water, population, food, ...) is a type implementing [`Module`]. A module
+//! declares which variables it writes and which it reads; the engine derives the execution
+//! order from that and enforces it at runtime: a module can only touch what it declared.
+//!
+//! Reads come in two kinds:
+//! - `reads`: value of the current year, written earlier in the same step. Creates an ordering
+//!   dependency (writer runs first).
+//! - `reads_previous`: value at the end of the previous year. No ordering dependency, so this
+//!   is how feedback loops (A needs B, B needs A) are expressed, like delays in System Dynamics.
+
+use crate::assumptions::Assumption;
+use crate::error::EngineError;
+use crate::rng::{Mulberry32, stream_seed};
+use crate::state::{VarMeta, World};
+
+/// What a module writes and reads.
+#[derive(Debug, Clone, Default)]
+pub struct Declaration {
+    pub writes: Vec<VarMeta>,
+    pub reads: Vec<String>,
+    pub reads_previous: Vec<String>,
+}
+
+/// A simulation module (plugin).
+pub trait Module {
+    /// Unique, stable id in snake_case, e.g. `water_allocation`. Used in scenario files.
+    fn id(&self) -> &str;
+
+    /// Variables this module writes and reads. Must not change during a run.
+    fn declare(&self) -> Declaration;
+
+    /// Called once before the first step, in schedule order. Set initial values here and
+    /// create random streams with [`Context::rng_stream`].
+    fn init(&mut self, _ctx: &mut Context) -> Result<(), EngineError> {
+        Ok(())
+    }
+
+    /// Advances the module by one year.
+    fn step(&mut self, ctx: &mut Context) -> Result<(), EngineError>;
+
+    /// Model parameters with their current values, units and sources.
+    fn assumptions(&self) -> Vec<Assumption> {
+        Vec::new()
+    }
+
+    /// Module-specific results at the end of a run (indicators, events). JSON for flexibility.
+    fn summary(&self) -> serde_json::Value {
+        serde_json::Value::Null
+    }
+}
+
+/// The view of the world a module gets during `init` and `step`.
+pub struct Context<'a> {
+    pub(crate) module_id: &'a str,
+    pub(crate) declaration: &'a Declaration,
+    pub(crate) world: &'a mut World,
+    pub(crate) previous: &'a World,
+    pub(crate) seed: u64,
+    pub(crate) step: u32,
+    pub(crate) steps: u32,
+    pub(crate) start_year: i32,
+}
+
+impl Context<'_> {
+    /// Scenario seed. Prefer [`Context::rng_stream`] over seeding generators yourself.
+    pub fn seed(&self) -> u64 {
+        self.seed
+    }
+
+    /// Zero-based index of the current step (0 during `init` and the first step).
+    pub fn step(&self) -> u32 {
+        self.step
+    }
+
+    /// Total number of steps in this run.
+    pub fn steps(&self) -> u32 {
+        self.steps
+    }
+
+    /// Calendar year of the current step.
+    pub fn year(&self) -> i32 {
+        self.start_year + self.step as i32
+    }
+
+    /// Independent random stream for this module, e.g. `ctx.rng_stream("weather")`.
+    pub fn rng_stream(&self, label: &str) -> Mulberry32 {
+        Mulberry32::new(stream_seed(self.seed, &format!("{}/{}", self.module_id, label)))
+    }
+
+    /// Current-year value of a variable declared in `reads` or `writes`.
+    pub fn read(&self, id: &str) -> Result<&[f64], EngineError> {
+        let allowed =
+            self.declaration.reads.iter().any(|r| r == id) || self.declaration.writes.iter().any(|w| w.id == id);
+        if !allowed {
+            return Err(self.undeclared("read", id));
+        }
+        self.world.get(id)
+    }
+
+    /// Previous-year value of a variable declared in `reads_previous` or `writes`.
+    pub fn read_previous(&self, id: &str) -> Result<&[f64], EngineError> {
+        let allowed = self.declaration.reads_previous.iter().any(|r| r == id)
+            || self.declaration.writes.iter().any(|w| w.id == id);
+        if !allowed {
+            return Err(self.undeclared("read_previous", id));
+        }
+        self.previous.get(id)
+    }
+
+    /// Writes a variable declared in `writes`.
+    pub fn write(&mut self, id: &str, values: &[f64]) -> Result<(), EngineError> {
+        if !self.declaration.writes.iter().any(|w| w.id == id) {
+            return Err(self.undeclared("write", id));
+        }
+        self.world.set(id, values)
+    }
+
+    fn undeclared(&self, action: &str, id: &str) -> EngineError {
+        EngineError::Variable(format!("module '{}' may not {action} '{id}': not declared", self.module_id))
+    }
+}

@@ -1,0 +1,33 @@
+# Reference scenario of the water allocation teaching model.
+# Reproduces the prototype (reference/engine.js) with its default values. All numbers are invented.
+format_version = 1
+name = "Wasser-Referenz"
+description = "Vier Gruppen teilen sich knappes Wasser. Alle Zahlen sind erfunden."
+seed = 1
+years = 30
+
+[modules.water_allocation]
+# majority | veto | lottery | council
+rule = "council"
+
+# Population share in percent (sum 100), demand in water units per year (sum 100).
+groups = [
+  { name = "Bauern",   pop = 30, need = 45 },
+  { name = "Stadt",    pop = 45, need = 30 },
+  { name = "Oberlauf", pop = 15, need = 15 },
+  { name = "Fischer",  pop = 10, need = 10 },
+]
+
+[modules.water_allocation.params]
+mean = 85                # mean water per year, water units
+spread = 25              # random deviation +/-
+drought = 15             # probability of a drought year, %
+veto_at = 75             # veto threshold, % of demand
+veto_loss = 20           # water lost when blocked, %
+base = 50                # council: share distributed by head count, %
+council_loss = 3         # council: cost of meetings, % of water
+voice = 5                # satisfaction bonus for having a say, points
+split_at = 55            # unhappy below this satisfaction, points
+start_satisfaction = 70  # initial satisfaction, points
+drought_factor = 0.6     # water multiplier in drought years
+split_years = 3          # unhappy years until a group wants to split off

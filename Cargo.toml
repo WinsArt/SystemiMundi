@@ -1,0 +1,26 @@
+[workspace]
+resolver = "3"
+members = ["crates/core", "crates/cli", "modules/water_allocation"]
+
+[workspace.package]
+version = "0.1.0"
+edition = "2024"
+rust-version = "1.90"
+license = "LicenseRef-undecided"
+publish = false
+
+[workspace.dependencies]
+systemimundi-core = { path = "crates/core" }
+systemimundi-water-allocation = { path = "modules/water_allocation" }
+serde = { version = "1", features = ["derive"] }
+# float_roundtrip: parse JSON floats exactly; without it values can be off by one ULP.
+serde_json = { version = "1", features = ["float_roundtrip"] }
+toml = "1"
+clap = { version = "4", features = ["derive"] }
+
+[workspace.lints.rust]
+unsafe_code = "forbid"
+
+[workspace.lints.clippy]
+# Fused multiply-add changes rounding and would break bit-exact determinism.
+suboptimal_flops = "allow"

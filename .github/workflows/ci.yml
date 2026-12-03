@@ -1,0 +1,33 @@
+name: CI
+
+on:
+  push:
+  pull_request:
+
+jobs:
+  test:
+    strategy:
+      matrix:
+        os: [ubuntu-latest, windows-latest]
+    runs-on: ${{ matrix.os }}
+    steps:
+      - uses: actions/checkout@v4
+      - uses: dtolnay/rust-toolchain@stable
+        with:
+          components: clippy, rustfmt
+          targets: wasm32-unknown-unknown
+      - uses: actions/setup-node@v4
+        with:
+          node-version: lts/*
+      - name: Reference data is reproducible
+        run: node reference/generate.js --check
+      - name: Format
+        run: cargo fmt --all --check
+      - name: Clippy
+        run: cargo clippy --workspace --all-targets -- -D warnings
+      - name: Tests (debug)
+        run: cargo test --workspace
+      - name: Tests (release)
+        run: cargo test --workspace --release
+      - name: WebAssembly build
+        run: cargo build -p systemimundi-core -p systemimundi-water-allocation --target wasm32-unknown-unknown --release
