@@ -28,4 +28,6 @@ Projektplan: `PLAN.md`. Architektur: `docs/architektur.md`. Determinismus: `docs
 - `rustfmt` ist evtl. nicht für den Ordnerschutz freigegeben; dann über stdin/stdout formatieren.
 
 ## Veröffentlichung
-Nichts pushen, veröffentlichen oder teilen ohne ausdrückliche Freigabe des Inhabers. Lizenz ist noch offen.
+Nichts pushen, veröffentlichen oder teilen ohne ausdrückliche Freigabe des Inhabers.
+Lizenzen pro Ebene laut `REUSE.toml`; neue Dateien dort abdecken. Daten nur als Paket mit `pack.toml`
+(`docs/daten.md`); NC-Daten nie im Profil `commercial`. Abhängigkeiten nur mit Lizenzen aus `deny.toml`.

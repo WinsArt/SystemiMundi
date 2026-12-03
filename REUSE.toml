@@ -1,0 +1,32 @@
+# License of every file in this repository (REUSE specification, https://reuse.software).
+# Full license texts live in LICENSES/. Check with: reuse lint
+version = 1
+
+# Engine, modules, tools, tests, reference prototype: AGPL-3.0-only.
+# The copyright holder additionally offers commercial licenses (see COMMERCIAL.md).
+[[annotations]]
+path = [
+  "crates/**", "modules/**", "reference/**", ".github/**",
+  "Cargo.toml", "Cargo.lock", "rustfmt.toml", "deny.toml", "REUSE.toml",
+  ".gitignore", ".gitattributes",
+]
+precedence = "aggregate"
+SPDX-FileCopyrightText = "2026 Bad DevCode and SystemiMundi contributors"
+SPDX-License-Identifier = "AGPL-3.0-only"
+
+# Documentation and teaching material.
+[[annotations]]
+path = ["docs/**", "README.md", "PLAN.md", "CLAUDE.md", "CONTRIBUTING.md", "COMMERCIAL.md", "CLA.md"]
+precedence = "aggregate"
+SPDX-FileCopyrightText = "2026 Bad DevCode and SystemiMundi contributors"
+SPDX-License-Identifier = "CC-BY-SA-4.0"
+
+# Scenario files: free to reuse with attribution.
+[[annotations]]
+path = ["scenarios/**"]
+precedence = "aggregate"
+SPDX-FileCopyrightText = "2026 Bad DevCode and SystemiMundi contributors"
+SPDX-License-Identifier = "CC-BY-4.0"
+
+# Datasets under data/ carry their own license per pack (data/<pack>/pack.toml),
+# so they are intentionally not covered here.

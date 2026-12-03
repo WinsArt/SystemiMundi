@@ -27,4 +27,11 @@ cargo run -p systemimundi-cli -- assumptions
 Plan und Meilensteine: [PLAN.md](PLAN.md).
 
 ## Lizenz
-Noch nicht festgelegt (siehe PLAN.md). Bis dahin: alle Rechte vorbehalten.
+| Teil | Lizenz |
+|---|---|
+| Engine, Module, Werkzeuge | AGPL-3.0-only; kommerzielle Lizenz auf Anfrage ([COMMERCIAL.md](COMMERCIAL.md)) |
+| Doku, Lernmaterial | CC BY-SA 4.0 |
+| Szenarien | CC BY 4.0 |
+| Daten | je Datenpaket eigene Lizenz ([docs/daten.md](docs/daten.md)) |
+
+Zuordnung jeder Datei: [REUSE.toml](REUSE.toml). Beiträge: [CONTRIBUTING.md](CONTRIBUTING.md).
