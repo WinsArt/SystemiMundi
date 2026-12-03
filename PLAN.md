@@ -81,7 +81,7 @@ Bekannte Schwächen:
 
 ## Entscheidungen
 - [x] Projektname: SystemiMundi
-- [x] Entwicklungsrechner: Windows 11 (Kompilate unter %USERPROFILE%\.cargo-target wegen Ordnerschutz)
+- [x] Entwicklungsrechner: Windows 11, Projekt unter C:\dev\SystemiMundi (außerhalb des Defender-Ordnerschutzes)
 - [x] Zielalter Schulmaterial: gestuft, Sek I und Sek II
 - [x] Sprache im Code: Englisch
 - [x] Plugins: Rust-Trait jetzt, Modelldateien später

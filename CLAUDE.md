@@ -21,11 +21,11 @@ Projektplan: `PLAN.md`. Architektur: `docs/architektur.md`. Determinismus: `docs
 - Golden-Tests vergleichen bitgenau. Toleranzen nie stillschweigend einführen.
 
 ## Befehle (Windows)
-- Kompilate liegen außerhalb von `Dokumente` (Ordnerschutz): `CARGO_TARGET_DIR=%USERPROFILE%\.cargo-target`.
+- Projekt liegt in `C:\dev\SystemiMundi`, außerhalb der vom Defender-Ordnerschutz überwachten Ordner.
+  Nie nach `Dokumente`, `Bilder`, `Videos` oder `Desktop` verschieben.
 - `cargo test --workspace` · `cargo clippy --workspace --all-targets -- -D warnings` · `cargo fmt --all --check`
 - `cargo build -p systemimundi-core -p systemimundi-water-allocation --target wasm32-unknown-unknown`
 - Referenzdaten prüfen: `node reference/generate.js --check` (schreibt nichts)
-- `rustfmt` ist evtl. nicht für den Ordnerschutz freigegeben; dann über stdin/stdout formatieren.
 
 ## Veröffentlichung
 Nichts pushen, veröffentlichen oder teilen ohne ausdrückliche Freigabe des Inhabers.
