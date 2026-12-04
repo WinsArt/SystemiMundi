@@ -156,8 +156,10 @@ CShapes passt sehr gut zum Wunsch „Grenzen der damaligen Zeit“, ist aber **N
 - ShareAlike: Alles, was aus CShapes abgeleitet wird (vereinfachte Umrisse für den Browser,
   Ausschnitte), muss unter derselben Lizenz veröffentlicht werden und liegt in einem eigenen
   Datenpaket, getrennt von unseren CC-BY-Dateien.
-- Aus CShapes kommt nur die Geometrie; die Zugehörigkeitstabelle oben ist unsere eigene, damit hängt
-  die Rechnung nie von NC-Daten ab.
+- Die Rechnung hängt nie von NC-Daten ab: Die Engine rechnet in heutigen Einheiten. Für die Karte vor
+  1990 ergänzt das Paket `cshapes_2_0` die Umrisse und eine erzeugte Zuordnung (heutige Einheiten über
+  Überlappung, nicht von Hand geprüft); sie dient nur der Darstellung und steht ebenfalls unter NC-SA.
+  Umgesetzt am 5. Dez. 2026 (`systemimundi_core::borders`, de/web.md).
 
 Das ist eine Lesart der Lizenzbedingungen, keine rechtliche Prüfung.
 

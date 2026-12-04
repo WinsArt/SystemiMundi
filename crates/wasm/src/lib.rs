@@ -12,6 +12,7 @@
 
 use std::collections::BTreeMap;
 
+use systemimundi_core::borders::BordersOfTheTime;
 use systemimundi_core::history::HistoricalStates;
 use systemimundi_core::{Catalog, ModuleRegistry, Profile, Scenario};
 use systemimundi_water_allocation as water;
@@ -94,6 +95,18 @@ pub fn historical_sums_json(packs: &str, year: i32, regions: &str, values: &str)
     to_json(&table.sums_in(year, &regions, &values).map_err(|e| e.to_string())?)
 }
 
+/// Units to show for a `year` before 1990 – states and dependencies of the time (pack `cshapes_2_0`,
+/// non-commercial, so the open profile) and present-day units outside them – with the sum of a
+/// per-region value over their members. `regions` and `values` are JSON lists of equal length.
+pub fn borders_sums_json(packs: &str, year: i32, regions: &str, values: &str) -> Result<String, String> {
+    let catalog = catalog(packs)?;
+    let pack = catalog.get("cshapes_2_0", Profile::Open).map_err(|e| e.to_string())?;
+    let borders = BordersOfTheTime::from_pack(pack).map_err(|e| e.to_string())?;
+    let regions: Vec<String> = serde_json::from_str(regions).map_err(|e| format!("regions: {e}"))?;
+    let values: Vec<f64> = serde_json::from_str(values).map_err(|e| format!("values: {e}"))?;
+    to_json(&borders.sums_in(year, &regions, &values).map_err(|e| e.to_string())?)
+}
+
 /// All assumptions with value, unit, range and source. Same JSON as
 /// `systemimundi assumptions --format json`.
 pub fn assumptions_json(scenario: &str, overrides: &str) -> Result<String, String> {
@@ -172,6 +185,11 @@ pub fn historical_sums(packs: &str, year: i32, regions: &str, values: &str) -> R
 }
 
 #[wasm_bindgen]
+pub fn borders_sums(packs: &str, year: i32, regions: &str, values: &str) -> Result<String, JsError> {
+    borders_sums_json(packs, year, regions, values).map_err(|e| JsError::new(&e))
+}
+
+#[wasm_bindgen]
 pub fn assumptions(scenario: &str, overrides: &str) -> Result<String, JsError> {
     assumptions_json(scenario, overrides).map_err(|e| JsError::new(&e))
 }
@@ -238,6 +256,10 @@ mod tests {
         let sums = historical_sums_json(&packs, 1990, "[\"RUS\",\"UKR\",\"DEU\"]", "[3,2,1]").unwrap();
         assert!(sums.contains("\"SUN\"") && sums.contains("\"value\": 5.0"));
         assert!(historical_sums_json(&packs, 1989, "[\"RUS\"]", "[1]").is_err()); // before the table
+        let sums = borders_sums_json(&packs, 1980, "[\"RUS\",\"UKR\",\"DEU\"]", "[3,2,1]").unwrap();
+        assert!(sums.contains("\"Russia (Soviet Union)\"") && sums.contains("\"value\": 5.0"));
+        assert!(sums.contains("\"value\": null")); // the GDR: no separate data
+        assert!(borders_sums_json(&packs, 1990, "[\"RUS\"]", "[1]").is_err()); // after the pack's years
     }
 
     #[test]

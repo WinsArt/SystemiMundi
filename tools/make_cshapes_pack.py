@@ -184,6 +184,9 @@ def main(cshapes_zip, ne_zip, out):
         w = csv.writer(f, lineterminator="\n")
         w.writerow(["id", "gwcode", "name", "from", "to", "members", "parts", "exact", "path"])
         w.writerows(rows)
+    with open(os.path.join(out, "cshapes_2_0", "coverage.toml"), "w", encoding="utf-8", newline="") as f:
+        f.write("# Years the pack covers completely (end-of-year rule).\n")
+        f.write(f"first_year = {FIRST}\nlast_year = {LAST}\n")
     print(len(rows), "records;", sum(r[7] == "true" for r in rows), "exact")
     if twice:
         sys.exit(f"a unit is a member of two records in the same year: {sorted(twice)[:10]}")

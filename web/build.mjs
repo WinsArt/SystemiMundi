@@ -4,7 +4,9 @@
 // needs no server and no internet, and can be copied to a USB stick for school computers.
 //
 // Usage (from the project folder):
-//   node web/build.mjs
+//   node web/build.mjs                       all packs (profile open) -> systemimundi-water.html
+//   node web/build.mjs --profile commercial  only packs with commercial = true
+//                                            -> systemimundi-water-commercial.html
 // Requires: Rust target wasm32-unknown-unknown and wasm-bindgen-cli in the version from
 // Cargo.lock (see docs/web.md).
 
@@ -18,7 +20,12 @@ const root = path.resolve(path.dirname(fileURLToPath(import.meta.url)), "..");
 const web = path.join(root, "web");
 const pkg = path.join(root, "target", "web-pkg");
 const outDir = path.join(root, "target", "web");
-const outFile = path.join(outDir, "systemimundi-water.html");
+const args = process.argv.slice(2);
+const profile = args[0] === "--profile" ? args[1] : args.length ? null : "open";
+if (profile !== "open" && profile !== "commercial") {
+  throw new Error(`usage: node web/build.mjs [--profile open|commercial], got: ${args.join(" ")}`);
+}
+const outFile = path.join(outDir, profile === "open" ? "systemimundi-water.html" : "systemimundi-water-commercial.html");
 
 function run(cmd, args) {
   console.log("> " + [cmd, ...args].join(" "));
@@ -38,7 +45,19 @@ const populationScenario = read(root, "scenarios", "population_un_wpp.toml");
 const populationModel = read(root, "scenarios", "population_model.toml");
 // All packs of data/, read like the command line reads them. Only packs whose licence allows
 // redistribution belong in data/ (docs/data.md); their attribution is shown on the page.
-const packs = JSON.stringify(readPacks(path.join(root, "data")));
+// A commercial build leaves out every pack with `commercial = false` (NC licences, docs/data.md rule 5).
+const allPacks = readPacks(path.join(root, "data"));
+const packFolders = {};
+for (const [id, files] of Object.entries(allPacks)) {
+  const commercial = /^commercial\s*=\s*(true|false)\s*$/m.exec(files["pack.toml"] || "");
+  if (!commercial) throw new Error(`data/${id}/pack.toml: no line 'commercial = true|false'`);
+  if (profile === "commercial" && commercial[1] !== "true") {
+    console.log(`left out (not for commercial use): ${id}`);
+    continue;
+  }
+  packFolders[id] = files;
+}
+const packs = JSON.stringify(packFolders);
 const wasmBase64 = readFileSync(path.join(pkg, "systemimundi_wasm_bg.wasm")).toString("base64");
 const data =
   `const SCENARIO = ${JSON.stringify(scenario)};\n` +

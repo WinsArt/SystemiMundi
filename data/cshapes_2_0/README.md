@@ -7,6 +7,8 @@ page before 1990. Display only: no simulation number depends on them. From 1990 
 **Licence: CC BY-NC-SA 4.0 (non-commercial).** The pack is loaded only in the profile `open`; a
 commercial build leaves it out (`docs/data.md`).
 
+`coverage.toml`: the years the pack covers completely (1950–1989); other years are refused.
+
 `states.csv`, one row per CShapes record:
 
 | column | meaning |
