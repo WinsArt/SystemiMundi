@@ -44,4 +44,4 @@ module that loads stock-and-flow models from files (`sd_models`) is planned from
 
 ## Planned modules
 Population → food/agriculture → energy and climate → economy; politics/conflict only as scenarios.
-Before the second module, a separate document on regions, units and coupling will be written.
+Before the second module: regions, units and coupling – design proposal in [coupling.md](coupling.md).

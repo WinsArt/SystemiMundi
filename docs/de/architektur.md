@@ -45,5 +45,5 @@ Dateien lädt (`sd_models`).
 
 ## Geplante Module
 Bevölkerung → Nahrung/Landwirtschaft → Energie und Klima → Wirtschaft; Politik/Konflikt nur als
-Szenarien. Vor dem zweiten Modul wird ein eigenes Dokument zu Regionen, Einheiten und Kopplung
-geschrieben.
+Szenarien. Vor dem zweiten Modul: Regionen, Einheiten und Kopplung – Entwurf in
+[kopplung.md](kopplung.md).
