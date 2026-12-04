@@ -18,6 +18,9 @@ Data under an NC licence (non-commercial only) is allowed but must be labelled a
 ## Code
 - Code, identifiers, comments, commit messages and docs in **English**. German translations of docs
   live in `docs/de/`; all texts of the web page are in `web/i18n.js` (currently English only).
+- Work on a branch (e.g. `feature/age-groups`, `fix/...`, `ci/...`) and open a pull request to `main`.
+  `main` is what the web page publishes; CI runs for pull requests and for `main`, not for every push
+  to a branch.
 - Before a pull request: `cargo fmt --all`, `cargo clippy --workspace --all-targets -- -D warnings`,
   `cargo test --workspace`.
 - Rules on determinism and style: `docs/determinism.md`, `docs/architecture.md`.
