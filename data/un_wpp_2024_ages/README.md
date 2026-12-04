@@ -31,4 +31,9 @@ Adapted from: United Nations, Department of Economic and Social Affairs, Populat
 World Population Prospects 2024, Online Edition. Licence CC BY 3.0 IGO (see `LICENSE`).
 Built with `tools/make_wpp_ages_pack.py` from the files below (not kept in the repository).
 
-SHA256_LIST
+Retrieved 2026-12-05 from https://population.un.org/wpp/assets/Excel%20Files/1_Indicator%20(Standard)/CSV_FILES/ (sha256):
+
+    WPP2024_Population1JanuaryBySingleAgeSex_Medium_1950-2023.csv.gz  b9a2c95d1608e7ae2c506c1516f1dab60535513c143c49b3e55087515b7ebe91
+    WPP2024_Population1JanuaryBySingleAgeSex_Medium_2024-2100.csv.gz  a44c70cbf852c07fbe844bb45271ee5b533b62e6c2a6edcb3cf7f23bcbb13ab3
+    WPP2024_DeathsBySingleAgeSex_Medium_1950-2023.csv.gz              3b397a01439b7e985be4b7ce285d57e4f648dcc641b351e780e53f7aa35e13fa
+    WPP2024_DeathsBySingleAgeSex_Medium_2024-2100.csv.gz              c66a441c5688f168511f9b776b8f6ea8e6092bbb0999203d96e34d93e8eb0efe

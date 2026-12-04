@@ -47,7 +47,7 @@ fn factors_one_reproduce_every_un_group_exactly() {
 }
 
 #[test]
-fn groups_add_up_to_the_total_series_up_to_rounding() {
+fn groups_add_up_to_the_total_series_exactly() {
     let catalog = shipped();
     let engine = run(SCENARIO, &catalog);
     let total = catalog.get("un_wpp_2024_population", Profile::Commercial).unwrap().series("population").unwrap();
@@ -60,9 +60,9 @@ fn groups_add_up_to_the_total_series_up_to_rounding() {
             largest = largest.max((sums[i] - un).abs());
         }
     }
-    // The UN rounds single ages and totals separately (thousands with three decimals): the sum of
-    // 101 single ages can differ from the total by at most about 101 × 0.5 people.
-    assert!(largest <= 60.0, "groups differ from the total series by up to {largest} people");
+    // The UN totals are the sums of the single ages, so the groups add up exactly (measured with the
+    // files of 2026-12-05). If a new UN release breaks this, say so in the docs; no silent tolerance.
+    assert_eq!(largest, 0.0, "groups differ from the total series by up to {largest} people");
 }
 
 #[test]
