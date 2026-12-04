@@ -75,6 +75,7 @@ kommerziellen Build.
 |---|---|---|---|
 | `countries` | Regionen-Set: 237 Länder und Gebiete der UN WPP 2024 (ISO-Alpha-3, M49, Name, UN-Hinweis) | CC BY 3.0 IGO | beide |
 | `un_wpp_2024_population` | Reihe `population` (Personen, Jahresende 1950–2100; Schätzungen bis 1. Jan. 2024, danach mittlere Projektionsvariante) und die Flüsse `births`, `deaths`, `net_migration`, `adjustment` (Personen/Jahr) | CC BY 3.0 IGO | beide |
+| `natural_earth_map` | Weltkarte: vereinfachter Umriss je Einheit, nur Darstellung (Natural Earth 1:50m, `tools/make_map_pack.py`) | gemeinfrei laut Natural Earth; Lizenzkennung für REUSE noch offen | beide |
 | `historical_states` | historische Staaten seit 1990 und ihre heutigen Einheiten (kopplung.md) | CC BY 4.0, eigene Zusammenstellung | beide |
 
 Die beiden UN-Pakete entstehen mit `tools/make_wpp_packs.py` aus den dort genannten UN-Dateien (mit

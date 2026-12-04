@@ -16,6 +16,7 @@ use serde::{Deserialize, Serialize};
 
 use crate::data::DataPack;
 use crate::error::EngineError;
+use crate::num::sum;
 
 /// One historical state, as written in `states.toml`.
 #[derive(Debug, Clone, PartialEq, Serialize, Deserialize)]
@@ -64,6 +65,14 @@ pub struct DisplayUnit {
     pub exact: bool,
     /// Why it may deviate (empty if `exact`).
     pub note: String,
+}
+
+/// A display unit with the sum of a per-region value over its members.
+#[derive(Debug, Clone, PartialEq, Serialize)]
+pub struct UnitValue {
+    #[serde(flatten)]
+    pub unit: DisplayUnit,
+    pub value: f64,
 }
 
 /// Notice shown wherever a unit is not exact.
@@ -180,6 +189,27 @@ impl HistoricalStates {
         }
         Ok(units)
     }
+
+    /// Like [`HistoricalStates::units_in`], with the sum of `values` (one per region, in region
+    /// order) over the members of each unit – e.g. the population of the Soviet Union in 1990 as the
+    /// sum of its 15 present-day members. Summed with `num::sum`, in scenario order.
+    pub fn sums_in(&self, year: i32, regions: &[String], values: &[f64]) -> Result<Vec<UnitValue>, EngineError> {
+        if values.len() != regions.len() {
+            return Err(error(format!("{} values for {} regions", values.len(), regions.len())));
+        }
+        let units = self.units_in(year, regions)?;
+        Ok(units
+            .into_iter()
+            .map(|unit| {
+                let member_values: Vec<f64> = unit
+                    .members
+                    .iter()
+                    .map(|m| values[regions.iter().position(|r| r == m).expect("members come from regions")])
+                    .collect();
+                UnitValue { value: sum(&member_values), unit }
+            })
+            .collect())
+    }
 }
 
 #[cfg(test)]
@@ -232,6 +262,17 @@ note = "Only part of DEU."
         let units = t.units_in(1991, &regions).unwrap();
         assert_eq!(units.iter().map(|u| u.id.as_str()).collect::<Vec<_>>(), vec!["FRA", "UKR", "RUS", "AAA"]);
         assert!(t.units_in(1989, &regions).is_err());
+    }
+
+    #[test]
+    fn sums_follow_the_units() {
+        let t = HistoricalStates::from_toml(TABLE).unwrap();
+        let regions = ids(&["FRA", "UKR", "RUS"]);
+        let sums = t.sums_in(1990, &regions, &[1.0, 2.0, 4.0]).unwrap();
+        let shown: Vec<(&str, f64)> = sums.iter().map(|u| (u.unit.id.as_str(), u.value)).collect();
+        assert_eq!(shown, vec![("FRA", 1.0), ("SUN", 6.0)]);
+        assert_eq!(t.sums_in(1991, &regions, &[1.0, 2.0, 4.0]).unwrap().len(), 3);
+        assert!(t.sums_in(1990, &regions, &[1.0]).is_err());
     }
 
     #[test]

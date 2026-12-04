@@ -158,6 +158,14 @@ Nachschlagewerk geprüft), und der Hinweis der UN zum Gebiet. Darunter steht die
 Pakets, wie die Lizenzen es verlangen. Die Werte rechnet die Engine; die Gleichheitsprüfung vergleicht
 diesen Lauf byteweise mit der Kommandozeile.
 
+**Weltkarte.** Unter dem Diagramm färbt eine Karte (Natural Earth 1:50m, Paket `natural_earth_map`,
+nur Darstellung) jede Einheit nach ihrer Bevölkerung im gewählten Jahr (1990–2100). Ab 1990 zeigt sie
+die Staaten der Zeit: Mitglieder eines historischen Staates erscheinen als eine Fläche ohne
+Innengrenzen und werden nach der Summe des Staates gefärbt, die die Engine bildet
+(`historical_sums`). Ein Klick wählt das Land. Die Grenzen sind die von Natural Earth (de facto).
+Gibraltar und Tokelau haben in diesem Maßstab keinen Umriss. Grenzen vor 1990 brauchen andere Daten
+(CShapes, NC-Lizenz, nur Profil `open`).
+
 **What if? (Bevölkerungsmodell).** Drei Schieberegler (Geburten pro Person, Sterbefälle pro Person,
 Wanderung, jeweils als Faktor der UN-Daten) rechnen das Bevölkerungsmodell
 ([formeln/bevoelkerung.md](formeln/bevoelkerung.md)) von 2024 bis 2100 für alle Länder. Das Diagramm

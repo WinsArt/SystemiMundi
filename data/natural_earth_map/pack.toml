@@ -1,0 +1,9 @@
+id = "natural_earth_map"
+title = "World map: simplified outlines of the countries and areas (Natural Earth 1:50m)"
+source = "https://www.naturalearthdata.com/ (ne_50m_admin_0_countries.zip, version 5.1.1)"
+retrieved = "2026-12-04"
+license = "public domain (Natural Earth terms of use) - licence identifier still to be decided by the owner"
+commercial = true
+share_alike = false
+attribution = "Made with Natural Earth. Free vector and raster map data @ naturalearthdata.com."
+notes = "Display only: one SVG path per unit of the region set `countries`, simplified, coordinates in tenths of a degree (x = longitude, y = -latitude). Borders as drawn by Natural Earth (de facto); the project takes no position. Built with tools/make_map_pack.py."

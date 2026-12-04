@@ -103,3 +103,10 @@ td:first-child, th:first-child { text-align: left; }
 code { overflow-wrap: anywhere; }
 a { color: var(--accent); }
 footer { color: var(--mut); font-size: 13px; padding-bottom: 24px; }
+/* World map: fill = population class (opacity), thin borders in the card colour. */
+.map { width: 100%; height: auto; display: block; margin-top: 6px; }
+.map path { fill: var(--accent); stroke: var(--card); stroke-width: 0.6; vector-effect: non-scaling-stroke; cursor: pointer; }
+.map path.map-merged { stroke: none; }
+.map path.map-selected { fill: none; stroke: var(--fg); stroke-width: 2; pointer-events: none; }
+.map-year { display: flex; align-items: center; gap: 10px; max-width: 420px; }
+.map-year input { flex: 1; }

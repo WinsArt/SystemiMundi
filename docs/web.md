@@ -145,6 +145,13 @@ values. Under "Borders of the time" the page lists the historical states the uni
 area. The attribution of every pack is shown below, as the licences require. The engine computes the
 values; the equality check compares this run with the command line byte for byte.
 
+**World map.** Below the chart, a map (Natural Earth 1:50m, pack `natural_earth_map`, display only)
+colours every unit by its population in the chosen year (1990–2100). From 1990 on it shows the states
+of that time: members of a historical state are drawn as one area without inner borders and coloured
+by the state's total, which the engine sums (`historical_sums`). Clicking a country chooses it. Borders
+are those drawn by Natural Earth (de facto). Gibraltar and Tokelau have no outline at this scale.
+Borders before 1990 need other data (CShapes, NC licence, open profile only).
+
 **What if? (population model).** Three sliders (births per person, deaths per person, migration, each
 as a factor of the UN data) run the population model ([formulas/population.md](formulas/population.md))
 from 2024 to 2100 for all countries. The chart adds the model line for the chosen country, and a line

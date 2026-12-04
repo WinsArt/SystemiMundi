@@ -161,6 +161,19 @@ const I18N = {
     pop_unit_millions: "million",
     pop_unit_thousands: "thousand",
     h_pop_history: "Borders of the time",
+    pop_reset: "All factors back to 1",
+    h_map: "World map",
+    hint_map:
+      "Darker = more people. Move the year: from 1990 on, the map shows the states of that time – the Soviet Union, " +
+      "Yugoslavia or Czechoslovakia appear as one area made of today's countries. Click a country to choose it.",
+    map_year: "Year",
+    map_label: "World map of population at the end of {year}",
+    map_info: "{name}, end of {year}: {value} people.",
+    map_info_state: "{name}, end of {year}: {value} people (sum of {members}).",
+    map_no_data: "{name}: no outline at this map scale.",
+    map_legend_people: "people",
+    map_selected: "Chosen country",
+    map_credit: "Map: Made with Natural Earth. Borders as drawn there (de facto); several are disputed, the project takes no position.",
     h_pop_whatif: "What if? (population model)",
     hint_pop_whatif:
       "From 2024 on, the model computes every country as a stock: population + births − deaths + migration. " +

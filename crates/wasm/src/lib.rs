@@ -83,6 +83,17 @@ pub fn historical_states_json(packs: &str) -> Result<String, String> {
     to_json(&HistoricalStates::from_pack(pack).map_err(|e| e.to_string())?)
 }
 
+/// Units to show for `year` – historical states and present-day units – with the sum of a
+/// per-region value over their members. `regions` and `values` are JSON lists of equal length.
+pub fn historical_sums_json(packs: &str, year: i32, regions: &str, values: &str) -> Result<String, String> {
+    let catalog = catalog(packs)?;
+    let pack = catalog.get("historical_states", Profile::Open).map_err(|e| e.to_string())?;
+    let table = HistoricalStates::from_pack(pack).map_err(|e| e.to_string())?;
+    let regions: Vec<String> = serde_json::from_str(regions).map_err(|e| format!("regions: {e}"))?;
+    let values: Vec<f64> = serde_json::from_str(values).map_err(|e| format!("values: {e}"))?;
+    to_json(&table.sums_in(year, &regions, &values).map_err(|e| e.to_string())?)
+}
+
 /// All assumptions with value, unit, range and source. Same JSON as
 /// `systemimundi assumptions --format json`.
 pub fn assumptions_json(scenario: &str, overrides: &str) -> Result<String, String> {
@@ -156,6 +167,11 @@ pub fn historical_states(packs: &str) -> Result<String, JsError> {
 }
 
 #[wasm_bindgen]
+pub fn historical_sums(packs: &str, year: i32, regions: &str, values: &str) -> Result<String, JsError> {
+    historical_sums_json(packs, year, regions, values).map_err(|e| JsError::new(&e))
+}
+
+#[wasm_bindgen]
 pub fn assumptions(scenario: &str, overrides: &str) -> Result<String, JsError> {
     assumptions_json(scenario, overrides).map_err(|e| JsError::new(&e))
 }
@@ -219,6 +235,9 @@ mod tests {
         let table = data_table_json(&packs, "countries", "regions.csv").unwrap();
         assert!(table.contains("\"DEU\""));
         assert!(historical_states_json(&packs).unwrap().contains("\"SUN\""));
+        let sums = historical_sums_json(&packs, 1990, "[\"RUS\",\"UKR\",\"DEU\"]", "[3,2,1]").unwrap();
+        assert!(sums.contains("\"SUN\"") && sums.contains("\"value\": 5.0"));
+        assert!(historical_sums_json(&packs, 1989, "[\"RUS\"]", "[1]").is_err()); // before the table
     }
 
     #[test]

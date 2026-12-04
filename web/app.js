@@ -976,7 +976,132 @@ function drawPopulation() {
 
   // Attribution of every pack the run used (licence requirement), without repeating equal texts.
   const sources = [...new Set(population.report.data.map((d) => `${d.attribution} (${d.license})`))];
-  $("pop-source").textContent = t("pop_source", { sources: sources.join(" ") }) + " " + t("pop_source_states");
+  $("pop-source").textContent =
+    t("pop_source", { sources: sources.join(" ") }) + " " + t("pop_source_states") + " " + t("map_credit");
+  drawMap();
+}
+
+// ---- World map ----------------------------------------------------------------------------
+// Outlines from the pack natural_earth_map (display only). From 1990 on, units of the year come from
+// the engine (historical_sums): members of a historical state are drawn as one area and coloured by
+// the state's total, which the engine sums.
+
+const MAP_BINS = [1e5, 1e6, 1e7, 5e7, 2e8]; // people; class limits of the colour scale
+const MAP_OPACITY = [0.12, 0.27, 0.42, 0.58, 0.76, 1];
+let mapPaths = null; // id -> <path>
+let mapYear = POP_LAST_ESTIMATE;
+let mapUnits = {}; // member id -> unit of the shown year
+
+function buildMap() {
+  let table;
+  try {
+    table = JSON.parse(wasm_bindgen.data_table(PACKS, "natural_earth_map", "shapes.csv"));
+  } catch (e) {
+    $("map").textContent = "";
+    return;
+  }
+  const ns = "http://www.w3.org/2000/svg";
+  const svg = document.createElementNS(ns, "svg");
+  svg.setAttribute("viewBox", "-1800 -850 3600 1460");
+  svg.setAttribute("role", "img");
+  svg.classList.add("map");
+  const group = document.createElementNS(ns, "g");
+  svg.appendChild(group);
+  mapPaths = {};
+  for (const [id, d] of table.rows) {
+    const path = document.createElementNS(ns, "path");
+    path.setAttribute("d", d);
+    path.dataset.id = id;
+    path.appendChild(document.createElementNS(ns, "title"));
+    group.appendChild(path);
+    mapPaths[id] = path;
+  }
+  const highlight = document.createElementNS(ns, "path");
+  highlight.classList.add("map-selected");
+  svg.appendChild(highlight);
+  $("map").innerHTML = "";
+  $("map").appendChild(svg);
+
+  const showInfo = (id) => {
+    const unit = mapUnits[id];
+    if (!unit) return;
+    $("map-info").textContent =
+      unit.members.length > 1
+        ? t("map_info_state", {
+            name: unit.name,
+            year: mapYear,
+            value: fmt(unit.value),
+            members: unit.members.map((m) => population.names[m] || m).join(", "),
+          })
+        : t("map_info", { name: population.names[id] || id, year: mapYear, value: fmt(unit.value) });
+  };
+  svg.addEventListener("pointermove", (e) => {
+    const id = e.target.dataset && e.target.dataset.id;
+    if (id) showInfo(id);
+  });
+  svg.addEventListener("click", (e) => {
+    const id = e.target.dataset && e.target.dataset.id;
+    if (!id) return;
+    $("pop-country").value = id;
+    remember("country", id);
+    drawPopulation();
+    showInfo(id);
+  });
+
+  const slider = $("map-year");
+  slider.value = mapYear;
+  slider.addEventListener("input", () => {
+    mapYear = Number(slider.value);
+    drawMap();
+  });
+
+  const limits = [0, ...MAP_BINS];
+  $("map-legend").innerHTML =
+    MAP_OPACITY.map((o, k) => {
+      const text = k < MAP_BINS.length ? `${fmt(limits[k])}–${fmt(MAP_BINS[k])}` : `> ${fmt(MAP_BINS[k - 1])}`;
+      return `<span><i style="background:var(--accent);opacity:${o}"></i>${escapeHtml(text)}</span>`;
+    }).join("") +
+    `<span><i style="border:2px solid var(--fg);background:none"></i>${escapeHtml(t("map_selected"))}</span>`;
+  drawMap();
+}
+
+function drawMap() {
+  if (!mapPaths || !population) return;
+  $("map-year-out").textContent = mapYear;
+  const frame = population.report.record.frames.find((f) => f.year === mapYear);
+  const values = frame.values["population.total"];
+  let units;
+  try {
+    units = JSON.parse(
+      wasm_bindgen.historical_sums(PACKS, mapYear, JSON.stringify(population.labels), JSON.stringify(values)),
+    );
+  } catch (e) {
+    lastError = e && e.message ? e.message : String(e);
+    showError();
+    return;
+  }
+  mapUnits = {};
+  for (const unit of units) for (const m of unit.members) mapUnits[m] = unit;
+  const group = mapPaths[population.labels[0]] ? Object.values(mapPaths)[0].parentNode : null;
+  const merged = [];
+  for (const [id, path] of Object.entries(mapPaths)) {
+    const unit = mapUnits[id];
+    const value = unit ? unit.value : 0;
+    const k = MAP_BINS.findIndex((limit) => value < limit);
+    path.setAttribute("fill-opacity", MAP_OPACITY[k === -1 ? MAP_BINS.length : k]);
+    // Members of a historical state: no inner borders (drawn first, outlined by their neighbours).
+    const isState = unit && unit.members.length > 1;
+    path.classList.toggle("map-merged", isState);
+    if (isState) merged.push(path);
+    const name = isState ? unit.name : population.names[id] || id;
+    path.firstChild.textContent = `${name} (${mapYear}): ${fmt(value)} ${t("map_legend_people")}`;
+  }
+  if (group) for (const path of merged.reverse()) group.insertBefore(path, group.firstChild);
+  const svg = $("map").firstChild;
+  svg.setAttribute("aria-label", t("map_label", { year: mapYear }));
+  const chosen = mapPaths[$("pop-country").value];
+  svg.querySelector(".map-selected").setAttribute("d", chosen ? chosen.getAttribute("d") : "");
+  if (!chosen) $("map-info").textContent = t("map_no_data", { name: population.names[$("pop-country").value] });
 }
 
 // ---- Start --------------------------------------------------------------------------------
@@ -1030,6 +1155,7 @@ function start() {
 
   render();
   loadPopulation();
+  buildMap();
 }
 
 start();

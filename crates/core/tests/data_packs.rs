@@ -106,6 +106,15 @@ fn countries_and_population_packs_fit_together() {
     // Spot check against the UN file: Germany on 1 Jan 1991 = 80 039.898 thousand.
     assert_eq!(population.get("DEU", 1990).unwrap(), 80_039_898.0);
 
+    // Every outline of the world map belongs to a unit of the country list, at most once.
+    let map = catalog.get("natural_earth_map", Profile::Commercial).unwrap().table("shapes.csv").unwrap();
+    let ids: Vec<&String> = map.rows.iter().map(|r| &r[0]).collect();
+    assert!(ids.iter().all(|id| countries.contains(id)));
+    assert!(ids.len() >= 230, "only {} outlines", ids.len());
+    let mut unique = ids.clone();
+    unique.dedup();
+    assert_eq!(unique.len(), ids.len());
+
     // Every member of a historical state is a unit of the country list.
     let table = HistoricalStates::from_pack(catalog.get("historical_states", Profile::Commercial).unwrap()).unwrap();
     for state in &table.states {
