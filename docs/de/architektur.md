@@ -1,5 +1,7 @@
 # Architektur
 
+*Übersetzung. Maßgeblich ist die englische Fassung: [architecture.md](../architecture.md)*
+
 ## Grundidee
 Die Engine (`crates/core`) kennt kein Fachthema. Jedes Thema ist ein **Modul** (Plugin), das die
 Schnittstelle `Module` erfüllt. Module rufen sich nie gegenseitig auf, sondern lesen und schreiben
@@ -30,9 +32,10 @@ Weitere Teile eines Moduls: `init` (Startwerte, Zufallsströme), `step` (ein Jah
 
 ## Neues Modul hinzufügen
 1. Crate unter `modules/<name>/` anlegen, `Module` implementieren, eine `factory`-Funktion anbieten.
-2. In `Cargo.toml` (Workspace) eintragen und in der CLI unter `registry()` registrieren.
+2. In `Cargo.toml` (Workspace) eintragen und unter `registry()` in der CLI und in `crates/wasm` registrieren.
 3. Variablen mit Präfix benennen (`population.total`), Einheiten angeben.
-4. Annahmen in `docs/annahmen/<name>.md`, Formeln in `docs/formeln/<name>.md`, Datentest schreiben.
+4. Annahmen in `docs/assumptions/<name>.md`, Formeln in `docs/formulas/<name>.md` (deutsche Kopien unter
+   `docs/de/`), Datentest schreiben.
 
 ## Warum keine Laufzeit-Plugins (DLL)?
 Rust hat kein stabiles Binärformat zwischen Bibliotheken, und im Browser gibt es keine DLLs.

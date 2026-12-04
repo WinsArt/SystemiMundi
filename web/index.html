@@ -1,5 +1,5 @@
 <!doctype html>
-<html lang="de">
+<html lang="en">
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
@@ -7,30 +7,37 @@
      'wasm-unsafe-eval' only allows compiling the embedded WebAssembly engine. -->
 <meta http-equiv="Content-Security-Policy"
       content="default-src 'none'; script-src 'unsafe-inline' 'wasm-unsafe-eval'; style-src 'unsafe-inline'; img-src data:; base-uri 'none'; form-action 'none'">
-<title>SystemiMundi – Wasser</title>
+<title>SystemiMundi – Water</title>
 <link rel="stylesheet" href="style.css">
 </head>
 <body>
-<a class="skip" href="#ergebnis">Zu den Ergebnissen springen</a>
+<!-- Texts: data-i18n="key" sets the text, data-i18n-html="key" allows simple markup.
+     All texts live in i18n.js (English and German). -->
+<a class="skip" href="#results" data-i18n="skip"></a>
 <header>
   <div class="wrap head">
     <div>
-      <h1>Wasser teilen</h1>
-      <p class="sub">SystemiMundi · Lernmodell · <span id="version"></span></p>
+      <h1 data-i18n="title"></h1>
+      <p class="sub"><span data-i18n="subtitle"></span> · <span id="version"></span></p>
     </div>
-    <fieldset class="view" aria-label="Ansicht">
-      <label><input type="radio" name="view" value="basic" checked> Einsteiger</label>
-      <label><input type="radio" name="view" value="expert"> Experte</label>
-    </fieldset>
+    <div class="switches">
+      <fieldset class="switch" id="view-switch">
+        <legend class="sr-only" data-i18n="view_label"></legend>
+        <label><input type="radio" name="view" value="basic" checked> <span data-i18n="view_basic"></span></label>
+        <label><input type="radio" name="view" value="expert"> <span data-i18n="view_expert"></span></label>
+      </fieldset>
+      <fieldset class="switch" id="lang-switch">
+        <legend class="sr-only" data-i18n="language_label"></legend>
+        <label><input type="radio" name="lang" value="en" checked> <span lang="en">English</span></label>
+        <label><input type="radio" name="lang" value="de"> <span lang="de">Deutsch</span></label>
+      </fieldset>
+    </div>
   </div>
 </header>
 
 <main class="wrap">
-  <p class="lead">Vier Gruppen teilen sich einen Fluss. Jedes Jahr kommt unterschiedlich viel Wasser, manchmal herrscht
-    Dürre. Eine <strong>Regel</strong> entscheidet, wer wie viel bekommt. Wer mehrere Jahre zu wenig bekommt, will sich
-    abspalten.</p>
-  <p class="note">Alle Zahlen sind erfunden. Das Modell zeigt, wie Regeln wirken können – es sagt nichts über einen echten
-    Fluss voraus. Verändere die Annahmen und beobachte, wann sich die Rangfolge der Regeln dreht.</p>
+  <p class="lead" data-i18n-html="lead_html"></p>
+  <p class="note" data-i18n="note"></p>
 
   <p id="error" class="error" role="alert" hidden></p>
 
@@ -38,91 +45,83 @@
     <!-- Left column: choices and assumptions -->
     <div class="col">
       <section aria-labelledby="h-rule">
-        <h2 id="h-rule">1. Regel wählen</h2>
+        <h2 id="h-rule" data-i18n="h_rule"></h2>
         <div id="rules" class="rules" role="radiogroup" aria-labelledby="h-rule"></div>
       </section>
 
       <section aria-labelledby="h-ass">
-        <h2 id="h-ass">2. Annahmen ändern</h2>
-        <p class="hint basic-only">In der Expertenansicht kannst du alle Annahmen ändern.</p>
+        <h2 id="h-ass" data-i18n="h_assumptions"></h2>
+        <p class="hint basic-only" data-i18n="hint_more"></p>
         <div id="controls"></div>
         <div class="expert-only">
-          <h3>Lauf</h3>
+          <h3 data-i18n="h_run_settings"></h3>
           <div id="run-controls"></div>
-          <h3>Gruppen</h3>
-          <p class="hint">Bevölkerungsanteil in % und Bedarf in Wassereinheiten pro Jahr.</p>
+          <h3 data-i18n="h_groups"></h3>
+          <p class="hint" data-i18n="hint_groups"></p>
           <div class="scroll"><table id="groups" class="groups"></table></div>
         </div>
-        <button type="button" id="reset">Alles zurücksetzen</button>
+        <button type="button" id="reset" data-i18n="reset"></button>
       </section>
     </div>
 
     <!-- Right column: results -->
-    <div class="col" id="ergebnis" tabindex="-1">
+    <div class="col" id="results" tabindex="-1">
       <section aria-labelledby="h-run">
-        <h2 id="h-run">3. Ein Verlauf im Detail</h2>
-        <p class="hint">Zufriedenheit der Gruppen Jahr für Jahr mit der gewählten Regel. Unter der gestrichelten Linie
-          ist eine Gruppe unzufrieden.</p>
+        <h2 id="h-run" data-i18n="h_run"></h2>
+        <p class="hint" data-i18n="hint_run"></p>
         <div class="row">
-          <button type="button" id="weather">Anderes Wetter</button>
-          <span class="hint">Wetterverlauf Nr. <b id="seed-label"></b></span>
+          <button type="button" id="weather" data-i18n="weather"></button>
+          <span class="hint"><span data-i18n="weather_no"></span> <b id="seed-label"></b></span>
         </div>
         <div id="legend" class="legend"></div>
         <div id="chart"></div>
         <p id="year-info" class="hint" aria-live="polite"></p>
         <p id="verdict" class="verdict" aria-live="polite"></p>
         <details>
-          <summary>Werte als Tabelle</summary>
+          <summary data-i18n="table_caption"></summary>
           <div class="scroll" id="table"></div>
         </details>
       </section>
 
       <section aria-labelledby="h-cmp">
-        <h2 id="h-cmp">4. Alle Regeln im Vergleich</h2>
-        <p class="hint">Jede Regel erlebt dieselben <b id="runs-label"></b> zufälligen Wetterverläufe.</p>
+        <h2 id="h-cmp" data-i18n="h_compare"></h2>
+        <p class="hint" id="compare-hint"></p>
         <div id="bars"></div>
       </section>
 
       <section aria-labelledby="h-think" class="basic-only">
-        <h2 id="h-think">Zum Nachdenken</h2>
+        <h2 id="h-think" data-i18n="h_think"></h2>
         <ul class="questions">
-          <li>Welche Regel ist am friedlichsten? Bleibt das so, wenn es mehr Dürrejahre gibt?</li>
-          <li>Welche Gruppe leidet unter der Mehrheitsregel? Warum gerade sie?</li>
-          <li>Das Los ist „gerecht“, weil jede Gruppe dieselbe Chance hat. Ist das Ergebnis auch gerecht?</li>
-          <li>Der Nutzerrat kostet Wasser (Sitzungen, Verwaltung). Lohnt sich das trotzdem?</li>
+          <li data-i18n="q1"></li>
+          <li data-i18n="q2"></li>
+          <li data-i18n="q3"></li>
+          <li data-i18n="q4"></li>
         </ul>
       </section>
 
       <section aria-labelledby="h-model">
-        <h2 id="h-model">So rechnet das Modell</h2>
+        <h2 id="h-model" data-i18n="h_model"></h2>
         <ul class="model">
-          <li><b>Mehrheit:</b> Die größten Gruppen, die zusammen mehr als die Hälfte der Menschen stellen (hier Stadt und
-            Bauern), werden zuerst bedient. Die anderen bekommen, was übrig bleibt.</li>
-          <li><b>Veto:</b> Aufteilung im Verhältnis zum Bedarf. Bekommt eine Gruppe weniger als die Vetoschwelle, blockiert
-            sie – ein Teil des Wassers geht verloren.</li>
-          <li><b>Los:</b> Jedes Jahr eine neue zufällige Reihenfolge; jede Gruppe nimmt nacheinander ihren vollen Bedarf,
-            solange Wasser da ist.</li>
-          <li><b>Nutzerrat:</b> Ein Anteil wird nach Kopfzahl verteilt, der Rest nach offenem Bedarf. Der Rat kostet etwas
-            Wasser.</li>
-          <li><b>Zufriedenheit</b> = 70 % Vorjahr + 30 % Versorgung in diesem Jahr; bei Veto und Nutzerrat kommt der
-            Mitsprachebonus dazu. Liegt sie mehrere Jahre in Folge unter der Schwelle, will die Gruppe sich abspalten.</li>
+          <li data-i18n-html="m_majority_html"></li>
+          <li data-i18n-html="m_veto_html"></li>
+          <li data-i18n-html="m_lottery_html"></li>
+          <li data-i18n-html="m_council_html"></li>
+          <li data-i18n-html="m_satisfaction_html"></li>
         </ul>
-        <p class="hint">Alle Formeln stehen in <code>docs/formeln/wasser.md</code>, alle Annahmen mit Quelle in
-          <code>docs/annahmen/wasser.md</code>.</p>
+        <p class="hint" data-i18n-html="hint_docs_html"></p>
       </section>
 
       <section aria-labelledby="h-repro" class="expert-only">
-        <h2 id="h-repro">Nachrechnen</h2>
-        <p class="hint">Derselbe Lauf im Terminal (liefert Zeichen für Zeichen dasselbe Ergebnis):</p>
+        <h2 id="h-repro" data-i18n="h_repro"></h2>
+        <p class="hint" data-i18n="hint_repro"></p>
         <pre id="command" class="command"></pre>
         <div class="row">
-          <button type="button" id="copy">Befehl kopieren</button>
-          <button type="button" id="download">Ergebnis als JSON speichern</button>
+          <button type="button" id="copy" data-i18n="copy"></button>
+          <button type="button" id="download" data-i18n="download"></button>
         </div>
-        <h3>Selbsttest</h3>
-        <p class="hint">Prüft, ob dieser Browser bitgleich mit dem Referenzmodell rechnet (500 Verläufe je Regel,
-          Sollwerte aus <code>reference/referenz.json</code>).</p>
-        <button type="button" id="selftest">Selbsttest starten</button>
+        <h3 data-i18n="h_selftest"></h3>
+        <p class="hint" data-i18n-html="hint_selftest_html"></p>
+        <button type="button" id="selftest" data-i18n="selftest"></button>
         <p id="selftest-result" aria-live="polite"></p>
       </section>
     </div>
@@ -130,12 +129,12 @@
 </main>
 
 <footer class="wrap">
-  <p>SystemiMundi – offene Simulations-Engine. Code: Apache-2.0, Texte: CC BY 4.0. Diese Seite lädt nichts aus dem
-    Internet und speichert nichts.</p>
+  <p data-i18n="footer"></p>
 </footer>
 
 <script src="pkg/systemimundi_wasm.js"></script>
 <script src="data.js"></script>
+<script src="i18n.js"></script>
 <script src="app.js"></script>
 </body>
 </html>

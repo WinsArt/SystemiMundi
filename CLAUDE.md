@@ -1,14 +1,18 @@
 # SystemiMundi – Regeln für die Arbeit am Code
 
-Projektplan: `PLAN.md`. Architektur: `docs/architektur.md`. Determinismus: `docs/determinismus.md`.
+Projektplan: `PLAN.md`. Architektur: `docs/architecture.md`. Determinismus: `docs/determinism.md`.
 
 ## Sprache
 - Code, Bezeichner, Kommentare, Commit-Nachrichten: **Englisch**.
-- Doku in `docs/`, Lernmaterial, Oberflächentexte: **Deutsch**.
+- Hauptsprache **Englisch**: Doku in `docs/`, README, Lernmaterial, Oberfläche (Standardsprache).
+- Deutsch als Übersetzung: `docs/de/` (gleiche Inhalte, deutsche Dateinamen), `README.de.md`,
+  `CONTRIBUTING.de.md`; Weboberfläche umschaltbar (`web/i18n.js`, jeder Text in beiden Sprachen).
+  Bei Änderungen beide Fassungen anpassen.
+- Mit dem Inhaber wird Deutsch gesprochen; `PLAN.md` und diese Datei bleiben Deutsch.
 
 ## Stil
 - Der Projektinhaber liest kein Rust. Schlichter, gut kommentierter Code: wenig Generics, keine eigenen Makros,
-  kein `unsafe`. Jede Formel zusätzlich in `docs/formeln/`, jede Annahme in `docs/annahmen/`.
+  kein `unsafe`. Jede Formel zusätzlich in `docs/formulas/`, jede Annahme in `docs/assumptions/`.
 - Module (Plugins) implementieren `systemimundi_core::Module`, reden nie direkt miteinander, nur über Variablen
   im `World`. Neues Modul: Crate unter `modules/`, in `crates/cli/src/main.rs` (`registry()`) registrieren.
 - Jede Modellzahl ist eine `Assumption` mit Einheit, Bereich und Quelle.
@@ -25,7 +29,7 @@ Projektplan: `PLAN.md`. Architektur: `docs/architektur.md`. Determinismus: `docs
   Nie nach `Dokumente`, `Bilder`, `Videos` oder `Desktop` verschieben.
 - `cargo test --workspace` · `cargo clippy --workspace --all-targets -- -D warnings` · `cargo fmt --all --check`
 - `cargo build -p systemimundi-core -p systemimundi-water-allocation -p systemimundi-wasm --target wasm32-unknown-unknown`
-- Webseite bauen: `node web/build.mjs` → `target/web/systemimundi-wasser.html` (eine Datei, offline)
+- Webseite bauen: `node web/build.mjs` → `target/web/systemimundi-water.html` (eine Datei, offline)
 - Browser = Terminal prüfen: `node crates/wasm/check.mjs target/release/systemimundi target/wasm-check` (Bauschritte: `docs/web.md`)
 - Referenzdaten prüfen: `node reference/generate.js --check` (schreibt nichts)
 
@@ -33,4 +37,4 @@ Projektplan: `PLAN.md`. Architektur: `docs/architektur.md`. Determinismus: `docs
 Nichts pushen, veröffentlichen oder teilen ohne ausdrückliche Freigabe des Inhabers.
 Lizenzen: Code Apache-2.0, Doku/Szenarien CC BY 4.0 laut `REUSE.toml`; neue Dateien dort abdecken.
 Keine eigenen Lizenz- oder Vertragstexte schreiben (keine juristische Prüfung verfügbar). Daten nur als Paket mit `pack.toml`
-(`docs/daten.md`); NC-Daten nie im Profil `commercial`. Abhängigkeiten nur mit Lizenzen aus `deny.toml`.
+(`docs/data.md`); NC-Daten nie im Profil `commercial`. Abhängigkeiten nur mit Lizenzen aus `deny.toml`.

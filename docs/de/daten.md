@@ -1,5 +1,7 @@
 # Daten, Datenpakete und Lizenzprofile
 
+*Übersetzung. Maßgeblich ist die englische Fassung: [data.md](../data.md)*
+
 ## Grundsatz
 Daten stecken nie im Code. Die Engine lädt sie zur Laufzeit aus **Datenpaketen**. Jedes Paket trägt
 seine Lizenz selbst, und jeder Lauf weiß, welche Lizenzen in sein Ergebnis eingeflossen sind.

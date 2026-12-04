@@ -1,5 +1,7 @@
 # Determinismus
 
+*Übersetzung. Maßgeblich ist die englische Fassung: [determinism.md](../determinism.md)*
+
 **Versprechen:** Gleicher Startwert + gleiches Szenario = bitgleiche Ergebnisse – unter Windows, Linux,
 macOS und im Browser (WebAssembly).
 
@@ -29,4 +31,4 @@ Unterschiede entstehen durch:
 - Golden-Tests vergleichen jedes f64 per Bitmuster mit den Sollwerten aus `reference/`.
 - Tests laufen in Debug und Release (Optimierungen dürfen nichts ändern).
 - WebAssembly: `crates/wasm/check.mjs` vergleicht die Browserfassung Zeichen für Zeichen mit dem
-  Terminalprogramm und Bit für Bit mit `reference/referenz.json` (Details: `docs/web.md`).
+  Terminalprogramm und Bit für Bit mit `reference/referenz.json` (Details: [web.md](web.md)).

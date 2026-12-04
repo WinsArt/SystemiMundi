@@ -1,5 +1,7 @@
 # Wasser-Verteilung: Formeln
 
+*Übersetzung. Maßgeblich ist die englische Fassung: [water.md](../../formulas/water.md)*
+
 Code: `modules/water_allocation/src/model.rs`. Alle Zahlen sind erfunden; das Modell zeigt, wie
 Verteilungsregeln wirken, nicht wie Wasser in der Natur fließt.
 

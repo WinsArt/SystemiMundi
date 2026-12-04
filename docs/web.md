@@ -1,58 +1,51 @@
-# Browserfassung (Meilenstein 2)
+# Browser version (milestone 2)
 
-Die Engine läuft im Browser als WebAssembly. Dafür gibt es das Crate `crates/wasm`: eine dünne Hülle,
-die genau dieselben Funktionen aufruft wie das Terminalprogramm. Text rein (Szenario als TOML),
-Text raus (Ergebnis als JSON).
+*German translation: [de/web.md](de/web.md)*
 
-## Schnittstelle für JavaScript
+The engine runs in the browser as WebAssembly. The crate `crates/wasm` is a thin wrapper that calls
+exactly the same functions as the command line tool. Text in (scenario as TOML), text out (result
+as JSON).
 
-| Funktion | Ergebnis | Entspricht im Terminal |
+## Interface for JavaScript
+
+| Function | Result | Terminal equivalent |
 |---|---|---|
-| `version()` | Versionsnummer | `systemimundi --version` |
-| `modules()` | Liste der Module (JSON) | `systemimundi modules` |
-| `run(szenario, änderungen)` | ganzer Lauf: Zusammenfassung und Zeitreihen (JSON) | `run --format json` |
-| `assumptions(szenario, änderungen)` | alle Annahmen mit Wert, Einheit, Bereich, Quelle | `assumptions --format json` |
-| `compare_water(szenario, änderungen, läufe)` | Vergleich aller Wasser-Regeln | `compare --format json` |
+| `version()` | version number | `systemimundi --version` |
+| `modules()` | list of modules (JSON) | `systemimundi modules` |
+| `run(scenario, overrides)` | full run: summary and time series (JSON) | `run --format json` |
+| `assumptions(scenario, overrides)` | all assumptions with value, unit, range, source | `assumptions --format json` |
+| `compare_water(scenario, overrides, runs)` | comparison of all water rules | `compare --format json` |
 
-`änderungen` ist ein TOML-Text in der Form der Szenariodatei und ändert nur die genannten Werte,
-z. B. `seed = 7` oder
+`overrides` is a TOML text shaped like the scenario file and changes only the values it names,
+e.g. `seed = 7` or
 
 ```toml
 [modules.water_allocation.params]
 mean = 90
 ```
 
-Im Terminal geht dasselbe mit `--set modules.water_allocation.params.mean=90` (beliebig oft).
-Beide Wege nutzen `Scenario::from_toml_with_overrides` in `crates/core`. Fehler kommen in
-JavaScript als `Error` mit Meldung an.
+In the terminal the same works with `--set modules.water_allocation.params.mean=90` (repeatable).
+Both paths use `Scenario::from_toml_with_overrides` in `crates/core`. Errors arrive in JavaScript as
+an `Error` with a message.
 
-## Bauen
+## Building
 
-Einmalig das Werkzeug installieren, **genau** in der Version aus `Cargo.lock` (sonst passen
-Engine und erzeugtes JavaScript nicht zusammen):
+Install the tool once, in **exactly** the version from `Cargo.lock` (otherwise engine and generated
+JavaScript do not fit together):
 
 ```
 cargo install wasm-bindgen-cli --version 0.2.130 --locked
 ```
 
-Dann:
+## Check: terminal and browser compute the same
 
-```
-cargo build -p systemimundi-wasm --target wasm32-unknown-unknown --release
-wasm-bindgen --target web --out-dir web/pkg target/wasm32-unknown-unknown/release/systemimundi_wasm.wasm
-```
+`crates/wasm/check.mjs` runs the WebAssembly build in Node.js (the same WebAssembly engine as Chrome)
+and compares it with the command line tool – character by character:
 
-`web/pkg/` wird erzeugt und nicht eingecheckt.
-
-## Prüfung: Terminal und Browser rechnen gleich
-
-`crates/wasm/check.mjs` führt die WebAssembly-Fassung in Node.js aus (gleiche WebAssembly-Maschine
-wie Chrome) und vergleicht sie mit dem Terminalprogramm – Zeichen für Zeichen:
-
-- 100 ganze Läufe (Startwerte 1–25, alle vier Regeln)
-- geänderte Annahmen bis an die Bereichsgrenzen, je mit Lauf, Regelvergleich und Annahmenliste
-- die Sollwerte des JavaScript-Prototyps (`reference/referenz.json`), Bit für Bit
-- fehlerhafte Eingaben müssen als Fehlermeldung ankommen
+- 100 full runs (seeds 1–25, all four rules)
+- changed assumptions up to the range limits, each with run, rule comparison and assumption list
+- the target values of the JavaScript prototype (`reference/referenz.json`), bit by bit
+- invalid input must arrive as an error message
 
 ```
 cargo build -p systemimundi-cli --release
@@ -61,47 +54,54 @@ wasm-bindgen --target nodejs --out-dir target/wasm-check target/wasm32-unknown-u
 node crates/wasm/check.mjs target/release/systemimundi target/wasm-check
 ```
 
-Die CI führt diese Prüfung bei jedem Push unter Linux und Windows aus.
+CI runs this check on every push on Linux and Windows.
 
-## Die Webseite
+## The web page
 
 ```
 node web/build.mjs
 ```
 
-baut alles (Engine, Glue-Code) und schreibt **eine einzige Datei**:
-`target/web/systemimundi-wasser.html` (ca. 1 MB). Darin steckt alles: Engine, Szenario, Gestaltung,
-Programm. Sie öffnet sich per Doppelklick, braucht keinen Server und kein Internet und lässt sich auf
-einen USB-Stick kopieren.
+builds everything (engine, glue code) and writes **a single file**:
+`target/web/systemimundi-water.html` (about 1 MB). It contains everything: engine, scenario, styles,
+program. It opens with a double click, needs no server and no internet, and can be copied to a USB
+stick.
 
-| Datei | Inhalt |
+| File | Content |
 |---|---|
-| `web/index.html` | Seitengerüst und alle Texte (Deutsch) |
-| `web/style.css` | Gestaltung, heller und dunkler Modus, Handy-Ansicht |
-| `web/app.js` | Bedienung und Grafiken; rechnet selbst nichts |
-| `web/build.mjs` | baut die Engine und fügt alles zu einer Datei zusammen |
+| `web/index.html` | page skeleton |
+| `web/i18n.js` | all texts, English and German |
+| `web/style.css` | styles, light and dark mode, phone layout |
+| `web/app.js` | controls and charts; computes nothing itself |
+| `web/build.mjs` | builds the engine and joins everything into one file |
 
-**Schule und Datenschutz:** Die Seite lädt nichts nach (keine Schriften, kein CDN, keine Statistik).
-Eine Content-Security-Policy im Kopf der Seite verbietet dem Browser jede Verbindung nach außen.
-Gespeichert wird nur die gewählte Ansicht (Einsteiger/Experte), und nur im Browser selbst.
+**Languages:** English by default, German via the switch in the header. The choice is remembered in
+the browser. A link can force a language: `systemimundi-water.html#lang=de`. Every new text goes into
+both tables in `web/i18n.js`; a missing German text shows up in English (and as a warning in the
+browser console).
 
-**Einsteigeransicht:** Regel wählen, zwei Annahmen (Wasser im Mittel, Dürrejahre), ein Verlauf im
-Detail, Vergleich aller Regeln, Fragen zum Nachdenken.
+**Schools and privacy:** the page loads nothing (no fonts, no CDN, no statistics). A
+Content-Security-Policy in the page header forbids the browser any outside connection. Only the
+chosen view and language are stored, and only in the browser itself.
 
-**Expertenansicht:** alle Annahmen mit Standardwert, Bereich und Quelle (direkt aus der Engine),
-Startwert, Dauer, Anzahl der Verläufe, Gruppen (Anteil, Bedarf). Dazu:
-- der passende **Terminal-Befehl** – er liefert Zeichen für Zeichen dasselbe Ergebnis
-- **Ergebnis als JSON speichern** – gleiche Bytes wie `systemimundi run --out datei.json`
-- **Selbsttest** – prüft im jeweiligen Browser die Sollwerte aus `reference/referenz.json` Bit für Bit
+**Beginner view:** choose a rule, two assumptions (mean water, drought years), one run in detail,
+comparison of all rules, questions to think about.
 
-Neue Annahmen eines Moduls erscheinen automatisch; für einen deutschen Namen einen Eintrag in
-`PARAM_TEXT` (`web/app.js`) ergänzen.
+**Expert view:** all assumptions with default, range and source (straight from the engine), seed,
+duration, number of runs, groups (share, demand). Plus:
+- the matching **terminal command** – it gives the same result character by character
+- **save result as JSON** – same bytes as `systemimundi run --out file.json`
+- **self-test** – checks the target values from `reference/referenz.json` bit by bit in this browser
 
-**Geprüft (4. Dez. 2026)** im Chromium-Browser des Entwicklungsrechners: Selbsttest 12/12 bitgleich;
-Lauf und Regelvergleich mit geänderten Annahmen haben denselben SHA-256-Hash wie die Ausgabe des
-angezeigten Terminal-Befehls; Handybreite 375 px ohne seitliches Scrollen; heller und dunkler Modus.
+New assumptions of a module appear automatically; for a translated name add an entry under `param`
+in `web/i18n.js`.
 
-## Noch offen in Meilenstein 2
-- Selbsttest in Firefox und Safari (iPad) ausführen und hier eintragen
-- Barrierefreiheit mit Screenreader prüfen (NVDA unter Windows)
-- Material für Lehrkräfte (Ablauf einer Stunde, Arbeitsblatt Sek I und Sek II)
+**Verified (4 Dec 2026)** in the Chromium browser of the development machine: self-test 12/12
+bit-identical; run and rule comparison with changed assumptions have the same SHA-256 hash as the
+output of the displayed terminal command; phone width 375 px without sideways scrolling; light and
+dark mode; both languages.
+
+## Still open in milestone 2
+- Run the self-test in Firefox and Safari (iPad) and record it here
+- Check accessibility with a screen reader (NVDA on Windows)
+- Material for teachers (lesson plan, worksheets for lower and upper secondary), German and English

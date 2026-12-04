@@ -1,5 +1,7 @@
 # Wasser-Verteilung: Annahmen
 
+*Übersetzung. Maßgeblich ist die englische Fassung: [water.md](../../assumptions/water.md)*
+
 Quelle aller Werte: **erfunden** (Prototyp `reference/engine.js`). Bereiche = Regler der Weboberfläche.
 Aktuelle Liste aus dem Code: `cargo run -p systemimundi-cli -- assumptions`.
 

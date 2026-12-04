@@ -2,7 +2,7 @@
 //!
 //! Rust's `f64::min`/`f64::max` ignore NaN, JavaScript's `Math.min`/`Math.max` propagate it.
 //! Summation order changes rounding. These helpers pin both down so results stay bit-identical
-//! across platforms and to the JavaScript prototype. Rules: see `docs/determinismus.md`.
+//! across platforms and to the JavaScript prototype. Rules: see `docs/determinism.md`.
 
 /// JavaScript `Math.min(a, b)`: NaN if either is NaN, `-0` is smaller than `+0`.
 pub fn js_min(a: f64, b: f64) -> f64 {

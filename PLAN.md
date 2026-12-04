@@ -21,9 +21,10 @@ und später ein rundenbasiertes Spiel mit KI-Gegenspielern (Browser, Steam Deck,
 - Spiel: später, z. B. Godot mit godot-rust. Web-Export dort ist laut Anleitung experimentell:
   https://godot-rust.github.io/book/toolchain/export-web.html
 
-- Code, Bezeichner und Kommentare auf Englisch; Doku und Lernmaterial auf Deutsch
+- Hauptsprache Englisch (Code, Doku, Lernmaterial, Oberfläche); Deutsch als Übersetzung in docs/de/
+  und als umschaltbare Sprache der Weboberfläche (Entscheidung 4. Dez. 2026)
 - Module als Plugins: Rust-Trait `Module`, Einbindung beim Bauen; ab M4 zusätzlich Bestands-/Flussmodelle
-  aus Dateien (ohne Rust). Details: docs/architektur.md
+  aus Dateien (ohne Rust). Details: docs/architecture.md
 
 ## Aufbau
     crates/core               Engine ohne Fachwissen: Zufall, Weltzustand, Modul-Trait, Ablauf, Szenarien
@@ -35,7 +36,8 @@ und später ein rundenbasiertes Spiel mit KI-Gegenspielern (Browser, Steam Deck,
     reference/                JS-Prototyp, Sollwerte, Generator, Web-Prototyp
     web/                      Oberfläche der Simulation
     data/                     Datensätze mit Quelle und Lizenzdatei je Quelle
-    docs/                     Architektur, Determinismus, Annahmen, Formeln, Lernaufgaben
+    docs/                     Architektur, Determinismus, Annahmen, Formeln, Lernaufgaben (Englisch)
+    docs/de/                  deutsche Übersetzung
     game/                     später, nutzt nur die Engine
 
 ## Meilensteine
@@ -73,7 +75,7 @@ Bekannte Schwächen:
   Engine Apache-2.0; Doku, Lernmaterial und Szenarien CC BY 4.0; Daten je Paket eigene Lizenz.
   Jeder darf alles, auch kommerziell. Das eigene Spiel (Design, Grafik, Texte, KI-Gegner) ist ein
   eigenes, geschlossenes Projekt und von der Engine-Lizenz nicht betroffen.
-  NC-Daten erlaubt, aber nur im Lizenzprofil `open`; das Profil `commercial` lädt sie nie (docs/daten.md).
+  NC-Daten erlaubt, aber nur im Lizenzprofil `open`; das Profil `commercial` lädt sie nie (docs/data.md).
 - Vor dem ersten Push: Lizenztexte in LICENSES/, Rechteinhaber-Name in REUSE.toml bestätigen,
   keine Zugangsdaten im Repository
 - Später: Wortmarke „SystemiMundi“ beim DPMA erwägen
@@ -84,5 +86,6 @@ Bekannte Schwächen:
 - [x] Entwicklungsrechner: Windows 11, Projekt unter C:\dev\SystemiMundi (außerhalb des Defender-Ordnerschutzes)
 - [x] Zielalter Schulmaterial: gestuft, Sek I und Sek II
 - [x] Sprache im Code: Englisch
+- [x] Hauptsprache Doku und Oberfläche: Englisch, Deutsch als Übersetzung/umschaltbar
 - [x] Plugins: Rust-Trait jetzt, Modelldateien später
 - [x] Lizenz: Apache-2.0 (Code), CC BY 4.0 (Doku, Szenarien), Daten je Paket

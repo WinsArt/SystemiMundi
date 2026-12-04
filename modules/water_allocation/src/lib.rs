@@ -3,7 +3,7 @@
 //! Groups share a fluctuating amount of water each year. An allocation rule decides who gets
 //! how much; satisfaction follows supply, and a group that stays unhappy for several years
 //! wants to split off. All numbers are invented. This is a model of governance rules, not
-//! of hydrology. Formulas: `docs/formeln/wasser.md`, assumptions: `docs/annahmen/wasser.md`.
+//! of hydrology. Formulas: `docs/formulas/water.md`, assumptions: `docs/assumptions/water.md`.
 //!
 //! This is a bit-exact port of `reference/engine.js`. Operation order in every formula is
 //! deliberately identical to the prototype; do not "simplify" arithmetic without updating the

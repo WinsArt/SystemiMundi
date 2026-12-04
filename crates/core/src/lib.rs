@@ -13,7 +13,7 @@
 //! - [`record`]: time series output (JSON / CSV)
 //!
 //! Modules never call each other. They only communicate through variables in the [`World`].
-//! See `docs/architektur.md` and `docs/determinismus.md`.
+//! See `docs/architecture.md` and `docs/determinism.md`.
 
 pub mod assumptions;
 pub mod engine;

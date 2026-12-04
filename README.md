@@ -1,36 +1,42 @@
 # SystemiMundi
 
-Offene, nachvollziehbare Simulations-Engine für Teile der Welt – Grundlage für eine Lernsimulation
-(Schule, Forschung) und später ein rundenbasiertes Spiel.
+*Deutsch: [README.de.md](README.de.md)*
 
-**Stand:** Meilenstein 1 – Engine-Kern und erstes Modul (Wasser-Verteilung, ein Lernmodell mit erfundenen
-Zahlen). Die Rust-Fassung reproduziert den JavaScript-Prototyp bitgenau.
+Open, transparent simulation engine for parts of the world – the basis for a learning simulation
+(schools, research) and later a turn-based game.
 
-## Schnellstart
+**Status:** milestone 1 done – engine core and first module (water allocation, a teaching model with
+invented numbers); the Rust version reproduces the JavaScript prototype bit for bit. Milestone 2 in
+progress – offline web page (English/German) that computes exactly like the terminal.
+
+## Quick start
 ```
 cargo test --workspace
 cargo run -p systemimundi-cli -- compare
 cargo run -p systemimundi-cli -- run --rule veto --format csv
 cargo run -p systemimundi-cli -- assumptions
+node web/build.mjs        # web page as one offline HTML file, see docs/web.md
 ```
 
-## Aufbau
-| Ordner | Inhalt |
+## Layout
+| Folder | Content |
 |---|---|
-| `crates/core` | Engine ohne Fachwissen: Zufall, Weltzustand, Modul-Schnittstelle, Ablauf, Szenarien |
-| `crates/cli` | Kommandozeile `systemimundi` |
-| `modules/water_allocation` | Wasser-Verteilungsmodell (Plugin) |
-| `scenarios/` | Szenariodateien (TOML) |
-| `reference/` | JavaScript-Prototyp und Sollwerte für die Tests |
-| `docs/` | Architektur, Determinismus, Formeln, Annahmen |
+| `crates/core` | engine without domain knowledge: randomness, world state, module interface, scheduling, scenarios |
+| `crates/cli` | command line tool `systemimundi` |
+| `crates/wasm` | WebAssembly binding for the browser |
+| `modules/water_allocation` | water allocation model (plugin) |
+| `scenarios/` | scenario files (TOML) |
+| `reference/` | JavaScript prototype and target values for the tests |
+| `web/` | web page (English/German) |
+| `docs/` | architecture, determinism, formulas, assumptions; German translation in `docs/de/` |
 
-Plan und Meilensteine: [PLAN.md](PLAN.md).
+Plan and milestones (German): [PLAN.md](PLAN.md).
 
-## Lizenz
-| Teil | Lizenz |
+## Licence
+| Part | Licence |
 |---|---|
-| Engine, Module, Werkzeuge | Apache-2.0 |
-| Doku, Lernmaterial, Szenarien | CC BY 4.0 |
-| Daten | je Datenpaket eigene Lizenz ([docs/daten.md](docs/daten.md)) |
+| Engine, modules, tools | Apache-2.0 |
+| Docs, teaching material, scenarios | CC BY 4.0 |
+| Data | own licence per data pack ([docs/data.md](docs/data.md)) |
 
-Zuordnung jeder Datei: [REUSE.toml](REUSE.toml). Beiträge: [CONTRIBUTING.md](CONTRIBUTING.md).
+Licence of every file: [REUSE.toml](REUSE.toml). Contributing: [CONTRIBUTING.md](CONTRIBUTING.md).

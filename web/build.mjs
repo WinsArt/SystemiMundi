@@ -1,4 +1,4 @@
-// Builds the web page as ONE self-contained HTML file: target/web/systemimundi-wasser.html
+// Builds the web page as ONE self-contained HTML file: target/web/systemimundi-water.html
 //
 // Everything is inside the file (engine, scenario, styles, script). It opens with a double click,
 // needs no server and no internet, and can be copied to a USB stick for school computers.
@@ -17,7 +17,7 @@ const root = path.resolve(path.dirname(fileURLToPath(import.meta.url)), "..");
 const web = path.join(root, "web");
 const pkg = path.join(root, "target", "web-pkg");
 const outDir = path.join(root, "target", "web");
-const outFile = path.join(outDir, "systemimundi-wasser.html");
+const outFile = path.join(outDir, "systemimundi-water.html");
 
 function run(cmd, args) {
   console.log("> " + [cmd, ...args].join(" "));
@@ -45,6 +45,7 @@ const replacements = [
   ['<link rel="stylesheet" href="style.css">', `<style>\n${read(web, "style.css")}</style>`],
   ['<script src="pkg/systemimundi_wasm.js"></script>', script(read(pkg, "systemimundi_wasm.js"))],
   ['<script src="data.js"></script>', script(data)],
+  ['<script src="i18n.js"></script>', script(read(web, "i18n.js"))],
   ['<script src="app.js"></script>', script(read(web, "app.js"))],
 ];
 let html = read(web, "index.html");
