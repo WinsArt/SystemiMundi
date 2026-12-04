@@ -73,7 +73,7 @@ once modules use data; rules 4 and 5 come with calibration and with a commercial
 | Pack | Content | Licence | Profiles |
 |---|---|---|---|
 | `countries` | region set: 237 countries and areas of UN WPP 2024 (ISO alpha-3, M49, name, UN note) | CC BY 3.0 IGO | both |
-| `un_wpp_2024_population` | series `population` (people, end of year 1950–2100; estimates to 1 Jan 2024, then medium-variant projection) | CC BY 3.0 IGO | both |
+| `un_wpp_2024_population` | series `population` (people, end of year 1950–2100; estimates to 1 Jan 2024, then medium-variant projection) and the flows `births`, `deaths`, `net_migration`, `adjustment` (people/year) | CC BY 3.0 IGO | both |
 | `historical_states` | historical states since 1990 and their present-day units (docs/coupling.md) | CC BY 4.0, own compilation | both |
 
 The two UN packs are built with `tools/make_wpp_packs.py` from the UN files named there (with their

@@ -1,0 +1,19 @@
+# Population model: every country as a stock with births, deaths and migration (docs/formulas/population.md).
+# With all factors 1 the result equals the UN World Population Prospects 2024 exactly; change a factor
+# to ask "what if". No age structure: see the limits in docs/formulas/population.md.
+#   systemimundi run --scenario scenarios/population_model.toml --set modules.population.birth_rate_factor=0.8
+format_version = 1
+name = "Population model (UN WPP 2024)"
+description = "Population of all countries and areas as stock and flows, 1951-2100, driven by UN WPP 2024."
+seed = 1
+years = 150
+start_year = 1951
+
+[regions]
+set = "countries"
+
+[modules.population]
+pack = "un_wpp_2024_population"
+birth_rate_factor = 1.0
+death_rate_factor = 1.0
+migration_factor = 1.0

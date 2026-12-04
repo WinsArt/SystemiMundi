@@ -17,6 +17,10 @@ for bit. That proves **one** thing: the port from JavaScript to Rust lost nothin
 prove that the prototype was right – a mistake in the prototype would be reproduced just as exactly.
 The golden tests remain useful as a guard: any unintended change in the arithmetic shows up at once.
 
+The population model has its own checks in `modules/population/tests/population.rs`: exact replay of
+the UN data (no tolerance), the balance of stock and flows every year, a hand calculation and the
+limits ([formulas/population.md](formulas/population.md)).
+
 ## Independent checks (`modules/water_allocation/tests/verification.rs`)
 
 These tests do not use the prototype. They compare the engine with [formulas/water.md](formulas/water.md):

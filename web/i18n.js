@@ -159,6 +159,19 @@ const I18N = {
     pop_unit_millions: "million",
     pop_unit_thousands: "thousand",
     h_pop_history: "Borders of the time",
+    h_pop_whatif: "What if? (population model)",
+    hint_pop_whatif:
+      "From 2024 on, the model computes every country as a stock: population + births − deaths + migration. " +
+      "With all factors at 1 it gives exactly the UN projection. Change a factor to see what follows from it. " +
+      "The model has no age groups, so effects of ageing or of a baby boom are missing.",
+    pop_factor_birth: "Births per person",
+    pop_factor_death: "Deaths per person",
+    pop_factor_migration: "Migration",
+    pop_factor_unit: "× UN",
+    pop_model: "Model with your factors",
+    pop_world: "World population in 2100: {model} people with your factors, {un} in the UN projection ({diff}).",
+    pop_world_same: "World population in 2100: {un} people, the same as the UN projection (all factors 1).",
+    pop_country_model: "{name} in 2100 with your factors: {value} people.",
     pop_history_none:
       "Since 1990 this unit was not part of a larger state, as far as the table of historical states records it.",
     pop_history_item: "End of {years}: part of {state}.",

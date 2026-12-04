@@ -145,6 +145,12 @@ values. Under "Borders of the time" the page lists the historical states the uni
 area. The attribution of every pack is shown below, as the licences require. The engine computes the
 values; the equality check compares this run with the command line byte for byte.
 
+**What if? (population model).** Three sliders (births per person, deaths per person, migration, each
+as a factor of the UN data) run the population model ([formulas/population.md](formulas/population.md))
+from 2024 to 2100 for all countries. The chart adds the model line for the chosen country, and a line
+gives the world population in 2100 against the UN projection. All factors 1 equal the UN projection
+exactly. The expert view shows the matching terminal command.
+
 Later addition (decided 4 Dec 2026): loading one's own data pack folder on the page, e.g. for data we
 may not ship.
 

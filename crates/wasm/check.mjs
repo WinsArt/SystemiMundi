@@ -160,6 +160,27 @@ for (const sets of [[], ["start_year=1950", "years=151"], ["start_year=2000", "y
   );
 }
 
+// Population model: replay of the UN data and "what if" factors as the page sets them.
+const modelFile = path.join(root, "scenarios/population_model.toml");
+const modelText = readFileSync(modelFile, "utf8");
+const factors = (b, d, m) => [
+  `modules.population.birth_rate_factor=${b}`,
+  `modules.population.death_rate_factor=${d}`,
+  `modules.population.migration_factor=${m}`,
+];
+for (const sets of [
+  [],
+  ["start_year=2024", "years=77", ...factors(0.8, 1, 1)],
+  ["start_year=2024", "years=77", ...factors(1.35, 0.55, 0)],
+  ["start_year=1990", "years=20", ...factors(0.5, 1.5, 2)],
+]) {
+  expectSame(
+    `population model ${sets.join(" ")}`,
+    cliOutput(["--data", path.join(root, "data"), "run", "--scenario", modelFile, "--format", "json", ...setArgs(sets)]),
+    wasm.run_with_data(modelText, overridesToml(sets), packs),
+  );
+}
+
 // 6. Errors arrive as JavaScript exceptions, not as crashes.
 for (const bad of ['[modules.water_allocation]\nrule = "nonsense"', "this is not toml", "typo = 1"]) {
   checks++;

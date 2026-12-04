@@ -18,6 +18,10 @@ verloren. Es beweist **nicht**, dass der Prototyp richtig war – ein Fehler dar
 nachgerechnet. Als Wächter bleiben die Golden-Tests nützlich: Jede unbeabsichtigte Änderung im
 Rechenweg fällt sofort auf.
 
+Das Bevölkerungsmodell hat eigene Prüfungen in `modules/population/tests/population.rs`: genaue
+Wiedergabe der UN-Daten (ohne Toleranz), die Bilanz von Bestand und Flüssen in jedem Jahr, eine
+Handrechnung und die Grenzfälle ([formeln/bevoelkerung.md](formeln/bevoelkerung.md)).
+
 ## Unabhängige Prüfungen (`modules/water_allocation/tests/verification.rs`)
 
 Diese Tests nutzen den Prototyp nicht. Sie vergleichen die Engine mit

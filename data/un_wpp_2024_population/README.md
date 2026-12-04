@@ -9,6 +9,16 @@ Series `population` (unit `people`) for the 237 units of the region set `countri
 - **Conversion:** the UN publishes thousands with three decimals; the values here are exact whole
   people (thousands × 1000). No other change.
 
+Flow series (unit `people/year`, during the calendar year, 1950–2100): `births`, `deaths`,
+`net_migration` (immigrants minus emigrants) and `adjustment`. The UN's published flows do not add up
+exactly to the change of the population, mostly because each is rounded to a thousandth of a thousand;
+for 33 of 35 787 country-years the gap is above 100 people (largest: Ukraine 1989, 4 862). The gap is
+kept as the series `adjustment`, so that for every country and year
+
+    population(Y) = population(Y-1) + births(Y) - deaths(Y) + net_migration(Y) + adjustment(Y)
+
+holds exactly. The population model (`modules/population`) uses these flows.
+
 Use in a scenario through the `inputs` module:
 
 ```toml

@@ -739,6 +739,83 @@ const POP_OVERRIDES = "start_year = 1950\nyears = 151";
 const POP_LAST_ESTIMATE = 2023; // value for 2023 = 1 Jan 2024, the last UN estimate
 let population = null; // { report, labels, names: {id: name}, notes: {id: note}, states }
 
+// What if: the population model (scenarios/population_model.toml) from 2024 to 2100 with the
+// factors chosen on the page. All factors 1 = exactly the UN projection.
+const POP_FACTORS = [
+  { key: "birth_rate_factor", name: "pop_factor_birth", min: 0.5, max: 1.5 },
+  { key: "death_rate_factor", name: "pop_factor_death", min: 0.5, max: 1.5 },
+  { key: "migration_factor", name: "pop_factor_migration", min: 0, max: 2 },
+];
+const popFactors = { birth_rate_factor: 1, death_rate_factor: 1, migration_factor: 1 };
+const popControls = {};
+let popModel = null; // report of the latest model run (also with all factors 1, for the world total)
+
+function popModelOverrides() {
+  let text = `start_year = ${POP_LAST_ESTIMATE + 1}
+years = ${2100 - POP_LAST_ESTIMATE}
+[modules.population]
+`;
+  for (const f of POP_FACTORS) text += `${f.key} = ${tomlNumber(popFactors[f.key])}
+`;
+  return text;
+}
+
+function popFactorsAreOne() {
+  return POP_FACTORS.every((f) => popFactors[f.key] === 1);
+}
+
+let popPending = false;
+function schedulePopModel() {
+  if (popPending) return;
+  popPending = true;
+  requestAnimationFrame(() => {
+    popPending = false;
+    runPopModel();
+  });
+}
+
+function runPopModel() {
+  try {
+    popModel = JSON.parse(wasm_bindgen.run_with_data(POPULATION_MODEL, popModelOverrides(), PACKS));
+    lastError = null;
+    $("error").hidden = true;
+  } catch (e) {
+    lastError = e && e.message ? e.message : String(e);
+    showError();
+    popModel = null;
+  }
+  drawPopulation();
+}
+
+function buildPopControls() {
+  const box = $("pop-whatif");
+  box.innerHTML = "";
+  for (const f of POP_FACTORS) {
+    popControls[f.key] = sliderControl(box, {
+      id: "pop_" + f.key,
+      name: t(f.name),
+      unit: t("pop_factor_unit"),
+      min: f.min,
+      max: f.max,
+      step: 0.05,
+      value: popFactors[f.key],
+      meta: null,
+      onChange: (v) => {
+        if (!Number.isFinite(v) || v < f.min || v > f.max) return popControls[f.key].set(popFactors[f.key]);
+        popFactors[f.key] = v;
+        schedulePopModel();
+      },
+    });
+  }
+  $("pop-reset").addEventListener("click", () => {
+    for (const f of POP_FACTORS) {
+      popFactors[f.key] = 1;
+      popControls[f.key].set(1);
+    }
+    runPopModel();
+  });
+}
+
 function loadPopulation() {
   try {
     const report = JSON.parse(wasm_bindgen.run_with_data(POPULATION_SCENARIO, POP_OVERRIDES, PACKS));
@@ -767,9 +844,8 @@ function loadPopulation() {
     remember("country", select.value);
     drawPopulation();
   });
-  $("pop-command").textContent =
-    "systemimundi run --scenario scenarios/population_un_wpp.toml --set start_year=1950 --set years=151 --format csv";
-  drawPopulation();
+  buildPopControls();
+  runPopModel();
 }
 
 // A round step for the axis: 1, 2 or 5 times a power of ten.
@@ -789,7 +865,15 @@ function drawPopulation() {
   const kind = (year) => (year <= POP_LAST_ESTIMATE ? t("pop_estimate") : t("pop_projection"));
 
   // Axis in millions or thousands, whichever fits the country.
-  const max = Math.max(...values);
+  const showModel = popModel && !popFactorsAreOne();
+  const modelMax = showModel
+    ? Math.max(
+        ...popModel.record.frames.map(
+          (f) => f.values["population.total"][popModel.record.variables.find((v) => v.id === "population.total").labels.indexOf(id)],
+        ),
+      )
+    : 0;
+  const max = Math.max(...values, modelMax);
   const [div, unit] = max >= 1e6 ? [1e6, t("pop_unit_millions")] : [1e3, t("pop_unit_thousands")];
   const step = niceStep(max / div / 4 || 1);
   const top_ = Math.ceil(max / div / step) * step;
@@ -808,6 +892,14 @@ function drawPopulation() {
     values.slice(from, to + 1).map((v, k) => `${x(from + k).toFixed(1)},${y(v).toFixed(1)}`).join(" ");
   svg += `<polyline fill="none" stroke="var(--g1)" stroke-width="2.4" points="${pts(0, jNow)}"/>`;
   svg += `<polyline fill="none" stroke="var(--g1)" stroke-width="2.4" stroke-dasharray="6 4" points="${pts(jNow, frames.length - 1)}"/>`;
+  // Model with the chosen factors: starts at the last UN estimate, one value per later year.
+  let modelValues = null;
+  if (showModel) {
+    const mi = popModel.record.variables.find((v) => v.id === "population.total").labels.indexOf(id);
+    modelValues = [values[jNow], ...popModel.record.frames.map((f) => f.values["population.total"][mi])];
+    const mPts = modelValues.map((v, k) => `${x(jNow + k).toFixed(1)},${y(v).toFixed(1)}`).join(" ");
+    svg += `<polyline fill="none" stroke="var(--g3)" stroke-width="2.4" points="${mPts}"/>`;
+  }
   svg += `<text x="${left}" y="${H - 8}">${years[0]}</text>`;
   svg += `<text x="${x(jNow)}" y="${H - 8}" text-anchor="middle">${POP_LAST_ESTIMATE}</text>`;
   svg += `<text x="${W - right}" y="${H - 8}" text-anchor="end">${years[years.length - 1]}</text>`;
@@ -816,7 +908,8 @@ function drawPopulation() {
   $("pop-chart").innerHTML = svg;
   $("pop-legend").innerHTML =
     `<span><i style="background:var(--g1)"></i>${escapeHtml(t("pop_estimate"))}</span>` +
-    `<span><i style="border-top:2px dashed var(--g1);height:0"></i>${escapeHtml(t("pop_projection"))}</span>`;
+    `<span><i style="border-top:2px dashed var(--g1);height:0"></i>${escapeHtml(t("pop_projection"))}</span>` +
+    (showModel ? `<span><i style="background:var(--g3)"></i>${escapeHtml(t("pop_model"))}</span>` : "");
 
   const el = $("pop-chart").firstChild;
   const showYear = (e) => {
@@ -827,11 +920,31 @@ function drawPopulation() {
     c.setAttribute("x1", x(j));
     c.setAttribute("x2", x(j));
     c.setAttribute("opacity", 0.5);
-    $("pop-info").textContent = t("pop_info", { year: years[j], value: fmt(values[j]), kind: kind(years[j]) });
+    let info = t("pop_info", { year: years[j], value: fmt(values[j]), kind: kind(years[j]) });
+    if (modelValues && j > jNow) info += " · " + t("pop_model") + ": " + fmt(modelValues[j - jNow]);
+    $("pop-info").textContent = info;
   };
   el.addEventListener("pointermove", showYear);
   el.addEventListener("pointerdown", showYear);
   $("pop-info").textContent = t("pop_hint");
+
+  // World totals come from the model's summary (computed by the engine).
+  if (!popModel) {
+    $("pop-world").textContent = "";
+  } else if (showModel) {
+    const s = popModel.summary.population;
+    const diff = ((s.world_end / s.world_end_un - 1) * 100).toFixed(1);
+    $("pop-world").textContent =
+      t("pop_world", { model: fmt(s.world_end), un: fmt(s.world_end_un), diff: (diff > 0 ? "+" : "") + diff + " %" }) +
+      " " + t("pop_country_model", { name, value: fmt(modelValues.at(-1)) });
+  } else {
+    $("pop-world").textContent = t("pop_world_same", { un: fmt(popModel.summary.population.world_end_un) });
+  }
+  $("pop-command").textContent = showModel
+    ? "systemimundi run --scenario scenarios/population_model.toml --set start_year=2024 --set years=77 " +
+      POP_FACTORS.map((f) => `--set modules.population.${f.key}=${tomlNumber(popFactors[f.key])}`).join(" ") +
+      " --format csv"
+    : "systemimundi run --scenario scenarios/population_un_wpp.toml --set start_year=1950 --set years=151 --format csv";
 
   $("pop-text").textContent = t("pop_text", {
     name,

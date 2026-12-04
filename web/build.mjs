@@ -35,6 +35,7 @@ const read = (...p) => readFileSync(path.join(...p), "utf8");
 const scenario = read(root, "scenarios", "water_reference.toml");
 const reference = JSON.parse(read(root, "reference", "referenz.json")).compare500;
 const populationScenario = read(root, "scenarios", "population_un_wpp.toml");
+const populationModel = read(root, "scenarios", "population_model.toml");
 // All packs of data/, read like the command line reads them. Only packs whose licence allows
 // redistribution belong in data/ (docs/data.md); their attribution is shown on the page.
 const packs = JSON.stringify(readPacks(path.join(root, "data")));
@@ -43,7 +44,8 @@ const data =
   `const SCENARIO = ${JSON.stringify(scenario)};\n` +
   `const REFERENCE = ${JSON.stringify(reference)};\n` +
   `const POPULATION_SCENARIO = ${JSON.stringify(populationScenario)};\n` +
-  `const PACKS = ${JSON.stringify(packs)};\n` +
+  `const POPULATION_MODEL = ${JSON.stringify(populationModel)};\n` +
+  `const PACKS =${JSON.stringify(packs)};\n` +
   `const WASM_BASE64 = "${wasmBase64}";\n`;
 
 // 3. Put everything into index.html. "</script" inside a script would end it early.

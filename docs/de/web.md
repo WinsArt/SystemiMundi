@@ -158,6 +158,13 @@ Nachschlagewerk geprüft), und der Hinweis der UN zum Gebiet. Darunter steht die
 Pakets, wie die Lizenzen es verlangen. Die Werte rechnet die Engine; die Gleichheitsprüfung vergleicht
 diesen Lauf byteweise mit der Kommandozeile.
 
+**What if? (Bevölkerungsmodell).** Drei Schieberegler (Geburten pro Person, Sterbefälle pro Person,
+Wanderung, jeweils als Faktor der UN-Daten) rechnen das Bevölkerungsmodell
+([formeln/bevoelkerung.md](formeln/bevoelkerung.md)) von 2024 bis 2100 für alle Länder. Das Diagramm
+zeigt zusätzlich die Modelllinie des gewählten Landes, und eine Zeile nennt die Weltbevölkerung 2100
+im Vergleich zur UN-Projektion. Alle Faktoren 1 ergeben genau die UN-Projektion. Die Expertenansicht
+zeigt den passenden Terminal-Befehl.
+
 Spätere Ergänzung (entschieden 4. Dez. 2026): eigene Datenpaket-Ordner auf der Seite laden, z. B. für
 Daten, die wir nicht mitliefern dürfen.
 

@@ -3,3 +3,23 @@
 file = "population.csv"
 unit = "people"
 description = "Total population at the end of the year (= 1 January of the next year); estimates up to 1 Jan 2024, medium-variant projection after that"
+
+[births]
+file = "births.csv"
+unit = "people/year"
+description = "Live births during the year"
+
+[deaths]
+file = "deaths.csv"
+unit = "people/year"
+description = "Deaths during the year"
+
+[net_migration]
+file = "net_migration.csv"
+unit = "people/year"
+description = "Immigrants minus emigrants during the year"
+
+[adjustment]
+file = "adjustment.csv"
+unit = "people/year"
+description = "Change of the population minus births plus deaths minus net migration: the part of the change the published flows do not explain (mostly rounding); added so that stock and flows balance"
