@@ -6,7 +6,11 @@
 //! systemimundi assumptions  --scenario scenarios/water_reference.toml [--format table|json]
 //! systemimundi sweep        --param mean|all [--steps 11] [--runs 200] [--metric peace|worst|lost] [--tie 0.1]
 //! systemimundi modules
+//! systemimundi data         [--profile open|commercial]
 //! ```
+//!
+//! Every command takes `--data <dir>` (default `data`): the folder with the data packs
+//! (docs/data.md). Scenarios that name a region set (`[regions] set = "..."`) read it from there.
 //!
 //! `run`, `compare` and `assumptions` accept `--set key=value` (repeatable) to change single
 //! values of the scenario, e.g. `--set modules.water_allocation.params.mean=90`.
@@ -15,12 +19,15 @@ use std::path::{Path, PathBuf};
 use std::process::ExitCode;
 
 use clap::{Parser, Subcommand, ValueEnum};
-use systemimundi_core::{ModuleRegistry, Scenario, scenario};
+use systemimundi_core::{Catalog, ModuleRegistry, Profile, Scenario, scenario};
 use systemimundi_water_allocation as water;
 
 #[derive(Parser)]
 #[command(name = "systemimundi", version, about = "Runs SystemiMundi simulation scenarios")]
 struct Cli {
+    /// Folder with the data packs (one sub-folder per pack, see docs/data.md).
+    #[arg(long, global = true, default_value = "data")]
+    data: PathBuf,
     #[command(subcommand)]
     command: Command,
 }
@@ -93,6 +100,12 @@ enum Command {
     },
     /// Lists the modules this build knows.
     Modules,
+    /// Lists and checks the data packs in `--data`: licence, attribution and files.
+    Data {
+        /// Only packs usable in this licence profile (open or commercial).
+        #[arg(long)]
+        profile: Option<String>,
+    },
 }
 
 #[derive(Clone, Copy, PartialEq, Eq, ValueEnum)]
@@ -200,6 +213,42 @@ fn sweep_csv(results: &[water::SweepResult]) -> String {
     s
 }
 
+/// One block per pack: id, title, licence, commercial use, attribution and files.
+fn data_table(catalog: &Catalog, profile: Option<Profile>) -> String {
+    let mut s = String::new();
+    for pack in catalog.packs() {
+        let m = &pack.meta;
+        if profile == Some(Profile::Commercial) && !m.commercial {
+            continue;
+        }
+        let files: Vec<&str> = pack.files.keys().map(String::as_str).collect();
+        s += &format!(
+            "{}
+  {}
+  licence {} | commercial use {} | share alike {} | retrieved {}
+  source {}
+  attribution: {}
+  files: {}
+",
+            m.id,
+            m.title,
+            m.license,
+            if m.commercial { "yes" } else { "no" },
+            if m.share_alike { "yes" } else { "no" },
+            m.retrieved,
+            m.source,
+            m.attribution,
+            files.join(", ")
+        );
+    }
+    if s.is_empty() {
+        s = "no data packs found
+"
+        .into();
+    }
+    s
+}
+
 fn output(text: &str, out: Option<&Path>) -> Result<(), String> {
     match out {
         Some(path) => std::fs::write(path, text).map_err(|e| format!("{}: {e}", path.display())),
@@ -214,7 +263,13 @@ fn to_json(value: &impl serde::Serialize) -> Result<String, String> {
     serde_json::to_string_pretty(value).map_err(|e| e.to_string())
 }
 
+/// Reads all data packs of the `--data` folder. A missing folder gives an empty catalog.
+fn load_catalog(dir: &Path) -> Result<Catalog, String> {
+    Catalog::load_dir(dir).map_err(|e| e.to_string())
+}
+
 fn run(cli: Cli) -> Result<(), String> {
+    let catalog = load_catalog(&cli.data)?;
     match cli.command {
         Command::Run { scenario, seed, rule, mut set, format, out } => {
             // --seed and --rule are shortcuts for --set; they are applied last and win.
@@ -230,11 +285,14 @@ fn run(cli: Cli) -> Result<(), String> {
             let scenario = load_scenario(&scenario, &set)?;
             let text = match format {
                 Format::Csv => {
-                    let mut engine = scenario.build_engine(&registry()).map_err(|e| e.to_string())?;
+                    let mut engine =
+                        scenario.build_engine_with_data(&registry(), &catalog).map_err(|e| e.to_string())?;
                     engine.run_to_end().map_err(|e| e.to_string())?;
                     engine.record().to_csv()
                 }
-                Format::Json | Format::Table => to_json(&scenario.run_report(&registry()).map_err(|e| e.to_string())?)?,
+                Format::Json | Format::Table => {
+                    to_json(&scenario.run_report_with_data(&registry(), &catalog).map_err(|e| e.to_string())?)?
+                }
             };
             output(&text, out.as_deref())
         }
@@ -264,7 +322,7 @@ fn run(cli: Cli) -> Result<(), String> {
         }
         Command::Assumptions { scenario, set, format } => {
             let scenario = load_scenario(&scenario, &set)?;
-            let engine = scenario.build_engine(&registry()).map_err(|e| e.to_string())?;
+            let engine = scenario.build_engine_with_data(&registry(), &catalog).map_err(|e| e.to_string())?;
             let list = engine.assumptions();
             let text = match format {
                 Format::Json => to_json(&list)?,
@@ -335,6 +393,15 @@ fn run(cli: Cli) -> Result<(), String> {
             output(&text, None)
         }
         Command::Modules => output(&registry().ids().join("\n"), None),
+        Command::Data { profile } => {
+            let profile = match profile.as_deref() {
+                None => None,
+                Some("open") => Some(Profile::Open),
+                Some("commercial") => Some(Profile::Commercial),
+                Some(other) => return Err(format!("unknown profile '{other}' (open, commercial)")),
+            };
+            output(&data_table(&catalog, profile), None)
+        }
     }
 }
 

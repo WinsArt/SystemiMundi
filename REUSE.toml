@@ -20,5 +20,11 @@ precedence = "aggregate"
 SPDX-FileCopyrightText = "2026 WinsArt and SystemiMundi contributors"
 SPDX-License-Identifier = "CC-BY-4.0"
 
-# Datasets under data/ carry their own license per pack (data/<pack>/pack.toml),
-# so they are intentionally not covered here.
+# Datasets under data/ carry their own license per pack (data/<pack>/pack.toml).
+# Packs written by the project itself are listed here; packs from other sources get their own entry
+# with the source's licence when they are added.
+[[annotations]]
+path = ["data/historical_states/**"]
+precedence = "aggregate"
+SPDX-FileCopyrightText = "2026 WinsArt and SystemiMundi contributors"
+SPDX-License-Identifier = "CC-BY-4.0"

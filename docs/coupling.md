@@ -96,7 +96,7 @@ historical states would therefore mean having no data for them. Proposal, in two
    id = "SUN"                       # Soviet Union
    name = "Soviet Union"
    from = 1922
-   to = 1991                        # last year it existed (dissolved 26 Dec 1991)
+   to = 1990                        # last year at whose end it existed (dissolved 26 Dec 1991)
    members = ["RUS", "UKR", "BLR", "KAZ", "UZB", "TKM", "KGZ", "TJK", "GEO", "ARM", "AZE",
               "MDA", "LTU", "LVA", "EST"]
    exact = true                     # the state is exactly the union of the present-day units
@@ -105,7 +105,7 @@ historical states would therefore mean having no data for them. Proposal, in two
    id = "DDR"                       # East Germany
    name = "German Democratic Republic"
    from = 1949
-   to = 1990                        # reunification 3 Oct 1990
+   to = 1989                        # reunification 3 Oct 1990, so it did not exist at the end of 1990
    members = ["DEU"]                # part of DEU – the data does not separate it
    exact = false
    note = "Data for present-day Germany; East and West Germany are not separated before 1991."
@@ -115,7 +115,8 @@ historical states would therefore mean having no data for them. Proposal, in two
      as good as the data (Soviet Union, Yugoslavia, Czechoslovakia, Sudan before 2011, Serbia and
      Montenegro …).
    - `exact = false`: the historical state is only *part* of a present-day unit (East/West Germany,
-     North/South Yemen before May 1990 – both within the simulated period only at its very start) or
+     North/South Yemen before May 1990 – under the end-of-year rule both end in 1989, before the table
+     starts in 1990) or
      borders moved within countries. The page and the output then show the note: *"Results for this
      state may deviate because the data is only available for present-day borders."*
    - Change during a year (reunification in October): the year counts for the state that existed at
@@ -233,6 +234,12 @@ Each step gets its own tests; a scenario that runs today runs unchanged afterwar
 **Done (4 Dec 2026):** steps 2, 3, 4 and 6; step 1 for explicit `ids` (region sets from data packs
 follow with the loader); step 5 for constants (`value`, `per_region`; `pack` follows with the
 loader). Example: `scenarios/inputs_example.toml`. Water results unchanged and bit-identical.
+
+**Done (4 Dec 2026, data loader):** step 1 for region sets from data packs (`[regions] set = "..."`,
+read from `regions.csv` of that pack); licence profiles (`profile = "commercial"` refuses NC packs);
+the pack `data/historical_states` with its checks (`crates/core/src/history.rs`, end-of-year rule;
+entries not yet checked against a reference work). Still open: the country list pack (source to be
+downloaded with the owner's permission) and `pack =` in the `inputs` module.
 
 ## Decisions for the owner
 

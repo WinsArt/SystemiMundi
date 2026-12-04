@@ -11,14 +11,17 @@
 //! - [`engine`]: builds and runs a simulation from a set of modules
 //! - [`scenario`]: versioned scenario files (TOML) and the module registry
 //! - [`assumptions`]: every model parameter with unit, range and source
+//! - [`data`]: data packs with source and licence, licence profiles (open / commercial)
 //! - [`record`]: time series output (JSON / CSV)
 //!
 //! Modules never call each other. They only communicate through variables in the [`World`].
 //! See `docs/architecture.md` and `docs/determinism.md`.
 
 pub mod assumptions;
+pub mod data;
 pub mod engine;
 pub mod error;
+pub mod history;
 pub mod module;
 pub mod num;
 pub mod record;
@@ -29,6 +32,7 @@ pub mod state;
 pub mod units;
 
 pub use assumptions::Assumption;
+pub use data::{Catalog, DataPack, PackMeta, Profile};
 pub use engine::{Engine, EngineBuilder};
 pub use error::EngineError;
 pub use module::{Context, Declaration, Module, Read};

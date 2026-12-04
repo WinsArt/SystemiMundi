@@ -18,6 +18,7 @@ use std::collections::BTreeMap;
 use serde::Deserialize;
 use serde::de::DeserializeOwned;
 
+use crate::data::{Catalog, Profile};
 use crate::engine::{Engine, EngineBuilder};
 use crate::error::EngineError;
 use crate::module::Module;
@@ -39,6 +40,9 @@ pub struct Scenario {
     /// Regions of this scenario (docs/coupling.md). Optional: the water model needs none.
     #[serde(default)]
     pub regions: Option<Regions>,
+    /// Which data packs may be used: `open` (default) or `commercial` (docs/data.md).
+    #[serde(default)]
+    pub profile: Profile,
     /// Module id -> module configuration (module-specific keys).
     pub modules: BTreeMap<String, toml::Table>,
 }
@@ -54,7 +58,8 @@ pub struct Regions {
     /// Region ids in the order used for all per-region values, e.g. `["DEU", "FRA"]`.
     #[serde(default)]
     pub ids: Vec<String>,
-    /// Name of a region set from a data pack, e.g. `countries`. Needs the data loader (milestone 4).
+    /// Id of a data pack whose `regions.csv` lists the regions, e.g. `countries`.
+    /// Use either `set` or `ids`.
     #[serde(default)]
     pub set: Option<String>,
 }
@@ -88,17 +93,28 @@ impl Scenario {
         Ok(scenario)
     }
 
-    /// Instantiates all modules through the registry and builds the engine.
+    /// Instantiates all modules through the registry and builds the engine (no data packs).
     pub fn build_engine(&self, registry: &ModuleRegistry) -> Result<Engine, EngineError> {
+        self.build_engine_with_data(registry, &Catalog::new())
+    }
+
+    /// Like [`Scenario::build_engine`], with data packs from `catalog` under the scenario's profile.
+    pub fn build_engine_with_data(&self, registry: &ModuleRegistry, catalog: &Catalog) -> Result<Engine, EngineError> {
         let mut builder = EngineBuilder::new(self.seed, self.years).start_year(self.start_year);
+        let mut used = Vec::new();
         if let Some(regions) = &self.regions {
-            if let Some(set) = &regions.set {
-                return Err(EngineError::Scenario(format!(
-                    "region set '{set}' needs the data pack loader (milestone 4); list the region ids with `ids` for now"
-                )));
-            }
-            builder = builder.regions(regions.ids.clone());
+            let ids = match (&regions.set, regions.ids.is_empty()) {
+                (Some(set), true) => {
+                    let ids = catalog.region_set(set, self.profile)?;
+                    used.push(catalog.get(set, self.profile)?.meta.clone());
+                    ids
+                }
+                (None, false) => regions.ids.clone(),
+                _ => return Err(EngineError::Scenario("[regions]: give either `set` or `ids`".into())),
+            };
+            builder = builder.regions(ids);
         }
+        builder = builder.data_sources(used);
         for (id, config) in &self.modules {
             builder = builder.add_boxed(registry.create(id, config)?);
         }
@@ -109,12 +125,23 @@ impl Scenario {
     /// summaries and the time series of all variables. The command line (`run --format json`)
     /// and the browser print exactly this, which lets us compare them byte for byte.
     pub fn run_report(&self, registry: &ModuleRegistry) -> Result<serde_json::Value, EngineError> {
-        let mut engine = self.build_engine(registry)?;
+        self.run_report_with_data(registry, &Catalog::new())
+    }
+
+    /// Like [`Scenario::run_report`], with data packs. The report lists every pack used with
+    /// its licence and attribution (`data`).
+    pub fn run_report_with_data(
+        &self,
+        registry: &ModuleRegistry,
+        catalog: &Catalog,
+    ) -> Result<serde_json::Value, EngineError> {
+        let mut engine = self.build_engine_with_data(registry, catalog)?;
         engine.run_to_end()?;
         Ok(serde_json::json!({
             "scenario": self.name,
             "seed": self.seed,
             "modules": engine.module_ids(),
+            "data": engine.data_sources(),
             "summary": engine.summaries(),
             "record": engine.record(),
         }))

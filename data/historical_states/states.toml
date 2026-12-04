@@ -1,0 +1,89 @@
+# Historical states since 1990 and the present-day units they consisted of.
+# Format and rules: docs/coupling.md ("Borders") and crates/core/src/history.rs.
+#
+# End-of-year rule: a year counts for the state that existed at the END of that year.
+# `to` is the last year at whose end the state still existed.
+#
+# STATUS: every entry was written from general historical knowledge and has NOT yet been checked
+# against a reference work (`checked = false`). Check each entry and set `checked = true` with a
+# concrete source before results are published with it.
+#
+# Unit ids are ISO 3166-1 alpha-3 codes of present-day countries and territories.
+
+first_year = 1990
+
+[[state]]
+id = "SUN"
+name = "Soviet Union"
+from = 1922              # treaty of 30 Dec 1922
+to = 1990                # dissolved 26 Dec 1991, so at the end of 1991 it no longer existed
+members = ["RUS", "UKR", "BLR", "KAZ", "UZB", "TKM", "KGZ", "TJK", "GEO", "ARM", "AZE",
+           "MDA", "LTU", "LVA", "EST"]
+exact = true
+source = "not yet checked; written from general historical knowledge"
+checked = false
+note = "Lithuania, Latvia and Estonia declared their independence in 1990 and were recognised internationally in Sep 1991; many states never recognised their annexation in 1940. They are counted here as part of the Soviet Union until the end of 1990."
+
+[[state]]
+id = "YUG"
+name = "Socialist Federal Republic of Yugoslavia"
+from = 1945
+to = 1991                # Slovenia and Croatia declared independence in Jun 1991, recognised by the EC in Jan 1992
+members = ["SVN", "HRV", "BIH", "MKD", "SRB", "MNE"]
+exact = true
+source = "not yet checked; written from general historical knowledge"
+checked = false
+note = "The break-up happened step by step from 1991 to 1992; the end year is a simplification. Kosovo is counted within Serbia, following the data source."
+
+[[state]]
+id = "SCG"
+name = "Federal Republic of Yugoslavia / Serbia and Montenegro"
+from = 1992              # founded 27 Apr 1992; renamed Serbia and Montenegro in 2003
+to = 2005                # Montenegro independent 3 Jun 2006
+members = ["SRB", "MNE"]
+exact = true
+source = "not yet checked; written from general historical knowledge"
+checked = false
+note = "Kosovo is counted within Serbia, following the data source; the project takes no position on its status."
+
+[[state]]
+id = "CSK"
+name = "Czechoslovakia"
+from = 1918
+to = 1992                # dissolved 1 Jan 1993
+members = ["CZE", "SVK"]
+exact = true
+source = "not yet checked; written from general historical knowledge"
+checked = false
+
+[[state]]
+id = "ETH_ERI"
+name = "Ethiopia (including Eritrea)"
+from = 1952              # federation 1952, annexation 1962
+to = 1992                # Eritrea independent 24 May 1993
+members = ["ETH", "ERI"]
+exact = true
+source = "not yet checked; written from general historical knowledge"
+checked = false
+note = "Eritrea was de facto separate from May 1991; formal independence came in May 1993."
+
+[[state]]
+id = "SDN_SSD"
+name = "Sudan (including South Sudan)"
+from = 1956
+to = 2010                # South Sudan independent 9 Jul 2011
+members = ["SDN", "SSD"]
+exact = true
+source = "not yet checked; written from general historical knowledge"
+checked = false
+
+[[state]]
+id = "ANT"
+name = "Netherlands Antilles"
+from = 1954
+to = 2009                # dissolved 10 Oct 2010
+members = ["CUW", "SXM", "BES"]
+exact = true
+source = "not yet checked; written from general historical knowledge"
+checked = false
+note = "A constituent country of the Kingdom of the Netherlands, not a sovereign state."

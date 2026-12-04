@@ -48,7 +48,7 @@ und später ein rundenbasiertes Spiel mit KI-Gegenspielern (Browser, Steam Deck,
 | 2b ✅ | Sensitivität (`sweep` über Annahmen-Bereiche) | Rangfolge der Regeln je Parameter sichtbar – Terminal und Webseite, bitgleich (4. Dez. 2026, docs/sensitivity.md) |
 | – | Designdokument Regionen, Einheiten, Kopplung | vor dem zweiten Modul – entschieden 4. Dez. 2026, docs/coupling.md |
 | 3 | Akteure reagieren (blockieren, Bündnisse, Abspaltungsdrohung) | Verhalten austauschbar, Regeln dokumentiert |
-| 4 | Bevölkerung mit echten Daten; Bestands-/Flussmodelle aus Dateien | Quellen und Lizenzen geprüft |
+| 4 (in Arbeit) | Bevölkerung mit echten Daten; Bestands-/Flussmodelle aus Dateien | Quellen und Lizenzen geprüft – erledigt: Datenpaket-Lader, Lizenzprofile, Regionen-Sets, Paket `historical_states` (Einträge noch ungeprüft); offen: Länderliste, Bevölkerungsdaten, `pack =` in `inputs` (docs/data.md) |
 | 5 | Rückwärtstest ab 1990 | Kalibrier- und Testzeitraum getrennt, Abweichung ausgewiesen |
 | 6 | Nahrung, Energie und Klima, Wirtschaft (in dieser Reihenfolge) | je Modul eigener Datentest |
 | 7 | Politik und Konflikt | als Szenarien gekennzeichnet |

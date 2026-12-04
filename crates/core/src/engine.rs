@@ -10,6 +10,7 @@
 use std::collections::BTreeMap;
 
 use crate::assumptions::Assumption;
+use crate::data::PackMeta;
 use crate::error::EngineError;
 use crate::module::{Context, Declaration, Module};
 use crate::record::Record;
@@ -21,13 +22,14 @@ pub struct EngineBuilder {
     steps: u32,
     start_year: i32,
     regions: Vec<String>,
+    data_sources: Vec<PackMeta>,
     modules: Vec<Box<dyn Module>>,
 }
 
 impl EngineBuilder {
     /// `steps` is the number of simulated years.
     pub fn new(seed: u64, steps: u32) -> Self {
-        EngineBuilder { seed, steps, start_year: 1, regions: Vec::new(), modules: Vec::new() }
+        EngineBuilder { seed, steps, start_year: 1, regions: Vec::new(), data_sources: Vec::new(), modules: Vec::new() }
     }
 
     /// Region ids (e.g. ISO 3166-1 alpha-3 codes). Their order is the order of the values of
@@ -40,6 +42,12 @@ impl EngineBuilder {
     /// Calendar year of the first step (default 1).
     pub fn start_year(mut self, year: i32) -> Self {
         self.start_year = year;
+        self
+    }
+
+    /// Data packs this run uses; listed in the output with their attribution.
+    pub fn data_sources(mut self, packs: Vec<PackMeta>) -> Self {
+        self.data_sources = packs;
         self
     }
 
@@ -92,6 +100,7 @@ impl EngineBuilder {
             steps: self.steps,
             start_year: self.start_year,
             regions: self.regions,
+            data_sources: self.data_sources,
             step: 0,
             previous: world.clone(),
             record: Record::new(&world),
@@ -109,6 +118,7 @@ pub struct Engine {
     steps: u32,
     start_year: i32,
     regions: Vec<String>,
+    data_sources: Vec<PackMeta>,
     step: u32,
     modules: Vec<(Box<dyn Module>, Declaration)>,
     world: World,
@@ -154,6 +164,11 @@ impl Engine {
 
     pub fn assumptions(&self) -> Vec<Assumption> {
         self.modules.iter().flat_map(|(m, _)| m.assumptions()).collect()
+    }
+
+    /// Data packs used by this run (source, licence, attribution).
+    pub fn data_sources(&self) -> &[PackMeta] {
+        &self.data_sources
     }
 
     pub fn summaries(&self) -> BTreeMap<String, serde_json::Value> {

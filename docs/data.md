@@ -16,9 +16,12 @@ where it is stored.
 ```
 data/<pack>/
   pack.toml        metadata (required)
-  LICENSE          licence text or reference
-  *.csv            data
+  LICENSE          licence text or reference (required)
+  *.csv, *.toml    data
+  README.md        what the pack contains, how it was made, known gaps
 ```
+The folder name must equal the pack `id` (lower-case letters, digits, `_`). Other files are ignored.
+CSV files: comma separated, first line is the header, fields may be quoted with `"`.
 `pack.toml`:
 ```toml
 id = "un_wpp_2024_population"
@@ -29,6 +32,7 @@ license = "CC-BY-3.0-IGO"     # SPDX identifier
 commercial = true             # false for NC licences
 share_alike = false           # true for SA/ODbL: derivatives under the same licence
 attribution = "United Nations, DESA, Population Division (2024). World Population Prospects 2024."
+notes = "..."                # optional: coverage, gaps, processing steps
 ```
 
 ## Licence profiles
@@ -39,7 +43,9 @@ Every run has a profile:
 | `open` (default) | all packs incl. NC | simulation for schools and research |
 | `commercial` | only packs with `commercial = true` | any commercial product, e.g. the game |
 
-Rules (implemented with the data loader, milestone 4):
+The profile is set in the scenario (`profile = "commercial"`, default `open`).
+
+Rules:
 1. In the `commercial` profile the engine refuses NC packs with an error instead of silently skipping them.
 2. Every module names an **alternative** without NC for the data it needs, or it does not run in the
    `commercial` profile. A missing alternative thus becomes visible early.
@@ -49,6 +55,26 @@ Rules (implemented with the data loader, milestone 4):
    labelled the same way. For the commercial profile, calibration uses free data.
    (Legally a grey area – when in doubt, keep them separate.)
 5. A commercial build bundles only `commercial = true` packs; CI checks this.
+
+Rules 1 and 3 are implemented (4 Dec 2026): the engine refuses NC packs in the `commercial` profile, and
+the JSON output of a run lists every pack used under `data` with licence and attribution. Rule 2 applies
+once modules use data; rules 4 and 5 come with calibration and with a commercial build.
+
+## Using data packs
+- Command line: `--data <folder>` (default `data`) names the folder with the packs.
+  `systemimundi data` lists them with licence, attribution and files; `--profile commercial` shows only
+  the packs usable commercially. A broken pack stops every command with an error.
+- Scenario: `[regions] set = "<pack>"` takes the region ids from the column `id` of `regions.csv` in
+  that pack, in file order.
+- Browser: the web page has no data packs yet.
+
+## Packs in the repository
+| Pack | Content | Licence | Profiles |
+|---|---|---|---|
+| `historical_states` | historical states since 1990 and their present-day units (docs/coupling.md) | CC BY 4.0, own compilation | both |
+
+The entries of `historical_states` were written from general historical knowledge and are marked
+`checked = false` until someone checks each against a reference work.
 
 ## Preferred sources
 CC0, CC BY, ODbL before NC. Candidates: UN WPP (CC BY 3.0 IGO), World Bank (CC BY 4.0), Our World in

@@ -1,0 +1,9 @@
+id = "historical_states"
+title = "Historical states since 1990 and their present-day units"
+source = "SystemiMundi project (own compilation, see README.md)"
+retrieved = "2026-12-04"
+license = "CC-BY-4.0"
+commercial = true
+share_alike = false
+attribution = "SystemiMundi contributors (2026). Historical states since 1990. CC BY 4.0."
+notes = "Written from general historical knowledge; no entry has been checked against a reference work yet (checked = false). Disputed territories follow the data source; the project takes no position."

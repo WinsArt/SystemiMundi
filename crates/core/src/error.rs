@@ -12,6 +12,8 @@ pub enum EngineError {
     Schedule(String),
     /// A variable was accessed that does not exist or that the module did not declare.
     Variable(String),
+    /// A data pack is missing, malformed or not allowed in the chosen licence profile.
+    Data(String),
 }
 
 impl EngineError {
@@ -27,6 +29,7 @@ impl fmt::Display for EngineError {
             EngineError::Module { module, message } => write!(f, "module '{module}': {message}"),
             EngineError::Schedule(m) => write!(f, "schedule error: {m}"),
             EngineError::Variable(m) => write!(f, "variable error: {m}"),
+            EngineError::Data(m) => write!(f, "data error: {m}"),
         }
     }
 }

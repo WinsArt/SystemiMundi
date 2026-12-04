@@ -101,7 +101,7 @@ Staaten zu rechnen hieße also, für sie keine Daten zu haben. Vorschlag, in zwe
    id = "SUN"                       # Sowjetunion
    name = "Soviet Union"
    from = 1922
-   to = 1991                        # letztes Jahr ihres Bestehens (aufgelöst 26. Dez. 1991)
+   to = 1990                        # letztes Jahr, an dessen Ende sie bestand (aufgelöst 26. Dez. 1991)
    members = ["RUS", "UKR", "BLR", "KAZ", "UZB", "TKM", "KGZ", "TJK", "GEO", "ARM", "AZE",
               "MDA", "LTU", "LVA", "EST"]
    exact = true                     # der Staat ist genau die Summe der heutigen Einheiten
@@ -110,7 +110,7 @@ Staaten zu rechnen hieße also, für sie keine Daten zu haben. Vorschlag, in zwe
    id = "DDR"                       # DDR
    name = "German Democratic Republic"
    from = 1949
-   to = 1990                        # Wiedervereinigung 3. Okt. 1990
+   to = 1989                        # Wiedervereinigung 3. Okt. 1990, Ende 1990 also nicht mehr vorhanden
    members = ["DEU"]                # Teil von DEU – die Daten trennen das nicht
    exact = false
    note = "Data for present-day Germany; East and West Germany are not separated before 1991."
@@ -120,7 +120,8 @@ Staaten zu rechnen hieße also, für sie keine Daten zu haben. Vorschlag, in zwe
      Werte sind so gut wie die Daten (Sowjetunion, Jugoslawien, Tschechoslowakei, Sudan vor 2011,
      Serbien und Montenegro …).
    - `exact = false`: Der historische Staat ist nur *Teil* einer heutigen Einheit (DDR/BRD,
-     Nord-/Südjemen vor Mai 1990 – beide im Simulationszeitraum nur ganz am Anfang) oder Grenzen
+     Nord-/Südjemen vor Mai 1990 – nach der Jahresende-Regel enden beide 1989, vor dem Beginn der
+     Tabelle 1990) oder Grenzen
      haben sich innerhalb von Ländern verschoben. Seite und Ausgabe zeigen dann den Hinweis:
      *„Die Ergebnisse für diesen Staat können abweichen, weil die Daten nur für heutige Grenzen
      vorliegen.“*
@@ -247,6 +248,13 @@ Jeder Schritt bekommt eigene Tests; ein Szenario, das heute läuft, läuft danac
 (Regionensätze aus Datenpaketen folgen mit dem Ladeprogramm); Schritt 5 für Konstanten (`value`,
 `per_region`; `pack` folgt mit dem Ladeprogramm). Beispiel: `scenarios/inputs_example.toml`.
 Wasser-Ergebnisse unverändert und bitgleich.
+
+**Erledigt (4. Dez. 2026, Datenlader):** Schritt 1 für Regionen-Sets aus Datenpaketen
+(`[regions] set = "..."`, gelesen aus `regions.csv` dieses Pakets); Lizenzprofile
+(`profile = "commercial"` verweigert NC-Pakete); das Paket `data/historical_states` mit seinen Prüfungen
+(`crates/core/src/history.rs`, Jahresende-Regel; Einträge noch nicht an einem Nachschlagewerk geprüft).
+Noch offen: das Paket mit der Länderliste (Quelle wird mit Freigabe des Inhabers heruntergeladen) und
+`pack =` im Modul `inputs`.
 
 ## Entscheidungen für den Inhaber
 
