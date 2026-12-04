@@ -80,12 +80,11 @@ einen USB-Stick kopieren.
 |---|---|
 | `web/index.html` | Seitengerüst |
 | `web/i18n.js` | alle Texte, Englisch und Deutsch |
-| `web/site.js` | Kontakt für den Datenschutzhinweis, Adresse der veröffentlichten Seite |
 | `web/style.css` | Gestaltung, heller und dunkler Modus, Handy-Ansicht |
 | `web/app.js` | Bedienung und Grafiken; rechnet selbst nichts |
 | `web/build.mjs` | baut die Engine und fügt alles zu einer Datei zusammen |
 
-**Sprachen:** Englisch als Standard, Deutsch über den Schalter oben. Die Wahl merkt sich der Browser.
+**Sprachen:** Englisch als Standard, Deutsch über das Sprachmenü oben. Die Wahl merkt sich der Browser.
 Ein Link kann die Sprache festlegen: `systemimundi-water.html#lang=de`. Jeder neue Text kommt in beide
 Tabellen in `web/i18n.js`; fehlt der deutsche Text, erscheint der englische (mit Warnung in der Konsole).
 
@@ -93,8 +92,8 @@ Tabellen in `web/i18n.js`; fehlt der deutsche Text, erscheint der englische (mit
 setzt keine Cookies. Eine Content-Security-Policy im Kopf der Seite verbietet dem Browser jede Verbindung
 nach außen. Ansicht und Sprache werden **nur gespeichert, wenn jemand den Schalter umlegt**, nie beim
 Laden; selbst gewählte Oberflächen-Einstellungen brauchen keine Einwilligung, daher gibt es keinen
-Cookie-Banner. Die Seite enthält einen Datenschutzhinweis (Abschnitt „Datenschutz“, verlinkt in der
-Fußzeile). Er beschreibt diese Fakten und das Hosting über GitHub Pages. Er ist **nicht juristisch geprüft**.
+Cookie-Banner. Die Seite hat derzeit keinen Datenschutzhinweis (Entscheidung des Inhabers, 4. Dez. 2026);
+ein Entwurf liegt in der Git-Historie (Commit 299ca25).
 
 **Einsteigeransicht:** Regel wählen, zwei Annahmen (Wasser im Mittel, Dürrejahre), ein Verlauf im
 Detail, Vergleich aller Regeln, Fragen zum Nachdenken.
@@ -120,13 +119,11 @@ lässt sich später per CNAME-Eintrag ergänzen).
 `.github/workflows/pages.yml` veröffentlicht automatisch:
 - nur nachdem die CI auf `main` grün war, und genau den Stand, den die CI geprüft hat – eine Fassung,
   in der Browser und Terminal abweichen, wird nie veröffentlicht
-- sie verweigert die Veröffentlichung, solange in `web/site.js` bei `privacyContact` noch
-  `TODO_OWNER_CONTACT` steht
 - Start von Hand: Reiter Actions → Pages → Run workflow
 
 Einmalig einzurichten (Inhaber): Repository Settings → Pages → Source: **GitHub Actions**.
 
-Beim Hosting über GitHub sieht GitHub die IP-Adressen der Besucher (siehe Datenschutzhinweis). Für
+Beim Hosting über GitHub sieht GitHub die IP-Adressen der Besucher. Für
 Schulen bleibt die heruntergeladene Einzeldatei der Weg ganz ohne Datenübertragung.
 
 ## Noch offen in Meilenstein 2

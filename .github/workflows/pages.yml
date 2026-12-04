@@ -40,12 +40,6 @@ jobs:
       - uses: actions/setup-node@v4
         with:
           node-version: lts/*
-      - name: Privacy contact is filled in
-        run: |
-          if grep -q "TODO_OWNER_CONTACT" web/site.js; then
-            echo "::error file=web/site.js::Fill in privacyContact before publishing."
-            exit 1
-          fi
       - name: Build web page
         run: |
           node web/build.mjs

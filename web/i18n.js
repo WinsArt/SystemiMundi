@@ -78,25 +78,6 @@ const I18N = {
     footer:
       "SystemiMundi – open simulation engine. Code: Apache-2.0, texts: CC BY 4.0. " +
       "This page loads nothing from the internet and stores only the view and language you choose.",
-    privacy_title: "Privacy",
-    privacy_html:
-      "<p><b>Responsible:</b> {contact}</p>" +
-      "<p><b>No cookies, no tracking.</b> This page sets no cookies and contains no analytics, advertising or " +
-      "content from other servers. A security rule in the page (Content Security Policy) blocks every connection " +
-      "to other servers. All calculations run in your browser; nothing you enter is sent anywhere.</p>" +
-      "<p><b>Settings in your browser.</b> Only when you change the view or the language yourself, this choice is " +
-      "saved in your browser's local storage (<code>systemimundi.view</code>, <code>systemimundi.lang</code>) so the " +
-      "page remembers it. It never leaves your device. You can delete it in your browser's settings for site data.</p>" +
-      "<p><b>Hosting.</b> If you open this page at <code>{published}</code>, it is delivered by GitHub Pages " +
-      "(GitHub, Inc., USA). To deliver the page, GitHub processes technical data such as your IP address, including " +
-      "in server logs for security purposes; data may be processed in the USA. The operator of this page has no " +
-      "access to these logs. Legal basis: Art. 6(1)(f) GDPR (legitimate interest in delivering the page securely). " +
-      "Details: <a href=\"https://docs.github.com/en/site-policy/privacy-policies/github-general-privacy-statement\" rel=\"noopener noreferrer\">GitHub Privacy Statement</a>.</p>" +
-      "<p><b>Offline file.</b> If you use a downloaded copy of this page, no data is transmitted at all.</p>" +
-      "<p><b>Your rights.</b> You have the right to access, rectification, erasure, restriction of processing and " +
-      "objection (Art. 15–18 and 21 GDPR) and to lodge a complaint with a data protection supervisory authority " +
-      "(Art. 77 GDPR).</p>" +
-      "<p class=\"hint\">Last updated: {updated}</p>",
     engine_error: "The engine reports an error: {message}",
     default_range_source: "Default {value} · range {min}–{max} · source: {source}",
     seed_label: "Seed (weather run no.)",
@@ -223,29 +204,6 @@ const I18N = {
     footer:
       "SystemiMundi – offene Simulations-Engine. Code: Apache-2.0, Texte: CC BY 4.0. " +
       "Diese Seite lädt nichts aus dem Internet und speichert nur Ansicht und Sprache.",
-    privacy_title: "Datenschutz",
-    privacy_html:
-      "<p><b>Verantwortlich:</b> {contact}</p>" +
-      "<p><b>Keine Cookies, kein Tracking.</b> Diese Seite setzt keine Cookies und enthält keine Statistik, keine " +
-      "Werbung und keine Inhalte von anderen Servern. Eine Sicherheitsregel in der Seite (Content Security Policy) " +
-      "verhindert jede Verbindung zu anderen Servern. Alle Berechnungen laufen in deinem Browser; nichts, was du " +
-      "eingibst, wird übertragen.</p>" +
-      "<p><b>Einstellungen im Browser.</b> Nur wenn du selbst die Ansicht oder die Sprache umstellst, wird diese Wahl " +
-      "im lokalen Speicher deines Browsers abgelegt (<code>systemimundi.view</code>, <code>systemimundi.lang</code>), " +
-      "damit die Seite sie sich merkt. Sie verlässt dein Gerät nie. Du kannst sie in den Browser-Einstellungen für " +
-      "Websitedaten löschen.</p>" +
-      "<p><b>Hosting.</b> Rufst du diese Seite unter <code>{published}</code> auf, wird sie von GitHub Pages " +
-      "ausgeliefert (GitHub, Inc., USA). Dabei verarbeitet GitHub technische Daten wie deine IP-Adresse, auch in " +
-      "Server-Logs zu Sicherheitszwecken; eine Verarbeitung in den USA ist möglich. Der Betreiber dieser Seite hat " +
-      "keinen Zugriff auf diese Logs. Rechtsgrundlage: Art. 6 Abs. 1 lit. f DSGVO (berechtigtes Interesse an der " +
-      "sicheren Auslieferung der Seite). Einzelheiten: <a href=\"https://docs.github.com/en/site-policy/privacy-policies/github-general-privacy-statement\" rel=\"noopener noreferrer\">" +
-      "Datenschutzerklärung von GitHub</a> (Englisch).</p>" +
-      "<p><b>Offline-Datei.</b> Nutzt du eine heruntergeladene Kopie dieser Seite, werden überhaupt keine Daten " +
-      "übertragen.</p>" +
-      "<p><b>Deine Rechte.</b> Du hast das Recht auf Auskunft, Berichtigung, Löschung, Einschränkung der Verarbeitung " +
-      "und Widerspruch (Art. 15–18 und 21 DSGVO) sowie auf Beschwerde bei einer Datenschutz-Aufsichtsbehörde " +
-      "(Art. 77 DSGVO).</p>" +
-      "<p class=\"hint\">Stand: {updated}</p>",
     engine_error: "Die Engine meldet einen Fehler: {message}",
     default_range_source: "Standard {value} · Bereich {min}–{max} · Quelle: {source}",
     seed_label: "Startwert (Wetterverlauf Nr.)",

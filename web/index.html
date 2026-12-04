@@ -26,11 +26,14 @@
         <label><input type="radio" name="view" value="basic" checked> <span data-i18n="view_basic"></span></label>
         <label><input type="radio" name="view" value="expert"> <span data-i18n="view_expert"></span></label>
       </fieldset>
-      <fieldset class="switch" id="lang-switch">
-        <legend class="sr-only" data-i18n="language_label"></legend>
-        <label><input type="radio" name="lang" value="en" checked> <span lang="en">English</span></label>
-        <label><input type="radio" name="lang" value="de"> <span lang="de">Deutsch</span></label>
-      </fieldset>
+      <div class="switch">
+        <label for="lang-select" class="sr-only" data-i18n="language_label"></label>
+        <!-- English is the main language and the default; options are shown in their own language. -->
+        <select id="lang-select">
+          <option value="en" lang="en">English</option>
+          <option value="de" lang="de">Deutsch</option>
+        </select>
+      </div>
     </div>
   </div>
 </header>
@@ -128,18 +131,12 @@
   </div>
 </main>
 
-<section class="wrap privacy" id="privacy" aria-labelledby="h-privacy" tabindex="-1">
-  <h2 id="h-privacy" data-i18n="privacy_title"></h2>
-  <div id="privacy-text"></div>
-</section>
-
 <footer class="wrap">
-  <p><span data-i18n="footer"></span> <a href="#privacy" data-i18n="privacy_title"></a></p>
+  <p><span data-i18n="footer"></span></p>
 </footer>
 
 <script src="pkg/systemimundi_wasm.js"></script>
 <script src="data.js"></script>
-<script src="site.js"></script>
 <script src="i18n.js"></script>
 <script src="app.js"></script>
 </body>

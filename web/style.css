@@ -43,7 +43,8 @@ button:hover { border-color: var(--accent); }
 
 /* View and language switches; elements marked expert-only / basic-only */
 .switches { display: flex; flex-wrap: wrap; gap: 8px; }
-.switch { border: 1px solid var(--line); border-radius: 6px; padding: 4px 8px; margin: 0; display: flex; gap: 12px; }
+.switch { border: 1px solid var(--line); border-radius: 6px; padding: 4px 8px; margin: 0; display: flex; gap: 12px; align-items: center; }
+.switch select { border: 0; padding: 0 4px; }
 .sr-only { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
 body[data-view="basic"] .expert-only { display: none; }
 body[data-view="expert"] .basic-only { display: none; }
@@ -89,8 +90,6 @@ td:first-child, th:first-child { text-align: left; }
 .command { background: var(--bg); border: 1px solid var(--line); border-radius: 6px; padding: 10px; white-space: pre-wrap; word-break: break-all; font-size: 13px; }
 .pass { color: var(--ok); font-weight: 600; }
 .fail { color: var(--bad); font-weight: 600; }
-.privacy { background: var(--card); border: 1px solid var(--line); border-radius: 8px; padding: 16px; margin-bottom: 16px; font-size: 14px; }
-.privacy p { margin: 0 0 10px; }
 /* Long addresses and code names may break anywhere instead of widening the page. */
 code { overflow-wrap: anywhere; }
 a { color: var(--accent); }

@@ -45,7 +45,6 @@ const replacements = [
   ['<link rel="stylesheet" href="style.css">', `<style>\n${read(web, "style.css")}</style>`],
   ['<script src="pkg/systemimundi_wasm.js"></script>', script(read(pkg, "systemimundi_wasm.js"))],
   ['<script src="data.js"></script>', script(data)],
-  ['<script src="site.js"></script>', script(read(web, "site.js"))],
   ['<script src="i18n.js"></script>', script(read(web, "i18n.js"))],
   ['<script src="app.js"></script>', script(read(web, "app.js"))],
 ];

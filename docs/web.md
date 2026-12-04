@@ -71,12 +71,11 @@ stick.
 |---|---|
 | `web/index.html` | page skeleton |
 | `web/i18n.js` | all texts, English and German |
-| `web/site.js` | contact for the privacy notice, published address |
 | `web/style.css` | styles, light and dark mode, phone layout |
 | `web/app.js` | controls and charts; computes nothing itself |
 | `web/build.mjs` | builds the engine and joins everything into one file |
 
-**Languages:** English by default, German via the switch in the header. The choice is remembered in
+**Languages:** English by default, German via the language menu in the header. The choice is remembered in
 the browser. A link can force a language: `systemimundi-water.html#lang=de`. Every new text goes into
 both tables in `web/i18n.js`; a missing German text shows up in English (and as a warning in the
 browser console).
@@ -85,8 +84,8 @@ browser console).
 cookies. A Content-Security-Policy in the page header forbids the browser any outside connection.
 View and language are written to the browser's local storage **only when the user flips the switch**,
 never on page load; user-chosen interface settings need no consent, so there is no cookie banner.
-The page contains a privacy notice (section "Privacy", linked in the footer). It describes the facts
-above and the hosting by GitHub Pages. It has **not been legally reviewed**.
+The page currently has no privacy notice (owner's decision, 4 Dec 2026); a draft is in the git
+history (commit 299ca25).
 
 **Beginner view:** choose a rule, two assumptions (mean water, drought years), one run in detail,
 comparison of all rules, questions to think about.
@@ -113,12 +112,11 @@ Address: **https://winsart.github.io/SystemiMundi/** (a subdomain such as
 `.github/workflows/pages.yml` publishes automatically:
 - only after the CI workflow succeeded on `main`, and from exactly the commit CI tested – a version
   where browser and terminal differ is never published
-- it refuses to publish while `privacyContact` in `web/site.js` still says `TODO_OWNER_CONTACT`
 - manual start: Actions tab → Pages → Run workflow
 
 One-time setup (owner): repository Settings → Pages → Source: **GitHub Actions**.
 
-Hosting by GitHub means GitHub sees the IP addresses of visitors (see the privacy notice). For
+Hosting by GitHub means GitHub sees the IP addresses of visitors. For
 schools, the downloaded single file remains the option without any data transfer.
 
 ## Still open in milestone 2

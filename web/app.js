@@ -8,9 +8,8 @@
 //   WASM_BASE64   – the engine binary
 //   SCENARIO      – text of scenarios/water_reference.toml
 //   REFERENCE     – compare500 from reference/referenz.json (for the self-test)
-// From i18n.js and site.js:
+// From i18n.js:
 //   I18N          – all texts, English and German
-//   SITE          – contact for the privacy notice, published address
 "use strict";
 
 const MODULE = "water_allocation";
@@ -70,11 +69,6 @@ function applyStaticTexts() {
   for (const el of document.querySelectorAll("[data-i18n]")) el.textContent = t(el.dataset.i18n);
   for (const el of document.querySelectorAll("[data-i18n-html]")) el.innerHTML = t(el.dataset.i18nHtml);
   $("version").textContent = t("engine", { version: wasm_bindgen.version() });
-  $("privacy-text").innerHTML = t("privacy_html", {
-    contact: escapeHtml(SITE.privacyContact),
-    published: escapeHtml(SITE.publishedAt),
-    updated: escapeHtml(SITE.privacyUpdated[lang] || SITE.privacyUpdated.en),
-  });
 }
 
 // ---- State --------------------------------------------------------------------------------
@@ -508,8 +502,7 @@ function selfTest() {
 }
 
 // ---- Settings remembered in the browser (view, language) ----------------------------------
-// Privacy: something is written ONLY when the user actively flips a switch (never on page load).
-// Such user-chosen interface settings need no consent; see the privacy notice on the page.
+// Something is written ONLY when the user actively changes a setting (never on page load).
 
 function remember(key, value) {
   try {
@@ -541,7 +534,7 @@ function initialLanguage() {
 
 function setLanguage(next) {
   lang = next;
-  for (const r of document.querySelectorAll("input[name=lang]")) r.checked = r.value === next;
+  $("lang-select").value = next;
   applyStaticTexts();
   buildRules();
   buildControls();
@@ -568,12 +561,10 @@ function start() {
     });
   }
   setView(view);
-  for (const r of document.querySelectorAll("input[name=lang]")) {
-    r.addEventListener("change", () => {
-      setLanguage(r.value);
-      remember("lang", r.value);
-    });
-  }
+  $("lang-select").addEventListener("change", (e) => {
+    setLanguage(e.target.value);
+    remember("lang", e.target.value);
+  });
 
   $("weather").addEventListener("click", () => {
     const next = current.seed() + 1;
