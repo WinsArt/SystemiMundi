@@ -84,3 +84,33 @@ fn scenario_reads_region_set_and_lists_the_pack() {
     let both = format!("{text}ids = ['DEU']\n");
     assert!(Scenario::from_toml(&both).unwrap().build_engine_with_data(&registry, &catalog).is_err());
 }
+
+#[test]
+fn countries_and_population_packs_fit_together() {
+    let catalog = shipped();
+    let countries = catalog.region_set("countries", Profile::Commercial).unwrap();
+    assert_eq!(countries.len(), 237);
+    let mut sorted = countries.clone();
+    sorted.sort();
+    assert_eq!(sorted, countries, "region ids are sorted");
+
+    let population = catalog.get("un_wpp_2024_population", Profile::Commercial).unwrap().series("population").unwrap();
+    assert_eq!(population.unit, "people");
+    // Every country has a value for every year 1950..=2100, and nothing else is in the file.
+    assert_eq!(population.values.len(), 237 * 151);
+    for id in &countries {
+        for year in [1950, 1990, 2023, 2100] {
+            assert!(population.get(id, year).unwrap() > 0.0, "{id} {year}");
+        }
+    }
+    // Spot check against the UN file: Germany on 1 Jan 1991 = 80 039.898 thousand.
+    assert_eq!(population.get("DEU", 1990).unwrap(), 80_039_898.0);
+
+    // Every member of a historical state is a unit of the country list.
+    let table = HistoricalStates::from_pack(catalog.get("historical_states", Profile::Commercial).unwrap()).unwrap();
+    for state in &table.states {
+        for m in &state.members {
+            assert!(countries.contains(m), "{}: '{m}' is not in the country list", state.id);
+        }
+    }
+}

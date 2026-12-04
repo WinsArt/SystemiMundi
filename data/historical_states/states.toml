@@ -29,22 +29,33 @@ id = "YUG"
 name = "Socialist Federal Republic of Yugoslavia"
 from = 1945
 to = 1991                # Slovenia and Croatia declared independence in Jun 1991, recognised by the EC in Jan 1992
-members = ["SVN", "HRV", "BIH", "MKD", "SRB", "MNE"]
+members = ["SVN", "HRV", "BIH", "MKD", "SRB", "MNE", "XKX"]
 exact = true
 source = "not yet checked; written from general historical knowledge"
 checked = false
-note = "The break-up happened step by step from 1991 to 1992; the end year is a simplification. Kosovo is counted within Serbia, following the data source."
+note = "The break-up happened step by step from 1991 to 1992; the end year is a simplification. Kosovo (XKX) is a separate unit in the UN data and is added here."
 
 [[state]]
 id = "SCG"
 name = "Federal Republic of Yugoslavia / Serbia and Montenegro"
 from = 1992              # founded 27 Apr 1992; renamed Serbia and Montenegro in 2003
 to = 2005                # Montenegro independent 3 Jun 2006
-members = ["SRB", "MNE"]
+members = ["SRB", "MNE", "XKX"]
 exact = true
 source = "not yet checked; written from general historical knowledge"
 checked = false
-note = "Kosovo is counted within Serbia, following the data source; the project takes no position on its status."
+note = "Kosovo (XKX) is a separate unit in the UN data; it was UN-administered from 1999 (UNSC res. 1244) and is added here as formal territory. The project takes no position on its status."
+
+[[state]]
+id = "SRB_XKX"
+name = "Serbia (including Kosovo)"
+from = 2006
+to = 2007                # Kosovo declared independence 17 Feb 2008
+members = ["SRB", "XKX"]
+exact = true
+source = "not yet checked; written from general historical knowledge"
+checked = false
+note = "Kosovo was UN-administered (UNSC res. 1244). Its independence is recognised by some states and not by others; from 2008 it is shown as a separate unit, as in the UN data. The project takes no position on its status."
 
 [[state]]
 id = "CSK"

@@ -72,7 +72,25 @@ kommerziellen Build.
 ## Pakete im Repository
 | Paket | Inhalt | Lizenz | Profile |
 |---|---|---|---|
+| `countries` | Regionen-Set: 237 Länder und Gebiete der UN WPP 2024 (ISO-Alpha-3, M49, Name, UN-Hinweis) | CC BY 3.0 IGO | beide |
+| `un_wpp_2024_population` | Reihe `population` (Personen, Jahresende 1950–2100; Schätzungen bis 1. Jan. 2024, danach mittlere Projektionsvariante) | CC BY 3.0 IGO | beide |
 | `historical_states` | historische Staaten seit 1990 und ihre heutigen Einheiten (kopplung.md) | CC BY 4.0, eigene Zusammenstellung | beide |
+
+Die beiden UN-Pakete entstehen mit `tools/make_wpp_packs.py` aus den dort genannten UN-Dateien (mit
+Prüfsummen); die Downloads selbst werden nicht aufbewahrt. Beispiel: `scenarios/population_un_wpp.toml`.
+
+## Zeitreihen in Paketen
+Ein Paket mit Zeitreihen listet sie in `series.toml`:
+```toml
+[population]
+file = "population.csv"     # Spalten region, year, value
+unit = "people"             # aus der festen Einheitenliste
+description = "Total population at the end of the year"
+```
+Das Modul `inputs` liest eine Reihe mit `pack = "..."` und `series = "..."`. Die Einheit im Szenario muss
+der Einheit der Reihe entsprechen (nie umgerechnet). Eine fehlende Region oder ein fehlendes Jahr ist ein
+Fehler und wird nie aufgefüllt. Paketwerte sind Daten, keine Annahmen: Sie stehen in der Ausgabe unter
+`data`, nicht in der Annahmenliste.
 
 Die Einträge von `historical_states` sind aus allgemeinem Geschichtswissen geschrieben und mit
 `checked = false` markiert, bis jemand jeden an einem Nachschlagewerk geprüft hat.

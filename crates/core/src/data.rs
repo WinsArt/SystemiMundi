@@ -101,6 +101,72 @@ impl DataPack {
     pub fn table(&self, name: &str) -> Result<Table, EngineError> {
         Table::parse(self.file(name)?).map_err(|e| data_error(format!("pack '{}', {name}: {e}", self.meta.id)))
     }
+
+    /// A time series of this pack, described in `series.toml`:
+    ///
+    /// ```toml
+    /// [population]
+    /// file = "population.csv"     # columns region, year, value
+    /// unit = "people"             # from the fixed unit list
+    /// description = "Total population on 31 Dec"
+    /// ```
+    pub fn series(&self, name: &str) -> Result<Series, EngineError> {
+        let at = |m: String| data_error(format!("pack '{}', series '{name}': {m}", self.meta.id));
+        let all: BTreeMap<String, SeriesMeta> =
+            toml::from_str(self.file("series.toml")?).map_err(|e| at(format!("series.toml: {e}")))?;
+        let meta = all
+            .get(name)
+            .cloned()
+            .ok_or_else(|| at(format!("not in series.toml (available: {:?})", all.keys().collect::<Vec<_>>())))?;
+        crate::units::check(&meta.unit, &format!("series '{name}' of pack '{}'", self.meta.id))?;
+        let table = self.table(&meta.file)?;
+        let columns = ["region", "year", "value"].map(|c| table.column(c));
+        let [Ok(region), Ok(year), Ok(value)] = columns else {
+            return Err(at(format!("{} needs the columns region, year, value", meta.file)));
+        };
+        let mut values = BTreeMap::new();
+        for (i, row) in table.rows.iter().enumerate() {
+            let line = i + 2;
+            let y: i32 = row[year].parse().map_err(|_| at(format!("{}, line {line}: bad year", meta.file)))?;
+            // `str::parse` rounds correctly and the same way on every platform.
+            let v: f64 = row[value].parse().map_err(|_| at(format!("{}, line {line}: bad value", meta.file)))?;
+            if !v.is_finite() {
+                return Err(at(format!("{}, line {line}: value must be finite", meta.file)));
+            }
+            if values.insert((row[region].clone(), y), v).is_some() {
+                return Err(at(format!("{}, line {line}: region and year given twice", meta.file)));
+            }
+        }
+        Ok(Series { unit: meta.unit, description: meta.description, values })
+    }
+}
+
+/// One entry of `series.toml`.
+#[derive(Debug, Clone, Deserialize)]
+#[serde(deny_unknown_fields)]
+struct SeriesMeta {
+    file: String,
+    unit: String,
+    description: String,
+}
+
+/// A time series per region from a data pack.
+#[derive(Debug, Clone, PartialEq)]
+pub struct Series {
+    pub unit: String,
+    pub description: String,
+    /// (region, year) -> value.
+    pub values: BTreeMap<(String, i32), f64>,
+}
+
+impl Series {
+    /// Value for one region and year; an error if the pack has none (never filled in or guessed).
+    pub fn get(&self, region: &str, year: i32) -> Result<f64, EngineError> {
+        self.values
+            .get(&(region.to_string(), year))
+            .copied()
+            .ok_or_else(|| data_error(format!("no value for region '{region}' in {year}")))
+    }
 }
 
 fn is_date(s: &str) -> bool {

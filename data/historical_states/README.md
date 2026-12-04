@@ -20,7 +20,9 @@ that work, and `checked = true`.
 
 ## Disputed and special cases
 The project takes no position on disputed territories; they follow the data source.
-- **Kosovo:** counted within Serbia, as long as the population data does so.
+- **Kosovo:** a separate unit (`XKX`) in the UN data. It is added to Yugoslavia, Serbia and
+  Montenegro, and Serbia up to 2007, and shown separately from 2008 (declaration of independence),
+  as in the UN data.
 - **Timor-Leste:** shown as its own unit for every year, as in UN statistics (the UN never recognised
   the annexation by Indonesia; UN administration 1999–2002, independent 2002).
 - **Western Sahara, Taiwan, Palestine:** follow the data source of the country list.

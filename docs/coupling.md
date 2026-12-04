@@ -128,7 +128,8 @@ Union 1991, Yugoslavia from 1991, Czechoslovakia 1993, Eritrea 1993, Timor-Leste
 present-day countries, from when to when) records well-documented historical facts; the project writes
 it itself, with a source per entry, under CC BY 4.0 like the other documentation – so it is usable in
 both licence profiles. Disputed territories (e.g. Kosovo, Western Sahara,
-Taiwan) follow the data source and are marked as such; the project takes no position.
+Taiwan) follow the data source and are marked as such; the project takes no position. (The UN data
+lists Kosovo, Taiwan, Western Sahara and Palestine as separate units, see `data/countries/README.md`.)
 
 **Drawn maps** (outlines on a map) are a separate, later topic of the user interface. They need
 geometry data with their own licence:
@@ -238,8 +239,9 @@ loader). Example: `scenarios/inputs_example.toml`. Water results unchanged and b
 **Done (4 Dec 2026, data loader):** step 1 for region sets from data packs (`[regions] set = "..."`,
 read from `regions.csv` of that pack); licence profiles (`profile = "commercial"` refuses NC packs);
 the pack `data/historical_states` with its checks (`crates/core/src/history.rs`, end-of-year rule;
-entries not yet checked against a reference work). Still open: the country list pack (source to be
-downloaded with the owner's permission) and `pack =` in the `inputs` module.
+entries not yet checked against a reference work); the packs `countries` (237 units of UN WPP 2024)
+and `un_wpp_2024_population`; `pack =`/`series =` in the `inputs` module, which reads data through
+`Context::data`. Every step of this section is done.
 
 ## Decisions for the owner
 

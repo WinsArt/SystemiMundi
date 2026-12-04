@@ -10,7 +10,7 @@
 use std::collections::BTreeMap;
 
 use crate::assumptions::Assumption;
-use crate::data::PackMeta;
+use crate::data::{Catalog, PackMeta, Profile};
 use crate::error::EngineError;
 use crate::module::{Context, Declaration, Module};
 use crate::record::Record;
@@ -23,13 +23,24 @@ pub struct EngineBuilder {
     start_year: i32,
     regions: Vec<String>,
     data_sources: Vec<PackMeta>,
+    catalog: Catalog,
+    profile: Profile,
     modules: Vec<Box<dyn Module>>,
 }
 
 impl EngineBuilder {
     /// `steps` is the number of simulated years.
     pub fn new(seed: u64, steps: u32) -> Self {
-        EngineBuilder { seed, steps, start_year: 1, regions: Vec::new(), data_sources: Vec::new(), modules: Vec::new() }
+        EngineBuilder {
+            seed,
+            steps,
+            start_year: 1,
+            regions: Vec::new(),
+            data_sources: Vec::new(),
+            catalog: Catalog::new(),
+            profile: Profile::Open,
+            modules: Vec::new(),
+        }
     }
 
     /// Region ids (e.g. ISO 3166-1 alpha-3 codes). Their order is the order of the values of
@@ -48,6 +59,13 @@ impl EngineBuilder {
     /// Data packs this run uses; listed in the output with their attribution.
     pub fn data_sources(mut self, packs: Vec<PackMeta>) -> Self {
         self.data_sources = packs;
+        self
+    }
+
+    /// Data packs modules may read (`Context::data`) and the licence profile that limits them.
+    pub fn data(mut self, catalog: Catalog, profile: Profile) -> Self {
+        self.catalog = catalog;
+        self.profile = profile;
         self
     }
 
@@ -101,6 +119,8 @@ impl EngineBuilder {
             start_year: self.start_year,
             regions: self.regions,
             data_sources: self.data_sources,
+            catalog: self.catalog,
+            profile: self.profile,
             step: 0,
             previous: world.clone(),
             record: Record::new(&world),
@@ -119,6 +139,8 @@ pub struct Engine {
     start_year: i32,
     regions: Vec<String>,
     data_sources: Vec<PackMeta>,
+    catalog: Catalog,
+    profile: Profile,
     step: u32,
     modules: Vec<(Box<dyn Module>, Declaration)>,
     world: World,
@@ -188,6 +210,9 @@ impl Engine {
                 steps: self.steps,
                 start_year: self.start_year,
                 regions: &self.regions,
+                catalog: &self.catalog,
+                profile: self.profile,
+                used: &mut self.data_sources,
             };
             if init { module.init(&mut ctx)? } else { module.step(&mut ctx)? }
         }

@@ -114,7 +114,7 @@ impl Scenario {
             };
             builder = builder.regions(ids);
         }
-        builder = builder.data_sources(used);
+        builder = builder.data_sources(used).data(catalog.clone(), self.profile);
         for (id, config) in &self.modules {
             builder = builder.add_boxed(registry.create(id, config)?);
         }

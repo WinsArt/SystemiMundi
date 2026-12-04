@@ -1,0 +1,9 @@
+id = "countries"
+title = "Countries and areas of the UN World Population Prospects 2024"
+source = "https://population.un.org/wpp/ (WPP2024_Demographic_Indicators_Medium.csv.gz, WPP2024_Locations_notes.csv)"
+retrieved = "2026-12-04"
+license = "CC-BY-3.0-IGO"
+commercial = true
+share_alike = false
+attribution = "Adapted from: United Nations, Department of Economic and Social Affairs, Population Division (2024). World Population Prospects 2024, Online Edition."
+notes = "237 countries and areas as used by the UN for statistical purposes, sorted by id. Columns: ISO 3166-1 alpha-3 code, M49 code, UN name, UN note. XKX (Kosovo) is a user-assigned code, not an official ISO code. Built with tools/make_wpp_packs.py."

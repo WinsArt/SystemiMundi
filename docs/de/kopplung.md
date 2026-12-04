@@ -135,6 +135,8 @@ aus welchen heutigen Ländern) hält gut belegte historische Tatsachen fest; das
 selbst, mit Quelle je Eintrag, unter CC BY 4.0 wie die übrige Doku – damit ist sie in beiden
 Lizenzprofilen nutzbar. Umstrittene Gebiete (z. B. Kosovo, Westsahara, Taiwan) folgen der
 Datenquelle und werden so gekennzeichnet; das Projekt bezieht keine Stellung.
+(Die UN-Daten führen Kosovo, Taiwan, Westsahara und Palästina als eigene Einheiten, siehe
+`data/countries/README.md`.)
 
 **Gezeichnete Karten** (Umrisse auf einer Karte) sind ein eigenes, späteres Thema der Oberfläche. Sie
 brauchen Geometriedaten mit eigener Lizenz:
@@ -253,8 +255,8 @@ Wasser-Ergebnisse unverändert und bitgleich.
 (`[regions] set = "..."`, gelesen aus `regions.csv` dieses Pakets); Lizenzprofile
 (`profile = "commercial"` verweigert NC-Pakete); das Paket `data/historical_states` mit seinen Prüfungen
 (`crates/core/src/history.rs`, Jahresende-Regel; Einträge noch nicht an einem Nachschlagewerk geprüft).
-Noch offen: das Paket mit der Länderliste (Quelle wird mit Freigabe des Inhabers heruntergeladen) und
-`pack =` im Modul `inputs`.
+die Pakete `countries` (237 Einheiten der UN WPP 2024) und `un_wpp_2024_population`; `pack =`/`series =`
+im Modul `inputs`, das Daten über `Context::data` liest. Damit sind alle Schritte dieses Abschnitts erledigt.
 
 ## Entscheidungen für den Inhaber
 

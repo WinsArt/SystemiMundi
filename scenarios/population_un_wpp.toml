@@ -1,0 +1,17 @@
+# All 237 countries and areas with their population from UN WPP 2024 (data packs, docs/data.md).
+# No model yet: the inputs module only passes the data through. Run from the repository root:
+#   systemimundi run --scenario scenarios/population_un_wpp.toml --format csv
+format_version = 1
+name = "Population (UN WPP 2024)"
+description = "Population of all countries and areas, end of year, from the UN World Population Prospects 2024."
+seed = 1
+years = 35
+start_year = 1990
+
+[regions]
+set = "countries"
+
+[modules.inputs."population.total"]
+unit = "people"
+pack = "un_wpp_2024_population"
+series = "population"

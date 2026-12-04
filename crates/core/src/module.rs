@@ -14,6 +14,7 @@
 //! the writer's unit (no automatic conversion, docs/coupling.md).
 
 use crate::assumptions::Assumption;
+use crate::data::{Catalog, DataPack, PackMeta, Profile};
 use crate::error::EngineError;
 use crate::rng::{Mulberry32, stream_seed};
 use crate::state::{VarMeta, World};
@@ -78,9 +79,13 @@ pub struct Context<'a> {
     pub(crate) steps: u32,
     pub(crate) start_year: i32,
     pub(crate) regions: &'a [String],
+    pub(crate) catalog: &'a Catalog,
+    pub(crate) profile: Profile,
+    /// Packs used so far in this run; [`Context::data`] adds to it.
+    pub(crate) used: &'a mut Vec<PackMeta>,
 }
 
-impl Context<'_> {
+impl<'a> Context<'a> {
     /// Scenario seed. Prefer [`Context::rng_stream`] over seeding generators yourself.
     pub fn seed(&self) -> u64 {
         self.seed
@@ -105,6 +110,16 @@ impl Context<'_> {
     /// scenario has no regions.
     pub fn regions(&self) -> &[String] {
         self.regions
+    }
+
+    /// A data pack, if the licence profile of the run allows it. Every pack read this way is
+    /// listed in the output of the run with its licence and attribution. Usually called in `init`.
+    pub fn data(&mut self, id: &str) -> Result<&'a DataPack, EngineError> {
+        let pack = self.catalog.get(id, self.profile)?;
+        if !self.used.iter().any(|m| m.id == pack.meta.id) {
+            self.used.push(pack.meta.clone());
+        }
+        Ok(pack)
     }
 
     /// Independent random stream for this module, e.g. `ctx.rng_stream("weather")`.

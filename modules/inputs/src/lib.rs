@@ -18,9 +18,20 @@
 //! source = "UN WPP 2024, values for 2023, rounded"
 //! ```
 //!
-//! For now the values are constant over all years. Time series from data packs (`pack = ...`)
-//! come with the data loader in milestone 4. Every value is listed as an assumption with its unit
-//! and source, like any other model number.
+//! Values given in the file are constant over all years and are listed as assumptions with unit and
+//! source, like any other model number.
+//!
+//! Time series come from a data pack (docs/data.md); they are always per region and change every year:
+//!
+//! ```toml
+//! [modules.inputs."population.total"]
+//! unit = "people"                       # must equal the unit of the series – never converted
+//! pack = "un_wpp_2024_population"
+//! series = "population"
+//! ```
+//!
+//! Pack values are data, not assumptions: they are listed with the pack's licence and attribution
+//! under `data` in the output of the run. A missing year or region is an error, never filled in.
 
 use std::collections::BTreeMap;
 
@@ -36,7 +47,9 @@ pub const MODULE_ID: &str = "inputs";
 pub struct Input {
     /// Unit from the fixed list (`systemimundi_core::units`).
     pub unit: String,
-    /// Where the number comes from: a dataset, a paper, or "invented".
+    /// Where the number comes from: a dataset, a paper, or "invented". Required unless `pack` is given
+    /// (the pack carries its own source).
+    #[serde(default)]
     pub source: String,
     #[serde(default)]
     pub description: Option<String>,
@@ -49,17 +62,28 @@ pub struct Input {
     /// Plausible range for sliders and sensitivity analysis.
     #[serde(default)]
     pub range: Option<(f64, f64)>,
-    /// Time series from a data pack. Not available before milestone 4.
+    /// Data pack with a time series per region (`series` names it).
     #[serde(default)]
     pub pack: Option<String>,
+    /// Name of the series in the pack's `series.toml`.
+    #[serde(default)]
+    pub series: Option<String>,
+}
+
+impl Input {
+    /// Per-region variable? (`per_region` or a pack series)
+    fn is_per_region(&self) -> bool {
+        self.per_region.is_some() || self.pack.is_some()
+    }
 }
 
 /// The inputs module. Variables are kept in id order (BTreeMap), never in hash order.
 pub struct Inputs {
     inputs: BTreeMap<String, Input>,
-    /// Values per variable, in the order they are written (scalar: one; per region: region order).
-    /// Filled in `init`, once the regions are known.
-    values: BTreeMap<String, Vec<f64>>,
+    /// Values per variable and step, each in the order they are written (scalar: one value; per
+    /// region: region order). Constants have one entry that is used for every step.
+    /// Filled in `init`, once the regions and years are known.
+    values: BTreeMap<String, Vec<Vec<f64>>>,
 }
 
 impl Inputs {
@@ -68,12 +92,17 @@ impl Inputs {
             if !id.contains('.') || id.starts_with('.') || id.ends_with('.') {
                 return Err(error(format!("'{id}': variable ids have the form topic.name, e.g. population.total")));
             }
-            if input.pack.is_some() {
-                return Err(error(format!("'{id}': `pack` needs the data pack loader (milestone 4)")));
+            match (input.value, &input.per_region, &input.pack) {
+                (Some(_), None, None) | (None, Some(_), None) => {}
+                (None, None, Some(_)) => {
+                    if input.series.is_none() {
+                        return Err(error(format!("'{id}': `pack` needs `series`, the name of the series")));
+                    }
+                }
+                _ => return Err(error(format!("'{id}': give exactly one of `value`, `per_region` or `pack`"))),
             }
-            match (input.value, &input.per_region) {
-                (Some(_), None) | (None, Some(_)) => {}
-                _ => return Err(error(format!("'{id}': give either `value` or `per_region`"))),
+            if input.series.is_some() && input.pack.is_none() {
+                return Err(error(format!("'{id}': `series` needs `pack`")));
             }
             let all_values = input.value.into_iter().chain(input.per_region.iter().flat_map(|m| m.values().copied()));
             for v in all_values {
@@ -81,7 +110,7 @@ impl Inputs {
                     return Err(error(format!("'{id}': values must be finite numbers")));
                 }
             }
-            if input.source.trim().is_empty() {
+            if input.pack.is_none() && input.source.trim().is_empty() {
                 return Err(error(format!("'{id}': every input needs a `source`")));
             }
         }
@@ -89,7 +118,9 @@ impl Inputs {
     }
 
     fn write_all(&self, ctx: &mut Context) -> Result<(), EngineError> {
-        for (id, values) in &self.values {
+        let step = ctx.step() as usize;
+        for (id, by_step) in &self.values {
+            let values = by_step.get(step).unwrap_or(&by_step[0]);
             ctx.write(id, values)?;
         }
         Ok(())
@@ -110,9 +141,10 @@ impl Module for Inputs {
             .inputs
             .iter()
             .map(|(id, input)| {
+                let from = input.pack.as_deref().map_or(input.source.clone(), |p| format!("data pack {p}"));
                 let description =
-                    input.description.clone().unwrap_or_else(|| format!("Input from the scenario ({})", input.source));
-                if input.per_region.is_some() {
+                    input.description.clone().unwrap_or_else(|| format!("Input from the scenario ({from})"));
+                if input.is_per_region() {
                     VarMeta::per_region(id, &input.unit, &description)
                 } else {
                     VarMeta::scalar(id, &input.unit, &description)
@@ -125,8 +157,31 @@ impl Module for Inputs {
     fn init(&mut self, ctx: &mut Context) -> Result<(), EngineError> {
         let regions = ctx.regions().to_vec();
         for (id, input) in &self.inputs {
-            let values = match (&input.per_region, input.value) {
-                (Some(by_region), _) => {
+            let by_step = match (&input.per_region, input.value, &input.pack) {
+                (None, None, Some(pack)) => {
+                    let name = input.series.as_deref().unwrap_or_default();
+                    let series = ctx.data(pack)?.series(name)?;
+                    if series.unit != input.unit {
+                        return Err(error(format!(
+                            "'{id}': series '{name}' of pack '{pack}' is in '{}', the scenario says '{}'; \
+                             units are never converted automatically",
+                            series.unit, input.unit
+                        )));
+                    }
+                    let first = ctx.year();
+                    let mut by_step = Vec::with_capacity(ctx.steps() as usize);
+                    for step in 0..ctx.steps() as i32 {
+                        let year = first + step;
+                        let mut values = Vec::with_capacity(regions.len());
+                        for region in &regions {
+                            let v = series.get(region, year).map_err(|e| error(format!("'{id}': {e}")))?;
+                            values.push(v);
+                        }
+                        by_step.push(values);
+                    }
+                    by_step
+                }
+                (Some(by_region), _, _) => {
                     // Every region exactly once, nothing else.
                     if let Some(extra) = by_region.keys().find(|r| !regions.contains(r)) {
                         return Err(error(format!("'{id}': region '{extra}' is not in the scenario's [regions]")));
@@ -138,17 +193,17 @@ impl Module for Inputs {
                             .ok_or_else(|| error(format!("'{id}': no value for region '{region}'")))?;
                         values.push(*v);
                     }
-                    values
+                    vec![values]
                 }
-                (None, Some(v)) => vec![v],
-                (None, None) => unreachable!("checked in Inputs::new"),
+                (None, Some(v), _) => vec![vec![v]],
+                _ => unreachable!("checked in Inputs::new"),
             };
-            self.values.insert(id.clone(), values);
+            self.values.insert(id.clone(), by_step);
         }
         self.write_all(ctx)
     }
 
-    /// Constant inputs: the same values every year.
+    /// Constants: the same values every year; pack series: the values of the year.
     fn step(&mut self, ctx: &mut Context) -> Result<(), EngineError> {
         self.write_all(ctx)
     }
@@ -280,6 +335,34 @@ source = "invented"
     }
 
     #[test]
+    fn population_from_the_un_wpp_pack() {
+        let dir = std::path::Path::new(env!("CARGO_MANIFEST_DIR")).join("../../data");
+        let catalog = systemimundi_core::Catalog::load_dir(&dir).unwrap();
+        let text = include_str!("../../../scenarios/population_un_wpp.toml");
+        let scenario = Scenario::from_toml(text).unwrap();
+        let mut engine = scenario.build_engine_with_data(&registry("people"), &catalog).unwrap();
+        engine.run_to_end().unwrap();
+        let frames = &engine.record().frames;
+        assert_eq!(frames.len(), 35);
+        let deu = engine.record().variables[0].labels.iter().position(|r| r == "DEU").unwrap();
+        // End of 1990 = 1 Jan 1991, end of 2024 = 1 Jan 2025 (UN file, thousands x 1000).
+        assert_eq!(frames[0].values["population.total"][deu], 80_039_898.0);
+        assert_eq!(frames[34].year, 2024);
+        let used: Vec<&str> = engine.data_sources().iter().map(|m| m.id.as_str()).collect();
+        assert_eq!(used, vec!["countries", "un_wpp_2024_population"]);
+        // Pack values are data, not assumptions.
+        assert!(engine.assumptions().is_empty());
+
+        // The unit must match the series; it is never converted.
+        let wrong = Scenario::from_toml(&text.replace("unit = \"people\"", "unit = \"t/year\"")).unwrap();
+        let message = wrong.build_engine_with_data(&registry("people"), &catalog).err().unwrap().to_string();
+        assert!(message.contains("never converted"), "{message}");
+        // Years outside the pack are an error, never filled in.
+        let late = Scenario::from_toml(&text.replace("start_year = 1990", "start_year = 2090")).unwrap();
+        assert!(late.build_engine_with_data(&registry("people"), &catalog).is_err());
+    }
+
+    #[test]
     fn input_errors() {
         let build = |extra: &str| {
             let text = format!("format_version = 1\nname='x'\nseed=1\nyears=1\n[regions]\nids=['DEU','FRA']\n{extra}");
@@ -296,7 +379,9 @@ source = "invented"
         assert!(build("[modules.inputs.'a.b']\nunit='K'\nper_region={DEU=1.0}\nsource='x'\n").is_err());
         assert!(build("[modules.inputs.'a.b']\nunit='K'\nper_region={DEU=1.0,FRA=1.0,POL=1.0}\nsource='x'\n").is_err());
         assert!(build("[modules.inputs.ab]\nunit='K'\nvalue=1.0\nsource='x'\n").is_err());
-        assert!(build("[modules.inputs.'a.b']\nunit='K'\npack='un_wpp'\nsource='x'\n").is_err());
+        assert!(build("[modules.inputs.'a.b']\nunit='K'\npack='un_wpp'\nsource='x'\n").is_err()); // no series
+        assert!(build("[modules.inputs.'a.b']\nunit='K'\nseries='x'\nvalue=1.0\nsource='x'\n").is_err());
+        assert!(build("[modules.inputs.'a.b']\nunit='K'\npack='nope'\nseries='x'\n").is_err()); // unknown pack
         assert!(build("[modules.inputs.'a.b']\nunit='K'\nvalue=1.0\nsource='x'\ntypo=1\n").is_err());
     }
 }

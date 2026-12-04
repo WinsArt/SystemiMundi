@@ -71,7 +71,25 @@ once modules use data; rules 4 and 5 come with calibration and with a commercial
 ## Packs in the repository
 | Pack | Content | Licence | Profiles |
 |---|---|---|---|
+| `countries` | region set: 237 countries and areas of UN WPP 2024 (ISO alpha-3, M49, name, UN note) | CC BY 3.0 IGO | both |
+| `un_wpp_2024_population` | series `population` (people, end of year 1950–2100; estimates to 1 Jan 2024, then medium-variant projection) | CC BY 3.0 IGO | both |
 | `historical_states` | historical states since 1990 and their present-day units (docs/coupling.md) | CC BY 4.0, own compilation | both |
+
+The two UN packs are built with `tools/make_wpp_packs.py` from the UN files named there (with their
+checksums); the downloads themselves are not kept. Example: `scenarios/population_un_wpp.toml`.
+
+## Time series in packs
+A pack with time series lists them in `series.toml`:
+```toml
+[population]
+file = "population.csv"     # columns region, year, value
+unit = "people"             # from the fixed unit list
+description = "Total population at the end of the year"
+```
+The `inputs` module reads a series with `pack = "..."` and `series = "..."`. The unit in the scenario
+must equal the unit of the series (never converted). A missing region or year is an error, never filled
+in. Pack values are data, not assumptions: they appear under `data` in the output, not in the
+assumption list.
 
 The entries of `historical_states` were written from general historical knowledge and are marked
 `checked = false` until someone checks each against a reference work.

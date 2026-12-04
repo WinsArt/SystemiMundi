@@ -32,7 +32,7 @@ pub mod state;
 pub mod units;
 
 pub use assumptions::Assumption;
-pub use data::{Catalog, DataPack, PackMeta, Profile};
+pub use data::{Catalog, DataPack, PackMeta, Profile, Series};
 pub use engine::{Engine, EngineBuilder};
 pub use error::EngineError;
 pub use module::{Context, Declaration, Module, Read};

@@ -1,0 +1,5 @@
+# Time series of this pack (docs/data.md).
+[population]
+file = "population.csv"
+unit = "people"
+description = "Total population at the end of the year (= 1 January of the next year); estimates up to 1 Jan 2024, medium-variant projection after that"
