@@ -24,10 +24,13 @@ Aktuelle Liste aus dem Code: `cargo run -p systemimundi-cli -- assumptions`.
 ## Gruppen
 | Gruppe | Bevölkerung (%) | Bedarf (Wassereinheiten/Jahr) |
 |---|---|---|
-| Bauern | 30 | 45 |
-| Stadt | 45 | 30 |
-| Oberlauf | 15 | 15 |
-| Fischer | 10 | 10 |
+| Farmers (Bauern) | 30 | 45 |
+| City (Stadt) | 45 | 30 |
+| Upstream (Oberlauf) | 15 | 15 |
+| Fishers (Fischer) | 10 | 10 |
+
+Die Namen in der Szenariodatei sind englisch. Der JavaScript-Prototyp und seine Referenzdaten
+(`reference/`) nutzen die deutschen Namen in Klammern; die Golden-Tests übersetzen sie.
 
 Einheit „Wassereinheit“ ist abstrakt. Wird das Modell an echte Daten gekoppelt, wird sie durch
 km³/Jahr ersetzt und dieses Dokument mit Quellen ergänzt.

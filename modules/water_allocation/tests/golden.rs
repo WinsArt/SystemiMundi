@@ -25,6 +25,21 @@ fn same(expected: &Value, actual: f64, at: &str) {
     }
 }
 
+/// The JavaScript prototype labels rules and groups in German; the engine uses English labels.
+/// Labels never enter a calculation, so they are translated here explicitly (numbers stay exact).
+fn english_label(prototype: &str) -> &str {
+    match prototype {
+        "Mehrheit" => "Majority",
+        "Los" => "Lottery",
+        "Nutzerrat" => "Council",
+        "Bauern" => "Farmers",
+        "Stadt" => "City",
+        "Oberlauf" => "Upstream",
+        "Fischer" => "Fishers",
+        other => other, // e.g. "Veto" is the same in both
+    }
+}
+
 fn params(v: &Value) -> (Params, u32) {
     let mut v = v.clone();
     let years = v["years"].as_u64().expect("years") as u32;
@@ -58,7 +73,7 @@ fn check_compare(expected: &Value, params: &Params, groups: &[Group], years: u32
     let rows = compare(params, groups, years, runs);
     for (e, a) in expected.as_array().unwrap().iter().zip(&rows) {
         assert_eq!(e["rule"].as_str().unwrap(), a.rule.key(), "{at} rule order");
-        assert_eq!(e["name"].as_str().unwrap(), a.name, "{at} name");
+        assert_eq!(english_label(e["name"].as_str().unwrap()), a.name, "{at} name");
         same(&e["peace"], a.peace, &format!("{at} {} peace", a.name));
         same(&e["worst"], a.worst, &format!("{at} {} worst", a.name));
         same(&e["lost"], a.lost, &format!("{at} {} lost", a.name));
@@ -77,7 +92,10 @@ fn acceptance_referenz_json() {
     let r = load("referenz.json");
     let (params, years) = params(&r["params"]);
     assert_eq!(params, Params::default(), "defaults must match the prototype");
-    let groups: Vec<Group> = serde_json::from_value(r["groups"].clone()).unwrap();
+    let mut groups: Vec<Group> = serde_json::from_value(r["groups"].clone()).unwrap();
+    for g in &mut groups {
+        g.name = english_label(&g.name).to_string();
+    }
     assert_eq!(groups, Group::reference());
     check_rules(&r["seed1"], 1, &params, &groups, years, "referenz");
     check_compare(&r["compare500"], &params, &groups, years, 500, "referenz compare500");

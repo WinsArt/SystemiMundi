@@ -1,8 +1,8 @@
 # Reference scenario of the water allocation teaching model.
 # Reproduces the prototype (reference/engine.js) with its default values. All numbers are invented.
 format_version = 1
-name = "Wasser-Referenz"
-description = "Vier Gruppen teilen sich knappes Wasser. Alle Zahlen sind erfunden."
+name = "Water reference"
+description = "Four groups share scarce water. All numbers are invented."
 seed = 1
 years = 30
 
@@ -12,10 +12,10 @@ rule = "council"
 
 # Population share in percent (sum 100), demand in water units per year (sum 100).
 groups = [
-  { name = "Bauern",   pop = 30, need = 45 },
-  { name = "Stadt",    pop = 45, need = 30 },
-  { name = "Oberlauf", pop = 15, need = 15 },
-  { name = "Fischer",  pop = 10, need = 10 },
+  { name = "Farmers",  pop = 30, need = 45 },
+  { name = "City",     pop = 45, need = 30 },
+  { name = "Upstream", pop = 15, need = 15 },
+  { name = "Fishers",  pop = 10, need = 10 },
 ]
 
 [modules.water_allocation.params]

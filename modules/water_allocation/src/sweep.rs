@@ -379,7 +379,7 @@ mod tests {
         assert!(sweep(&config(), 10, 5, "mean", 5, Metric::Peace, -1.0).is_err());
         assert!(sweep(&config(), 10, 5, "mean", 5, Metric::Peace, f64::NAN).is_err());
         // Groups have no range and cannot be swept.
-        assert!(sweep(&config(), 10, 5, "group.Bauern.need", 5, Metric::Peace, t).is_err());
+        assert!(sweep(&config(), 10, 5, "group.Farmers.need", 5, Metric::Peace, t).is_err());
     }
 
     #[test]

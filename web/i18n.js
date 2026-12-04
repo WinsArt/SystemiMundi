@@ -145,7 +145,8 @@ const I18N = {
       lottery: { name: "Lottery", text: "Every year a lottery decides the order." },
       council: { name: "Council", text: "One part by head count, the rest by demand." },
     },
-    group: { Bauern: "Farmers", Stadt: "City", Oberlauf: "Upstream", Fischer: "Fishers" },
+    // Group names come from the scenario file (English); a translation table would go here.
+    group: {},
     param: {
       mean: { name: "Mean water", unit: "units/year" },
       spread: { name: "Fluctuation (±)", unit: "units" },

@@ -16,9 +16,10 @@ pub struct Group {
 }
 
 impl Group {
-    /// The four groups of the prototype.
+    /// The four groups of the prototype. The prototype named them in German (Bauern, Stadt,
+    /// Oberlauf, Fischer); names are labels only and do not enter any calculation.
     pub fn reference() -> Vec<Group> {
-        [("Bauern", 30.0, 45.0), ("Stadt", 45.0, 30.0), ("Oberlauf", 15.0, 15.0), ("Fischer", 10.0, 10.0)]
+        [("Farmers", 30.0, 45.0), ("City", 45.0, 30.0), ("Upstream", 15.0, 15.0), ("Fishers", 10.0, 10.0)]
             .into_iter()
             .map(|(name, pop, need)| Group { name: name.into(), pop, need })
             .collect()
@@ -51,13 +52,14 @@ impl Rule {
         }
     }
 
-    /// Display name used in the German UI and in the reference data.
-    pub fn name_de(self) -> &'static str {
+    /// Display name in English. (The prototype and its reference data use German names:
+    /// Mehrheit, Veto, Los, Nutzerrat.)
+    pub fn name(self) -> &'static str {
         match self {
-            Rule::Majority => "Mehrheit",
+            Rule::Majority => "Majority",
             Rule::Veto => "Veto",
-            Rule::Lottery => "Los",
-            Rule::Council => "Nutzerrat",
+            Rule::Lottery => "Lottery",
+            Rule::Council => "Council",
         }
     }
 
@@ -151,7 +153,7 @@ fn proportional(water: f64, needs: &[f64]) -> Vec<f64> {
 }
 
 /// Groups that form the majority: largest first (by population, ties by order) until they hold
-/// more than half of the population. Reference: Stadt + Bauern (75 %).
+/// more than half of the population. Reference: City + Farmers (75 %).
 fn majority_coalition(groups: &[Group]) -> Vec<bool> {
     let mut order: Vec<usize> = (0..groups.len()).collect();
     order.sort_by(|&a, &b| groups[b].pop.total_cmp(&groups[a].pop));
@@ -387,7 +389,7 @@ pub fn compare(params: &Params, groups: &[Group], years: u32, runs: u32) -> Vec<
             let runs = f64::from(runs);
             CompareRow {
                 rule,
-                name: rule.name_de().to_string(),
+                name: rule.name().to_string(),
                 peace: 100.0 * peace / runs,
                 worst: 100.0 * worst / runs,
                 lost: 100.0 * lost / runs,

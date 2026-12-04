@@ -22,15 +22,15 @@ Current list from the code: `cargo run -p systemimundi-cli -- assumptions`.
 | weights 0.7 / 0.3 | fixed | – | – | memory of satisfaction (constant in the code) |
 
 ## Groups
-Group names are the identifiers used in the scenario file and the reference data (German). The web
-page shows translated names.
+Group names are the identifiers used in the scenario file. The JavaScript prototype and its reference
+data (`reference/`) use the German names given in brackets; the golden tests translate them.
 
-| Group | English | Population (%) | Demand (water units/year) |
-|---|---|---|---|
-| Bauern | Farmers | 30 | 45 |
-| Stadt | City | 45 | 30 |
-| Oberlauf | Upstream | 15 | 15 |
-| Fischer | Fishers | 10 | 10 |
+| Group | Population (%) | Demand (water units/year) |
+|---|---|---|
+| Farmers (Bauern) | 30 | 45 |
+| City (Stadt) | 45 | 30 |
+| Upstream (Oberlauf) | 15 | 15 |
+| Fishers (Fischer) | 10 | 10 |
 
 The "water unit" is abstract. If the model is coupled to real data, it will be replaced by km³/year
 and this document extended with sources.

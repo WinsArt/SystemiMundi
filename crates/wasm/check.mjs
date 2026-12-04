@@ -129,15 +129,18 @@ for (const [param, metric, steps, runs, tie, sets] of sweeps) {
 }
 
 // 4. Reference values of the JavaScript prototype (reference/referenz.json), bit for bit.
+// The prototype labels rules in German; labels are translated, numbers must match exactly.
+const ENGLISH = { Mehrheit: "Majority", Veto: "Veto", Los: "Lottery", Nutzerrat: "Council" };
 const reference = JSON.parse(readFileSync(path.join(root, "reference/referenz.json"), "utf8"));
 const rows = JSON.parse(wasm.compare_water(scenarioText, "", 500));
 for (const [i, expected] of reference.compare500.entries()) {
   for (const key of ["rule", "name", "peace", "worst", "lost"]) {
     checks++;
     // Object.is compares numbers exactly (JSON numbers are parsed to the nearest f64).
-    if (!Object.is(expected[key], rows[i][key])) {
+    const want = key === "name" ? ENGLISH[expected.name] : expected[key];
+    if (!Object.is(want, rows[i][key])) {
       failures++;
-      console.error(`DIFFERENT: referenz.json compare500[${i}].${key}: ${expected[key]} vs ${rows[i][key]}`);
+      console.error(`DIFFERENT: referenz.json compare500[${i}].${key}: ${want} vs ${rows[i][key]}`);
     }
   }
 }
