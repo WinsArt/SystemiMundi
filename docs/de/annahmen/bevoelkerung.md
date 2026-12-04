@@ -14,3 +14,20 @@ hat drei Annahmen, gewählt im Szenario:
 
 Quelle: Wahl im Szenario. 1 heißt „wie in den UN-Daten“. Bereiche = Schieberegler der Webseite.
 Formeln und Grenzen: [../formeln/bevoelkerung.md](../formeln/bevoelkerung.md).
+
+## Altersgruppen (Modul `population_ages`)
+Daten: Pakete `un_wpp_2024_ages` und `un_wpp_2024_population` (UN WPP 2024). Dieselben drei Faktoren mit
+denselben Werten und Bereichen, angewandt auf jede Altersgruppe:
+
+| Id | Wert | Einheit | Bereich | Bedeutung |
+|---|---|---|---|---|
+| `population_ages.birth_rate_factor` | 1 | – | 0,5–1,5 (erlaubt 0–3) | Geburten pro Person von 15–49 im Verhältnis zu den UN-Daten |
+| `population_ages.death_rate_factor` | 1 | – | 0,5–1,5 (erlaubt 0–3) | Sterbefälle pro Person jeder Altersgruppe im Verhältnis zu den UN-Daten |
+| `population_ages.migration_factor` | 1 | – | 0–2 (erlaubt −3–3) | Nettowanderung jeder Altersgruppe im Verhältnis zu den UN-Daten (0 = keine) |
+
+Entscheidungen der Methode, keine Zahlen eines Szenarios (beschrieben in
+[../formeln/bevoelkerung_alter.md](../formeln/bevoelkerung_alter.md)):
+- Altersgruppen 0–14, 15–49, 50–64, 65+; Geburten skaliert mit der Gruppe 15–49;
+- wer 15, 50, 65 wird, geschätzt aus Einzelaltern mit der Lexis-Näherung (halbe Sterbefälle dieses
+  Alters);
+- Wanderung nach Alter als Rest der Bilanz.

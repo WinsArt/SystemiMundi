@@ -1,0 +1,78 @@
+# Bevölkerung nach Altersgruppen: Formeln
+
+*Englische Hauptfassung: [../../formulas/population_ages.md](../../formulas/population_ages.md)*
+
+Code: `modules/population/src/ages.rs` (Modul `population_ages`). Daten: Paket `un_wpp_2024_ages`
+(Bestände, Sterbefälle und Übergänge je Gruppe) und die Reihe `births` aus `un_wpp_2024_population`,
+beides UN World Population Prospects 2024. Szenario: `scenarios/population_ages.toml`.
+
+Das Gesamtmodell ([bevoelkerung.md](bevoelkerung.md)) bleibt unverändert; dieses Modell ergänzt vier
+Altersgruppen.
+
+## Gruppen und Bilanz
+Gruppen `g`: 0–14, 15–49, 50–64, 65+. Für jede Region und jedes Jahr `Y` (Bestände am Jahresende,
+Flüsse während des Jahres):
+```
+P_g(Y) = max(0, P_g(Y-1) + I_g(Y) − D_g(Y) − O_g(Y) + M_g(Y))      immer in dieser Reihenfolge
+
+I_0–14  = B                       Zugang der jüngsten Gruppe: Geburten
+I_g     = O_(g-1)                 Zugang der anderen Gruppen: wer die Gruppe darunter verlässt
+O_65+   = 0                       aus der ältesten Gruppe altert niemand heraus
+```
+| Zeichen | Bedeutung | Variable | Einheit |
+|---|---|---|---|
+| `P_g` | Menschen der Gruppe | `population_ages.age_0_14`, `…_15_49`, `…_50_64`, `…_65_plus` | people |
+| `B` | Geburten | `population_ages.births` | people/year |
+| `D_g` | Sterbefälle der Gruppe | Summe: `population_ages.deaths` | people/year |
+| `O_g` | wer 15, 50 oder 65 wird (verlässt die Gruppe) | – | people/year |
+| `M_g` | Wanderungssaldo der Gruppe | Summe: `population_ages.net_migration` | people/year |
+| `P` | Summe der Gruppen | `population_ages.total` | people |
+
+## Flüsse aus den UN-Daten
+`P_g,UN`, `D_g,UN`, `O_g,UN` aus dem Paket `un_wpp_2024_ages`, `B_UN` aus `un_wpp_2024_population`;
+`f_B`, `f_D`, `f_M` die Faktoren des Szenarios (Annahmen `population_ages.*_factor`).
+```
+s_g(Y)  = P_g(Y-1) / P_g,UN(Y-1)                 (1, wenn P_g,UN(Y-1) = 0)
+B(Y)    = f_B · B_UN(Y) · s_15–49(Y)             Geburten je Person von 15–49 wie in den UN-Daten
+D_g(Y)  = f_D · D_g,UN(Y) · s_g(Y)               Sterbefälle je Person der Gruppe wie in den UN-Daten
+O_g(Y)  = O_g,UN(Y) · s_g(Y)                     derselbe Anteil der Gruppe wird 15, 50 oder 65
+M_g(Y)  = f_M · M_g,UN(Y)                        Wanderung in Menschen, nicht je Person
+P_g(Y0-1) = P_g,UN(Y0-1)                         Start: UN-Gruppen am Ende des Vorjahres
+```
+Die UN veröffentlichen keine Wanderung nach Alter; sie ergibt sich aus der Bilanz der UN-Zahlen:
+```
+M_g,UN(Y) = P_g,UN(Y) − (P_g,UN(Y-1) + I_g,UN(Y) − D_g,UN(Y) − O_g,UN(Y))
+```
+Darin stecken Wanderung, Rundung und der Fehler der Schätzung `O_g,UN` unten.
+
+`O_g,UN` (wer im Jahr Y 15, 50 oder 65 wird) wird ebenfalls nicht veröffentlicht. Es wird aus den
+Einzelaltern geschätzt, in `tools/make_wpp_ages_pack.py`:
+```
+O_UN(a, Y) = Menschen im Alter a am 1. Januar Y+1 + ½ · Sterbefälle im Alter a während Y
+```
+Wer am 1. Januar Y+1 a Jahre alt ist, ist während Y a geworden. Etwa die Hälfte der Sterbefälle im
+Alter a eines Jahres betrifft Menschen, die in diesem Jahr a geworden sind (Lexis-Näherung); sie
+werden wieder dazugezählt.
+
+## Eigenschaften (geprüft in `modules/population/tests/ages.rs`)
+- **Alle Faktoren 1:** Jedes `s_g` ist genau 1, alle Zahlen sind ganz oder halb und kleiner als 2^52,
+  also liefert das Modell die UN-Gruppen **bitgenau** (ohne Toleranz).
+- **Handrechnung** mit einem erfundenen Paket mit einer Region: halbe Geburten; im Jahr darauf werden
+  weniger Kinder 15.
+- **Keine Sterbefälle:** Die Gruppe 65+ wächst um die Sterbefälle, die sie nicht mehr hat.
+- **Nie negativ:** Eine Gruppe, die unter 0 fiele, wird auf 0 gesetzt; die Zusammenfassung zählt diese
+  Fälle (`clamped_group_region_years`).
+
+## Was die Gruppen bringen, und ihre Grenzen
+- **Echo:** Geburten folgen der Gruppe 15–49. Weniger Geburten heute bedeuten in 15 bis 35 Jahren
+  weniger Menschen von 15–49 und damit wieder weniger Geburten. Das Gesamtmodell kann das nicht zeigen.
+- **Alterung:** Mit weniger Sterbefällen wächst die Gruppe 65+; der Anteil 65+ und das Verhältnis
+  65+ zu 15–64 werden sichtbar.
+- **Grobe Gruppen:** Innerhalb einer Gruppe zählen alle gleich. Eine kleinere Gruppe 0–14 schickt sofort
+  (im selben Anteil) weniger Menschen in 15–49, nicht erst 15 Jahre später. Einzelalter wären genauer,
+  machen das Paket aber etwa 25-mal größer.
+- **Geburten je Person von 15–49**, nicht je Frau: Es gibt keine Aufteilung nach Geschlecht.
+- **Wanderung nach Alter** ist der Rest der Bilanz (siehe oben) und wird als Ganzes mit `f_M` skaliert.
+- **Die Faktoren gelten für alle Länder, Gruppen und simulierten Jahre gleich.**
+- Mit allen Faktoren 1 gibt das Modell die UN-Daten wieder und fügt kein eigenes Wissen hinzu. Es
+  beantwortet „was folgt, wenn“, es sagt nichts voraus.

@@ -14,3 +14,20 @@ assumptions, chosen in the scenario:
 
 Source: scenario choice. 1 means "as in the UN data". Ranges = sliders of the web page.
 Formulas and limits: [../formulas/population.md](../formulas/population.md).
+
+## Age groups (module `population_ages`)
+Data: packs `un_wpp_2024_ages` and `un_wpp_2024_population` (UN WPP 2024). Same three factors, same
+values and ranges, applied to every age group:
+
+| Id | Value | Unit | Range | Meaning |
+|---|---|---|---|---|
+| `population_ages.birth_rate_factor` | 1 | – | 0.5–1.5 (allowed 0–3) | births per person aged 15–49 relative to the UN data |
+| `population_ages.death_rate_factor` | 1 | – | 0.5–1.5 (allowed 0–3) | deaths per person of each age group relative to the UN data |
+| `population_ages.migration_factor` | 1 | – | 0–2 (allowed −3–3) | net migration of each age group relative to the UN data (0 = none) |
+
+Choices of the method, not numbers of a scenario (documented in
+[../formulas/population_ages.md](../formulas/population_ages.md)):
+- age groups 0–14, 15–49, 50–64, 65+; births scaled by the group 15–49;
+- people turning 15, 50, 65 estimated from single ages with the Lexis approximation (half of the deaths
+  at that age);
+- migration by age as the remainder of the balance.

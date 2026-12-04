@@ -26,6 +26,8 @@
 //! A population that would become negative (strong emigration with high death factors) is set to 0;
 //! the number of such region-years is in the summary.
 
+pub mod ages;
+
 use serde::Deserialize;
 use systemimundi_core::num::{js_max, sum};
 use systemimundi_core::scenario::parse_config;

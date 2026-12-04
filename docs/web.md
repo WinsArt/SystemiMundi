@@ -162,11 +162,16 @@ by overlap and not checked by hand (data/cshapes_2_0/README.md).
 `node web/build.mjs --profile commercial` writes `target/web/systemimundi-water-commercial.html`
 without non-commercial packs; its map starts in 1990.
 
-**What if? (population model).** Three sliders (births per person, deaths per person, migration, each
-as a factor of the UN data) run the population model ([formulas/population.md](formulas/population.md))
-from 2024 to 2100 for all countries. The chart adds the model line for the chosen country, and a line
-gives the world population in 2100 against the UN projection. All factors 1 equal the UN projection
-exactly. The expert view shows the matching terminal command.
+**Age groups.** A chart stacks the people aged 0–14, 15–49, 50–64 and 65+ of the chosen country,
+1950–2100 (pack `un_wpp_2024_ages`, computed by the age-group model with all factors 1). Pointing at
+it gives the shares of a year and the number of people aged 65+ per 100 aged 15–64.
+
+**What if? (age-group model).** Three sliders (births, deaths, migration, each as a factor of the UN
+data) run the age-group model ([formulas/population_ages.md](formulas/population_ages.md)) from 2024 to
+2100 for all countries. The population chart adds the model line for the chosen country, the age chart
+follows the factors from 2024, and a line gives the world population in 2100 against the UN
+projection. All factors 1 equal the UN projection of every age group exactly. The expert view shows the
+matching terminal command.
 
 Later addition (decided 4 Dec 2026): loading one's own data pack folder on the page, e.g. for data we
 may not ship.

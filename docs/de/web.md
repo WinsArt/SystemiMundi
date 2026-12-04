@@ -176,12 +176,18 @@ Einträge des Jahres (viele kleine Inseln, Grönland) behalten ihren heutigen Um
 `node web/build.mjs --profile commercial` schreibt `target/web/systemimundi-water-commercial.html`
 ohne nicht kommerzielle Pakete; dort beginnt die Karte 1990.
 
-**What if? (Bevölkerungsmodell).** Drei Schieberegler (Geburten pro Person, Sterbefälle pro Person,
-Wanderung, jeweils als Faktor der UN-Daten) rechnen das Bevölkerungsmodell
-([formeln/bevoelkerung.md](formeln/bevoelkerung.md)) von 2024 bis 2100 für alle Länder. Das Diagramm
-zeigt zusätzlich die Modelllinie des gewählten Landes, und eine Zeile nennt die Weltbevölkerung 2100
-im Vergleich zur UN-Projektion. Alle Faktoren 1 ergeben genau die UN-Projektion. Die Expertenansicht
-zeigt den passenden Terminal-Befehl.
+**Altersgruppen.** Ein Diagramm stapelt die Menschen von 0–14, 15–49, 50–64 und 65+ des gewählten
+Landes, 1950–2100 (Paket `un_wpp_2024_ages`, gerechnet vom Altersgruppen-Modell mit allen Faktoren 1).
+Zeigt man darauf, erscheinen die Anteile eines Jahres und die Zahl der Menschen ab 65 je 100 Menschen
+von 15–64.
+
+**What if? (Altersgruppen-Modell).** Drei Schieberegler (Geburten, Sterbefälle, Wanderung, jeweils als
+Faktor der UN-Daten) rechnen das Altersgruppen-Modell
+([formeln/bevoelkerung_alter.md](formeln/bevoelkerung_alter.md)) von 2024 bis 2100 für alle Länder. Das
+Bevölkerungsdiagramm zeigt zusätzlich die Modelllinie des gewählten Landes, das Altersdiagramm folgt ab
+2024 den Faktoren, und eine Zeile nennt die Weltbevölkerung 2100 im Vergleich zur UN-Projektion. Alle
+Faktoren 1 ergeben genau die UN-Projektion jeder Altersgruppe. Die Expertenansicht zeigt den passenden
+Terminal-Befehl.
 
 Spätere Ergänzung (entschieden 4. Dez. 2026): eigene Datenpaket-Ordner auf der Seite laden, z. B. für
 Daten, die wir nicht mitliefern dürfen.

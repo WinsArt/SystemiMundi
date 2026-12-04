@@ -43,6 +43,7 @@ const scenario = read(root, "scenarios", "water_reference.toml");
 const reference = JSON.parse(read(root, "reference", "referenz.json")).compare500;
 const populationScenario = read(root, "scenarios", "population_un_wpp.toml");
 const populationModel = read(root, "scenarios", "population_model.toml");
+const populationAges = read(root, "scenarios", "population_ages.toml");
 // All packs of data/, read like the command line reads them. Only packs whose licence allows
 // redistribution belong in data/ (docs/data.md); their attribution is shown on the page.
 // A commercial build leaves out every pack with `commercial = false` (NC licences, docs/data.md rule 5).
@@ -64,6 +65,7 @@ const data =
   `const REFERENCE = ${JSON.stringify(reference)};\n` +
   `const POPULATION_SCENARIO = ${JSON.stringify(populationScenario)};\n` +
   `const POPULATION_MODEL = ${JSON.stringify(populationModel)};\n` +
+  `const POPULATION_AGES = ${JSON.stringify(populationAges)};\n` +
   `const PACKS =${JSON.stringify(packs)};\n` +
   `const WASM_BASE64 = "${wasmBase64}";\n`;
 

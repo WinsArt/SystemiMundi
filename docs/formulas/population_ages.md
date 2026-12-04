@@ -1,0 +1,76 @@
+# Population by age group: formulas
+
+*German translation: [../de/formeln/bevoelkerung_alter.md](../de/formeln/bevoelkerung_alter.md)*
+
+Code: `modules/population/src/ages.rs` (module `population_ages`). Data: pack `un_wpp_2024_ages`
+(stocks, deaths and ageing by group) and the series `births` of `un_wpp_2024_population`, both UN World
+Population Prospects 2024. Scenario: `scenarios/population_ages.toml`.
+
+The total model ([population.md](population.md)) stays unchanged; this model adds four age groups.
+
+## Groups and balance
+Groups `g`: 0–14, 15–49, 50–64, 65+. For every region and year `Y` (stocks at the end of the year,
+flows during the year):
+```
+P_g(Y) = max(0, P_g(Y-1) + I_g(Y) − D_g(Y) − O_g(Y) + M_g(Y))      always in this order
+
+I_0–14  = B                       inflow of the youngest group: births
+I_g     = O_(g-1)                 inflow of the other groups: people leaving the group below
+O_65+   = 0                       nobody leaves the oldest group by ageing
+```
+| Symbol | Meaning | Variable | Unit |
+|---|---|---|---|
+| `P_g` | people of the group | `population_ages.age_0_14`, `…_15_49`, `…_50_64`, `…_65_plus` | people |
+| `B` | births | `population_ages.births` | people/year |
+| `D_g` | deaths of the group | sum: `population_ages.deaths` | people/year |
+| `O_g` | people turning 15, 50 or 65 (leaving the group) | – | people/year |
+| `M_g` | net migration of the group | sum: `population_ages.net_migration` | people/year |
+| `P` | sum of the groups | `population_ages.total` | people |
+
+## Flows from the UN data
+`P_g,UN`, `D_g,UN`, `O_g,UN` from the pack `un_wpp_2024_ages`, `B_UN` from `un_wpp_2024_population`;
+`f_B`, `f_D`, `f_M` the factors of the scenario (assumptions `population_ages.*_factor`).
+```
+s_g(Y)  = P_g(Y-1) / P_g,UN(Y-1)                 (1 if P_g,UN(Y-1) = 0)
+B(Y)    = f_B · B_UN(Y) · s_15–49(Y)             births per person aged 15–49 as in the UN data
+D_g(Y)  = f_D · D_g,UN(Y) · s_g(Y)               deaths per person of the group as in the UN data
+O_g(Y)  = O_g,UN(Y) · s_g(Y)                     the same share of the group turns 15, 50 or 65
+M_g(Y)  = f_M · M_g,UN(Y)                        migration in people, not per person
+P_g(Y0-1) = P_g,UN(Y0-1)                         start: UN groups at the end of the year before
+```
+The UN publishes no migration by age, so it is computed from the balance of the UN numbers:
+```
+M_g,UN(Y) = P_g,UN(Y) − (P_g,UN(Y-1) + I_g,UN(Y) − D_g,UN(Y) − O_g,UN(Y))
+```
+It holds migration, rounding and the error of the estimate `O_g,UN` below.
+
+`O_g,UN` (people turning a = 15, 50, 65 during Y) is not published either. It is estimated from single
+ages, in `tools/make_wpp_ages_pack.py`:
+```
+O_UN(a, Y) = people aged a on 1 January of Y+1 + ½ · deaths at age a during Y
+```
+Everyone aged a on 1 January of Y+1 turned a during Y. About half of the deaths at age a in a year happen
+to people who turned a in that year (Lexis approximation), so they are added back.
+
+## Properties (checked in `modules/population/tests/ages.rs`)
+- **All factors 1:** every `s_g` is exactly 1 and all numbers are whole or half numbers below 2^52, so
+  the model gives the UN groups **bit for bit** (no tolerance).
+- **Hand calculation** with an invented one-region pack: half the births; the next year fewer
+  children turn 15.
+- **No deaths:** the group 65+ grows by the deaths it no longer has.
+- **Never negative:** a group that would fall below 0 is set to 0; the summary counts these cases
+  (`clamped_group_region_years`).
+
+## What the groups add, and their limits
+- **Echo:** births follow the group 15–49. Fewer births today mean fewer people of 15–49 in 15 to 35
+  years and so fewer births again. The total model cannot show this.
+- **Ageing:** with fewer deaths, the group 65+ grows; the share of 65+ and the ratio of 65+ to 15–64
+  become visible.
+- **Coarse groups:** inside a group everyone counts the same. A smaller group 0–14 sends fewer people
+  into 15–49 at once (by the same share), not 15 years later. Single years of age would be more
+  precise but make the pack about 25 times larger.
+- **Births per person aged 15–49**, not per woman: there is no split by sex.
+- **Migration by age** is the remainder of the balance (see above), scaled as a whole by `f_M`.
+- **Factors apply to all countries, groups and simulated years equally.**
+- With all factors 1 the model reproduces the UN data and adds no knowledge of its own. It answers
+  "what follows if", it does not forecast.

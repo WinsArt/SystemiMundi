@@ -76,6 +76,7 @@ nutzen; Regel 4 kommt mit der Kalibrierung.
 |---|---|---|---|
 | `countries` | Regionen-Set: 237 Länder und Gebiete der UN WPP 2024 (ISO-Alpha-3, M49, Name, UN-Hinweis) | CC BY 3.0 IGO | beide |
 | `un_wpp_2024_population` | Reihe `population` (Personen, Jahresende 1950–2100; Schätzungen bis 1. Jan. 2024, danach mittlere Projektionsvariante) und die Flüsse `births`, `deaths`, `net_migration`, `adjustment` (Personen/Jahr) | CC BY 3.0 IGO | beide |
+| `un_wpp_2024_ages` | Altersgruppen 0–14, 15–49, 50–64, 65+: `population_*` (Personen, Jahresende 1949–2100), `deaths_*` und `ageing_15/50/65` (Personen/Jahr), alle in einer Datei `ages.csv` (`column =` in `series.toml`) | CC BY 3.0 IGO | beide |
 | `natural_earth_map` | Weltkarte: vereinfachter Umriss je Einheit, nur Darstellung (Natural Earth 1:50m, `tools/make_map_pack.py`) | gemeinfrei laut Natural Earth (`LicenseRef-NaturalEarth-PublicDomain`, Nutzungsbedingungen unverändert in `LICENSES/`) | beide |
 | `historical_states` | historische Staaten seit 1990 und ihre heutigen Einheiten (kopplung.md) | CC BY 4.0, eigene Zusammenstellung | beide |
 | `cshapes_2_0` | Grenzen der Zeit 1950–1989: Staaten und abhängige Gebiete mit vereinfachten Umrissen und ihren heutigen Einheiten (erzeugt, ungeprüft), nur Darstellung (CShapes 2.0, `tools/make_cshapes_pack.py`) | **CC BY-NC-SA 4.0** | nur `open` |
@@ -91,6 +92,8 @@ file = "population.csv"     # Spalten region, year, value
 unit = "people"             # aus der festen Einheitenliste
 description = "Total population at the end of the year"
 ```
+Mehrere Reihen dürfen sich eine Datei teilen: `column = "deaths_0_14"` nennt die Wertespalte (Standard
+`value`), wie in `un_wpp_2024_ages`. Ein leerer Wert heißt „kein Wert für diese Region und dieses Jahr“.
 Das Modul `inputs` liest eine Reihe mit `pack = "..."` und `series = "..."`. Die Einheit im Szenario muss
 der Einheit der Reihe entsprechen (nie umgerechnet). Eine fehlende Region oder ein fehlendes Jahr ist ein
 Fehler und wird nie aufgefüllt. Paketwerte sind Daten, keine Annahmen: Sie stehen in der Ausgabe unter

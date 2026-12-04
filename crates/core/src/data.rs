@@ -110,6 +110,11 @@ impl DataPack {
     /// unit = "people"             # from the fixed unit list
     /// description = "Total population on 31 Dec"
     /// ```
+    ///
+    /// Several series may share one file: `column = "deaths_0_14"` names the value column
+    /// (default `value`). This keeps large packs small (region and year are written once).
+    /// An empty value means "no value for this region and year" (e.g. a year with a stock but no
+    /// flows); asking for it is an error, as for a missing row.
     pub fn series(&self, name: &str) -> Result<Series, EngineError> {
         let at = |m: String| data_error(format!("pack '{}', series '{name}': {m}", self.meta.id));
         let all: BTreeMap<String, SeriesMeta> =
@@ -120,14 +125,18 @@ impl DataPack {
             .ok_or_else(|| at(format!("not in series.toml (available: {:?})", all.keys().collect::<Vec<_>>())))?;
         crate::units::check(&meta.unit, &format!("series '{name}' of pack '{}'", self.meta.id))?;
         let table = self.table(&meta.file)?;
-        let columns = ["region", "year", "value"].map(|c| table.column(c));
+        let value_column = meta.column.as_deref().unwrap_or("value");
+        let columns = ["region", "year", value_column].map(|c| table.column(c));
         let [Ok(region), Ok(year), Ok(value)] = columns else {
-            return Err(at(format!("{} needs the columns region, year, value", meta.file)));
+            return Err(at(format!("{} needs the columns region, year, {value_column}", meta.file)));
         };
         let mut values = BTreeMap::new();
         for (i, row) in table.rows.iter().enumerate() {
             let line = i + 2;
             let y: i32 = row[year].parse().map_err(|_| at(format!("{}, line {line}: bad year", meta.file)))?;
+            if row[value].is_empty() {
+                continue;
+            }
             // `str::parse` rounds correctly and the same way on every platform.
             let v: f64 = row[value].parse().map_err(|_| at(format!("{}, line {line}: bad value", meta.file)))?;
             if !v.is_finite() {
@@ -146,6 +155,9 @@ impl DataPack {
 #[serde(deny_unknown_fields)]
 struct SeriesMeta {
     file: String,
+    /// Value column; `value` if not given.
+    #[serde(default)]
+    column: Option<String>,
     unit: String,
     description: String,
 }
@@ -389,6 +401,56 @@ mod tests {
         assert!(catalog.add(pack("free", true)).is_err());
         // Region sets keep the order of the file.
         assert_eq!(catalog.region_set("free", Profile::Open).unwrap(), vec!["FRA", "DEU"]);
+    }
+
+    #[test]
+    fn several_series_share_one_file() {
+        let ok = "id='a'
+title='t'
+source='s'
+retrieved='2026-12-04'
+license='CC0-1.0'
+commercial=true
+share_alike=false
+attribution='x'
+";
+        let files = BTreeMap::from([
+            ("LICENSE".to_string(), "CC0-1.0".to_string()),
+            (
+                "ages.csv".to_string(),
+                "region,year,young,old
+FRA,2000,10,2.5
+FRA,2001,11,3
+FRA,2002,12,
+"
+                .to_string(),
+            ),
+            (
+                "series.toml".to_string(),
+                "[young]
+file='ages.csv'
+column='young'
+unit='people'
+description='y'
+                 [old]
+file='ages.csv'
+column='old'
+unit='people'
+description='o'
+                 [missing]
+file='ages.csv'
+unit='people'
+description='no value column'
+"
+                .to_string(),
+            ),
+        ]);
+        let pack = DataPack::from_texts(ok, files).unwrap();
+        assert_eq!(pack.series("young").unwrap().get("FRA", 2001).unwrap(), 11.0);
+        assert_eq!(pack.series("old").unwrap().get("FRA", 2000).unwrap(), 2.5);
+        assert!(pack.series("old").unwrap().get("FRA", 2002).is_err()); // empty = no value
+        assert_eq!(pack.series("young").unwrap().get("FRA", 2002).unwrap(), 12.0);
+        assert!(pack.series("missing").is_err()); // no column `value`
     }
 
     #[test]
