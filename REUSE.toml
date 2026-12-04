@@ -35,3 +35,10 @@ path = ["data/countries/**", "data/un_wpp_2024_population/**"]
 precedence = "aggregate"
 SPDX-FileCopyrightText = "2024 United Nations, Department of Economic and Social Affairs, Population Division"
 SPDX-License-Identifier = "CC-BY-3.0-IGO"
+
+# Adapted from Natural Earth; terms of use copied unchanged in LICENSES/ (data/natural_earth_map/README.md).
+[[annotations]]
+path = ["data/natural_earth_map/**"]
+precedence = "aggregate"
+SPDX-FileCopyrightText = "Natural Earth (public domain per its terms of use), adapted by SystemiMundi contributors"
+SPDX-License-Identifier = "LicenseRef-NaturalEarth-PublicDomain"
