@@ -14,19 +14,27 @@ use crate::error::EngineError;
 use crate::module::{Context, Declaration, Module};
 use crate::record::Record;
 use crate::schedule;
-use crate::state::World;
+use crate::state::{VarKind, World};
 
 pub struct EngineBuilder {
     seed: u64,
     steps: u32,
     start_year: i32,
+    regions: Vec<String>,
     modules: Vec<Box<dyn Module>>,
 }
 
 impl EngineBuilder {
     /// `steps` is the number of simulated years.
     pub fn new(seed: u64, steps: u32) -> Self {
-        EngineBuilder { seed, steps, start_year: 1, modules: Vec::new() }
+        EngineBuilder { seed, steps, start_year: 1, regions: Vec::new(), modules: Vec::new() }
+    }
+
+    /// Region ids (e.g. ISO 3166-1 alpha-3 codes). Their order is the order of the values of
+    /// every per-region variable. Default: no regions.
+    pub fn regions(mut self, ids: Vec<String>) -> Self {
+        self.regions = ids;
+        self
     }
 
     /// Calendar year of the first step (default 1).
@@ -46,8 +54,23 @@ impl EngineBuilder {
 
     /// Checks dependencies, orders modules, registers variables and calls `init`.
     pub fn build(self) -> Result<Engine, EngineError> {
-        let declared: Vec<(String, Declaration)> =
+        check_regions(&self.regions)?;
+        let mut declared: Vec<(String, Declaration)> =
             self.modules.iter().map(|m| (m.id().to_string(), m.declare())).collect();
+        // Per-region variables get the scenario's region ids as labels.
+        for (id, decl) in &mut declared {
+            for meta in &mut decl.writes {
+                if meta.kind == VarKind::PerRegion {
+                    if self.regions.is_empty() {
+                        return Err(EngineError::Scenario(format!(
+                            "module '{id}' writes '{}' per region, but the scenario has no [regions]",
+                            meta.id
+                        )));
+                    }
+                    meta.labels = self.regions.clone();
+                }
+            }
+        }
         let order = schedule::order(&declared)?;
 
         let mut world = World::new();
@@ -68,6 +91,7 @@ impl EngineBuilder {
             seed: self.seed,
             steps: self.steps,
             start_year: self.start_year,
+            regions: self.regions,
             step: 0,
             previous: world.clone(),
             record: Record::new(&world),
@@ -84,6 +108,7 @@ pub struct Engine {
     seed: u64,
     steps: u32,
     start_year: i32,
+    regions: Vec<String>,
     step: u32,
     modules: Vec<(Box<dyn Module>, Declaration)>,
     world: World,
@@ -147,11 +172,26 @@ impl Engine {
                 step: self.step,
                 steps: self.steps,
                 start_year: self.start_year,
+                regions: &self.regions,
             };
             if init { module.init(&mut ctx)? } else { module.step(&mut ctx)? }
         }
         Ok(())
     }
+}
+
+/// Region ids must be non-empty, unique and simple (letters, digits, `_`, `-`), so they work as
+/// labels in CSV files and as keys in scenario files.
+fn check_regions(ids: &[String]) -> Result<(), EngineError> {
+    for (i, id) in ids.iter().enumerate() {
+        if id.is_empty() || !id.chars().all(|c| c.is_ascii_alphanumeric() || c == '_' || c == '-') {
+            return Err(EngineError::Scenario(format!("invalid region id '{id}'")));
+        }
+        if ids[..i].contains(id) {
+            return Err(EngineError::Scenario(format!("region '{id}' listed twice")));
+        }
+    }
+    Ok(())
 }
 
 #[cfg(test)]
@@ -186,7 +226,7 @@ mod tests {
         fn declare(&self) -> Declaration {
             Declaration {
                 writes: vec![VarMeta::scalar("doubler.value", "1", "")],
-                reads: vec!["counter.value".into()],
+                reads: vec![crate::module::Read::new("counter.value", "1")],
                 ..Default::default()
             }
         }
@@ -211,5 +251,35 @@ mod tests {
         assert_eq!(record.frames[2].values["counter.value"], vec![8.0]);
         assert_eq!(record.frames[2].values["doubler.value"], vec![16.0]);
         assert!(!engine.step().unwrap());
+    }
+
+    /// Writes one value per region: its position in the region list.
+    struct PerRegion;
+    impl Module for PerRegion {
+        fn id(&self) -> &str {
+            "per_region"
+        }
+        fn declare(&self) -> Declaration {
+            Declaration { writes: vec![VarMeta::per_region("test.index", "1", "")], ..Default::default() }
+        }
+        fn step(&mut self, ctx: &mut Context) -> Result<(), EngineError> {
+            let values: Vec<f64> = (0..ctx.regions().len()).map(|i| i as f64).collect();
+            ctx.write("test.index", &values)
+        }
+    }
+
+    #[test]
+    fn per_region_variables_get_the_scenario_regions() {
+        let regions = vec!["DEU".to_string(), "FRA".to_string(), "POL".to_string()];
+        let mut engine = EngineBuilder::new(1, 1).regions(regions.clone()).add_module(PerRegion).build().unwrap();
+        engine.run_to_end().unwrap();
+        assert_eq!(engine.record().variables[0].labels, regions);
+        assert_eq!(engine.record().frames[0].values["test.index"], vec![0.0, 1.0, 2.0]);
+        // Without regions, or with bad ids, the engine refuses to start.
+        assert!(EngineBuilder::new(1, 1).add_module(PerRegion).build().is_err());
+        let twice = vec!["DEU".to_string(), "DEU".to_string()];
+        assert!(EngineBuilder::new(1, 1).regions(twice).add_module(PerRegion).build().is_err());
+        let bad = vec!["D E".to_string()];
+        assert!(EngineBuilder::new(1, 1).regions(bad).add_module(PerRegion).build().is_err());
     }
 }

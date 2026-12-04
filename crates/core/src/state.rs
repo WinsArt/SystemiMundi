@@ -1,8 +1,12 @@
 //! Shared world state.
 //!
-//! The world is a set of named variables. Each variable has a unit, a description and one value
-//! per element (e.g. one per group or region). A scalar has exactly one element and no labels.
-//! Variable ids are namespaced by the writing module: `water.satisfaction`, `population.total`.
+//! The world is a set of named variables. Each variable has a unit (from `units::UNITS`), a
+//! description and one value per element. There are three kinds (docs/coupling.md):
+//! - scalar: exactly one value, no labels (`climate.co2_concentration`)
+//! - per region: one value per scenario region, labels = region ids, set by the engine
+//! - per category: own labels chosen by the module (`water.satisfaction`: one per group)
+//!
+//! Variable ids are namespaced by topic: `water.satisfaction`, `population.total`.
 
 use std::collections::BTreeMap;
 
@@ -10,23 +14,61 @@ use serde::Serialize;
 
 use crate::error::EngineError;
 
+/// What the elements of a variable stand for.
+#[derive(Debug, Clone, Copy, PartialEq, Eq, Serialize)]
+#[serde(rename_all = "snake_case")]
+pub enum VarKind {
+    /// One value.
+    Scalar,
+    /// One value per region of the scenario, in scenario order.
+    PerRegion,
+    /// One value per label chosen by the module (groups, age classes ...).
+    PerCategory,
+}
+
 /// Description of a variable. Declared by the module that writes it.
 #[derive(Debug, Clone, PartialEq, Serialize)]
 pub struct VarMeta {
     pub id: String,
     pub unit: String,
     pub description: String,
-    /// One label per element. Empty for scalars.
+    pub kind: VarKind,
+    /// One label per element. Empty for scalars; region ids for per-region variables.
     pub labels: Vec<String>,
 }
 
 impl VarMeta {
     pub fn scalar(id: &str, unit: &str, description: &str) -> Self {
-        VarMeta { id: id.into(), unit: unit.into(), description: description.into(), labels: Vec::new() }
+        VarMeta {
+            id: id.into(),
+            unit: unit.into(),
+            description: description.into(),
+            kind: VarKind::Scalar,
+            labels: Vec::new(),
+        }
     }
 
-    pub fn vector(id: &str, unit: &str, description: &str, labels: Vec<String>) -> Self {
-        VarMeta { id: id.into(), unit: unit.into(), description: description.into(), labels }
+    /// One value per region. The engine fills in the labels (the scenario's region ids), so a
+    /// module cannot get the order wrong.
+    pub fn per_region(id: &str, unit: &str, description: &str) -> Self {
+        VarMeta {
+            id: id.into(),
+            unit: unit.into(),
+            description: description.into(),
+            kind: VarKind::PerRegion,
+            labels: Vec::new(),
+        }
+    }
+
+    /// One value per label chosen by the module.
+    pub fn per_category(id: &str, unit: &str, description: &str, labels: Vec<String>) -> Self {
+        VarMeta {
+            id: id.into(),
+            unit: unit.into(),
+            description: description.into(),
+            kind: VarKind::PerCategory,
+            labels,
+        }
     }
 
     /// Number of values this variable holds.
@@ -35,7 +77,7 @@ impl VarMeta {
     }
 
     pub fn is_scalar(&self) -> bool {
-        self.labels.is_empty()
+        self.kind == VarKind::Scalar
     }
 }
 
@@ -107,7 +149,7 @@ mod tests {
     #[test]
     fn register_get_set() {
         let mut w = World::new();
-        w.register(VarMeta::vector("a.x", "1", "test", vec!["p".into(), "q".into()])).unwrap();
+        w.register(VarMeta::per_category("a.x", "1", "test", vec!["p".into(), "q".into()])).unwrap();
         assert_eq!(w.get("a.x").unwrap(), &[0.0, 0.0]);
         w.set("a.x", &[1.0, 2.0]).unwrap();
         assert_eq!(w.get("a.x").unwrap(), &[1.0, 2.0]);

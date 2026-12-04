@@ -17,6 +17,7 @@ use wasm_bindgen::prelude::*;
 /// All modules shipped with the browser build. Keep in sync with `registry()` in the CLI.
 fn registry() -> ModuleRegistry {
     let mut registry = ModuleRegistry::new();
+    registry.register(systemimundi_inputs::MODULE_ID, systemimundi_inputs::factory);
     registry.register(water::MODULE_ID, water::factory);
     registry
 }
@@ -153,7 +154,7 @@ mod tests {
 
     #[test]
     fn lists_modules_and_assumptions() {
-        assert_eq!(modules_json().unwrap(), "[\n  \"water_allocation\"\n]");
+        assert_eq!(modules_json().unwrap(), "[\n  \"inputs\",\n  \"water_allocation\"\n]");
         let list = assumptions_json(SCENARIO, "[modules.water_allocation.params]\nmean = 90").unwrap();
         assert!(list.contains("90"));
     }

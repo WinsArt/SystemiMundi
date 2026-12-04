@@ -1,0 +1,58 @@
+//! The fixed list of units for variables in the world.
+//!
+//! Every variable a module writes must use one of these units, and a module that reads a variable
+//! states the unit it expects. The engine checks both when it is built and never converts: a
+//! module that needs another unit converts itself with a documented formula (docs/coupling.md).
+//!
+//! Model parameters (assumptions) are not affected; they may use any unit text, e.g. `%`.
+//!
+//! To add a unit: append it here with a plain explanation and mention it in docs/coupling.md.
+
+use crate::error::EngineError;
+
+/// A unit and what it means.
+pub struct Unit {
+    pub id: &'static str,
+    pub meaning: &'static str,
+}
+
+/// All units a variable may have.
+pub const UNITS: &[Unit] = &[
+    Unit { id: "1", meaning: "dimensionless share or ratio (0.25 = 25 %)" },
+    Unit { id: "flag", meaning: "0 or 1 (no / yes)" },
+    Unit { id: "points", meaning: "score from 0 to 100 (teaching models)" },
+    Unit { id: "units/year", meaning: "invented quantity per year (teaching models only)" },
+    Unit { id: "people", meaning: "number of persons (at the end of the year)" },
+    Unit { id: "people/year", meaning: "persons per year (e.g. births)" },
+    Unit { id: "t/year", meaning: "tonnes per year" },
+    Unit { id: "km3/year", meaning: "cubic kilometres per year (water)" },
+    Unit { id: "EJ/year", meaning: "exajoules per year (energy)" },
+    Unit { id: "GtCO2/year", meaning: "gigatonnes of CO2 per year (emissions)" },
+    Unit { id: "ppm", meaning: "parts per million (concentration in the air)" },
+    Unit { id: "K", meaning: "kelvin, used for temperature differences" },
+    Unit { id: "USD2017PPP/year", meaning: "constant 2017 international dollars per year (purchasing power parity)" },
+];
+
+/// Ok if `unit` is in the list, otherwise an error that names `what` (e.g. the variable).
+pub fn check(unit: &str, what: &str) -> Result<(), EngineError> {
+    if UNITS.iter().any(|u| u.id == unit) {
+        return Ok(());
+    }
+    let known: Vec<&str> = UNITS.iter().map(|u| u.id).collect();
+    Err(EngineError::Variable(format!("{what}: unknown unit '{unit}' (known units: {known:?})")))
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    #[test]
+    fn known_and_unknown_units() {
+        assert!(check("people", "x").is_ok());
+        assert!(check("persons", "x").is_err());
+        // Unit ids are unique.
+        for (i, a) in UNITS.iter().enumerate() {
+            assert!(UNITS[i + 1..].iter().all(|b| b.id != a.id), "duplicate unit {}", a.id);
+        }
+    }
+}

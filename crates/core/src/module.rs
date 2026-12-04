@@ -9,18 +9,34 @@
 //!   dependency (writer runs first).
 //! - `reads_previous`: value at the end of the previous year. No ordering dependency, so this
 //!   is how feedback loops (A needs B, B needs A) are expressed, like delays in System Dynamics.
+//!
+//! Every read names the unit the module expects. The engine refuses to start if it differs from
+//! the writer's unit (no automatic conversion, docs/coupling.md).
 
 use crate::assumptions::Assumption;
 use crate::error::EngineError;
 use crate::rng::{Mulberry32, stream_seed};
 use crate::state::{VarMeta, World};
 
+/// A variable a module reads, with the unit it expects.
+#[derive(Debug, Clone, PartialEq, Eq)]
+pub struct Read {
+    pub id: String,
+    pub unit: String,
+}
+
+impl Read {
+    pub fn new(id: &str, unit: &str) -> Self {
+        Read { id: id.into(), unit: unit.into() }
+    }
+}
+
 /// What a module writes and reads.
 #[derive(Debug, Clone, Default)]
 pub struct Declaration {
     pub writes: Vec<VarMeta>,
-    pub reads: Vec<String>,
-    pub reads_previous: Vec<String>,
+    pub reads: Vec<Read>,
+    pub reads_previous: Vec<Read>,
 }
 
 /// A simulation module (plugin).
@@ -61,6 +77,7 @@ pub struct Context<'a> {
     pub(crate) step: u32,
     pub(crate) steps: u32,
     pub(crate) start_year: i32,
+    pub(crate) regions: &'a [String],
 }
 
 impl Context<'_> {
@@ -84,6 +101,12 @@ impl Context<'_> {
         self.start_year + self.step as i32
     }
 
+    /// Region ids of the scenario, in the order of all per-region variables. Empty if the
+    /// scenario has no regions.
+    pub fn regions(&self) -> &[String] {
+        self.regions
+    }
+
     /// Independent random stream for this module, e.g. `ctx.rng_stream("weather")`.
     pub fn rng_stream(&self, label: &str) -> Mulberry32 {
         Mulberry32::new(stream_seed(self.seed, &format!("{}/{}", self.module_id, label)))
@@ -92,7 +115,7 @@ impl Context<'_> {
     /// Current-year value of a variable declared in `reads` or `writes`.
     pub fn read(&self, id: &str) -> Result<&[f64], EngineError> {
         let allowed =
-            self.declaration.reads.iter().any(|r| r == id) || self.declaration.writes.iter().any(|w| w.id == id);
+            self.declaration.reads.iter().any(|r| r.id == id) || self.declaration.writes.iter().any(|w| w.id == id);
         if !allowed {
             return Err(self.undeclared("read", id));
         }
@@ -101,7 +124,7 @@ impl Context<'_> {
 
     /// Previous-year value of a variable declared in `reads_previous` or `writes`.
     pub fn read_previous(&self, id: &str) -> Result<&[f64], EngineError> {
-        let allowed = self.declaration.reads_previous.iter().any(|r| r == id)
+        let allowed = self.declaration.reads_previous.iter().any(|r| r.id == id)
             || self.declaration.writes.iter().any(|w| w.id == id);
         if !allowed {
             return Err(self.undeclared("read_previous", id));

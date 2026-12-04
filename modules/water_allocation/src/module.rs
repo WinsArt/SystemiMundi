@@ -65,10 +65,10 @@ impl Module for WaterAllocation {
     fn declare(&self) -> Declaration {
         Declaration {
             writes: vec![
-                VarMeta::scalar(SUPPLY, "water units/year", "Water available this year"),
-                VarMeta::vector(SUPPLY_RATIO, "1", "Received water / demand per group", self.labels()),
-                VarMeta::vector(SATISFACTION, "points (0-100)", "Satisfaction per group", self.labels()),
-                VarMeta::scalar(BLOCKED, "0/1", "1 if a veto blocked the allocation"),
+                VarMeta::scalar(SUPPLY, "units/year", "Water available this year (invented water units)"),
+                VarMeta::per_category(SUPPLY_RATIO, "1", "Received water / demand per group", self.labels()),
+                VarMeta::per_category(SATISFACTION, "points", "Satisfaction per group (0-100)", self.labels()),
+                VarMeta::scalar(BLOCKED, "flag", "1 if a veto blocked the allocation"),
             ],
             ..Default::default()
         }

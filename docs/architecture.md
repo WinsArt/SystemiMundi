@@ -17,14 +17,24 @@ Scenario file (TOML) ──► ModuleRegistry ──► modules ──► Engine
 
 ## Module interface
 A module declares (`declare`):
-- **writes** – variables only this module writes (with unit, description, label per element)
-- **reads** – values of the current year; the writing module runs first
-- **reads_previous** – values of the previous year; creates no ordering and so resolves feedback
-  loops (population needs food, food needs population)
+- **writes** – variables only this module writes, each with a unit from the fixed list
+  (`crates/core/src/units.rs`), a description and its kind: scalar, per region (one value per
+  scenario region, labels set by the engine) or per category (own labels, e.g. groups)
+- **reads** – values of the current year, each with the unit the module expects; the writing module
+  runs first
+- **reads_previous** – values of the previous year, also with unit; creates no ordering and so
+  resolves feedback loops (population needs food, food needs population)
 
 The engine enforces this: reading or writing anything undeclared is an error.
 Every variable has exactly one writer. Cycles without `reads_previous` are rejected.
+A unit outside the list, or a reader expecting another unit than the writer uses, stops the engine
+before the first year – units are never converted automatically.
 Between equal-ranked modules the alphabetical id decides – never chance.
+
+Regions: an optional `[regions]` section in the scenario lists region ids; modules get them with
+`ctx.regions()`. The module `inputs` writes variables straight from the scenario (constants for now),
+so a module can run without the module that would normally compute them. Design and decisions:
+[coupling.md](coupling.md); example: `scenarios/inputs_example.toml`.
 
 Other parts of a module: `init` (initial values, random streams), `step` (one year), `assumptions`
 (all parameters with unit, range, source), `summary` (key figures at the end).

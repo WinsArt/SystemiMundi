@@ -1,13 +1,18 @@
-//! Deterministic execution order.
+//! Deterministic execution order and the checks that go with it.
 //!
 //! A module that reads a current-year variable runs after the module that writes it.
 //! Among modules that are ready at the same time, the smallest id runs first, so the order
 //! never depends on registration order or hashing.
+//!
+//! Checked here as well: every variable has exactly one writer and a unit from the fixed list,
+//! every read variable is written by some module, and the reader expects the writer's unit.
 
 use std::collections::{BTreeMap, BTreeSet};
 
 use crate::error::EngineError;
 use crate::module::Declaration;
+use crate::state::VarMeta;
+use crate::units;
 
 /// Returns module indices in execution order. `modules` is a list of (id, declaration).
 pub fn order(modules: &[(String, Declaration)]) -> Result<Vec<usize>, EngineError> {
@@ -18,30 +23,41 @@ pub fn order(modules: &[(String, Declaration)]) -> Result<Vec<usize>, EngineErro
         }
     }
 
-    // Which module writes which variable; every variable has exactly one writer.
-    let mut writer: BTreeMap<&str, usize> = BTreeMap::new();
+    // Which module writes which variable; every variable has exactly one writer and a known unit.
+    let mut writer: BTreeMap<&str, (usize, &VarMeta)> = BTreeMap::new();
     for (index, (id, decl)) in modules.iter().enumerate() {
         for var in &decl.writes {
-            if let Some(&other) = writer.get(var.id.as_str()) {
+            if let Some(&(other, _)) = writer.get(var.id.as_str()) {
                 return Err(EngineError::Schedule(format!(
                     "variable '{}' is written by both '{}' and '{id}'",
                     var.id, modules[other].0
                 )));
             }
-            writer.insert(var.id.as_str(), index);
+            units::check(&var.unit, &format!("variable '{}' of module '{id}'", var.id))?;
+            writer.insert(var.id.as_str(), (index, var));
         }
     }
 
-    // Edges writer -> reader for current-year reads; previous-year reads only need to exist.
+    // Every read exists and has the expected unit. Edges writer -> reader for current-year
+    // reads; previous-year reads create no edge.
     let mut depends_on: Vec<BTreeSet<usize>> = vec![BTreeSet::new(); modules.len()];
     for (index, (id, decl)) in modules.iter().enumerate() {
-        for var in decl.reads.iter().chain(decl.reads_previous.iter()) {
-            if !writer.contains_key(var.as_str()) {
-                return Err(EngineError::Schedule(format!("module '{id}' reads '{var}', but no module writes it")));
+        for read in decl.reads.iter().chain(decl.reads_previous.iter()) {
+            let Some(&(w, meta)) = writer.get(read.id.as_str()) else {
+                return Err(EngineError::Schedule(format!(
+                    "module '{id}' reads '{}', but no module writes it",
+                    read.id
+                )));
+            };
+            if meta.unit != read.unit {
+                return Err(EngineError::Schedule(format!(
+                    "module '{id}' expects '{}' in '{}', but module '{}' writes it in '{}' (units are never converted automatically)",
+                    read.id, read.unit, modules[w].0, meta.unit
+                )));
             }
         }
-        for var in &decl.reads {
-            let w = writer[var.as_str()];
+        for read in &decl.reads {
+            let (w, _) = writer[read.id.as_str()];
             if w != index {
                 depends_on[index].insert(w);
             }
@@ -75,13 +91,13 @@ pub fn order(modules: &[(String, Declaration)]) -> Result<Vec<usize>, EngineErro
 #[cfg(test)]
 mod tests {
     use super::*;
-    use crate::state::VarMeta;
+    use crate::module::Read;
 
     fn decl(writes: &[&str], reads: &[&str], previous: &[&str]) -> Declaration {
         Declaration {
             writes: writes.iter().map(|w| VarMeta::scalar(w, "1", "")).collect(),
-            reads: reads.iter().map(|r| r.to_string()).collect(),
-            reads_previous: previous.iter().map(|r| r.to_string()).collect(),
+            reads: reads.iter().map(|r| Read::new(r, "1")).collect(),
+            reads_previous: previous.iter().map(|r| Read::new(r, "1")).collect(),
         }
     }
 
@@ -109,5 +125,23 @@ mod tests {
         assert!(order(&missing).is_err());
         let double = vec![("a".to_string(), decl(&["x"], &[], &[])), ("b".to_string(), decl(&["x"], &[], &[]))];
         assert!(order(&double).is_err());
+    }
+
+    #[test]
+    fn units_are_checked_not_converted() {
+        let writer =
+            Declaration { writes: vec![VarMeta::scalar("population.total", "people", "")], ..Default::default() };
+        let reader = |unit: &str| Declaration {
+            writes: vec![VarMeta::scalar("food.need", "t/year", "")],
+            reads: vec![Read::new("population.total", unit)],
+            ..Default::default()
+        };
+        let ok = vec![("population".to_string(), writer.clone()), ("food".to_string(), reader("people"))];
+        assert!(order(&ok).is_ok());
+        let wrong = vec![("population".to_string(), writer.clone()), ("food".to_string(), reader("t/year"))];
+        let message = order(&wrong).unwrap_err().to_string();
+        assert!(message.contains("food") && message.contains("population") && message.contains("people"), "{message}");
+        let unknown = Declaration { writes: vec![VarMeta::scalar("a.x", "persons", "")], ..Default::default() };
+        assert!(order(&[("a".to_string(), unknown)]).is_err());
     }
 }

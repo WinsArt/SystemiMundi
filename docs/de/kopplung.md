@@ -243,6 +243,11 @@ Regionen gekoppelt; kommt ein echtes Wassermodul, wird es ein neues Modul mit `k
 
 Jeder Schritt bekommt eigene Tests; ein Szenario, das heute läuft, läuft danach unverändert.
 
+**Erledigt (4. Dez. 2026):** Schritte 2, 3, 4 und 6; Schritt 1 für ausdrückliche `ids`
+(Regionensätze aus Datenpaketen folgen mit dem Ladeprogramm); Schritt 5 für Konstanten (`value`,
+`per_region`; `pack` folgt mit dem Ladeprogramm). Beispiel: `scenarios/inputs_example.toml`.
+Wasser-Ergebnisse unverändert und bitgleich.
+
 ## Entscheidungen für den Inhaber
 
 1. ✅ **Von Anfang an Länder** (etwa 240), entschieden am 4. Dez. 2026.

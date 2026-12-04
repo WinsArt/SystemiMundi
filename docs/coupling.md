@@ -230,6 +230,10 @@ regions; if a real water module comes, it will be a new module using `km3/year` 
 
 Each step gets its own tests; a scenario that runs today runs unchanged afterwards.
 
+**Done (4 Dec 2026):** steps 2, 3, 4 and 6; step 1 for explicit `ids` (region sets from data packs
+follow with the loader); step 5 for constants (`value`, `per_region`; `pack` follows with the
+loader). Example: `scenarios/inputs_example.toml`. Water results unchanged and bit-identical.
+
 ## Decisions for the owner
 
 1. ✅ **Countries from the start** (about 240), decided 4 Dec 2026.

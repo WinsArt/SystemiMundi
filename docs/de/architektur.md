@@ -18,14 +18,25 @@ Szenariodatei (TOML) ──► ModuleRegistry ──► Module ──► EngineB
 
 ## Modul-Schnittstelle
 Ein Modul erklärt (`declare`):
-- **writes** – Variablen, die nur dieses Modul schreibt (mit Einheit, Beschreibung, Beschriftung je Element)
-- **reads** – Werte des laufenden Jahres; das schreibende Modul läuft vorher
-- **reads_previous** – Werte des Vorjahres; erzeugt keine Reihenfolge und löst so Rückkopplungen
-  (Bevölkerung braucht Nahrung, Nahrung braucht Bevölkerung)
+- **writes** – Variablen, die nur dieses Modul schreibt, jede mit einer Einheit aus der festen Liste
+  (`crates/core/src/units.rs`), einer Beschreibung und ihrer Art: Skalar, je Region (ein Wert pro
+  Szenario-Region, Beschriftungen setzt die Engine) oder je Kategorie (eigene Beschriftungen, z. B.
+  Gruppen)
+- **reads** – Werte des laufenden Jahres, jeweils mit der Einheit, die das Modul erwartet; das
+  schreibende Modul läuft vorher
+- **reads_previous** – Werte des Vorjahres, ebenfalls mit Einheit; erzeugt keine Reihenfolge und löst
+  so Rückkopplungen (Bevölkerung braucht Nahrung, Nahrung braucht Bevölkerung)
 
 Die Engine erzwingt das: Wer etwas Nicht-Erklärtes liest oder schreibt, bekommt einen Fehler.
 Jede Variable hat genau einen Schreiber. Zyklen ohne `reads_previous` werden abgelehnt.
+Eine Einheit außerhalb der Liste oder ein Leser, der eine andere Einheit erwartet als der Schreiber
+nutzt, stoppt die Engine vor dem ersten Jahr – Einheiten werden nie automatisch umgerechnet.
 Bei gleichberechtigten Modulen entscheidet die alphabetische Id – nie der Zufall.
+
+Regionen: Ein optionaler Abschnitt `[regions]` im Szenario listet Regionskennungen; Module bekommen
+sie mit `ctx.regions()`. Das Modul `inputs` schreibt Variablen direkt aus dem Szenario (vorerst
+Konstanten), sodass ein Modul ohne das Modul laufen kann, das sie sonst berechnen würde. Entwurf und
+Entscheidungen: [kopplung.md](kopplung.md); Beispiel: `scenarios/inputs_example.toml`.
 
 Weitere Teile eines Moduls: `init` (Startwerte, Zufallsströme), `step` (ein Jahr), `assumptions`
 (alle Parameter mit Einheit, Bereich, Quelle), `summary` (Kennzahlen am Ende).

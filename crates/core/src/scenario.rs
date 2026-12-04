@@ -36,12 +36,27 @@ pub struct Scenario {
     pub years: u32,
     #[serde(default = "default_start_year")]
     pub start_year: i32,
+    /// Regions of this scenario (docs/coupling.md). Optional: the water model needs none.
+    #[serde(default)]
+    pub regions: Option<Regions>,
     /// Module id -> module configuration (module-specific keys).
     pub modules: BTreeMap<String, toml::Table>,
 }
 
 fn default_start_year() -> i32 {
     1
+}
+
+/// `[regions]` section of a scenario.
+#[derive(Debug, Clone, Deserialize)]
+#[serde(deny_unknown_fields)]
+pub struct Regions {
+    /// Region ids in the order used for all per-region values, e.g. `["DEU", "FRA"]`.
+    #[serde(default)]
+    pub ids: Vec<String>,
+    /// Name of a region set from a data pack, e.g. `countries`. Needs the data loader (milestone 4).
+    #[serde(default)]
+    pub set: Option<String>,
 }
 
 impl Scenario {
@@ -76,6 +91,14 @@ impl Scenario {
     /// Instantiates all modules through the registry and builds the engine.
     pub fn build_engine(&self, registry: &ModuleRegistry) -> Result<Engine, EngineError> {
         let mut builder = EngineBuilder::new(self.seed, self.years).start_year(self.start_year);
+        if let Some(regions) = &self.regions {
+            if let Some(set) = &regions.set {
+                return Err(EngineError::Scenario(format!(
+                    "region set '{set}' needs the data pack loader (milestone 4); list the region ids with `ids` for now"
+                )));
+            }
+            builder = builder.regions(regions.ids.clone());
+        }
         for (id, config) in &self.modules {
             builder = builder.add_boxed(registry.create(id, config)?);
         }

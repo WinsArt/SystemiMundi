@@ -13,6 +13,7 @@ crate-type = ["cdylib", "rlib"]
 
 [dependencies]
 systemimundi-core.workspace = true
+systemimundi-inputs.workspace = true
 systemimundi-water-allocation.workspace = true
 serde.workspace = true
 serde_json.workspace = true

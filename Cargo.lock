@@ -263,6 +263,7 @@ dependencies = [
  "serde",
  "serde_json",
  "systemimundi-core",
+ "systemimundi-inputs",
  "systemimundi-water-allocation",
  "toml",
 ]
@@ -277,12 +278,23 @@ dependencies = [
 ]
 
 [[package]]
+name = "systemimundi-inputs"
+version = "0.1.0"
+dependencies = [
+ "serde",
+ "serde_json",
+ "systemimundi-core",
+ "toml",
+]
+
+[[package]]
 name = "systemimundi-wasm"
 version = "0.1.0"
 dependencies = [
  "serde",
  "serde_json",
  "systemimundi-core",
+ "systemimundi-inputs",
  "systemimundi-water-allocation",
  "toml",
  "wasm-bindgen",

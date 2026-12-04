@@ -105,6 +105,7 @@ enum Format {
 /// All modules shipped with this binary. New modules are registered here.
 fn registry() -> ModuleRegistry {
     let mut registry = ModuleRegistry::new();
+    registry.register(systemimundi_inputs::MODULE_ID, systemimundi_inputs::factory);
     registry.register(water::MODULE_ID, water::factory);
     registry
 }
