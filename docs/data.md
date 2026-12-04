@@ -57,8 +57,10 @@ Rules:
 5. A commercial build bundles only `commercial = true` packs; CI checks this.
 
 Rules 1 and 3 are implemented (4 Dec 2026): the engine refuses NC packs in the `commercial` profile, and
-the JSON output of a run lists every pack used under `data` with licence and attribution. Rule 2 applies
-once modules use data; rules 4 and 5 come with calibration and with a commercial build.
+the JSON output of a run lists every pack used under `data` with licence and attribution. Rule 5 is
+implemented for the web page (5 Dec 2026): `node web/build.mjs --profile commercial` leaves out every pack
+with `commercial = false`, and CI builds that page. Rule 2 applies once modules use data; rule 4 comes with
+calibration.
 
 ## Using data packs
 - Command line: `--data <folder>` (default `data`) names the folder with the packs.
@@ -76,6 +78,7 @@ once modules use data; rules 4 and 5 come with calibration and with a commercial
 | `un_wpp_2024_population` | series `population` (people, end of year 1950–2100; estimates to 1 Jan 2024, then medium-variant projection) and the flows `births`, `deaths`, `net_migration`, `adjustment` (people/year) | CC BY 3.0 IGO | both |
 | `natural_earth_map` | world map: simplified outline per unit, display only (Natural Earth 1:50m, `tools/make_map_pack.py`) | public domain per Natural Earth (`LicenseRef-NaturalEarth-PublicDomain`, terms copied unchanged in `LICENSES/`) | both |
 | `historical_states` | historical states since 1990 and their present-day units (docs/coupling.md) | CC BY 4.0, own compilation | both |
+| `cshapes_2_0` | borders of the time 1950–1989: states and dependencies with simplified outlines and their present-day units (generated, not checked), display only (CShapes 2.0, `tools/make_cshapes_pack.py`) | **CC BY-NC-SA 4.0** | `open` only |
 
 The two UN packs are built with `tools/make_wpp_packs.py` from the UN files named there (with their
 checksums); the downloads themselves are not kept. Example: `scenarios/population_un_wpp.toml`.

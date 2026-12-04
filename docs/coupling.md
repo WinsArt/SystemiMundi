@@ -148,8 +148,10 @@ CShapes fits the request "borders of the time" very well, but it is **NonCommerc
   outlines plus the note on deviations is the alternative.
 - ShareAlike: anything derived from CShapes (simplified outlines for the browser, cut-outs) must be
   published under the same licence and kept in its own data pack, separate from our CC BY files.
-- Only the geometry is taken from CShapes; the membership table above is our own, so the calculation
-  never depends on NC data.
+- The calculation never depends on NC data: the engine calculates in present-day units. For the map
+  before 1990, the pack `cshapes_2_0` adds the outlines and a generated membership list (present-day
+  units by overlap, not checked by hand); it is display only and also NC-SA. Implemented 5 Dec 2026
+  (`systemimundi_core::borders`, docs/web.md).
 
 This is a reading of the licence terms, not a legal review.
 

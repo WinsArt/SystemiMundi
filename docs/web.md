@@ -146,11 +146,21 @@ area. The attribution of every pack is shown below, as the licences require. The
 values; the equality check compares this run with the command line byte for byte.
 
 **World map.** Below the chart, a map (Natural Earth 1:50m, pack `natural_earth_map`, display only)
-colours every unit by its population in the chosen year (1990–2100). From 1990 on it shows the states
+colours every unit by its population in the chosen year (1950–2100). From 1990 on it shows the states
 of that time: members of a historical state are drawn as one area without inner borders and coloured
 by the state's total, which the engine sums (`historical_sums`). Clicking a country chooses it. Borders
 are those drawn by Natural Earth (de facto). Gibraltar and Tokelau have no outline at this scale.
-Borders before 1990 need other data (CShapes, NC licence, open profile only).
+Before 1990 the borders of the time come from CShapes 2.0 (pack `cshapes_2_0`, CC BY-NC-SA 4.0, so
+non-commercial and open profile only; credit below the map). The engine groups the present-day units
+under the states and dependencies of the year and sums them (`borders_sums`). Population figures exist
+only for present-day units, so a state that covered only part of one (the GDR, North and South
+Vietnam, North Yemen ...) is hatched as "no separate data", and the state holding that unit shows all
+of it (e.g. the FRG shows all of Germany, marked as deviating). Present-day units outside every record
+of the year (many small islands, Greenland) keep their present-day outline. The matching is generated
+by overlap and not checked by hand (data/cshapes_2_0/README.md).
+
+`node web/build.mjs --profile commercial` writes `target/web/systemimundi-water-commercial.html`
+without non-commercial packs; its map starts in 1990.
 
 **What if? (population model).** Three sliders (births per person, deaths per person, migration, each
 as a factor of the UN data) run the population model ([formulas/population.md](formulas/population.md))

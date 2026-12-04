@@ -3,6 +3,7 @@
 use std::collections::BTreeMap;
 use std::path::Path;
 
+use systemimundi_core::borders::BordersOfTheTime;
 use systemimundi_core::history::HistoricalStates;
 use systemimundi_core::{
     Catalog, Context, DataPack, Declaration, EngineError, Module, ModuleRegistry, Profile, Scenario,
@@ -127,4 +128,32 @@ fn countries_and_population_packs_fit_together() {
     let units = table.units_in(1991, &countries).unwrap();
     let yugoslavia = units.iter().find(|u| u.id == "YUG_1991").unwrap();
     assert!(yugoslavia.members.contains(&"SVN".to_string()) && !yugoslavia.members.contains(&"MKD".to_string()));
+}
+
+#[test]
+fn borders_of_the_time_fit_the_country_list_and_stay_out_of_commercial() {
+    let catalog = shipped();
+    // CC BY-NC-SA: never in the profile `commercial`.
+    assert!(catalog.get("cshapes_2_0", Profile::Commercial).is_err());
+    let pack = catalog.get("cshapes_2_0", Profile::Open).unwrap();
+    let borders = BordersOfTheTime::from_pack(pack).unwrap();
+    assert_eq!((borders.coverage.first_year, borders.coverage.last_year), (1950, 1989));
+    let countries = catalog.region_set("countries", Profile::Open).unwrap();
+    for record in &borders.records {
+        for m in record.members.iter().chain(&record.parts) {
+            assert!(countries.contains(m), "{}: '{m}' is not in the country list", record.id);
+        }
+    }
+    // 1980: Germany is shown as the FRG (whole of DEU, not exact); the GDR has no separate data.
+    let values = vec![1.0; countries.len()];
+    let units = borders.sums_in(1980, &countries, &values).unwrap();
+    let frg = units.iter().find(|u| u.name == "German Federal Republic").unwrap();
+    assert_eq!((frg.members.clone(), frg.exact), (vec!["DEU".to_string()], false));
+    let gdr = units.iter().find(|u| u.name == "German Democratic Republic").unwrap();
+    assert_eq!(gdr.value, None);
+    // Every present-day unit is counted exactly once.
+    let counted: usize = units.iter().map(|u| u.members.len()).sum();
+    assert_eq!(counted, countries.len());
+    let soviet = units.iter().find(|u| u.name == "Russia (Soviet Union)").unwrap();
+    assert_eq!(soviet.value, Some(soviet.members.len() as f64));
 }

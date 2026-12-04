@@ -18,6 +18,7 @@
 //! See `docs/architecture.md` and `docs/determinism.md`.
 
 pub mod assumptions;
+pub mod borders;
 pub mod data;
 pub mod engine;
 pub mod error;

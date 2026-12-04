@@ -164,16 +164,24 @@ const I18N = {
     pop_reset: "All factors back to 1",
     h_map: "World map",
     hint_map:
-      "Darker = more people. Move the year: from 1990 on, the map shows the states of that time – the Soviet Union, " +
-      "Yugoslavia or Czechoslovakia appear as one area made of today's countries. Click a country to choose it.",
+      "Darker = more people. Move the year: the map shows the states of that time – the Soviet Union, " +
+      "Yugoslavia or Czechoslovakia appear as one area made of today's countries. Before 1990 the borders come from " +
+      "a non-commercial data set, and some states of the time have no data of their own (hatched): the population " +
+      "data only exists for today's countries. Click a country to choose it.",
     map_year: "Year",
     map_label: "World map of population at the end of {year}",
     map_info: "{name}, end of {year}: {value} people.",
     map_info_state: "{name}, end of {year}: {value} people (sum of {members}).",
     map_no_data: "{name}: no outline at this map scale.",
+    map_info_none: "{name}, end of {year}: no separate data – population figures exist only for today's countries.",
+    map_nodata: "No separate data",
     map_legend_people: "people",
     map_selected: "Chosen country",
     map_credit: "Map: Made with Natural Earth. Borders as drawn there (de facto); several are disputed, the project takes no position.",
+    map_credit_cshapes:
+      "Borders 1950–1989: CShapes 2.0 by Schvitz, Rüegger, Girardin, Cederman, Weidmann, Gleditsch (2022), " +
+      "CC BY-NC-SA 4.0 – non-commercial use only; simplified and matched to today's countries by the SystemiMundi " +
+      "project (matching generated, not checked by hand).",
     h_pop_whatif: "What if? (population model)",
     hint_pop_whatif:
       "From 2024 on, the model computes every country as a stock: population + births − deaths + migration. " +

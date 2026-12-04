@@ -1,8 +1,18 @@
 name: CI
 
+# Work happens on branches; changes reach main through pull requests (CONTRIBUTING.md).
+# CI runs for pull requests, for main (which Pages publishes) and by hand – not for every push
+# to a work branch, which would run the same checks twice.
 on:
   push:
+    branches: [main]
   pull_request:
+  workflow_dispatch:
+
+# A newer push to the same branch or pull request makes an older, still running check pointless.
+concurrency:
+  group: ci-${{ github.workflow }}-${{ github.event.pull_request.number || github.ref }}
+  cancel-in-progress: true
 
 jobs:
   test:
@@ -42,6 +52,8 @@ jobs:
           node crates/wasm/check.mjs target/release/systemimundi target/wasm-check
       - name: Web page builds
         run: node web/build.mjs
+      - name: Commercial web page builds without non-commercial packs
+        run: node web/build.mjs --profile commercial
 
   licenses:
     runs-on: ubuntu-latest

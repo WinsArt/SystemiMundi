@@ -42,3 +42,10 @@ path = ["data/natural_earth_map/**"]
 precedence = "aggregate"
 SPDX-FileCopyrightText = "Natural Earth (public domain per its terms of use), adapted by SystemiMundi contributors"
 SPDX-License-Identifier = "LicenseRef-NaturalEarth-PublicDomain"
+
+# Adapted from CShapes 2.0 (data/cshapes_2_0/README.md); non-commercial, never in the profile `commercial`.
+[[annotations]]
+path = ["data/cshapes_2_0/**"]
+precedence = "aggregate"
+SPDX-FileCopyrightText = "2022 Schvitz, Rüegger, Girardin, Cederman, Weidmann, Gleditsch (CShapes 2.0), adapted by SystemiMundi contributors"
+SPDX-License-Identifier = "CC-BY-NC-SA-4.0"

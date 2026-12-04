@@ -18,6 +18,9 @@ Daten mit NC-Lizenz (nur nichtkommerziell) sind erlaubt, müssen aber als solche
 ## Code
 - Code, Bezeichner, Kommentare, Commit-Nachrichten und Doku auf **Englisch**. Deutsche Übersetzungen der
   Doku liegen in `docs/de/`; alle Texte der Webseite stehen in `web/i18n.js` (derzeit nur Englisch).
+- Auf einem Branch arbeiten (z. B. `feature/age-groups`, `fix/...`, `ci/...`) und einen Pull Request
+  nach `main` stellen. `main` ist das, was die Webseite veröffentlicht; CI läuft für Pull Requests und
+  für `main`, nicht für jeden Push auf einen Branch.
 - Vor dem Pull Request: `cargo fmt --all`, `cargo clippy --workspace --all-targets -- -D warnings`,
   `cargo test --workspace`.
 - Regeln zu Determinismus und Stil: `docs/determinism.md`, `docs/architecture.md`.
