@@ -105,8 +105,17 @@ dark mode.
 
 ## Publishing (GitHub Pages)
 
-Address: **https://winsart.github.io/SystemiMundi/** (a subdomain such as
-`systemimundi.wins.software` can be added later via a CNAME record).
+Address: **https://systemimundi.wins.software/** (`https://winsart.github.io/SystemiMundi/` redirects
+there).
+
+Custom domain setup (done 4 Dec 2026):
+- DNS at Cloudflare: `CNAME systemimundi → winsart.github.io`, proxy status **DNS only** (grey cloud),
+  so GitHub can check the domain and issue the HTTPS certificate. If the proxy is ever switched on,
+  Cloudflare's SSL/TLS mode must be *Full* or *Full (strict)*, never *Flexible* (redirect loop).
+- Repository Settings → Pages → Custom domain `systemimundi.wins.software`, *Enforce HTTPS* on.
+- `wins.software` is a verified domain in the GitHub account, so no one else can take over its
+  subdomains for their own Pages site.
+- With deployment via GitHub Actions no `CNAME` file is needed in the repository.
 
 `.github/workflows/pages.yml` publishes automatically:
 - only after the CI workflow succeeded on `main`, and from exactly the commit CI tested – a version

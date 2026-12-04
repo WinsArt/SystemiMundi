@@ -114,8 +114,18 @@ angezeigten Terminal-Befehls; Handybreite 375 px ohne seitliches Scrollen; helle
 
 ## Veröffentlichung (GitHub Pages)
 
-Adresse: **https://winsart.github.io/SystemiMundi/** (eine Subdomain wie `systemimundi.wins.software`
-lässt sich später per CNAME-Eintrag ergänzen).
+Adresse: **https://systemimundi.wins.software/** (`https://winsart.github.io/SystemiMundi/` leitet dorthin
+weiter).
+
+Einrichtung der eigenen Domain (erledigt am 4. Dez. 2026):
+- DNS bei Cloudflare: `CNAME systemimundi → winsart.github.io`, Proxy-Status **DNS only** (graue Wolke),
+  damit GitHub die Domain prüfen und das HTTPS-Zertifikat ausstellen kann. Wird der Proxy später
+  eingeschaltet, muss der SSL/TLS-Modus bei Cloudflare *Full* oder *Full (strict)* sein, nie *Flexible*
+  (Endlosschleife bei Weiterleitungen).
+- Repository Settings → Pages → Custom domain `systemimundi.wins.software`, *Enforce HTTPS* an.
+- `wins.software` ist im GitHub-Konto verifiziert; niemand sonst kann ihre Subdomains für eine eigene
+  Page übernehmen.
+- Bei Veröffentlichung über GitHub Actions braucht das Repository keine `CNAME`-Datei.
 
 `.github/workflows/pages.yml` veröffentlicht automatisch:
 - nur nachdem die CI auf `main` grün war, und genau den Stand, den die CI geprüft hat – eine Fassung,

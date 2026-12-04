@@ -18,6 +18,8 @@ cargo run -p systemimundi-cli -- assumptions
 node web/build.mjs        # web page as one offline HTML file, see docs/web.md
 ```
 
+**Live:** https://systemimundi.wins.software/
+
 ## Layout
 | Folder | Content |
 |---|---|

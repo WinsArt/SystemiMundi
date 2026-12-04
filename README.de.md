@@ -17,6 +17,8 @@ cargo run -p systemimundi-cli -- run --rule veto --format csv
 cargo run -p systemimundi-cli -- assumptions
 ```
 
+**Online:** https://systemimundi.wins.software/
+
 ## Aufbau
 | Ordner | Inhalt |
 |---|---|

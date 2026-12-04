@@ -1,4 +1,5 @@
-# Publishes the web page to GitHub Pages: https://winsart.github.io/SystemiMundi/
+# Publishes the web page to GitHub Pages: https://systemimundi.wins.software/
+# (custom domain set in the repository settings; winsart.github.io/SystemiMundi redirects there)
 #
 # Runs only after the CI workflow succeeded on main, and builds exactly the commit CI tested.
 # So a version that fails a test (e.g. browser != terminal) is never published.
