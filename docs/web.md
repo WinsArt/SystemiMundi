@@ -70,19 +70,18 @@ stick.
 | File | Content |
 |---|---|
 | `web/index.html` | page skeleton |
-| `web/i18n.js` | all texts, English and German |
+| `web/i18n.js` | all texts (currently English only) |
 | `web/style.css` | styles, light and dark mode, phone layout |
 | `web/app.js` | controls and charts; computes nothing itself |
 | `web/build.mjs` | builds the engine and joins everything into one file |
 
-**Languages:** English by default, German via the language menu in the header. The choice is remembered in
-the browser. A link can force a language: `systemimundi-water.html#lang=de`. Every new text goes into
-both tables in `web/i18n.js`; a missing German text shows up in English (and as a warning in the
-browser console).
+**Languages:** the page is currently **English only** (owner's decision, 4 Dec 2026). All texts are
+in `web/i18n.js`, so more languages can be added later: a table next to `en` with the same keys plus a
+language menu. A German version existed (commit e53fa03) and can be restored from the git history.
 
 **Schools and privacy:** the page loads nothing (no fonts, no CDN, no statistics) and sets no
 cookies. A Content-Security-Policy in the page header forbids the browser any outside connection.
-View and language are written to the browser's local storage **only when the user flips the switch**,
+The view (beginner/expert) is written to the browser's local storage **only when the user changes it**,
 never on page load; user-chosen interface settings need no consent, so there is no cookie banner.
 The page currently has no privacy notice (owner's decision, 4 Dec 2026); a draft is in the git
 history (commit 299ca25).
@@ -102,7 +101,7 @@ in `web/i18n.js`.
 **Verified (4 Dec 2026)** in the Chromium browser of the development machine: self-test 12/12
 bit-identical; run and rule comparison with changed assumptions have the same SHA-256 hash as the
 output of the displayed terminal command; phone width 375 px without sideways scrolling; light and
-dark mode; both languages.
+dark mode.
 
 ## Publishing (GitHub Pages)
 
@@ -122,4 +121,4 @@ schools, the downloaded single file remains the option without any data transfer
 ## Still open in milestone 2
 - Run the self-test in Firefox and Safari (iPad) and record it here
 - Check accessibility with a screen reader (NVDA on Windows)
-- Material for teachers (lesson plan, worksheets for lower and upper secondary), German and English
+- Material for teachers (lesson plan, worksheets for lower and upper secondary)

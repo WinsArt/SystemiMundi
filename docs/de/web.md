@@ -79,18 +79,19 @@ einen USB-Stick kopieren.
 | Datei | Inhalt |
 |---|---|
 | `web/index.html` | Seitengerüst |
-| `web/i18n.js` | alle Texte, Englisch und Deutsch |
+| `web/i18n.js` | alle Texte (derzeit nur Englisch) |
 | `web/style.css` | Gestaltung, heller und dunkler Modus, Handy-Ansicht |
 | `web/app.js` | Bedienung und Grafiken; rechnet selbst nichts |
 | `web/build.mjs` | baut die Engine und fügt alles zu einer Datei zusammen |
 
-**Sprachen:** Englisch als Standard, Deutsch über das Sprachmenü oben. Die Wahl merkt sich der Browser.
-Ein Link kann die Sprache festlegen: `systemimundi-water.html#lang=de`. Jeder neue Text kommt in beide
-Tabellen in `web/i18n.js`; fehlt der deutsche Text, erscheint der englische (mit Warnung in der Konsole).
+**Sprachen:** Die Seite ist derzeit **nur auf Englisch** (Entscheidung des Inhabers, 4. Dez. 2026). Alle
+Texte stehen in `web/i18n.js`; weitere Sprachen lassen sich später ergänzen (Tabelle neben `en` mit
+denselben Schlüsseln plus Sprachmenü). Eine deutsche Fassung gab es bereits (Commit e53fa03), sie lässt
+sich aus der Git-Historie zurückholen.
 
 **Schule und Datenschutz:** Die Seite lädt nichts nach (keine Schriften, kein CDN, keine Statistik) und
 setzt keine Cookies. Eine Content-Security-Policy im Kopf der Seite verbietet dem Browser jede Verbindung
-nach außen. Ansicht und Sprache werden **nur gespeichert, wenn jemand den Schalter umlegt**, nie beim
+nach außen. Die Ansicht (Einsteiger/Experte) wird **nur gespeichert, wenn jemand sie umstellt**, nie beim
 Laden; selbst gewählte Oberflächen-Einstellungen brauchen keine Einwilligung, daher gibt es keinen
 Cookie-Banner. Die Seite hat derzeit keinen Datenschutzhinweis (Entscheidung des Inhabers, 4. Dez. 2026);
 ein Entwurf liegt in der Git-Historie (Commit 299ca25).
@@ -109,7 +110,7 @@ Neue Annahmen eines Moduls erscheinen automatisch; für einen deutschen Namen ei
 
 **Geprüft (4. Dez. 2026)** im Chromium-Browser des Entwicklungsrechners: Selbsttest 12/12 bitgleich;
 Lauf und Regelvergleich mit geänderten Annahmen haben denselben SHA-256-Hash wie die Ausgabe des
-angezeigten Terminal-Befehls; Handybreite 375 px ohne seitliches Scrollen; heller und dunkler Modus; beide Sprachen.
+angezeigten Terminal-Befehls; Handybreite 375 px ohne seitliches Scrollen; heller und dunkler Modus.
 
 ## Veröffentlichung (GitHub Pages)
 
@@ -129,4 +130,4 @@ Schulen bleibt die heruntergeladene Einzeldatei der Weg ganz ohne Datenübertrag
 ## Noch offen in Meilenstein 2
 - Selbsttest in Firefox und Safari (iPad) ausführen und hier eintragen
 - Barrierefreiheit mit Screenreader prüfen (NVDA unter Windows)
-- Material für Lehrkräfte (Ablauf einer Stunde, Arbeitsblatt Sek I und Sek II), Deutsch und Englisch
+- Material für Lehrkräfte (Ablauf einer Stunde, Arbeitsblatt Sek I und Sek II)

@@ -12,7 +12,7 @@
 </head>
 <body>
 <!-- Texts: data-i18n="key" sets the text, data-i18n-html="key" allows simple markup.
-     All texts live in i18n.js (English and German). -->
+     All texts live in i18n.js (currently English only). -->
 <a class="skip" href="#results" data-i18n="skip"></a>
 <header>
   <div class="wrap head">
@@ -26,14 +26,6 @@
         <label><input type="radio" name="view" value="basic" checked> <span data-i18n="view_basic"></span></label>
         <label><input type="radio" name="view" value="expert"> <span data-i18n="view_expert"></span></label>
       </fieldset>
-      <div class="switch">
-        <label for="lang-select" class="sr-only" data-i18n="language_label"></label>
-        <!-- English is the main language and the default; options are shown in their own language. -->
-        <select id="lang-select">
-          <option value="en" lang="en">English</option>
-          <option value="de" lang="de">Deutsch</option>
-        </select>
-      </div>
     </div>
   </div>
 </header>

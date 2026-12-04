@@ -44,7 +44,6 @@ button:hover { border-color: var(--accent); }
 /* View and language switches; elements marked expert-only / basic-only */
 .switches { display: flex; flex-wrap: wrap; gap: 8px; }
 .switch { border: 1px solid var(--line); border-radius: 6px; padding: 4px 8px; margin: 0; display: flex; gap: 12px; align-items: center; }
-.switch select { border: 0; padding: 0 4px; }
 .sr-only { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
 body[data-view="basic"] .expert-only { display: none; }
 body[data-view="expert"] .basic-only { display: none; }

@@ -21,8 +21,8 @@ und später ein rundenbasiertes Spiel mit KI-Gegenspielern (Browser, Steam Deck,
 - Spiel: später, z. B. Godot mit godot-rust. Web-Export dort ist laut Anleitung experimentell:
   https://godot-rust.github.io/book/toolchain/export-web.html
 
-- Hauptsprache Englisch (Code, Doku, Lernmaterial, Oberfläche); Deutsch als Übersetzung in docs/de/
-  und als umschaltbare Sprache der Weboberfläche (Entscheidung 4. Dez. 2026)
+- Hauptsprache Englisch (Code, Doku, Lernmaterial, Oberfläche); Deutsch als Übersetzung in docs/de/.
+  Weboberfläche vorerst nur Englisch (Entscheidung 4. Dez. 2026)
 - Module als Plugins: Rust-Trait `Module`, Einbindung beim Bauen; ab M4 zusätzlich Bestands-/Flussmodelle
   aus Dateien (ohne Rust). Details: docs/architecture.md
 
@@ -86,6 +86,6 @@ Bekannte Schwächen:
 - [x] Entwicklungsrechner: Windows 11, Projekt unter C:\dev\SystemiMundi (außerhalb des Defender-Ordnerschutzes)
 - [x] Zielalter Schulmaterial: gestuft, Sek I und Sek II
 - [x] Sprache im Code: Englisch
-- [x] Hauptsprache Doku und Oberfläche: Englisch, Deutsch als Übersetzung/umschaltbar
+- [x] Hauptsprache Doku und Oberfläche: Englisch; Doku zusätzlich Deutsch, Oberfläche vorerst nur Englisch
 - [x] Plugins: Rust-Trait jetzt, Modelldateien später
 - [x] Lizenz: Apache-2.0 (Code), CC BY 4.0 (Doku, Szenarien), Daten je Paket

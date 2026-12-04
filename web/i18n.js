@@ -1,7 +1,10 @@
-// All texts of the web page, English (main language) and German.
+// All texts of the web page. Currently English only.
+//
+// The page is built for more languages: add a table next to `en` (same keys) and a language menu.
+// A German translation existed (commit e53fa03) and was removed on the owner's decision (4 Dec 2026).
 //
 // Rules:
-// - Every key must exist in `en`. A key missing in `de` falls back to English and logs a warning.
+// - Every key must exist in `en`. A key missing in another language falls back to English.
 // - `{name}` placeholders are filled by app.js.
 // - Keys ending in `_html` may contain simple markup (<b>, <code>); all others are plain text.
 // - Group names: the scenario file and the reference data use the German names as identifiers;
@@ -19,7 +22,6 @@ const I18N = {
     view_label: "View",
     view_basic: "Beginner",
     view_expert: "Expert",
-    language_label: "Language",
     lead_html:
       "Four groups share a river. Every year a different amount of water arrives, and sometimes there is a drought. " +
       "A <strong>rule</strong> decides who gets how much. A group that gets too little for several years wants to split off.",
@@ -77,7 +79,7 @@ const I18N = {
     selftest_fail: "Mismatch: only {same} of {total} values agree. Please report it (with browser and version).",
     footer:
       "SystemiMundi – open simulation engine. Code: Apache-2.0, texts: CC BY 4.0. " +
-      "This page loads nothing from the internet and stores only the view and language you choose.",
+      "This page loads nothing from the internet and stores only the view you choose.",
     engine_error: "The engine reports an error: {message}",
     default_range_source: "Default {value} · range {min}–{max} · source: {source}",
     seed_label: "Seed (weather run no.)",
@@ -133,129 +135,4 @@ const I18N = {
     },
   },
 
-  de: {
-    locale: "de-DE",
-    page_title: "SystemiMundi – Wasser",
-    skip: "Zu den Ergebnissen springen",
-    title: "Wasser teilen",
-    subtitle: "SystemiMundi · Lernmodell",
-    engine: "Engine {version}",
-    view_label: "Ansicht",
-    view_basic: "Einsteiger",
-    view_expert: "Experte",
-    language_label: "Sprache",
-    lead_html:
-      "Vier Gruppen teilen sich einen Fluss. Jedes Jahr kommt unterschiedlich viel Wasser, manchmal herrscht Dürre. " +
-      "Eine <strong>Regel</strong> entscheidet, wer wie viel bekommt. Wer mehrere Jahre zu wenig bekommt, will sich abspalten.",
-    note:
-      "Alle Zahlen sind erfunden. Das Modell zeigt, wie Regeln wirken können – es sagt nichts über einen echten Fluss " +
-      "voraus. Verändere die Annahmen und beobachte, wann sich die Rangfolge der Regeln dreht.",
-    h_rule: "1. Regel wählen",
-    h_assumptions: "2. Annahmen ändern",
-    hint_more: "In der Expertenansicht kannst du alle Annahmen ändern.",
-    h_run_settings: "Lauf",
-    h_groups: "Gruppen",
-    hint_groups: "Bevölkerungsanteil in % und Bedarf in Wassereinheiten pro Jahr.",
-    reset: "Alles zurücksetzen",
-    h_run: "3. Ein Verlauf im Detail",
-    hint_run:
-      "Zufriedenheit der Gruppen Jahr für Jahr mit der gewählten Regel. Unter der gestrichelten Linie ist eine Gruppe unzufrieden.",
-    weather: "Anderes Wetter",
-    weather_no: "Wetterverlauf Nr.",
-    h_compare: "4. Alle Regeln im Vergleich",
-    hint_compare_html: "Jede Regel erlebt dieselben <b>{runs}</b> zufälligen Wetterverläufe.",
-    h_think: "Zum Nachdenken",
-    q1: "Welche Regel ist am friedlichsten? Bleibt das so, wenn es mehr Dürrejahre gibt?",
-    q2: "Welche Gruppe leidet unter der Mehrheitsregel? Warum gerade sie?",
-    q3: "Das Los ist „gerecht“, weil jede Gruppe dieselbe Chance hat. Ist das Ergebnis auch gerecht?",
-    q4: "Der Nutzerrat kostet Wasser (Sitzungen, Verwaltung). Lohnt sich das trotzdem?",
-    h_model: "So rechnet das Modell",
-    m_majority_html:
-      "<b>Mehrheit:</b> Die größten Gruppen, die zusammen mehr als die Hälfte der Menschen stellen (hier Stadt und " +
-      "Bauern), werden zuerst bedient. Die anderen bekommen, was übrig bleibt.",
-    m_veto_html:
-      "<b>Veto:</b> Aufteilung im Verhältnis zum Bedarf. Bekommt eine Gruppe weniger als die Vetoschwelle, blockiert sie – " +
-      "ein Teil des Wassers geht verloren.",
-    m_lottery_html:
-      "<b>Los:</b> Jedes Jahr eine neue zufällige Reihenfolge; jede Gruppe nimmt nacheinander ihren vollen Bedarf, " +
-      "solange Wasser da ist.",
-    m_council_html:
-      "<b>Nutzerrat:</b> Ein Anteil wird nach Kopfzahl verteilt, der Rest nach offenem Bedarf. Der Rat kostet etwas Wasser.",
-    m_satisfaction_html:
-      "<b>Zufriedenheit</b> = 70 % Vorjahr + 30 % Versorgung in diesem Jahr; bei Veto und Nutzerrat kommt der " +
-      "Mitsprachebonus dazu. Liegt sie mehrere Jahre in Folge unter der Schwelle, will die Gruppe sich abspalten.",
-    hint_docs_html:
-      "Alle Formeln stehen in <code>docs/de/formeln/wasser.md</code>, alle Annahmen mit Quelle in " +
-      "<code>docs/de/annahmen/wasser.md</code>.",
-    h_repro: "Nachrechnen",
-    hint_repro: "Derselbe Lauf im Terminal (liefert Zeichen für Zeichen dasselbe Ergebnis):",
-    copy: "Befehl kopieren",
-    copied: "Kopiert",
-    copy_failed: "Kopieren nicht möglich – bitte markieren",
-    download: "Ergebnis als JSON speichern",
-    h_selftest: "Selbsttest",
-    hint_selftest_html:
-      "Prüft, ob dieser Browser bitgleich mit dem Referenzmodell rechnet (500 Verläufe je Regel, Sollwerte aus " +
-      "<code>reference/referenz.json</code>).",
-    selftest: "Selbsttest starten",
-    selftest_running: "Rechne …",
-    selftest_pass: "Bestanden: {same} von {total} Werten bitgleich mit dem Referenzmodell.",
-    selftest_fail: "Abweichung: nur {same} von {total} Werten stimmen. Bitte melden (Browser und Version angeben).",
-    footer:
-      "SystemiMundi – offene Simulations-Engine. Code: Apache-2.0, Texte: CC BY 4.0. " +
-      "Diese Seite lädt nichts aus dem Internet und speichert nur Ansicht und Sprache.",
-    engine_error: "Die Engine meldet einen Fehler: {message}",
-    default_range_source: "Standard {value} · Bereich {min}–{max} · Quelle: {source}",
-    seed_label: "Startwert (Wetterverlauf Nr.)",
-    seed_hint: "Gleicher Startwert und gleiche Annahmen ergeben immer dasselbe Ergebnis.",
-    chart_label: "Zufriedenheit der Gruppen über {years} Jahre (Tabelle darunter)",
-    chart_threshold: "Abspaltungsschwelle",
-    chart_blocked: "Blockade",
-    year: "Jahr {year}",
-    year_hint: "Zeige oder tippe auf die Grafik für die Werte eines Jahres.",
-    year_info: "Jahr {year}: Wasser {water}{blocked} · Zufriedenheit {values}",
-    year_blocked: ", Blockade",
-    verdict_split: "Abspaltungswunsch: {groups}.",
-    verdict_from: "{group} (ab Jahr {year})",
-    verdict_none: "Alle Gruppen bleiben.",
-    table_caption: "Zufriedenheit in Punkten (0–100)",
-    th_year: "Jahr",
-    th_water: "Wasser",
-    th_blocked: "Blockade",
-    yes: "ja",
-    th_group: "Gruppe",
-    th_share: "Anteil (%)",
-    th_demand: "Bedarf",
-    group_share: "{group}: Anteil in Prozent",
-    group_demand: "{group}: Bedarf",
-    number_suffix: "(Zahl)",
-    better_high: "höher ist besser",
-    better_low: "niedriger ist besser",
-    metric_peace: "Verläufe ohne Abspaltungswunsch",
-    metric_worst: "Versorgung der am schlechtesten gestellten Gruppe",
-    metric_lost: "Verlorenes nutzbares Wasser",
-    rule: {
-      majority: { name: "Mehrheit", text: "Die Mehrheit wird zuerst bedient." },
-      veto: { name: "Veto", text: "Alle bekommen anteilig; wer zu wenig bekommt, blockiert." },
-      lottery: { name: "Los", text: "Jedes Jahr entscheidet das Los die Reihenfolge." },
-      council: { name: "Nutzerrat", text: "Ein Teil nach Köpfen, der Rest nach Bedarf." },
-    },
-    group: { Bauern: "Bauern", Stadt: "Stadt", Oberlauf: "Oberlauf", Fischer: "Fischer" },
-    param: {
-      mean: { name: "Wasser im Mittel", unit: "Einheiten/Jahr" },
-      spread: { name: "Schwankung (±)", unit: "Einheiten" },
-      drought: { name: "Wahrscheinlichkeit eines Dürrejahrs", unit: "%" },
-      drought_factor: { name: "Wasser im Dürrejahr", unit: "× normal" },
-      veto_at: { name: "Vetoschwelle", unit: "% des Bedarfs" },
-      veto_loss: { name: "Verlust bei Blockade", unit: "% des Wassers" },
-      base: { name: "Nutzerrat: Anteil nach Köpfen", unit: "%" },
-      council_loss: { name: "Aufwand des Nutzerrats", unit: "% des Wassers" },
-      voice: { name: "Mitsprachebonus", unit: "Punkte" },
-      start_satisfaction: { name: "Zufriedenheit zu Beginn", unit: "Punkte" },
-      split_at: { name: "Abspaltungsschwelle", unit: "Punkte" },
-      split_years: { name: "Unzufriedene Jahre bis zum Abspaltungswunsch", unit: "Jahre" },
-      years: { name: "Dauer", unit: "Jahre" },
-      runs: { name: "Wetterverläufe im Vergleich", unit: "" },
-    },
-  },
 };

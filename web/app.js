@@ -9,12 +9,11 @@
 //   SCENARIO      – text of scenarios/water_reference.toml
 //   REFERENCE     – compare500 from reference/referenz.json (for the self-test)
 // From i18n.js:
-//   I18N          – all texts, English and German
+//   I18N          – all texts (currently English only)
 "use strict";
 
 const MODULE = "water_allocation";
 const SCENARIO_FILE = "scenarios/water_reference.toml";
-const LANGUAGES = ["en", "de"];
 
 // Parameters shown in the beginner view; all others only in the expert view.
 const BASIC_PARAMS = ["mean", "drought"];
@@ -37,14 +36,14 @@ const $ = (id) => document.getElementById(id);
 
 // ---- Language -----------------------------------------------------------------------------
 
-let lang = "en";
+// The page language. Only "en" exists at the moment (see i18n.js).
+const lang = "en";
 
 // Text for `key` in the current language, with {placeholders} filled from `vars`.
-// Missing German texts fall back to English, so nothing ever shows up empty.
+// Texts missing in another language fall back to English, so nothing ever shows up empty.
 function t(key, vars = {}) {
   let text = I18N[lang][key];
   if (text === undefined) {
-    if (lang !== "en") console.warn(`i18n: missing "${key}" for "${lang}"`);
     text = I18N.en[key];
   }
   if (text === undefined) return key;
@@ -501,7 +500,7 @@ function selfTest() {
   }, 20);
 }
 
-// ---- Settings remembered in the browser (view, language) ----------------------------------
+// ---- Settings remembered in the browser (view) --------------------------------------------
 // Something is written ONLY when the user actively changes a setting (never on page load).
 
 function remember(key, value) {
@@ -524,23 +523,14 @@ function setView(view) {
   document.body.dataset.view = view;
 }
 
-// Language: a link like page.html#lang=de wins, then the remembered choice, then English.
-function initialLanguage() {
-  const fromLink = (location.hash.match(/lang=(\w+)/) || [])[1];
-  if (LANGUAGES.includes(fromLink)) return fromLink;
-  const saved = recall("lang");
-  return LANGUAGES.includes(saved) ? saved : "en";
-}
-
-function setLanguage(next) {
-  lang = next;
-  $("lang-select").value = next;
+// Draws everything that depends on the language (static texts, controls, results).
+function render() {
   applyStaticTexts();
   buildRules();
   buildControls();
   showError();
   $("selftest-result").textContent = "";
-  if (defaults) update();
+  update();
 }
 
 // ---- Start --------------------------------------------------------------------------------
@@ -561,10 +551,6 @@ function start() {
     });
   }
   setView(view);
-  $("lang-select").addEventListener("change", (e) => {
-    setLanguage(e.target.value);
-    remember("lang", e.target.value);
-  });
 
   $("weather").addEventListener("click", () => {
     const next = current.seed() + 1;
@@ -593,7 +579,7 @@ function start() {
     a.click();
   });
 
-  setLanguage(initialLanguage());
+  render();
 }
 
 start();

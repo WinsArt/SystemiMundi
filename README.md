@@ -7,7 +7,7 @@ Open, transparent simulation engine for parts of the world – the basis for a l
 
 **Status:** milestone 1 done – engine core and first module (water allocation, a teaching model with
 invented numbers); the Rust version reproduces the JavaScript prototype bit for bit. Milestone 2 in
-progress – offline web page (English/German) that computes exactly like the terminal.
+progress – offline web page that computes exactly like the terminal.
 
 ## Quick start
 ```
@@ -27,7 +27,7 @@ node web/build.mjs        # web page as one offline HTML file, see docs/web.md
 | `modules/water_allocation` | water allocation model (plugin) |
 | `scenarios/` | scenario files (TOML) |
 | `reference/` | JavaScript prototype and target values for the tests |
-| `web/` | web page (English/German) |
+| `web/` | web page (English) |
 | `docs/` | architecture, determinism, formulas, assumptions; German translation in `docs/de/` |
 
 Plan and milestones (German): [PLAN.md](PLAN.md).

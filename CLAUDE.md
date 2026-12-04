@@ -6,8 +6,8 @@ Projektplan: `PLAN.md`. Architektur: `docs/architecture.md`. Determinismus: `doc
 - Code, Bezeichner, Kommentare, Commit-Nachrichten: **Englisch**.
 - Hauptsprache **Englisch**: Doku in `docs/`, README, Lernmaterial, Oberfläche (Standardsprache).
 - Deutsch als Übersetzung: `docs/de/` (gleiche Inhalte, deutsche Dateinamen), `README.de.md`,
-  `CONTRIBUTING.de.md`; Weboberfläche umschaltbar (`web/i18n.js`, jeder Text in beiden Sprachen).
-  Bei Änderungen beide Fassungen anpassen.
+  `CONTRIBUTING.de.md`. Bei Änderungen beide Fassungen anpassen.
+- Weboberfläche derzeit nur Englisch (`web/i18n.js`); Deutsch dort erst wieder auf Wunsch des Inhabers.
 - Mit dem Inhaber wird Deutsch gesprochen; `PLAN.md` und diese Datei bleiben Deutsch.
 
 ## Stil

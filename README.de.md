@@ -7,7 +7,7 @@ Offene, nachvollziehbare Simulations-Engine für Teile der Welt – Grundlage f�
 
 **Stand:** Meilenstein 1 fertig – Engine-Kern und erstes Modul (Wasser-Verteilung, ein Lernmodell mit
 erfundenen Zahlen); die Rust-Fassung reproduziert den JavaScript-Prototyp bitgenau. Meilenstein 2 in Arbeit –
-Offline-Webseite (Englisch/Deutsch), die genau wie das Terminal rechnet.
+Offline-Webseite, die genau wie das Terminal rechnet.
 
 ## Schnellstart
 ```
@@ -26,7 +26,7 @@ cargo run -p systemimundi-cli -- assumptions
 | `scenarios/` | Szenariodateien (TOML) |
 | `reference/` | JavaScript-Prototyp und Sollwerte für die Tests |
 | `crates/wasm` | WebAssembly-Anbindung für den Browser |
-| `web/` | Webseite (Englisch/Deutsch) |
+| `web/` | Webseite (Englisch) |
 | `docs/` | Architektur, Determinismus, Formeln, Annahmen (Englisch); deutsche Fassung in `docs/de/` |
 
 Plan und Meilensteine: [PLAN.md](PLAN.md).

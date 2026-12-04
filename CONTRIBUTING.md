@@ -17,7 +17,7 @@ Data under an NC licence (non-commercial only) is allowed but must be labelled a
 
 ## Code
 - Code, identifiers, comments, commit messages and docs in **English**. German translations of docs
-  live in `docs/de/`; the web page has English and German texts (`web/i18n.js`).
+  live in `docs/de/`; all texts of the web page are in `web/i18n.js` (currently English only).
 - Before a pull request: `cargo fmt --all`, `cargo clippy --workspace --all-targets -- -D warnings`,
   `cargo test --workspace`.
 - Rules on determinism and style: `docs/determinism.md`, `docs/architecture.md`.
