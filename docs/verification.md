@@ -1,0 +1,78 @@
+# How we check the numbers
+
+*German translation: [de/verifikation.md](de/verifikation.md)*
+
+Two different questions, often mixed up:
+
+| Question | Name | Answered by |
+|---|---|---|
+| Does the program compute what the formulas say? | **verification** | tests, this document |
+| Do the formulas describe the real world? | **validation** | comparison with real data (later milestones) |
+
+## What the reference in `reference/` proves – and what not
+
+`reference/engine.js` is the JavaScript prototype the model started with. The golden tests
+(`modules/water_allocation/tests/golden.rs`) require the Rust engine to reproduce its results bit
+for bit. That proves **one** thing: the port from JavaScript to Rust lost nothing. It does **not**
+prove that the prototype was right – a mistake in the prototype would be reproduced just as exactly.
+The golden tests remain useful as a guard: any unintended change in the arithmetic shows up at once.
+
+## Independent checks (`modules/water_allocation/tests/verification.rs`)
+
+These tests do not use the prototype. They compare the engine with [formulas/water.md](formulas/water.md):
+
+1. **Worked by hand.** Inputs small enough to calculate on paper or with exact fractions:
+   - Majority with 80 units: City and Farmers get their full 75, Upstream 3 and Fishers 2.
+   - Veto with 80 units: everyone gets 80 %; with 70 units it blocks, 56 units remain, 56 % each.
+   - Council with 100 and 60 units: base share by head count, rest by open demand (exact fractions).
+   - Satisfaction 70 → 55 → 44.5 → 37.15 → 32.005 and the split-off wish in year 4.
+   - Voice bonus only for Veto and Council; lost water 20 % (veto blocked) and 3 % (council).
+2. **Invariants** for all four rules, 300 parameter sets drawn from the documented ranges, 30 years
+   each: nobody receives more than their demand, no more water is handed out than there is,
+   satisfaction stays within 0–100, Majority and Lottery waste nothing, an unblocked veto gives
+   everyone the same share, only Veto blocks, Majority fills its members first, Lottery serves at
+   most one group partly, all rules face the same weather for the same seed.
+3. **Limit cases.** No water: everyone gets 0, no division by zero, nothing counted as lost. Plenty
+   of water: every rule keeps the peace and satisfaction approaches 100 as `100 − 30 · 0.7ⁿ`.
+4. **Statistics of the weather** (20 000 or 40 000 years, bound 4 standard errors, fixed seeds so the
+   test is deterministic): average water `mean` without droughts and
+   `mean · (1 − drought/100 · (1 − drought_factor))` with droughts (85 → 79.9); drought years occur
+   with the assumed probability; the lottery puts each of four equal groups first in a quarter of the
+   years.
+
+Hand-calculated decimal values (0.3, 0.97 …) are not exact in binary floating point. These tests
+therefore allow a difference of 1e-9 against hand values, stated in the test file. Results of the
+engine against each other (terminal, browser, golden data) stay bit-exact.
+
+**Do the tests catch mistakes?** Checked on 4 Dec 2026 by planting two errors in the model and
+restoring it afterwards: "the majority is formed by the smallest groups" → 4 tests fail; "the
+council's base share follows demand instead of head count" → 1 test fails.
+
+## Findings
+
+- **Rounding crumbs under Majority.** When the water does not even cover the majority, the others
+  should get nothing. They get about 1e-17 of their demand: "water minus the majority's share" is not
+  exactly zero after rounding. The formula is right; the effect is far below anything visible and is
+  kept, because the golden data of the prototype contains it too. The invariant test allows up to
+  1e-12 and would catch anything real.
+
+## Validation – what is possible
+
+The water model's numbers are invented ([assumptions/water.md](assumptions/water.md)), so it cannot
+be validated against measurements; it is a teaching model about rules. What can be checked:
+
+- **Plausibility:** do results move in the expected direction? (More water → more peace; more
+  droughts → less peace. Both visible in the rule comparison.)
+- **Sensitivity:** which conclusions hinge on which invented numbers ([sensitivity.md](sensitivity.md)).
+- **Review:** the formulas are short and public; anyone can recompute them.
+
+Real validation starts with real data: population (milestone 4) and the backtest from 1990 with
+separate calibration and test periods (milestone 5) – see `PLAN.md`.
+
+## Run
+
+```
+cargo test -p systemimundi-water-allocation --test verification
+```
+
+Part of `cargo test --workspace` and therefore of CI.

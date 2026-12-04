@@ -28,7 +28,8 @@ Differences come from:
 - `stream_seed` is frozen (test `stream_seed_is_frozen`). Changing it breaks all results.
 
 ## Verification
-- Golden tests compare every f64 by bit pattern with the target values from `reference/`.
+- Golden tests compare every f64 by bit pattern with the target values from `reference/`. They prove
+  equality with the prototype, not correctness; independent checks: [verification.md](verification.md).
 - Tests run in debug and release (optimisations must not change anything).
 - WebAssembly: `crates/wasm/check.mjs` compares the browser build character by character with the
   command line tool and bit by bit with `reference/referenz.json` (details: [web.md](web.md)).

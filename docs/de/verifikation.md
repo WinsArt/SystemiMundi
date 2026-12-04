@@ -1,0 +1,83 @@
+# Wie wir die Zahlen prüfen
+
+*Übersetzung. Maßgeblich ist die englische Fassung: [verification.md](../verification.md)*
+
+Zwei verschiedene Fragen, die oft vermischt werden:
+
+| Frage | Name | Beantwortet durch |
+|---|---|---|
+| Rechnet das Programm, was die Formeln sagen? | **Verifikation** | Tests, dieses Dokument |
+| Beschreiben die Formeln die wirkliche Welt? | **Validierung** | Vergleich mit echten Daten (spätere Meilensteine) |
+
+## Was die Referenz in `reference/` beweist – und was nicht
+
+`reference/engine.js` ist der JavaScript-Prototyp, mit dem das Modell begann. Die Golden-Tests
+(`modules/water_allocation/tests/golden.rs`) verlangen, dass die Rust-Engine seine Ergebnisse Bit für
+Bit nachrechnet. Das beweist **eine** Sache: Bei der Übertragung von JavaScript nach Rust ging nichts
+verloren. Es beweist **nicht**, dass der Prototyp richtig war – ein Fehler darin würde genauso exakt
+nachgerechnet. Als Wächter bleiben die Golden-Tests nützlich: Jede unbeabsichtigte Änderung im
+Rechenweg fällt sofort auf.
+
+## Unabhängige Prüfungen (`modules/water_allocation/tests/verification.rs`)
+
+Diese Tests nutzen den Prototyp nicht. Sie vergleichen die Engine mit
+[formeln/wasser.md](formeln/wasser.md):
+
+1. **Von Hand gerechnet.** Eingaben, die klein genug für Papier oder exakte Brüche sind:
+   - Mehrheit mit 80 Einheiten: Stadt und Bauern bekommen ihre vollen 75, Oberlauf 3, Fischer 2.
+   - Veto mit 80 Einheiten: alle bekommen 80 %; mit 70 Einheiten blockiert es, 56 Einheiten bleiben,
+     je 56 %.
+   - Rat mit 100 und 60 Einheiten: Grundanteil nach Köpfen, Rest nach offenem Bedarf (exakte Brüche).
+   - Zufriedenheit 70 → 55 → 44,5 → 37,15 → 32,005 und der Abspaltungswunsch in Jahr 4.
+   - Mitsprachebonus nur bei Veto und Rat; verlorenes Wasser 20 % (Veto blockiert) und 3 % (Rat).
+2. **Invarianten** für alle vier Regeln, 300 Parametersätze aus den dokumentierten Bereichen, je
+   30 Jahre: Niemand bekommt mehr als seinen Bedarf, es wird nicht mehr Wasser verteilt als vorhanden,
+   die Zufriedenheit bleibt zwischen 0 und 100, Mehrheit und Los verschwenden nichts, ein nicht
+   blockiertes Veto gibt allen denselben Anteil, nur Veto blockiert, die Mehrheit bedient zuerst ihre
+   Mitglieder, das Los bedient höchstens eine Gruppe teilweise, alle Regeln erleben beim selben
+   Startwert dasselbe Wetter.
+3. **Grenzfälle.** Kein Wasser: alle bekommen 0, keine Division durch null, nichts zählt als
+   verloren. Reichlich Wasser: jede Regel hält den Frieden, die Zufriedenheit nähert sich 100 wie
+   `100 − 30 · 0,7ⁿ`.
+4. **Statistik des Wetters** (20 000 bzw. 40 000 Jahre, Grenze 4 Standardfehler, feste Startwerte, daher
+   deterministisch): mittleres Wasser `mean` ohne Dürren und
+   `mean · (1 − drought/100 · (1 − drought_factor))` mit Dürren (85 → 79,9); Dürrejahre kommen mit
+   der angenommenen Wahrscheinlichkeit; das Los setzt jede von vier gleichen Gruppen in einem Viertel
+   der Jahre an die erste Stelle.
+
+Von Hand gerechnete Dezimalwerte (0,3, 0,97 …) sind im binären Gleitkomma nicht exakt. Diese Tests
+erlauben deshalb gegenüber Handwerten eine Abweichung von 1e-9, ausdrücklich in der Testdatei
+angegeben. Ergebnisse der Engine untereinander (Terminal, Browser, Golden-Daten) bleiben bitgenau.
+
+**Fangen die Tests Fehler?** Geprüft am 4. Dez. 2026, indem zwei Fehler ins Modell eingebaut und danach
+wieder entfernt wurden: „die Mehrheit bilden die kleinsten Gruppen“ → 4 Tests schlagen fehl; „der
+Grundanteil im Rat folgt dem Bedarf statt der Kopfzahl“ → 1 Test schlägt fehl.
+
+## Befunde
+
+- **Rundungskrümel bei der Mehrheit.** Reicht das Wasser nicht einmal für die Mehrheit, sollten die
+  anderen nichts bekommen. Sie bekommen etwa 1e-17 ihres Bedarfs: „Wasser minus Anteil der Mehrheit“
+  ist nach dem Runden nicht genau null. Die Formel stimmt; der Effekt liegt weit unter allem
+  Sichtbaren und bleibt, weil auch die Golden-Daten des Prototyps ihn enthalten. Der Invarianten-Test
+  erlaubt bis 1e-12 und würde alles Echte finden.
+
+## Validierung – was möglich ist
+
+Die Zahlen des Wassermodells sind erfunden ([annahmen/wasser.md](annahmen/wasser.md)); es lässt sich
+daher nicht an Messwerten validieren, es ist ein Lehrmodell über Regeln. Prüfen lässt sich:
+
+- **Plausibilität:** Bewegen sich die Ergebnisse in die erwartete Richtung? (Mehr Wasser → mehr
+  Frieden; mehr Dürren → weniger Frieden. Beides im Regelvergleich sichtbar.)
+- **Sensitivität:** Welche Schlüsse an welchen erfundenen Zahlen hängen ([sensitivitaet.md](sensitivitaet.md)).
+- **Begutachtung:** Die Formeln sind kurz und öffentlich; jede und jeder kann nachrechnen.
+
+Echte Validierung beginnt mit echten Daten: Bevölkerung (Meilenstein 4) und der Rückwärtstest ab 1990
+mit getrennten Kalibrier- und Testzeiträumen (Meilenstein 5) – siehe `PLAN.md`.
+
+## Ausführen
+
+```
+cargo test -p systemimundi-water-allocation --test verification
+```
+
+Teil von `cargo test --workspace` und damit der CI.

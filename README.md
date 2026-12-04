@@ -33,7 +33,7 @@ node web/build.mjs        # web page as one offline HTML file, see docs/web.md
 | `scenarios/` | scenario files (TOML) |
 | `reference/` | JavaScript prototype and target values for the tests |
 | `web/` | web page (English) |
-| `docs/` | architecture, determinism, formulas, assumptions; German translation in `docs/de/` |
+| `docs/` | architecture, determinism, formulas, assumptions, [verification](docs/verification.md); German translation in `docs/de/` |
 
 Plan and milestones (German): [PLAN.md](PLAN.md).
 

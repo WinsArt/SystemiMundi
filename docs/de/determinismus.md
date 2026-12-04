@@ -28,7 +28,8 @@ Unterschiede entstehen durch:
 - `stream_seed` ist eingefroren (Test `stream_seed_is_frozen`). Eine Änderung bricht alle Ergebnisse.
 
 ## Prüfung
-- Golden-Tests vergleichen jedes f64 per Bitmuster mit den Sollwerten aus `reference/`.
+- Golden-Tests vergleichen jedes f64 per Bitmuster mit den Sollwerten aus `reference/`. Sie belegen
+  Gleichheit mit dem Prototyp, nicht Richtigkeit; unabhängige Prüfungen: [verifikation.md](verifikation.md).
 - Tests laufen in Debug und Release (Optimierungen dürfen nichts ändern).
 - WebAssembly: `crates/wasm/check.mjs` vergleicht die Browserfassung Zeichen für Zeichen mit dem
   Terminalprogramm und Bit für Bit mit `reference/referenz.json` (Details: [web.md](web.md)).

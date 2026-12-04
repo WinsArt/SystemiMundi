@@ -32,7 +32,7 @@ cargo run -p systemimundi-cli -- sweep --param all   # welche Annahmen die Rangf
 | `reference/` | JavaScript-Prototyp und Sollwerte für die Tests |
 | `crates/wasm` | WebAssembly-Anbindung für den Browser |
 | `web/` | Webseite (Englisch) |
-| `docs/` | Architektur, Determinismus, Formeln, Annahmen (Englisch); deutsche Fassung in `docs/de/` |
+| `docs/` | Architektur, Determinismus, Formeln, Annahmen, [Verifikation](docs/de/verifikation.md) (Englisch); deutsche Fassung in `docs/de/` |
 
 Plan und Meilensteine: [PLAN.md](PLAN.md).
 
