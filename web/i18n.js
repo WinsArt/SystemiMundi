@@ -108,9 +108,11 @@ const I18N = {
     selftest_running: "Calculating …",
     selftest_pass: "Passed: {same} of {total} values bit-identical to the reference model.",
     selftest_fail: "Mismatch: only {same} of {total} values agree. Please report it (with browser and version).",
+    github: "Source code on GitHub",
+    github_footer: "Source code, documentation and data: github.com/WinsArt/SystemiMundi",
     footer:
       "SystemiMundi – open simulation engine. Code: Apache-2.0, texts: CC BY 4.0. " +
-      "This page loads nothing from the internet and stores only the view you choose.",
+      "This page loads nothing from the internet and stores only the view you choose. The link below leaves the page.",
     engine_error: "The engine reports an error: {message}",
     default_range_source: "Default {value} · range {min}–{max} · source: {source}",
     chart_label: "Satisfaction of the groups over {years} years (table below)",
