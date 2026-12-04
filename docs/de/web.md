@@ -159,12 +159,22 @@ Pakets, wie die Lizenzen es verlangen. Die Werte rechnet die Engine; die Gleichh
 diesen Lauf byteweise mit der Kommandozeile.
 
 **Weltkarte.** Unter dem Diagramm färbt eine Karte (Natural Earth 1:50m, Paket `natural_earth_map`,
-nur Darstellung) jede Einheit nach ihrer Bevölkerung im gewählten Jahr (1990–2100). Ab 1990 zeigt sie
+nur Darstellung) jede Einheit nach ihrer Bevölkerung im gewählten Jahr (1950–2100). Ab 1990 zeigt sie
 die Staaten der Zeit: Mitglieder eines historischen Staates erscheinen als eine Fläche ohne
 Innengrenzen und werden nach der Summe des Staates gefärbt, die die Engine bildet
 (`historical_sums`). Ein Klick wählt das Land. Die Grenzen sind die von Natural Earth (de facto).
-Gibraltar und Tokelau haben in diesem Maßstab keinen Umriss. Grenzen vor 1990 brauchen andere Daten
-(CShapes, NC-Lizenz, nur Profil `open`).
+Gibraltar und Tokelau haben in diesem Maßstab keinen Umriss. Vor 1990 kommen die Grenzen der Zeit aus
+CShapes 2.0 (Paket `cshapes_2_0`, CC BY-NC-SA 4.0, also nicht kommerziell und nur Profil `open`;
+Quellenangabe unter der Karte). Die Engine ordnet die heutigen Einheiten den Staaten und abhängigen
+Gebieten des Jahres zu und summiert sie (`borders_sums`). Bevölkerungszahlen gibt es nur für heutige
+Einheiten; ein Staat, der nur einen Teil davon umfasste (DDR, Nord- und Südvietnam, Nordjemen ...),
+erscheint schraffiert als „keine eigenen Daten“, und der Staat, zu dem die Einheit gehört, zeigt sie
+ganz (z. B. die BRD ganz Deutschland, als abweichend markiert). Heutige Einheiten außerhalb aller
+Einträge des Jahres (viele kleine Inseln, Grönland) behalten ihren heutigen Umriss. Die Zuordnung ist
+über Überlappung erzeugt und nicht von Hand geprüft (data/cshapes_2_0/README.md).
+
+`node web/build.mjs --profile commercial` schreibt `target/web/systemimundi-water-commercial.html`
+ohne nicht kommerzielle Pakete; dort beginnt die Karte 1990.
 
 **What if? (Bevölkerungsmodell).** Drei Schieberegler (Geburten pro Person, Sterbefälle pro Person,
 Wanderung, jeweils als Faktor der UN-Daten) rechnen das Bevölkerungsmodell

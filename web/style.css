@@ -107,6 +107,11 @@ footer { color: var(--mut); font-size: 13px; padding-bottom: 24px; }
 .map { width: 100%; height: auto; display: block; margin-top: 6px; }
 .map path { fill: var(--accent); stroke: var(--card); stroke-width: 0.6; vector-effect: non-scaling-stroke; cursor: pointer; }
 .map path.map-merged { stroke: none; }
+/* Before 1990: states of the time without data of their own are hatched. */
+.map path.map-nodata { fill: url(#map-hatch); }
+.map .map-hatch-bg { fill: var(--card); }
+.map .map-hatch-line { stroke: var(--mut); stroke-width: 4; }
+.map-nodata-key { background: repeating-linear-gradient(45deg, var(--mut) 0 2px, transparent 2px 5px); }
 .map path.map-selected { fill: none; stroke: var(--fg); stroke-width: 2; pointer-events: none; }
 .map-year { display: flex; align-items: center; gap: 10px; max-width: 420px; }
 .map-year input { flex: 1; }

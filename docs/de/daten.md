@@ -58,8 +58,9 @@ Regeln:
 
 Regeln 1 und 3 sind umgesetzt (4. Dez. 2026): Die Engine verweigert NC-Pakete im Profil `commercial`, und
 die JSON-Ausgabe eines Laufs listet jedes verwendete Paket unter `data` mit Lizenz und Quellenangabe.
-Regel 2 greift, sobald Module Daten nutzen; Regeln 4 und 5 kommen mit der Kalibrierung und einem
-kommerziellen Build.
+Regel 5 ist für die Webseite umgesetzt (5. Dez. 2026): `node web/build.mjs --profile commercial` lässt jedes
+Paket mit `commercial = false` weg, und der CI baut diese Seite. Regel 2 greift, sobald Module Daten
+nutzen; Regel 4 kommt mit der Kalibrierung.
 
 ## Datenpakete verwenden
 - Kommandozeile: `--data <ordner>` (Standard `data`) nennt den Ordner mit den Paketen.
@@ -77,6 +78,7 @@ kommerziellen Build.
 | `un_wpp_2024_population` | Reihe `population` (Personen, Jahresende 1950–2100; Schätzungen bis 1. Jan. 2024, danach mittlere Projektionsvariante) und die Flüsse `births`, `deaths`, `net_migration`, `adjustment` (Personen/Jahr) | CC BY 3.0 IGO | beide |
 | `natural_earth_map` | Weltkarte: vereinfachter Umriss je Einheit, nur Darstellung (Natural Earth 1:50m, `tools/make_map_pack.py`) | gemeinfrei laut Natural Earth (`LicenseRef-NaturalEarth-PublicDomain`, Nutzungsbedingungen unverändert in `LICENSES/`) | beide |
 | `historical_states` | historische Staaten seit 1990 und ihre heutigen Einheiten (kopplung.md) | CC BY 4.0, eigene Zusammenstellung | beide |
+| `cshapes_2_0` | Grenzen der Zeit 1950–1989: Staaten und abhängige Gebiete mit vereinfachten Umrissen und ihren heutigen Einheiten (erzeugt, ungeprüft), nur Darstellung (CShapes 2.0, `tools/make_cshapes_pack.py`) | **CC BY-NC-SA 4.0** | nur `open` |
 
 Die beiden UN-Pakete entstehen mit `tools/make_wpp_packs.py` aus den dort genannten UN-Dateien (mit
 Prüfsummen); die Downloads selbst werden nicht aufbewahrt. Beispiel: `scenarios/population_un_wpp.toml`.
