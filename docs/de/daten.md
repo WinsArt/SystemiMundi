@@ -96,8 +96,9 @@ der Einheit der Reihe entsprechen (nie umgerechnet). Eine fehlende Region oder e
 Fehler und wird nie aufgefüllt. Paketwerte sind Daten, keine Annahmen: Sie stehen in der Ausgabe unter
 `data`, nicht in der Annahmenliste.
 
-Die Einträge von `historical_states` sind aus allgemeinem Geschichtswissen geschrieben und mit
-`checked = false` markiert, bis jemand jeden an einem Nachschlagewerk geprüft hat.
+Die Einträge von `historical_states` wurden am 5. Dez. 2026 an den Gleditsch-Ward-Daten in CShapes 2.0
+und für die Niederländischen Antillen an Angaben der niederländischen Regierung geprüft
+(`checked = true`, data/historical_states/README.md).
 
 ## Bevorzugte Quellen
 CC0, CC BY, ODbL vor NC. Kandidaten: UN WPP (CC BY 3.0 IGO), Weltbank (CC BY 4.0), Our World in Data

@@ -153,8 +153,8 @@ Unter dem Wassermodell zeigt die Seite die Bevölkerung jedes Landes und Gebiets
 eingebaut; etwa 1 MB mehr). Man wählt ein Land: Das Diagramm zeigt UN-Schätzungen bis 2023 als
 durchgezogene Linie und die mittlere Projektion gestrichelt; Zeigen auf das Diagramm nennt den Wert
 eines Jahres; eine Tabelle enthält alle Werte. Unter „Borders of the time“ stehen die historischen
-Staaten, zu denen die Einheit seit 1990 gehörte (Paket `historical_states`, noch nicht an einem
-Nachschlagewerk geprüft), und der Hinweis der UN zum Gebiet. Darunter steht die Quellenangabe jedes
+Staaten, zu denen die Einheit seit 1990 gehörte (Paket `historical_states`, Daten an der
+Gleditsch-Ward-Liste in CShapes 2.0 geprüft), und der Hinweis der UN zum Gebiet. Darunter steht die Quellenangabe jedes
 Pakets, wie die Lizenzen es verlangen. Die Werte rechnet die Engine; die Gleichheitsprüfung vergleicht
 diesen Lauf byteweise mit der Kommandozeile.
 
