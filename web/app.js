@@ -967,7 +967,7 @@ function drawPopulation() {
     });
   let history = items.length ? `<ul>${items.join("")}</ul>` : `<p>${escapeHtml(t("pop_history_none"))}</p>`;
   if (population.notes[id]) history += `<p class="hint">${escapeHtml(t("pop_un_note", { note: population.notes[id] }))}</p>`;
-  history += `<p class="hint">${escapeHtml(t("pop_history_unchecked"))}</p>`;
+  history += `<p class="hint">${escapeHtml(t("pop_history_checked"))}</p>`;
   $("pop-history").innerHTML = history;
 
   const rows = frames.map((f, j) => `<tr><td>${f.year}</td><td>${fmt(values[j])}</td><td>${escapeHtml(kind(f.year))}</td></tr>`);

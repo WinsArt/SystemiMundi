@@ -121,5 +121,10 @@ fn countries_and_population_packs_fit_together() {
         for m in &state.members {
             assert!(countries.contains(m), "{}: '{m}' is not in the country list", state.id);
         }
+        assert!(state.checked, "{} is not checked", state.id);
     }
+    // Gleditsch-Ward dates: Macedonia was independent at the end of 1991, Slovenia not yet.
+    let units = table.units_in(1991, &countries).unwrap();
+    let yugoslavia = units.iter().find(|u| u.id == "YUG_1991").unwrap();
+    assert!(yugoslavia.members.contains(&"SVN".to_string()) && !yugoslavia.members.contains(&"MKD".to_string()));
 }

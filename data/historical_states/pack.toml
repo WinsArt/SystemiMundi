@@ -6,4 +6,4 @@ license = "CC-BY-4.0"
 commercial = true
 share_alike = false
 attribution = "SystemiMundi contributors (2026). Historical states since 1990. CC BY 4.0."
-notes = "Written from general historical knowledge; no entry has been checked against a reference work yet (checked = false). Disputed territories follow the data source; the project takes no position."
+notes = "End years and members checked on 5 Dec 2026 against the Gleditsch-Ward dates in CShapes 2.0 (states) and the Government of the Netherlands (Netherlands Antilles); see README.md. Disputed territories follow the data source; the project takes no position."

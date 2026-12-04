@@ -141,7 +141,7 @@ Below the water model, the page shows the population of every country and area f
 page; about 1 MB more). Choose a country: the chart shows UN estimates up to 2023 as a solid line and
 the medium projection as a dashed line; pointing at it gives the value of a year; a table holds all
 values. Under "Borders of the time" the page lists the historical states the unit belonged to since
-1990 (pack `historical_states`, not yet checked against a reference work) and the UN's note on the
+1990 (pack `historical_states`, dates checked against the Gleditsch–Ward list in CShapes 2.0) and the UN's note on the
 area. The attribution of every pack is shown below, as the licences require. The engine computes the
 values; the equality check compares this run with the command line byte for byte.
 

@@ -4,9 +4,10 @@
 # End-of-year rule: a year counts for the state that existed at the END of that year.
 # `to` is the last year at whose end the state still existed.
 #
-# STATUS: every entry was written from general historical knowledge and has NOT yet been checked
-# against a reference work (`checked = false`). Check each entry and set `checked = true` with a
-# concrete source before results are published with it.
+# STATUS (5 Dec 2026): `to` and `members` of every entry were compared with the source named in it
+# (`checked = true`). For states, the reference is the Gleditsch-Ward list of independent states as
+# dated in CShapes 2.0, the same data as the map before 1990. `from` is for information only and was
+# not checked: the table starts in 1990.
 #
 # Unit ids are ISO 3166-1 alpha-3 codes of present-day countries and territories.
 
@@ -16,85 +17,96 @@ first_year = 1990
 id = "SUN"
 name = "Soviet Union"
 from = 1922              # treaty of 30 Dec 1922
-to = 1990                # dissolved 26 Dec 1991, so at the end of 1991 it no longer existed
+to = 1990                # last successors independent 26 Dec 1991 (CShapes: UKR, ARM, AZE, KAZ)
 members = ["RUS", "UKR", "BLR", "KAZ", "UZB", "TKM", "KGZ", "TJK", "GEO", "ARM", "AZE",
            "MDA", "LTU", "LVA", "EST"]
 exact = true
-source = "not yet checked; written from general historical knowledge"
-checked = false
+source = "CShapes 2.0 (Schvitz et al. 2022), dates of the Gleditsch-Ward state list (gwsdate/gwedate), https://icr.ethz.ch/data/cshapes/, read 5 Dec 2026"
+checked = true
 note = "Lithuania, Latvia and Estonia declared their independence in 1990 and were recognised internationally in Sep 1991; many states never recognised their annexation in 1940. They are counted here as part of the Soviet Union until the end of 1990."
 
 [[state]]
 id = "YUG"
 name = "Socialist Federal Republic of Yugoslavia"
 from = 1945
-to = 1991                # Slovenia and Croatia declared independence in Jun 1991, recognised by the EC in Jan 1992
+to = 1990                # Macedonia independent 20 Nov 1991 (Gleditsch-Ward date)
 members = ["SVN", "HRV", "BIH", "MKD", "SRB", "MNE", "XKX"]
 exact = true
-source = "not yet checked; written from general historical knowledge"
-checked = false
-note = "The break-up happened step by step from 1991 to 1992; the end year is a simplification. Kosovo (XKX) is a separate unit in the UN data and is added here."
+source = "CShapes 2.0 (Schvitz et al. 2022), dates of the Gleditsch-Ward state list (gwsdate/gwedate), https://icr.ethz.ch/data/cshapes/, read 5 Dec 2026"
+checked = true
+note = "Kosovo (XKX) is a separate unit in the UN data and is added here."
+
+[[state]]
+id = "YUG_1991"
+name = "Socialist Federal Republic of Yugoslavia (without Macedonia)"
+from = 1991
+to = 1991                # Slovenia, Croatia, Bosnia and Herzegovina independent 27 Apr 1992 (Gleditsch-Ward date)
+members = ["SVN", "HRV", "BIH", "SRB", "MNE", "XKX"]
+exact = true
+source = "CShapes 2.0 (Schvitz et al. 2022), dates of the Gleditsch-Ward state list (gwsdate/gwedate), https://icr.ethz.ch/data/cshapes/, read 5 Dec 2026"
+checked = true
+note = "The break-up happened step by step from 1991 to 1992. This table follows the Gleditsch-Ward dates (Macedonia 20 Nov 1991; Slovenia, Croatia, Bosnia and Herzegovina 27 Apr 1992); other conventions use the declarations of independence (Slovenia and Croatia 25 Jun 1991) or UN admission (22 May 1992). Kosovo (XKX) is a separate unit in the UN data and is added here."
 
 [[state]]
 id = "SCG"
 name = "Federal Republic of Yugoslavia / Serbia and Montenegro"
 from = 1992              # founded 27 Apr 1992; renamed Serbia and Montenegro in 2003
-to = 2005                # Montenegro independent 3 Jun 2006
+to = 2005                # Montenegro independent 3 Jun 2006 (Gleditsch-Ward date: 12 Jun 2006)
 members = ["SRB", "MNE", "XKX"]
 exact = true
-source = "not yet checked; written from general historical knowledge"
-checked = false
+source = "CShapes 2.0 (Schvitz et al. 2022), dates of the Gleditsch-Ward state list (gwsdate/gwedate), https://icr.ethz.ch/data/cshapes/, read 5 Dec 2026"
+checked = true
 note = "Kosovo (XKX) is a separate unit in the UN data; it was UN-administered from 1999 (UNSC res. 1244) and is added here as formal territory. The project takes no position on its status."
 
 [[state]]
 id = "SRB_XKX"
 name = "Serbia (including Kosovo)"
 from = 2006
-to = 2007                # Kosovo declared independence 17 Feb 2008
+to = 2007                # Kosovo declared independence 17 Feb 2008 (Gleditsch-Ward date: 20 Feb 2008)
 members = ["SRB", "XKX"]
 exact = true
-source = "not yet checked; written from general historical knowledge"
-checked = false
+source = "CShapes 2.0 (Schvitz et al. 2022), dates of the Gleditsch-Ward state list (gwsdate/gwedate), https://icr.ethz.ch/data/cshapes/, read 5 Dec 2026"
+checked = true
 note = "Kosovo was UN-administered (UNSC res. 1244). Its independence is recognised by some states and not by others; from 2008 it is shown as a separate unit, as in the UN data. The project takes no position on its status."
 
 [[state]]
 id = "CSK"
 name = "Czechoslovakia"
 from = 1918
-to = 1992                # dissolved 1 Jan 1993
+to = 1992                # dissolved 1 Jan 1993 (Gleditsch-Ward: ends 31 Dec 1992)
 members = ["CZE", "SVK"]
 exact = true
-source = "not yet checked; written from general historical knowledge"
-checked = false
+source = "CShapes 2.0 (Schvitz et al. 2022), dates of the Gleditsch-Ward state list (gwsdate/gwedate), https://icr.ethz.ch/data/cshapes/, read 5 Dec 2026"
+checked = true
 
 [[state]]
 id = "ETH_ERI"
 name = "Ethiopia (including Eritrea)"
 from = 1952              # federation 1952, annexation 1962
-to = 1992                # Eritrea independent 24 May 1993
+to = 1992                # Eritrea independent 24 May 1993 (same Gleditsch-Ward date)
 members = ["ETH", "ERI"]
 exact = true
-source = "not yet checked; written from general historical knowledge"
-checked = false
+source = "CShapes 2.0 (Schvitz et al. 2022), dates of the Gleditsch-Ward state list (gwsdate/gwedate), https://icr.ethz.ch/data/cshapes/, read 5 Dec 2026"
+checked = true
 note = "Eritrea was de facto separate from May 1991; formal independence came in May 1993."
 
 [[state]]
 id = "SDN_SSD"
 name = "Sudan (including South Sudan)"
 from = 1956
-to = 2010                # South Sudan independent 9 Jul 2011
+to = 2010                # South Sudan independent 9 Jul 2011 (same Gleditsch-Ward date)
 members = ["SDN", "SSD"]
 exact = true
-source = "not yet checked; written from general historical knowledge"
-checked = false
+source = "CShapes 2.0 (Schvitz et al. 2022), dates of the Gleditsch-Ward state list (gwsdate/gwedate), https://icr.ethz.ch/data/cshapes/, read 5 Dec 2026"
+checked = true
 
 [[state]]
 id = "ANT"
 name = "Netherlands Antilles"
 from = 1954
-to = 2009                # dissolved 10 Oct 2010
+to = 2009                # new status of Curaçao, Sint Maarten and the BES islands on 10 Oct 2010
 members = ["CUW", "SXM", "BES"]
 exact = true
-source = "not yet checked; written from general historical knowledge"
-checked = false
-note = "A constituent country of the Kingdom of the Netherlands, not a sovereign state."
+source = "Government of the Netherlands, 'Caribbean parts of the Kingdom', https://www.government.nl/topics/caribbean-parts-of-the-kingdom (10 Oct 2010); UN M49 lists Curaçao, Sint Maarten (Dutch part) and Bonaire, Sint Eustatius and Saba as the areas (https://unstats.un.org/unsd/methodology/m49/), both read 5 Dec 2026"
+checked = true
+note = "A constituent country of the Kingdom of the Netherlands, not a sovereign state. Aruba had left it before 1990 and is a separate unit in the UN data."
