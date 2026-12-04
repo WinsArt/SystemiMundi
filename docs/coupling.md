@@ -2,8 +2,8 @@
 
 *German translation: [de/kopplung.md](de/kopplung.md)*
 
-**Status: proposal (4 Dec 2026).** Required by `PLAN.md` before the second module. Nothing here is
-implemented yet; the decisions at the end need the owner's approval. Code stays as it is until then.
+**Status: decided (4 Dec 2026).** Required by `PLAN.md` before the second module. All five decisions
+at the end are taken; section 5 lists the implementation steps.
 
 ## Starting point
 
@@ -234,8 +234,8 @@ Each step gets its own tests; a scenario that runs today runs unchanged afterwar
 
 1. ✅ **Countries from the start** (about 240), decided 4 Dec 2026.
 2. ✅ **Units checked, not converted** – agreed 4 Dec 2026.
-3. **Only one dimension** (several variables instead of region × age tables) – open, explanation
-   requested.
+3. ✅ **Only one dimension** (several variables instead of region × age tables) – decided
+   4 Dec 2026 (option A).
 4. ✅ **Borders of the time where possible**, with notes where the data does not allow it – decided
    4 Dec 2026 (two layers as described above).
 5. ✅ **`inputs` module** for variables without a writing module – agreed 4 Dec 2026.

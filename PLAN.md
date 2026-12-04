@@ -46,7 +46,7 @@ und später ein rundenbasiertes Spiel mit KI-Gegenspielern (Browser, Steam Deck,
 | 1 ✅ | Kern und Wassermodul in Rust | Ergebnisse stimmen bitgenau mit reference/ überein, Tests grün (3. Dez. 2026) |
 | 2 (in Arbeit) | Browserfassung (offline, ohne Tracking, Einsteiger- und Expertenansicht) | gleicher Startwert liefert im Browser und Terminal dasselbe – in Chromium und Node.js erfüllt; Firefox geprüft; offen: Safari, Screenreader-Durchgang, Unterrichtsmaterial erproben (docs/web.md, docs/teaching/) |
 | 2b ✅ | Sensitivität (`sweep` über Annahmen-Bereiche) | Rangfolge der Regeln je Parameter sichtbar – Terminal und Webseite, bitgleich (4. Dez. 2026, docs/sensitivity.md) |
-| – | Designdokument Regionen, Einheiten, Kopplung | vor dem zweiten Modul – Entwurf in docs/coupling.md, Entscheidungen offen |
+| – | Designdokument Regionen, Einheiten, Kopplung | vor dem zweiten Modul – entschieden 4. Dez. 2026, docs/coupling.md |
 | 3 | Akteure reagieren (blockieren, Bündnisse, Abspaltungsdrohung) | Verhalten austauschbar, Regeln dokumentiert |
 | 4 | Bevölkerung mit echten Daten; Bestands-/Flussmodelle aus Dateien | Quellen und Lizenzen geprüft |
 | 5 | Rückwärtstest ab 1990 | Kalibrier- und Testzeitraum getrennt, Abweichung ausgewiesen |

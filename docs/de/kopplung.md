@@ -2,8 +2,8 @@
 
 *Übersetzung. Maßgeblich ist die englische Fassung: [coupling.md](../coupling.md)*
 
-**Stand: Vorschlag (4. Dez. 2026).** Laut `PLAN.md` vor dem zweiten Modul nötig. Nichts davon ist
-umgesetzt; die Entscheidungen am Ende braucht es vom Inhaber. Bis dahin bleibt der Code, wie er ist.
+**Stand: entschieden (4. Dez. 2026).** Laut `PLAN.md` vor dem zweiten Modul nötig. Alle fünf
+Entscheidungen am Ende sind getroffen; Abschnitt 5 nennt die Umsetzungsschritte.
 
 ## Ausgangslage
 
@@ -247,8 +247,8 @@ Jeder Schritt bekommt eigene Tests; ein Szenario, das heute läuft, läuft danac
 
 1. ✅ **Von Anfang an Länder** (etwa 240), entschieden am 4. Dez. 2026.
 2. ✅ **Einheiten geprüft, nicht umgerechnet** – zugestimmt am 4. Dez. 2026.
-3. **Nur eine Dimension** (mehrere Variablen statt Tabellen Region × Alter) – offen, Erläuterung
-   erbeten.
+3. ✅ **Nur eine Dimension** (mehrere Variablen statt Tabellen Region × Alter) – entschieden am
+   4. Dez. 2026 (Variante A).
 4. ✅ **Grenzen der jeweiligen Zeit, wo möglich**, mit Hinweisen, wo die Daten das nicht erlauben –
    entschieden am 4. Dez. 2026 (zwei Ebenen wie oben beschrieben).
 5. ✅ **Modul `inputs`** für Variablen ohne schreibendes Modul – zugestimmt am 4. Dez. 2026.
