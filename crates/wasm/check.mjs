@@ -181,6 +181,27 @@ for (const sets of [
   );
 }
 
+// Age-group model: UN replay of all groups 1950-2100 and the page's "what if" runs from 2024.
+const agesFile = path.join(root, "scenarios/population_ages.toml");
+const agesText = readFileSync(agesFile, "utf8");
+const ageFactors = (b, d, m) => [
+  `modules.population_ages.birth_rate_factor=${b}`,
+  `modules.population_ages.death_rate_factor=${d}`,
+  `modules.population_ages.migration_factor=${m}`,
+];
+for (const sets of [
+  [],
+  ["start_year=2024", "years=77", ...ageFactors(0.8, 1, 1)],
+  ["start_year=2024", "years=77", ...ageFactors(1.35, 0.55, 0)],
+  ["start_year=1990", "years=20", ...ageFactors(0.5, 1.5, 2)],
+]) {
+  expectSame(
+    `age-group model ${sets.join(" ")}`,
+    cliOutput(["--data", path.join(root, "data"), "run", "--scenario", agesFile, "--format", "json", ...setArgs(sets)]),
+    wasm.run_with_data(agesText, overridesToml(sets), packs),
+  );
+}
+
 // 6. Errors arrive as JavaScript exceptions, not as crashes.
 for (const bad of ['[modules.water_allocation]\nrule = "nonsense"', "this is not toml", "typo = 1"]) {
   checks++;
