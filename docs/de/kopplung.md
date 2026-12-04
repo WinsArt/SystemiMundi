@@ -256,7 +256,7 @@ Wasser-Ergebnisse unverändert und bitgleich.
 **Erledigt (4. Dez. 2026, Datenlader):** Schritt 1 für Regionen-Sets aus Datenpaketen
 (`[regions] set = "..."`, gelesen aus `regions.csv` dieses Pakets); Lizenzprofile
 (`profile = "commercial"` verweigert NC-Pakete); das Paket `data/historical_states` mit seinen Prüfungen
-(`crates/core/src/history.rs`, Jahresende-Regel; Einträge noch nicht an einem Nachschlagewerk geprüft).
+(`crates/core/src/history.rs`, Jahresende-Regel; Einträge am 5. Dez. 2026 an den Gleditsch-Ward-Daten in CShapes 2.0 geprüft).
 die Pakete `countries` (237 Einheiten der UN WPP 2024) und `un_wpp_2024_population`; `pack =`/`series =`
 im Modul `inputs`, das Daten über `Context::data` liest. Damit sind alle Schritte dieses Abschnitts erledigt.
 

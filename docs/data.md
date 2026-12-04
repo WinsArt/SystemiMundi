@@ -96,8 +96,9 @@ must equal the unit of the series (never converted). A missing region or year is
 in. Pack values are data, not assumptions: they appear under `data` in the output, not in the
 assumption list.
 
-The entries of `historical_states` were written from general historical knowledge and are marked
-`checked = false` until someone checks each against a reference work.
+The entries of `historical_states` were checked on 5 Dec 2026 against the Gleditsch–Ward dates in
+CShapes 2.0 and, for the Netherlands Antilles, the Government of the Netherlands (`checked = true`,
+data/historical_states/README.md).
 
 ## Preferred sources
 CC0, CC BY, ODbL before NC. Candidates: UN WPP (CC BY 3.0 IGO), World Bank (CC BY 4.0), Our World in

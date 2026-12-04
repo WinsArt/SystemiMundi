@@ -241,7 +241,7 @@ loader). Example: `scenarios/inputs_example.toml`. Water results unchanged and b
 **Done (4 Dec 2026, data loader):** step 1 for region sets from data packs (`[regions] set = "..."`,
 read from `regions.csv` of that pack); licence profiles (`profile = "commercial"` refuses NC packs);
 the pack `data/historical_states` with its checks (`crates/core/src/history.rs`, end-of-year rule;
-entries not yet checked against a reference work); the packs `countries` (237 units of UN WPP 2024)
+entries checked on 5 Dec 2026 against the Gleditsch–Ward dates in CShapes 2.0); the packs `countries` (237 units of UN WPP 2024)
 and `un_wpp_2024_population`; `pack =`/`series =` in the `inputs` module, which reads data through
 `Context::data`. Every step of this section is done.
 

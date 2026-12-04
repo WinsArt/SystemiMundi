@@ -36,7 +36,8 @@ pub struct State {
     pub exact: bool,
     /// Where the dates and members are documented.
     pub source: String,
-    /// Has a person checked this entry against the source? `false` = written from general knowledge.
+    /// Have `to` and `members` been compared with the work named in `source`?
+    /// `false` = written from general knowledge, not yet compared.
     pub checked: bool,
     /// Anything a reader should know, e.g. disputed status or how the data source counts a territory.
     #[serde(default)]

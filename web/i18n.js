@@ -199,8 +199,8 @@ const I18N = {
       "Since 1990 this unit was not part of a larger state, as far as the table of historical states records it.",
     pop_history_item: "End of {years}: part of {state}.",
     pop_history_parts: "Together with: {members}.",
-    pop_history_unchecked:
-      "The table of historical states was written by the project and has not yet been checked against a reference work. It starts in 1990.",
+    pop_history_checked:
+      "The table of historical states starts in 1990. Its dates follow the Gleditsch–Ward list of states as dated in CShapes 2.0 (checked 5 Dec 2026); other conventions date some break-ups differently.",
     pop_un_note: "UN note: {note}",
     pop_table: "All values as a table",
     pop_th_year: "End of year",
