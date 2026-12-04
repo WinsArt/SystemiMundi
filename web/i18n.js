@@ -37,10 +37,22 @@ const I18N = {
     reset: "Reset everything",
     h_run: "3. One run in detail",
     hint_run: "Satisfaction of the groups year by year under the chosen rule. Below the dashed line a group is unhappy.",
-    weather: "Different weather",
     weather_no: "Weather run no.",
+    weather_prev: "Previous weather run",
+    weather_next: "Next weather run",
+    weather_random: "Random weather",
+    weather_text:
+      "Water per year: {min} to {max}, on average {average} – that is {share} % of the {need} units the groups " +
+      "need together. Not enough for everyone in {short} of {years} years; driest: year {lowest}.",
+    weather_same: "The same number always brings the same weather.",
+    water_chart_label: "Water available in each of the {years} years compared with the total demand (table below)",
+    year_water: "Year {year}: {water} water units",
+    water_caption: "Water per year:",
+    water_enough: "Enough water",
+    water_short: "Less water than needed",
+    water_need: "Total demand of all groups",
     h_compare: "4. All rules compared",
-    hint_compare_html: "Each rule experiences the same <b>{runs}</b> random weather runs.",
+    hint_compare_html: "Each rule experiences the same <b>{runs}</b> random weather runs (no. 1 to {runs}).",
     h_sensitivity: "5. Sensitivity",
     hint_sensitivity:
       "How robust is the ranking of the rules? Vary one assumption across its whole range, keep everything else " +
@@ -101,8 +113,6 @@ const I18N = {
       "This page loads nothing from the internet and stores only the view you choose.",
     engine_error: "The engine reports an error: {message}",
     default_range_source: "Default {value} · range {min}–{max} · source: {source}",
-    seed_label: "Seed (weather run no.)",
-    seed_hint: "The same seed and the same assumptions always give the same result.",
     chart_label: "Satisfaction of the groups over {years} years (table below)",
     chart_threshold: "Split-off threshold",
     chart_blocked: "Blocked",

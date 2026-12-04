@@ -30,6 +30,10 @@ const METRICS = [
 // Sensitivity section: steps across the range and tie margin (percentage points), as in the CLI.
 const SWEEP_STEPS = 21;
 const SWEEP_TIE = 0.1;
+// Largest seed the engine accepts, and the upper end for "Random weather" (short numbers are
+// easier to note down and type in again).
+const SEED_MAX = 4294967295;
+const WEATHER_RANDOM_MAX = 9999;
 const RUN_LIMITS = {
   years: { min: 5, max: 100, step: 1 },
   runs: { min: 50, max: 2000, step: 50 },
@@ -70,6 +74,10 @@ function applyStaticTexts() {
   document.title = t("page_title");
   for (const el of document.querySelectorAll("[data-i18n]")) el.textContent = t(el.dataset.i18n);
   for (const el of document.querySelectorAll("[data-i18n-html]")) el.innerHTML = t(el.dataset.i18nHtml);
+  for (const el of document.querySelectorAll("[data-i18n-label]")) {
+    el.setAttribute("aria-label", t(el.dataset.i18nLabel));
+    el.title = t(el.dataset.i18nLabel);
+  }
   $("version").textContent = t("engine", { version: wasm_bindgen.version() });
 }
 
@@ -276,21 +284,8 @@ function buildControls() {
       schedule();
     },
   });
-  const seedDiv = document.createElement("div");
-  seedDiv.className = "ctl";
-  seedDiv.innerHTML = `<div class="top"><label for="seed"></label>
-    <input type="number" id="seed" min="0" max="4294967295" step="1"></div>
-    <div class="meta"></div>`;
-  seedDiv.querySelector("label").textContent = t("seed_label");
-  seedDiv.querySelector(".meta").textContent = t("seed_hint");
-  runBox.appendChild(seedDiv);
-  $("seed").value = current.seed();
-  $("seed").addEventListener("change", (e) => {
-    const v = Number(e.target.value);
-    if (!Number.isInteger(v) || v < 0 || v > 4294967295) return (e.target.value = current.seed());
-    state.seed = v === defaults.seed ? null : v;
-    schedule();
-  });
+  // The weather run number (seed) is chosen in section 3, next to the run it changes.
+  $("weather-no").value = current.seed();
 
   buildGroups();
 }
@@ -337,12 +332,24 @@ function buildRules() {
     const text = document.createElement("span");
     text.textContent = tTable("rule", key).text;
     b.append(name, text);
-    b.addEventListener("click", () => {
-      state.rule = key === defaults.rule ? null : key;
-      schedule();
+    b.addEventListener("click", () => chooseRule(key));
+    // Radio group keyboard pattern: one Tab stop, arrow keys move and choose.
+    b.addEventListener("keydown", (e) => {
+      const step = { ArrowDown: 1, ArrowRight: 1, ArrowUp: -1, ArrowLeft: -1 }[e.key];
+      if (!step) return;
+      e.preventDefault();
+      const next = RULE_KEYS[(RULE_KEYS.indexOf(key) + step + RULE_KEYS.length) % RULE_KEYS.length];
+      chooseRule(next);
+      box.querySelector(`[data-rule="${next}"]`).focus();
     });
     box.appendChild(b);
   }
+}
+
+function chooseRule(key) {
+  state.rule = key === defaults.rule ? null : key;
+  drawRules(); // at once, so focus and checked state move together
+  schedule();
 }
 
 // ---- Drawing ------------------------------------------------------------------------------
@@ -353,7 +360,9 @@ function escapeHtml(s) {
 
 function drawRules() {
   for (const b of $("rules").querySelectorAll("button")) {
-    b.setAttribute("aria-checked", b.dataset.rule === current.rule());
+    const checked = b.dataset.rule === current.rule();
+    b.setAttribute("aria-checked", checked);
+    b.tabIndex = checked ? 0 : -1;
   }
 }
 
@@ -418,7 +427,8 @@ function drawRun(report) {
     .map((n, i) => (summary.split[i] !== null ? t("verdict_from", { group: n, year: frames[summary.split[i] - 1].year }) : null))
     .filter(Boolean);
   $("verdict").textContent = split.length ? t("verdict_split", { groups: split.join(", ") }) : t("verdict_none");
-  $("seed-label").textContent = current.seed();
+  $("weather-no").value = current.seed();
+  drawWeather(frames, { W, left, right });
 
   const head =
     `<tr><th>${t("th_year")}</th><th>${t("th_water")}</th>` +
@@ -431,6 +441,56 @@ function drawRun(report) {
       `<td>${f.values["water.blocked"][0] === 1 ? t("yes") : ""}</td></tr>`,
   );
   $("table").innerHTML = `<table>${head}${rows.join("")}</table>`;
+}
+
+// Describes the weather of the shown run: the water of each year (as computed by the engine,
+// variable water.supply) against the total demand of the groups. Display only; nothing here feeds
+// back into a result.
+function drawWeather(frames, { W, left, right }) {
+  const water = frames.map((f) => f.values["water.supply"][0]);
+  const need = current.groups().reduce((s, g) => s + g.need, 0);
+  const short = water.filter((w) => w < need);
+  let lowest = 0;
+  water.forEach((w, j) => {
+    if (w < water[lowest]) lowest = j;
+  });
+  const average = water.reduce((s, w) => s + w, 0) / water.length;
+  $("weather-text").textContent = t("weather_text", {
+    min: fmt(Math.min(...water)),
+    max: fmt(Math.max(...water)),
+    average: fmt(average),
+    share: need > 0 ? fmt((100 * average) / need) : "–",
+    need: fmt(need),
+    short: short.length,
+    years: frames.length,
+    lowest: frames[lowest].year,
+  }) + " " + t("weather_same");
+
+  // Bar strip with the same x positions as the satisfaction chart above.
+  const H = 90, top = 6, bottom = 18;
+  const span = (W - left - right) / frames.length;
+  const cx = (j) => left + (frames.length === 1 ? 0 : (j * (W - left - right)) / (frames.length - 1));
+  const highest = Math.max(need, ...water) * 1.05 || 1;
+  const y = (v) => top + ((highest - v) * (H - top - bottom)) / highest;
+  let svg = `<svg viewBox="0 0 ${W} ${H}" role="img" aria-label="${escapeHtml(t("water_chart_label", { years: frames.length }))}">`;
+  const bw = Math.max(1, Math.min(14, span * 0.7));
+  water.forEach((w, j) => {
+    const isShort = w < need;
+    const title = escapeHtml(t("year_water", { year: frames[j].year, water: fmt(w) }) + (isShort ? " – " + t("water_short") : ""));
+    svg +=
+      `<rect x="${(cx(j) - bw / 2).toFixed(1)}" y="${y(w).toFixed(1)}" width="${bw.toFixed(1)}" height="${(y(0) - y(w)).toFixed(1)}" ` +
+      `fill="var(${isShort ? "--g3" : "--accent"})" opacity="${isShort ? 0.9 : 0.45}"><title>${title}</title></rect>`;
+  });
+  svg += `<line x1="${left}" x2="${W - right}" y1="${y(0)}" y2="${y(0)}" stroke="var(--line)"/>`;
+  svg += `<line x1="${left}" x2="${W - right}" y1="${y(need).toFixed(1)}" y2="${y(need).toFixed(1)}" stroke="var(--fg)" stroke-dasharray="6 4" opacity=".6"/>`;
+  svg += `<text x="${left - 6}" y="${(y(need) + 4).toFixed(1)}" text-anchor="end">${fmt(need)}</text>`;
+  svg += `<text x="${left - 6}" y="${y(0) + 4}" text-anchor="end">0</text></svg>`;
+  $("water-chart").innerHTML = svg;
+  $("water-legend").innerHTML =
+    `<span><b>${escapeHtml(t("water_caption"))}</b></span>` +
+    `<span><i style="background:var(--accent);opacity:.45;height:10px"></i>${escapeHtml(t("water_enough"))}</span>` +
+    `<span><i style="background:var(--g3);height:10px"></i>${escapeHtml(t("water_short"))}</span>` +
+    `<span><i style="border-top:2px dashed var(--fg);height:0;opacity:.6"></i>${escapeHtml(t("water_need"))}</span>`;
 }
 
 function drawCompare(rows) {
@@ -599,6 +659,14 @@ function update() {
   }
 }
 
+// Chooses weather run number `v` (the seed). Invalid input falls back to the current number.
+function setWeather(v) {
+  if (!Number.isInteger(v) || v < 0 || v > SEED_MAX) v = current.seed();
+  state.seed = v === defaults.seed ? null : v;
+  $("weather-no").value = v;
+  schedule();
+}
+
 function reset() {
   state.seed = state.years = state.rule = state.groups = null;
   state.params = {};
@@ -681,12 +749,12 @@ function start() {
   }
   setView(view);
 
-  $("weather").addEventListener("click", () => {
-    const next = current.seed() + 1;
-    state.seed = next === defaults.seed ? null : next;
-    $("seed").value = next;
-    schedule();
-  });
+  $("weather-prev").addEventListener("click", () => setWeather(current.seed() - 1));
+  $("weather-next").addEventListener("click", () => setWeather(current.seed() + 1));
+  // Picking a random run number is a page convenience, not part of the model: the chosen number
+  // is shown, and the run itself stays fully reproducible with it.
+  $("weather-random").addEventListener("click", () => setWeather(1 + Math.floor(Math.random() * WEATHER_RANDOM_MAX)));
+  $("weather-no").addEventListener("change", (e) => setWeather(Number(e.target.value)));
   $("reset").addEventListener("click", reset);
   $("selftest").addEventListener("click", selfTest);
   $("sens-run").addEventListener("click", runSweep);

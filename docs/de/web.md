@@ -102,8 +102,17 @@ ein Entwurf liegt in der Git-Historie (Commit 299ca25).
 **Einsteigeransicht:** Regel wählen, zwei Annahmen (Wasser im Mittel, Dürrejahre), ein Verlauf im
 Detail, Vergleich aller Regeln, Fragen zum Nachdenken.
 
+**Wetterverlauf (beide Ansichten):** Der Verlauf im Detail gehört zu einer *Wetter-Nummer* (dem
+Startwert). Sie lässt sich eintippen, mit ◀ ▶ weiterschalten oder mit *Random weather* auslosen
+(Nummern 1–9999; die Seite wählt nur die Nummer, der Verlauf bleibt damit nachrechenbar). Unter dem
+Verlauf beschreibt ein Satz sein Wetter – kleinste, größte und mittlere Wassermenge pro Jahr, ihr
+Anteil am Gesamtbedarf der Gruppen, die Zahl der Jahre mit weniger Wasser, das trockenste Jahr – und
+ein Balken pro Jahr zeigt das Wasser gegenüber dem Gesamtbedarf. Alles stammt aus der Engine-Ausgabe
+`water.supply`; die Seite fügt dem Modell nichts hinzu. Ob ein Jahr im Sinne des Modells ein
+*Dürrejahr* war, gibt die Engine noch nicht aus, deshalb behauptet die Seite das nicht.
+
 **Expertenansicht:** alle Annahmen mit Standardwert, Bereich und Quelle (direkt aus der Engine),
-Startwert, Dauer, Anzahl der Verläufe, Gruppen (Anteil, Bedarf). Dazu:
+Dauer, Anzahl der Verläufe, Gruppen (Anteil, Bedarf). Dazu:
 - der passende **Terminal-Befehl** – er liefert Zeichen für Zeichen dasselbe Ergebnis
 - **Ergebnis als JSON speichern** – gleiche Bytes wie `systemimundi run --out datei.json`
 - **Selbsttest** – prüft im jeweiligen Browser die Sollwerte aus `reference/referenz.json` Bit für Bit
@@ -117,6 +126,19 @@ Neue Annahmen eines Moduls erscheinen automatisch; für einen deutschen Namen ei
 **Geprüft (4. Dez. 2026)** im Chromium-Browser des Entwicklungsrechners: Selbsttest 12/12 bitgleich;
 Lauf und Regelvergleich mit geänderten Annahmen haben denselben SHA-256-Hash wie die Ausgabe des
 angezeigten Terminal-Befehls; Handybreite 375 px ohne seitliches Scrollen; heller und dunkler Modus.
+
+**Firefox (4. Dez. 2026):** Firefox 161 (Windows, ohne Fenster, gesteuert über WebDriver BiDi):
+Selbsttest 12/12 bitgleich; ein Lauf (Wetter-Nummer 1971), ein Regelvergleich (mean 60, 100 Läufe) und
+ein Sensitivitäts-Durchlauf (mean, peace, 21 Schritte, 500 Läufe) haben denselben SHA-256-Hash wie die
+Terminal-Ausgabe.
+
+**Barrierefreiheit, geprüft ohne Screenreader (4. Dez. 2026):** `lang="en"`; Überschriften in
+Reihenfolge (h1 → h2 → h3); jedes Bedienelement hat einen Namen (Label, `aria-label` oder Text);
+Diagramme sind `role="img"` mit Beschriftung und haben eine Tabelle mit denselben Werten; die
+Regelwahl ist eine Radiogruppe mit einem Tab-Stopp und Pfeiltasten; Statustexte (Ergebnis, Selbsttest,
+Sensitivität) sind höfliche Live-Regionen, der Wettertext bewusst nicht (er ändert sich bei jeder
+Schieberegler-Bewegung); Textkontrast mindestens 7,9 : 1 im dunklen und 5,8 : 1 im hellen Modus; kein
+seitliches Scrollen bei 375 px.
 
 ## Veröffentlichung (GitHub Pages)
 
@@ -144,6 +166,6 @@ Beim Hosting über GitHub sieht GitHub die IP-Adressen der Besucher. Für
 Schulen bleibt die heruntergeladene Einzeldatei der Weg ganz ohne Datenübertragung.
 
 ## Noch offen in Meilenstein 2
-- Selbsttest in Firefox und Safari (iPad) ausführen und hier eintragen
-- Barrierefreiheit mit Screenreader prüfen (NVDA unter Windows)
-- Material für Lehrkräfte (Ablauf einer Stunde, Arbeitsblatt Sek I und Sek II)
+- Selbsttest in Safari (iPad) – braucht ein Apple-Gerät
+- Seite mit Screenreader anhören (NVDA unter Windows); die Strukturprüfung oben ersetzt das nicht
+- Unterrichtsmaterial: Entwurf in [unterricht/](unterricht/README.md) – in einer Klasse erproben

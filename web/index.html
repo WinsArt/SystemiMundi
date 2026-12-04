@@ -64,12 +64,21 @@
       <section aria-labelledby="h-run">
         <h2 id="h-run" data-i18n="h_run"></h2>
         <p class="hint" data-i18n="hint_run"></p>
-        <div class="row">
-          <button type="button" id="weather" data-i18n="weather"></button>
-          <span class="hint"><span data-i18n="weather_no"></span> <b id="seed-label"></b></span>
+        <div class="row weather" role="group" aria-labelledby="weather-label">
+          <label for="weather-no" id="weather-label" data-i18n="weather_no"></label>
+          <span class="stepper">
+            <button type="button" id="weather-prev" data-i18n-label="weather_prev">◀</button>
+            <input type="number" id="weather-no" min="0" max="4294967295" step="1">
+            <button type="button" id="weather-next" data-i18n-label="weather_next">▶</button>
+          </span>
+          <button type="button" id="weather-random" data-i18n="weather_random"></button>
         </div>
+        <!-- Not a live region: it changes with every slider move and would be read out constantly. -->
+        <p id="weather-text"></p>
         <div id="legend" class="legend"></div>
         <div id="chart"></div>
+        <div id="water-legend" class="legend"></div>
+        <div id="water-chart"></div>
         <p id="year-info" class="hint" aria-live="polite"></p>
         <p id="verdict" class="verdict" aria-live="polite"></p>
         <details>

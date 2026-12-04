@@ -21,6 +21,8 @@ node web/build.mjs        # web page as one offline HTML file, see docs/web.md
 
 **Live:** https://systemimundi.wins.software/
 
+**Teaching material:** lesson plan and worksheets in [docs/teaching/](docs/teaching/README.md).
+
 ## Layout
 | Folder | Content |
 |---|---|

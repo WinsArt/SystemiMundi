@@ -20,6 +20,8 @@ cargo run -p systemimundi-cli -- sweep --param all   # welche Annahmen die Rangf
 
 **Online:** https://systemimundi.wins.software/
 
+**Unterrichtsmaterial:** Stundenverlauf und Arbeitsblätter in [docs/de/unterricht/](docs/de/unterricht/README.md).
+
 ## Aufbau
 | Ordner | Inhalt |
 |---|---|

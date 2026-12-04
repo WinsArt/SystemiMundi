@@ -91,7 +91,16 @@ history (commit 299ca25).
 **Beginner view:** choose a rule, two assumptions (mean water, drought years), one run in detail,
 comparison of all rules, questions to think about.
 
-**Expert view:** all assumptions with default, range and source (straight from the engine), seed,
+**Weather run (both views):** the run in detail belongs to one *weather run no.* (the seed). It can be
+typed in, stepped with ◀ ▶ or drawn with *Random weather* (numbers 1–9999; the page only picks the
+number, the run itself stays reproducible with it). Below the run a sentence describes its weather –
+lowest, highest and average water per year, its share of the groups' total demand, the number of
+years with less water than that, the driest year – and a bar per year shows the water against the
+total demand. All of this is read from the engine's output `water.supply`; the page adds nothing to the
+model. Whether a year was a *drought year* in the model's sense is not an output of the engine yet, so
+the page does not claim it.
+
+**Expert view:** all assumptions with default, range and source (straight from the engine),
 duration, number of runs, groups (share, demand). Plus:
 - the matching **terminal command** – it gives the same result character by character
 - **save result as JSON** – same bytes as `systemimundi run --out file.json`
@@ -107,6 +116,17 @@ in `web/i18n.js`.
 bit-identical; run and rule comparison with changed assumptions have the same SHA-256 hash as the
 output of the displayed terminal command; phone width 375 px without sideways scrolling; light and
 dark mode.
+
+**Firefox (4 Dec 2026):** Firefox 161 (Windows, headless, driven via WebDriver BiDi): self-test 12/12
+bit-identical; a run (weather run 1971), a rule comparison (mean 60, 100 runs) and a sensitivity sweep
+(mean, peace, 21 steps, 500 runs) have the same SHA-256 hash as the terminal output.
+
+**Accessibility, checked without a screen reader (4 Dec 2026):** `lang="en"`; headings in order
+(h1 → h2 → h3); every control has a name (label, `aria-label` or text); charts are `role="img"` with
+a label and have a table with the same values; the rule choice is a radio group with one Tab stop and
+arrow keys; status texts (verdict, self-test, sensitivity) are polite live regions, the weather text
+deliberately not (it changes with every slider move); text contrast at least 7.9 : 1 in dark mode and
+5.8 : 1 in light mode; no sideways scrolling at 375 px.
 
 ## Publishing (GitHub Pages)
 
@@ -133,6 +153,7 @@ Hosting by GitHub means GitHub sees the IP addresses of visitors. For
 schools, the downloaded single file remains the option without any data transfer.
 
 ## Still open in milestone 2
-- Run the self-test in Firefox and Safari (iPad) and record it here
-- Check accessibility with a screen reader (NVDA on Windows)
-- Material for teachers (lesson plan, worksheets for lower and upper secondary)
+- Self-test in Safari (iPad) – needs an Apple device
+- Listen through the page with a screen reader (NVDA on Windows); the structure check above does not
+  replace it
+- Teaching material: draft in [teaching/](teaching/README.md) – try it out in a class
