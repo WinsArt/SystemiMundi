@@ -36,10 +36,15 @@ with real statistics from 1990 on (backtest, milestone 5).
 
 ```toml
 [regions]
-set = "world_regions_8"          # id of a region set from a data pack
-# or explicitly:
-# ids = ["AFR", "ASI", "EUR", "LAC", "NAM", "OCE", "WEU", "MEA"]
+set = "countries"                # present-day countries, about 240 (decision 4 Dec 2026)
+# or a subset for a smaller scenario:
+# ids = ["DEU", "FRA", "POL"]
 ```
+
+**Decided (4 Dec 2026): countries from the start.** The simulation units are the present-day
+countries and territories as listed by UN WPP (about 240), identified by ISO 3166-1 alpha-3 codes
+(`DEU`, `IND`, `SSD`). World regions exist only as a way to *show* and *sum up* results, not as units
+of calculation.
 
 - A scenario has **one** region set (or none – the water model needs none). All modules use the same
   regions; the order in the scenario is the order of the values everywhere (determinism).
@@ -67,13 +72,65 @@ really needs it.
 
 - Global quantities (CO₂ concentration, temperature) are **scalars**. A module that needs a world
   total from per-region values sums them itself with `num::sum` in region order (fixed rounding).
-- Countries inside regions: data packs deliver country data, the loader aggregates to the scenario's
-  regions with the mapping table. Modules never see countries unless the region set *is* countries.
+- World regions (continents, UN regions) are summaries for display: a mapping pack assigns each
+  country to a region, and the output sums up in country order. Modules always calculate per country.
+- Data that exists only for larger areas (some FAOSTAT or energy series) must be split to countries
+  by a documented key (e.g. by population); such values carry a note in the assumption register.
 
-### Borders
+### Borders: present-day units, historical states on top
 
-Throughout all years the **present-day borders** are used (as UN WPP does: the Soviet Union in 1990
-appears as today's successor states). This is an assumption and is documented as such.
+**Decided (4 Dec 2026): show the borders of the time wherever possible; where not, say that results
+may deviate because of the data.**
+
+The catch: almost all statistics (UN WPP, World Bank) are published for **present-day** countries,
+also for past years – the Soviet Union in 1990 appears as its 15 successor states. Calculating in
+historical states would therefore mean having no data for them. Proposal, in two layers:
+
+1. **Calculation:** always in present-day countries (stable ids, data available for every year).
+2. **Display and summaries:** a data pack `historical_states` says, for each year, which states
+   existed and which present-day units they consisted of. Results are summed up to the states of the
+   chosen year, and the list of changes is shown:
+
+   ```toml
+   [[state]]
+   id = "SUN"                       # Soviet Union
+   name = "Soviet Union"
+   from = 1922
+   to = 1991                        # last year it existed (dissolved 26 Dec 1991)
+   members = ["RUS", "UKR", "BLR", "KAZ", "UZB", "TKM", "KGZ", "TJK", "GEO", "ARM", "AZE",
+              "MDA", "LTU", "LVA", "EST"]
+   exact = true                     # the state is exactly the union of the present-day units
+
+   [[state]]
+   id = "DDR"                       # East Germany
+   name = "German Democratic Republic"
+   from = 1949
+   to = 1990                        # reunification 3 Oct 1990
+   members = ["DEU"]                # part of DEU – the data does not separate it
+   exact = false
+   note = "Data for present-day Germany; East and West Germany are not separated before 1991."
+   ```
+
+   - `exact = true`: the historical state is exactly a sum of present-day units – the shown values are
+     as good as the data (Soviet Union, Yugoslavia, Czechoslovakia, Sudan before 2011, Serbia and
+     Montenegro …).
+   - `exact = false`: the historical state is only *part* of a present-day unit (East/West Germany,
+     North/South Yemen before May 1990 – both within the simulated period only at its very start) or
+     borders moved within countries. The page and the output then show the note: *"Results for this
+     state may deviate because the data is only available for present-day borders."*
+   - Change during a year (reunification in October): the year counts for the state that existed at
+     the end of the year, like end-of-year stocks (section 1).
+
+Since 1990 the list of changes is short and well documented (e.g. Germany 1990, Yemen 1990, Soviet
+Union 1991, Yugoslavia from 1991, Czechoslovakia 1993, Eritrea 1993, Timor-Leste 2002, Montenegro
+2006, Kosovo 2008, South Sudan 2011). Sources for the pack: the state system list of the Correlates
+of War project and, for map outlines, a historical border dataset such as CShapes – **licences still
+to be checked** before use ([data.md](data.md)). Disputed territories (e.g. Kosovo, Western Sahara,
+Taiwan) follow the data source and are marked as such; the project takes no position.
+
+**Drawn maps** (outlines on a map) are a separate, later topic of the user interface. They need
+geometry data with their own licence; present-day outlines are freely available (Natural Earth,
+public domain), historical ones still need checking.
 
 ## 3. Units
 
@@ -142,7 +199,8 @@ regions; if a real water module comes, it will be a new module using `km3/year` 
 
 ## 5. What changes in the code (when the second module starts)
 
-1. `Scenario`: optional `[regions]` section; data pack loader for region sets (with milestone 4).
+1. `Scenario`: optional `[regions]` section; data pack loader for the country list and the
+   `historical_states` pack (with milestone 4).
 2. `VarMeta`: field for the kind (scalar / per region / per category); unit from the fixed list.
 3. `Declaration.reads` and `reads_previous`: variable id **and expected unit**.
 4. `Context::regions()`.
@@ -155,10 +213,10 @@ Each step gets its own tests; a scenario that runs today runs unchanged afterwar
 
 ## Decisions for the owner
 
-1. **Regions for the first real module (population):** about 8 world regions first (fast, readable,
-   also in the browser), countries later – or countries from the start (about 240, more data work and
-   larger output)? *Proposal: world regions first.*
-2. **Units checked, not converted** – agreed?
-3. **Only one dimension** (several variables instead of region × age tables) – agreed?
-4. **Present-day borders** for all years – agreed?
-5. **`inputs` module** for variables without a writing module – agreed?
+1. ✅ **Countries from the start** (about 240), decided 4 Dec 2026.
+2. **Units checked, not converted** – open.
+3. **Only one dimension** (several variables instead of region × age tables) – open, explanation
+   requested.
+4. ✅ **Borders of the time where possible**, with notes where the data does not allow it – decided
+   4 Dec 2026 (two layers as described above).
+5. **`inputs` module** for variables without a writing module – open.

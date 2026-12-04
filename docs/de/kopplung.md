@@ -39,10 +39,14 @@ vergleichbar mit echten Statistiken ab 1990 (Rückwärtstest, Meilenstein 5).
 
 ```toml
 [regions]
-set = "world_regions_8"          # Kennung eines Regionensatzes aus einem Datenpaket
-# oder ausdrücklich:
-# ids = ["AFR", "ASI", "EUR", "LAC", "NAM", "OCE", "WEU", "MEA"]
+set = "countries"                # heutige Länder, etwa 240 (Entscheidung 4. Dez. 2026)
+# oder eine Auswahl für ein kleineres Szenario:
+# ids = ["DEU", "FRA", "POL"]
 ```
+
+**Entschieden (4. Dez. 2026): von Anfang an Länder.** Gerechnet wird in den heutigen Ländern und
+Gebieten, wie UN WPP sie führt (etwa 240), mit ISO-3166-1-alpha-3-Kennungen (`DEU`, `IND`, `SSD`).
+Weltregionen gibt es nur, um Ergebnisse *anzuzeigen* und *zusammenzufassen*, nicht als Recheneinheiten.
 
 - Ein Szenario hat **einen** Regionensatz (oder keinen – das Wassermodell braucht keinen). Alle Module
   nutzen dieselben Regionen; die Reihenfolge im Szenario ist überall die Reihenfolge der Werte
@@ -71,14 +75,68 @@ falls ein Modul sie wirklich braucht.
 
 - Globale Größen (CO₂-Konzentration, Temperatur) sind **Skalare**. Braucht ein Modul eine Weltsumme
   aus Werten je Region, summiert es selbst mit `num::sum` in Regionsreihenfolge (feste Rundung).
-- Länder innerhalb von Regionen: Datenpakete liefern Länderdaten, das Ladeprogramm fasst sie mit der
-  Zuordnungstabelle zu den Szenario-Regionen zusammen. Module sehen nie Länder, außer der
-  Regionensatz *besteht* aus Ländern.
+- Weltregionen (Kontinente, UN-Regionen) sind Zusammenfassungen für die Anzeige: Ein Zuordnungspaket
+  ordnet jedes Land einer Region zu, und die Ausgabe summiert in Länderreihenfolge. Module rechnen
+  immer je Land.
+- Daten, die es nur für größere Gebiete gibt (manche FAOSTAT- oder Energiereihen), werden nach einem
+  dokumentierten Schlüssel (z. B. nach Bevölkerung) auf Länder verteilt; solche Werte tragen einen
+  Hinweis im Annahmenregister.
 
-### Grenzen
+### Grenzen: heutige Einheiten, historische Staaten darüber
 
-Für alle Jahre gelten die **heutigen Grenzen** (wie bei UN WPP: Die Sowjetunion erscheint 1990 als
-ihre heutigen Nachfolgestaaten). Das ist eine Annahme und wird als solche dokumentiert.
+**Entschieden (4. Dez. 2026): wo möglich die Grenzen der jeweiligen Zeit zeigen; wo nicht, darauf
+hinweisen, dass Ergebnisse wegen der Datenlage abweichen können.**
+
+Der Haken: Fast alle Statistiken (UN WPP, Weltbank) erscheinen für die **heutigen** Länder, auch für
+vergangene Jahre – die Sowjetunion steht 1990 als ihre 15 Nachfolgestaaten da. In historischen
+Staaten zu rechnen hieße also, für sie keine Daten zu haben. Vorschlag, in zwei Ebenen:
+
+1. **Rechnen:** immer in heutigen Ländern (feste Kennungen, Daten für jedes Jahr vorhanden).
+2. **Anzeigen und Zusammenfassen:** Ein Datenpaket `historical_states` sagt für jedes Jahr, welche
+   Staaten es gab und aus welchen heutigen Einheiten sie bestanden. Die Ergebnisse werden zu den
+   Staaten des gewählten Jahres zusammengefasst, und die Liste der Änderungen wird gezeigt:
+
+   ```toml
+   [[state]]
+   id = "SUN"                       # Sowjetunion
+   name = "Soviet Union"
+   from = 1922
+   to = 1991                        # letztes Jahr ihres Bestehens (aufgelöst 26. Dez. 1991)
+   members = ["RUS", "UKR", "BLR", "KAZ", "UZB", "TKM", "KGZ", "TJK", "GEO", "ARM", "AZE",
+              "MDA", "LTU", "LVA", "EST"]
+   exact = true                     # der Staat ist genau die Summe der heutigen Einheiten
+
+   [[state]]
+   id = "DDR"                       # DDR
+   name = "German Democratic Republic"
+   from = 1949
+   to = 1990                        # Wiedervereinigung 3. Okt. 1990
+   members = ["DEU"]                # Teil von DEU – die Daten trennen das nicht
+   exact = false
+   note = "Data for present-day Germany; East and West Germany are not separated before 1991."
+   ```
+
+   - `exact = true`: Der historische Staat ist genau eine Summe heutiger Einheiten – die angezeigten
+     Werte sind so gut wie die Daten (Sowjetunion, Jugoslawien, Tschechoslowakei, Sudan vor 2011,
+     Serbien und Montenegro …).
+   - `exact = false`: Der historische Staat ist nur *Teil* einer heutigen Einheit (DDR/BRD,
+     Nord-/Südjemen vor Mai 1990 – beide im Simulationszeitraum nur ganz am Anfang) oder Grenzen
+     haben sich innerhalb von Ländern verschoben. Seite und Ausgabe zeigen dann den Hinweis:
+     *„Die Ergebnisse für diesen Staat können abweichen, weil die Daten nur für heutige Grenzen
+     vorliegen.“*
+   - Wechsel während eines Jahres (Wiedervereinigung im Oktober): Das Jahr zählt für den Staat, der
+     am Jahresende bestand, wie bei Beständen am Jahresende (Abschnitt 1).
+
+Seit 1990 ist die Liste der Änderungen kurz und gut belegt (z. B. Deutschland 1990, Jemen 1990,
+Sowjetunion 1991, Jugoslawien ab 1991, Tschechoslowakei 1993, Eritrea 1993, Osttimor 2002, Montenegro
+2006, Kosovo 2008, Südsudan 2011). Quellen für das Paket: die Staatenliste des Projekts Correlates of
+War und für Umrisse ein Datensatz historischer Grenzen wie CShapes – **Lizenzen vor Gebrauch noch zu
+prüfen** ([daten.md](daten.md)). Umstrittene Gebiete (z. B. Kosovo, Westsahara, Taiwan) folgen der
+Datenquelle und werden so gekennzeichnet; das Projekt bezieht keine Stellung.
+
+**Gezeichnete Karten** (Umrisse auf einer Karte) sind ein eigenes, späteres Thema der Oberfläche. Sie
+brauchen Geometriedaten mit eigener Lizenz; heutige Umrisse gibt es frei (Natural Earth, gemeinfrei),
+historische sind noch zu prüfen.
 
 ## 3. Einheiten
 
@@ -152,8 +210,8 @@ Regionen gekoppelt; kommt ein echtes Wassermodul, wird es ein neues Modul mit `k
 
 ## 5. Was sich im Code ändert (wenn das zweite Modul beginnt)
 
-1. `Scenario`: optionaler Abschnitt `[regions]`; Ladeprogramm für Regionensätze aus Datenpaketen (mit
-   Meilenstein 4).
+1. `Scenario`: optionaler Abschnitt `[regions]`; Ladeprogramm für die Länderliste und das Paket
+   `historical_states` (mit Meilenstein 4).
 2. `VarMeta`: Feld für die Art (Skalar / je Region / je Kategorie); Einheit aus der festen Liste.
 3. `Declaration.reads` und `reads_previous`: Variablenkennung **und erwartete Einheit**.
 4. `Context::regions()`.
@@ -167,10 +225,10 @@ Jeder Schritt bekommt eigene Tests; ein Szenario, das heute läuft, läuft danac
 
 ## Entscheidungen für den Inhaber
 
-1. **Regionen für das erste echte Modul (Bevölkerung):** zuerst etwa 8 Weltregionen (schnell,
-   übersichtlich, auch im Browser), Länder später – oder von Anfang an Länder (etwa 240, mehr
-   Datenarbeit und größere Ausgabe)? *Vorschlag: zuerst Weltregionen.*
-2. **Einheiten geprüft, nicht umgerechnet** – einverstanden?
-3. **Nur eine Dimension** (mehrere Variablen statt Tabellen Region × Alter) – einverstanden?
-4. **Heutige Grenzen** für alle Jahre – einverstanden?
-5. **Modul `inputs`** für Variablen ohne schreibendes Modul – einverstanden?
+1. ✅ **Von Anfang an Länder** (etwa 240), entschieden am 4. Dez. 2026.
+2. **Einheiten geprüft, nicht umgerechnet** – offen.
+3. **Nur eine Dimension** (mehrere Variablen statt Tabellen Region × Alter) – offen, Erläuterung
+   erbeten.
+4. ✅ **Grenzen der jeweiligen Zeit, wo möglich**, mit Hinweisen, wo die Daten das nicht erlauben –
+   entschieden am 4. Dez. 2026 (zwei Ebenen wie oben beschrieben).
+5. **Modul `inputs`** für Variablen ohne schreibendes Modul – offen.
