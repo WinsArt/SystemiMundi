@@ -16,6 +16,13 @@ Text raus (Ergebnis als JSON).
 | `assumptions(szenario, änderungen)` | alle Annahmen mit Wert, Einheit, Bereich, Quelle | `assumptions --format json` |
 | `compare_water(szenario, änderungen, läufe)` | Vergleich aller Wasser-Regeln | `compare --format json` |
 | `sweep_water(szenario, änderungen, parameter, schritte, läufe, kennzahl, gleichstand)` | Rangfolge der Regeln über den Bereich einer Annahme ([sensitivitaet.md](sensitivitaet.md)) | `sweep --format json` |
+| `run_with_data(szenario, änderungen, pakete)` | ganzer Lauf mit Datenpaketen (JSON) | `--data data run --format json` |
+| `data_table(pakete, paket, datei)` | eine CSV-Datei eines Pakets als `{header, rows}` | – |
+| `historical_states(pakete)` | die geprüfte Tabelle der historischen Staaten | – |
+
+`pakete` ist ein JSON-Text `{ "<paket-id>": { "<dateiname>": "<text>" } }` mit den Dateien aus `data/`.
+`web/packs.mjs` liest sie genau wie die Kommandozeile; der Bau legt sie in die Seite, und beide Seiten
+bauen den Katalog mit derselben Funktion (`Catalog::from_texts`).
 
 `änderungen` ist ein TOML-Text in der Form der Szenariodatei und ändert nur die genannten Werte,
 z. B. `seed = 7` oder
@@ -139,6 +146,20 @@ Regelwahl ist eine Radiogruppe mit einem Tab-Stopp und Pfeiltasten; Statustexte 
 Sensitivität) sind höfliche Live-Regionen, der Wettertext bewusst nicht (er ändert sich bei jeder
 Schieberegler-Bewegung); Textkontrast mindestens 7,9 : 1 im dunklen und 5,8 : 1 im hellen Modus; kein
 seitliches Scrollen bei 375 px.
+
+### Bevölkerung der Länder der Welt (echte Daten)
+Unter dem Wassermodell zeigt die Seite die Bevölkerung jedes Landes und Gebiets von 1950 bis 2100
+(UN World Population Prospects 2024, Pakete `countries` und `un_wpp_2024_population`, in die Seite
+eingebaut; etwa 1 MB mehr). Man wählt ein Land: Das Diagramm zeigt UN-Schätzungen bis 2023 als
+durchgezogene Linie und die mittlere Projektion gestrichelt; Zeigen auf das Diagramm nennt den Wert
+eines Jahres; eine Tabelle enthält alle Werte. Unter „Borders of the time“ stehen die historischen
+Staaten, zu denen die Einheit seit 1990 gehörte (Paket `historical_states`, noch nicht an einem
+Nachschlagewerk geprüft), und der Hinweis der UN zum Gebiet. Darunter steht die Quellenangabe jedes
+Pakets, wie die Lizenzen es verlangen. Die Werte rechnet die Engine; die Gleichheitsprüfung vergleicht
+diesen Lauf byteweise mit der Kommandozeile.
+
+Spätere Ergänzung (entschieden 4. Dez. 2026): eigene Datenpaket-Ordner auf der Seite laden, z. B. für
+Daten, die wir nicht mitliefern dürfen.
 
 ## Veröffentlichung (GitHub Pages)
 

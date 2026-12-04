@@ -1,6 +1,6 @@
 // Builds the web page as ONE self-contained HTML file: target/web/systemimundi-water.html
 //
-// Everything is inside the file (engine, scenario, styles, script). It opens with a double click,
+// Everything is inside the file (engine, scenarios, data packs, styles, script). It opens with a double click,
 // needs no server and no internet, and can be copied to a USB stick for school computers.
 //
 // Usage (from the project folder):
@@ -12,6 +12,7 @@ import { execFileSync } from "node:child_process";
 import { mkdirSync, readFileSync, writeFileSync } from "node:fs";
 import path from "node:path";
 import { fileURLToPath } from "node:url";
+import { readPacks } from "./packs.mjs";
 
 const root = path.resolve(path.dirname(fileURLToPath(import.meta.url)), "..");
 const web = path.join(root, "web");
@@ -33,10 +34,16 @@ run("wasm-bindgen", ["--target", "no-modules", "--no-typescript", "--out-dir", p
 const read = (...p) => readFileSync(path.join(...p), "utf8");
 const scenario = read(root, "scenarios", "water_reference.toml");
 const reference = JSON.parse(read(root, "reference", "referenz.json")).compare500;
+const populationScenario = read(root, "scenarios", "population_un_wpp.toml");
+// All packs of data/, read like the command line reads them. Only packs whose licence allows
+// redistribution belong in data/ (docs/data.md); their attribution is shown on the page.
+const packs = JSON.stringify(readPacks(path.join(root, "data")));
 const wasmBase64 = readFileSync(path.join(pkg, "systemimundi_wasm_bg.wasm")).toString("base64");
 const data =
   `const SCENARIO = ${JSON.stringify(scenario)};\n` +
   `const REFERENCE = ${JSON.stringify(reference)};\n` +
+  `const POPULATION_SCENARIO = ${JSON.stringify(populationScenario)};\n` +
+  `const PACKS = ${JSON.stringify(packs)};\n` +
   `const WASM_BASE64 = "${wasmBase64}";\n`;
 
 // 3. Put everything into index.html. "</script" inside a script would end it early.

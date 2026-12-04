@@ -16,6 +16,13 @@ as JSON).
 | `assumptions(scenario, overrides)` | all assumptions with value, unit, range, source | `assumptions --format json` |
 | `compare_water(scenario, overrides, runs)` | comparison of all water rules | `compare --format json` |
 | `sweep_water(scenario, overrides, param, steps, runs, metric, tie)` | ranking of the rules across one assumption's range ([sensitivity.md](sensitivity.md)) | `sweep --format json` |
+| `run_with_data(scenario, overrides, packs)` | full run with data packs (JSON) | `--data data run --format json` |
+| `data_table(packs, pack, file)` | one CSV file of a pack as `{header, rows}` | – |
+| `historical_states(packs)` | the checked table of historical states | – |
+
+`packs` is a JSON text `{ "<pack id>": { "<file name>": "<text>" } }` with the files of `data/`.
+`web/packs.mjs` reads them exactly as the command line does; the build puts them into the page, and
+both sides build the catalog with the same function (`Catalog::from_texts`).
 
 `overrides` is a TOML text shaped like the scenario file and changes only the values it names,
 e.g. `seed = 7` or
@@ -127,6 +134,19 @@ a label and have a table with the same values; the rule choice is a radio group 
 arrow keys; status texts (verdict, self-test, sensitivity) are polite live regions, the weather text
 deliberately not (it changes with every slider move); text contrast at least 7.9 : 1 in dark mode and
 5.8 : 1 in light mode; no sideways scrolling at 375 px.
+
+### Population of the world's countries (real data)
+Below the water model, the page shows the population of every country and area from 1950 to 2100
+(UN World Population Prospects 2024, packs `countries` and `un_wpp_2024_population`, built into the
+page; about 1 MB more). Choose a country: the chart shows UN estimates up to 2023 as a solid line and
+the medium projection as a dashed line; pointing at it gives the value of a year; a table holds all
+values. Under "Borders of the time" the page lists the historical states the unit belonged to since
+1990 (pack `historical_states`, not yet checked against a reference work) and the UN's note on the
+area. The attribution of every pack is shown below, as the licences require. The engine computes the
+values; the equality check compares this run with the command line byte for byte.
+
+Later addition (decided 4 Dec 2026): loading one's own data pack folder on the page, e.g. for data we
+may not ship.
 
 ## Publishing (GitHub Pages)
 

@@ -10,7 +10,10 @@
 //! `overrides` is a TOML text with the same shape as the scenario file, e.g.
 //! `seed = 7` or `[modules.water_allocation.params]\nmean = 90`. Empty text means no changes.
 
-use systemimundi_core::{ModuleRegistry, Scenario};
+use std::collections::BTreeMap;
+
+use systemimundi_core::history::HistoricalStates;
+use systemimundi_core::{Catalog, ModuleRegistry, Profile, Scenario};
 use systemimundi_water_allocation as water;
 use wasm_bindgen::prelude::*;
 
@@ -32,6 +35,15 @@ fn to_json(value: &impl serde::Serialize) -> Result<String, String> {
     serde_json::to_string_pretty(value).map_err(|e| e.to_string())
 }
 
+/// The data packs built into the page. `packs` is a JSON text
+/// `{ "<pack id>": { "<file name>": "<text>", ... }, ... }` with the same files the command line reads
+/// from `data/` (read by `web/packs.mjs`); both sides build the catalog with `Catalog::from_texts`.
+fn catalog(packs: &str) -> Result<Catalog, String> {
+    let folders: BTreeMap<String, BTreeMap<String, String>> =
+        serde_json::from_str(packs).map_err(|e| format!("packs: {e}"))?;
+    Catalog::from_texts(folders).map_err(|e| e.to_string())
+}
+
 /// Version of this build, e.g. "0.1.0".
 pub fn version_text() -> String {
     env!("CARGO_PKG_VERSION").to_string()
@@ -46,6 +58,28 @@ pub fn modules_json() -> Result<String, String> {
 pub fn run_json(scenario: &str, overrides: &str) -> Result<String, String> {
     let scenario = load(scenario, overrides)?;
     to_json(&scenario.run_report(&registry()).map_err(|e| e.to_string())?)
+}
+
+/// Runs the scenario with data packs. Same JSON as `systemimundi run --format json` with the
+/// packs in `--data`.
+pub fn run_with_data_json(scenario: &str, overrides: &str, packs: &str) -> Result<String, String> {
+    let scenario = load(scenario, overrides)?;
+    to_json(&scenario.run_report_with_data(&registry(), &catalog(packs)?).map_err(|e| e.to_string())?)
+}
+
+/// One CSV file of a pack as `{ "header": [...], "rows": [[...], ...] }`, read with the engine's
+/// CSV reader. Only for display (e.g. country names); the open profile is used.
+pub fn data_table_json(packs: &str, pack: &str, file: &str) -> Result<String, String> {
+    let catalog = catalog(packs)?;
+    let table = catalog.get(pack, Profile::Open).and_then(|p| p.table(file)).map_err(|e| e.to_string())?;
+    to_json(&table)
+}
+
+/// The table of historical states (pack `historical_states`, `states.toml`), checked.
+pub fn historical_states_json(packs: &str) -> Result<String, String> {
+    let catalog = catalog(packs)?;
+    let pack = catalog.get("historical_states", Profile::Open).map_err(|e| e.to_string())?;
+    to_json(&HistoricalStates::from_pack(pack).map_err(|e| e.to_string())?)
 }
 
 /// All assumptions with value, unit, range and source. Same JSON as
@@ -106,6 +140,21 @@ pub fn run(scenario: &str, overrides: &str) -> Result<String, JsError> {
 }
 
 #[wasm_bindgen]
+pub fn run_with_data(scenario: &str, overrides: &str, packs: &str) -> Result<String, JsError> {
+    run_with_data_json(scenario, overrides, packs).map_err(|e| JsError::new(&e))
+}
+
+#[wasm_bindgen]
+pub fn data_table(packs: &str, pack: &str, file: &str) -> Result<String, JsError> {
+    data_table_json(packs, pack, file).map_err(|e| JsError::new(&e))
+}
+
+#[wasm_bindgen]
+pub fn historical_states(packs: &str) -> Result<String, JsError> {
+    historical_states_json(packs).map_err(|e| JsError::new(&e))
+}
+
+#[wasm_bindgen]
 pub fn assumptions(scenario: &str, overrides: &str) -> Result<String, JsError> {
     assumptions_json(scenario, overrides).map_err(|e| JsError::new(&e))
 }
@@ -150,6 +199,25 @@ mod tests {
         assert!(text.contains("\"param\": \"mean\""));
         assert!(sweep_water_json(SCENARIO, "", "mean", 3, 5, "nonsense", 0.1).is_err());
         assert!(sweep_water_json(SCENARIO, "", "nonsense", 3, 5, "peace", 0.1).is_err());
+    }
+
+    /// The packs of `data/` as the page gets them.
+    fn packs() -> String {
+        let dir = std::path::Path::new(env!("CARGO_MANIFEST_DIR")).join("../../data");
+        serde_json::to_string(&systemimundi_core::data::read_dir_texts(&dir).unwrap()).unwrap()
+    }
+
+    #[test]
+    fn runs_with_built_in_packs() {
+        let scenario = include_str!("../../../scenarios/population_un_wpp.toml");
+        let packs = packs();
+        let text = run_with_data_json(scenario, "start_year = 1950\nyears = 151", &packs).unwrap();
+        assert!(text.contains("\"un_wpp_2024_population\""));
+        assert!(run_with_data_json(scenario, "", "{}").is_err()); // no packs
+        assert!(run_with_data_json(scenario, "", "not json").is_err());
+        let table = data_table_json(&packs, "countries", "regions.csv").unwrap();
+        assert!(table.contains("\"DEU\""));
+        assert!(historical_states_json(&packs).unwrap().contains("\"SUN\""));
     }
 
     #[test]

@@ -145,6 +145,33 @@ const I18N = {
       lottery: { name: "Lottery", text: "Every year a lottery decides the order." },
       council: { name: "Council", text: "One part by head count, the rest by demand." },
     },
+    h_population: "Population of the world's countries (real data)",
+    hint_population:
+      "Unlike the water model, these numbers are real: the UN World Population Prospects 2024, built into this page. " +
+      "Up to 2023 they are UN estimates, after that the UN's medium projection – a calculation, not a forecast that will come true.",
+    pop_country: "Country or area",
+    pop_text: "{name}: {start} people at the end of 1950, {now} at the end of 2023 (UN estimate), {end} in 2100 (UN projection).",
+    pop_chart_label: "Population of {name} from 1950 to 2100",
+    pop_estimate: "UN estimate",
+    pop_projection: "UN projection (medium variant)",
+    pop_hint: "Point at the chart or tap it to see the value of a year.",
+    pop_info: "End of {year}: {value} people ({kind})",
+    pop_unit_millions: "million",
+    pop_unit_thousands: "thousand",
+    h_pop_history: "Borders of the time",
+    pop_history_none:
+      "Since 1990 this unit was not part of a larger state, as far as the table of historical states records it.",
+    pop_history_item: "End of {years}: part of {state}.",
+    pop_history_parts: "Together with: {members}.",
+    pop_history_unchecked:
+      "The table of historical states was written by the project and has not yet been checked against a reference work. It starts in 1990.",
+    pop_un_note: "UN note: {note}",
+    pop_table: "All values as a table",
+    pop_th_year: "End of year",
+    pop_th_value: "People",
+    pop_command: "The same data in the terminal:",
+    pop_source: "Data: {sources}",
+    pop_source_states: "Historical states: own compilation of the SystemiMundi project, CC BY 4.0.",
     // Group names come from the scenario file (English); a translation table would go here.
     group: {},
     param: {

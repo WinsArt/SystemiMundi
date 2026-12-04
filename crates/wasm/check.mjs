@@ -15,6 +15,7 @@ import { execFileSync } from "node:child_process";
 import { readFileSync } from "node:fs";
 import { createRequire } from "node:module";
 import path from "node:path";
+import { pathToFileURL } from "node:url";
 
 const [cliArg, pkgArg] = process.argv.slice(2);
 if (!cliArg || !pkgArg) {
@@ -145,7 +146,21 @@ for (const [i, expected] of reference.compare500.entries()) {
   }
 }
 
-// 5. Errors arrive as JavaScript exceptions, not as crashes.
+// 5. Data packs: the page gets the files of data/ built in (web/packs.mjs); the CLI reads data/.
+// Population of all countries 1950-2100, and shorter runs.
+const { readPacks } = await import(pathToFileURL(path.join(root, "web/packs.mjs")).href);
+const packs = JSON.stringify(readPacks(path.join(root, "data")));
+const popFile = path.join(root, "scenarios/population_un_wpp.toml");
+const popText = readFileSync(popFile, "utf8");
+for (const sets of [[], ["start_year=1950", "years=151"], ["start_year=2000", "years=5"]]) {
+  expectSame(
+    `run with data ${sets.join(" ")}`,
+    cliOutput(["--data", path.join(root, "data"), "run", "--scenario", popFile, "--format", "json", ...setArgs(sets)]),
+    wasm.run_with_data(popText, overridesToml(sets), packs),
+  );
+}
+
+// 6. Errors arrive as JavaScript exceptions, not as crashes.
 for (const bad of ['[modules.water_allocation]\nrule = "nonsense"', "this is not toml", "typo = 1"]) {
   checks++;
   try {

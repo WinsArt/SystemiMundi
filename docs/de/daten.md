@@ -67,7 +67,8 @@ kommerziellen Build.
   die kommerziell nutzbaren. Ein fehlerhaftes Paket stoppt jeden Befehl mit einer Fehlermeldung.
 - Szenario: `[regions] set = "<paket>"` nimmt die Regionen-Ids aus der Spalte `id` von `regions.csv`
   dieses Pakets, in der Reihenfolge der Datei.
-- Browser: Die Webseite hat noch keine Datenpakete.
+- Browser: Die Webseite hat die Pakete aus `data/` eingebaut (de/web.md, Bevölkerungsansicht). Eigene
+  Pakete auf der Seite laden ist eine spätere Ergänzung.
 
 ## Pakete im Repository
 | Paket | Inhalt | Lizenz | Profile |

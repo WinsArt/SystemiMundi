@@ -201,37 +201,16 @@ impl Catalog {
         Ok(())
     }
 
-    /// Reads every folder of `dir` that contains a `pack.toml`. Folder name and pack id must match.
-    /// A missing `dir` gives an empty catalog.
-    pub fn load_dir(dir: &Path) -> Result<Catalog, EngineError> {
+    /// Builds a catalog from file texts: pack id (folder name) -> file name -> text, each pack with
+    /// its `pack.toml`. The command line reads these texts from disk ([`Catalog::load_dir`]), the
+    /// web page has them built in; both then go through exactly this function.
+    pub fn from_texts(folders: BTreeMap<String, BTreeMap<String, String>>) -> Result<Catalog, EngineError> {
         let mut catalog = Catalog::new();
-        let Ok(entries) = std::fs::read_dir(dir) else {
-            return Ok(catalog);
-        };
-        let mut folders: Vec<_> =
-            entries.filter_map(Result::ok).map(|e| e.path()).filter(|p| p.join("pack.toml").is_file()).collect();
-        folders.sort(); // never depend on the order the operating system lists folders in
-        for folder in folders {
-            let read = |p: &Path| std::fs::read_to_string(p).map_err(|e| data_error(format!("{}: {e}", p.display())));
-            let pack_toml = read(&folder.join("pack.toml"))?;
-            let mut files = BTreeMap::new();
-            let mut names: Vec<_> = std::fs::read_dir(&folder)
-                .map_err(|e| data_error(format!("{}: {e}", folder.display())))?
-                .filter_map(Result::ok)
-                .map(|e| e.path())
-                .filter(|p| p.is_file())
-                .collect();
-            names.sort();
-            for path in names {
-                let name = path.file_name().and_then(|n| n.to_str()).unwrap_or_default().to_string();
-                let is_data =
-                    name == "LICENSE" || name.ends_with(".csv") || name.ends_with(".toml") || name.ends_with(".md");
-                if name != "pack.toml" && is_data {
-                    files.insert(name, read(&path)?);
-                }
-            }
+        for (folder_name, mut files) in folders {
+            let pack_toml = files
+                .remove("pack.toml")
+                .ok_or_else(|| data_error(format!("folder '{folder_name}' has no pack.toml")))?;
             let pack = DataPack::from_texts(&pack_toml, files)?;
-            let folder_name = folder.file_name().and_then(|n| n.to_str()).unwrap_or_default();
             if pack.meta.id != folder_name {
                 return Err(data_error(format!(
                     "folder '{folder_name}' holds pack '{}'; names must match",
@@ -241,6 +220,13 @@ impl Catalog {
             catalog.add(pack)?;
         }
         Ok(catalog)
+    }
+
+    /// Reads every folder of `dir` that contains a `pack.toml`: `pack.toml`, `LICENSE` and all
+    /// `*.csv`, `*.toml` and `*.md` files. Folder name and pack id must match.
+    /// A missing `dir` gives an empty catalog.
+    pub fn load_dir(dir: &Path) -> Result<Catalog, EngineError> {
+        Catalog::from_texts(read_dir_texts(dir)?)
     }
 
     /// All packs in id order.
@@ -272,8 +258,33 @@ impl Catalog {
     }
 }
 
+/// File texts of all pack folders in `dir` (see [`Catalog::load_dir`]), in name order – never in the
+/// order the operating system lists them.
+pub fn read_dir_texts(dir: &Path) -> Result<BTreeMap<String, BTreeMap<String, String>>, EngineError> {
+    let mut folders = BTreeMap::new();
+    let Ok(entries) = std::fs::read_dir(dir) else {
+        return Ok(folders);
+    };
+    let read = |p: &Path| std::fs::read_to_string(p).map_err(|e| data_error(format!("{}: {e}", p.display())));
+    for folder in entries.filter_map(Result::ok).map(|e| e.path()).filter(|p| p.join("pack.toml").is_file()) {
+        let mut files = BTreeMap::new();
+        for entry in std::fs::read_dir(&folder).map_err(|e| data_error(format!("{}: {e}", folder.display())))? {
+            let path = entry.map_err(|e| data_error(e.to_string()))?.path();
+            let name = path.file_name().and_then(|n| n.to_str()).unwrap_or_default().to_string();
+            let wanted =
+                name == "LICENSE" || name.ends_with(".csv") || name.ends_with(".toml") || name.ends_with(".md");
+            if path.is_file() && wanted {
+                files.insert(name, read(&path)?);
+            }
+        }
+        let folder_name = folder.file_name().and_then(|n| n.to_str()).unwrap_or_default().to_string();
+        folders.insert(folder_name, files);
+    }
+    Ok(folders)
+}
+
 /// A CSV file: header and rows of text fields. Every row has as many fields as the header.
-#[derive(Debug, Clone, PartialEq)]
+#[derive(Debug, Clone, PartialEq, Serialize)]
 pub struct Table {
     pub header: Vec<String>,
     pub rows: Vec<Vec<String>>,

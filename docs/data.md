@@ -66,7 +66,8 @@ once modules use data; rules 4 and 5 come with calibration and with a commercial
   the packs usable commercially. A broken pack stops every command with an error.
 - Scenario: `[regions] set = "<pack>"` takes the region ids from the column `id` of `regions.csv` in
   that pack, in file order.
-- Browser: the web page has no data packs yet.
+- Browser: the web page has the packs of `data/` built in (docs/web.md, population view). Loading
+  one's own packs on the page is a later addition.
 
 ## Packs in the repository
 | Pack | Content | Licence | Profiles |

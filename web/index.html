@@ -150,6 +150,31 @@
       </section>
     </div>
   </div>
+
+  <!-- Real data: population of all countries from the UN data packs built into the page. -->
+  <section aria-labelledby="h-pop" id="population">
+    <h2 id="h-pop" data-i18n="h_population"></h2>
+    <p class="hint" data-i18n="hint_population"></p>
+    <div class="row">
+      <label for="pop-country" data-i18n="pop_country"></label>
+      <select id="pop-country"></select>
+    </div>
+    <p id="pop-text"></p>
+    <div id="pop-legend" class="legend"></div>
+    <div id="pop-chart"></div>
+    <p id="pop-info" class="hint" aria-live="polite"></p>
+    <h3 data-i18n="h_pop_history"></h3>
+    <div id="pop-history"></div>
+    <details>
+      <summary data-i18n="pop_table"></summary>
+      <div class="scroll" id="pop-table"></div>
+    </details>
+    <div class="expert-only">
+      <p class="hint" data-i18n="pop_command"></p>
+      <pre id="pop-command" class="command"></pre>
+    </div>
+    <p id="pop-source" class="hint"></p>
+  </section>
 </main>
 
 <footer class="wrap">
