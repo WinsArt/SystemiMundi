@@ -89,4 +89,9 @@ td:first-child, th:first-child { text-align: left; }
 .command { background: var(--bg); border: 1px solid var(--line); border-radius: 6px; padding: 10px; white-space: pre-wrap; word-break: break-all; font-size: 13px; }
 .pass { color: var(--ok); font-weight: 600; }
 .fail { color: var(--bad); font-weight: 600; }
+.privacy { background: var(--card); border: 1px solid var(--line); border-radius: 8px; padding: 16px; margin-bottom: 16px; font-size: 14px; }
+.privacy p { margin: 0 0 10px; }
+/* Long addresses and code names may break anywhere instead of widening the page. */
+code { overflow-wrap: anywhere; }
+a { color: var(--accent); }
 footer { color: var(--mut); font-size: 13px; padding-bottom: 24px; }
