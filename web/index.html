@@ -84,6 +84,26 @@
         <div id="bars"></div>
       </section>
 
+      <section aria-labelledby="h-sens" class="expert-only">
+        <h2 id="h-sens" data-i18n="h_sensitivity"></h2>
+        <p class="hint" data-i18n="hint_sensitivity"></p>
+        <div class="row">
+          <label><span data-i18n="sens_param"></span> <select id="sens-param"></select></label>
+          <label><span data-i18n="sens_metric"></span> <select id="sens-metric"></select></label>
+          <button type="button" id="sens-run" data-i18n="sens_run"></button>
+        </div>
+        <p id="sens-status" class="hint" aria-live="polite"></p>
+        <div id="sens-legend" class="legend"></div>
+        <div id="sens-chart"></div>
+        <div id="sens-text" aria-live="polite"></div>
+        <details>
+          <summary data-i18n="sens_table"></summary>
+          <div class="scroll" id="sens-tablebox"></div>
+        </details>
+        <p class="hint" data-i18n="sens_command"></p>
+        <pre id="sens-command" class="command"></pre>
+      </section>
+
       <section aria-labelledby="h-think" class="basic-only">
         <h2 id="h-think" data-i18n="h_think"></h2>
         <ul class="questions">

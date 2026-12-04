@@ -4,6 +4,7 @@
 //! systemimundi run          --scenario scenarios/water_reference.toml [--seed N] [--rule veto] [--format json|csv]
 //! systemimundi compare      --scenario scenarios/water_reference.toml [--runs 500] [--format table|json|csv]
 //! systemimundi assumptions  --scenario scenarios/water_reference.toml [--format table|json]
+//! systemimundi sweep        --param mean|all [--steps 11] [--runs 200] [--metric peace|worst|lost] [--tie 0.1]
 //! systemimundi modules
 //! ```
 //!
@@ -65,6 +66,31 @@ enum Command {
         #[arg(long, value_enum, default_value_t = Format::Table)]
         format: Format,
     },
+    /// Water allocation: varies one assumption (or each one with `--param all`) across its range
+    /// and shows how the ranking of the rules changes. See docs/sensitivity.md.
+    Sweep {
+        #[arg(long, default_value = "scenarios/water_reference.toml")]
+        scenario: PathBuf,
+        /// Parameter to vary, e.g. `mean`; `all` gives an overview of every parameter.
+        #[arg(long, default_value = "all")]
+        param: String,
+        /// Number of equal steps from the lower to the upper end of the range.
+        #[arg(long, default_value_t = 11)]
+        steps: u32,
+        /// Seeds 1..=runs per step and rule.
+        #[arg(long, default_value_t = 200)]
+        runs: u32,
+        /// Key figure used for the ranking: peace, worst or lost.
+        #[arg(long, default_value = "peace")]
+        metric: String,
+        /// Rules closer than this many percentage points share a place in the ranking.
+        #[arg(long, default_value_t = water::DEFAULT_TIE)]
+        tie: f64,
+        #[arg(long = "set", value_name = "KEY=VALUE")]
+        set: Vec<String>,
+        #[arg(long, value_enum, default_value_t = Format::Table)]
+        format: Format,
+    },
     /// Lists the modules this build knows.
     Modules,
 }
@@ -92,6 +118,85 @@ fn load_scenario(path: &Path, set: &[String]) -> Result<Scenario, String> {
         scenario::merge(&mut overrides, &one);
     }
     Scenario::from_toml_with_overrides(&text, &overrides).map_err(|e| format!("{}: {e}", path.display()))
+}
+
+/// The water module's configuration from the scenario (with all `--set` changes).
+fn water_config(scenario: &Scenario) -> Result<water::WaterConfig, String> {
+    let config = scenario.modules.get(water::MODULE_ID).ok_or("scenario has no water_allocation module")?;
+    systemimundi_core::scenario::parse_config(water::MODULE_ID, config).map_err(|e| e.to_string())
+}
+
+/// Text output of a sweep over one parameter: one line per step, then the flips.
+fn sweep_table(r: &water::SweepResult) -> String {
+    let mut s = format!(
+        "{} [{}..{}] {}, current {} | metric {}, tie margin {} | {} runs x {} years\n",
+        r.param,
+        r.range.0,
+        r.range.1,
+        r.unit,
+        r.current,
+        r.metric.key(),
+        r.tie,
+        r.runs,
+        r.years
+    );
+    s += &format!("{:>10}", "value");
+    for rule in water::Rule::ALL {
+        s += &format!(" {:>9}", rule.key());
+    }
+    s += "  ranking\n";
+    for p in &r.points {
+        s += &format!("{:>10}", p.value);
+        for row in &p.rows {
+            s += &format!(" {:>9.1}", r.metric.of(row));
+        }
+        s += &format!("  {}\n", water::ranking_text(&p.ranking));
+    }
+    s += &format!("at current value: {}\n", water::ranking_text(&r.ranking_at_current));
+    if r.flips.is_empty() {
+        s += "ranking never changes across the range\n";
+    }
+    for f in &r.flips {
+        s += &format!(
+            "change between {} and {}: {}  ->  {}  [{}]\n",
+            f.between.0,
+            f.between.1,
+            water::ranking_text(&f.before),
+            water::ranking_text(&f.after),
+            overtakes_text(f)
+        );
+    }
+    s
+}
+
+/// "veto passes council" for real reversals, "tie only" when only ties formed or dissolved.
+fn overtakes_text(flip: &water::Flip) -> String {
+    if flip.overtakes.is_empty() {
+        return "tie only".into();
+    }
+    flip.overtakes.iter().map(|(a, b)| format!("{} passes {}", a.key(), b.key())).collect::<Vec<_>>().join(", ")
+}
+
+fn sweep_csv(results: &[water::SweepResult]) -> String {
+    let mut s = String::from("param,value,rule,peace,worst,lost,place\n");
+    for r in results {
+        for p in &r.points {
+            for row in &p.rows {
+                let place = p.ranking.iter().position(|place| place.contains(&row.rule)).map_or(0, |i| i + 1);
+                s += &format!(
+                    "{},{},{},{},{},{},{}\n",
+                    r.param,
+                    p.value,
+                    row.rule.key(),
+                    row.peace,
+                    row.worst,
+                    row.lost,
+                    place
+                );
+            }
+        }
+    }
+    s
 }
 
 fn output(text: &str, out: Option<&Path>) -> Result<(), String> {
@@ -134,9 +239,7 @@ fn run(cli: Cli) -> Result<(), String> {
         }
         Command::Compare { scenario, runs, set, format } => {
             let scenario = load_scenario(&scenario, &set)?;
-            let config = scenario.modules.get(water::MODULE_ID).ok_or("scenario has no water_allocation module")?;
-            let config: water::WaterConfig =
-                systemimundi_core::scenario::parse_config(water::MODULE_ID, config).map_err(|e| e.to_string())?;
+            let config = water_config(&scenario)?;
             let rows = water::compare(&config.params, &config.groups, scenario.years, runs);
             let text = match format {
                 Format::Json => to_json(&rows)?,
@@ -172,6 +275,61 @@ fn run(cli: Cli) -> Result<(), String> {
                     }
                     s
                 }
+            };
+            output(&text, None)
+        }
+        Command::Sweep { scenario, param, steps, runs, metric, tie, set, format } => {
+            let scenario = load_scenario(&scenario, &set)?;
+            let config = water_config(&scenario)?;
+            let metric = water::Metric::parse(&metric)
+                .ok_or_else(|| format!("unknown metric '{metric}' (peace, worst, lost)"))?;
+            let names: Vec<String> = if param == "all" {
+                water::sweepable(&config).map_err(|e| e.to_string())?.into_iter().map(|p| p.name).collect()
+            } else {
+                vec![param.clone()]
+            };
+            let mut results = Vec::new();
+            for name in &names {
+                results.push(
+                    water::sweep(&config, scenario.years, runs, name, steps, metric, tie).map_err(|e| e.to_string())?,
+                );
+            }
+            let text = match format {
+                // One parameter: the result object; `all`: a list of result objects.
+                Format::Json if param == "all" => to_json(&results)?,
+                Format::Json => to_json(&results[0])?,
+                Format::Csv => sweep_csv(&results),
+                Format::Table if param == "all" => {
+                    let mut s = format!(
+                        "{steps} steps x {runs} runs x {} years, metric {}, tie margin {tie}\n{:<20} {:<12} {:>8}  {:<42} {}\n",
+                        scenario.years,
+                        metric.key(),
+                        "parameter",
+                        "range",
+                        "current",
+                        "ranking at current value",
+                        "reversals (a passes b, between values)"
+                    );
+                    for r in &results {
+                        // Only real reversals; changes that merely form or dissolve a tie are left out.
+                        let flips: Vec<String> = r
+                            .flips
+                            .iter()
+                            .filter(|f| !f.overtakes.is_empty())
+                            .map(|f| format!("{} @{}-{}", overtakes_text(f), f.between.0, f.between.1))
+                            .collect();
+                        s += &format!(
+                            "{:<20} {:<12} {:>8}  {:<42} {}\n",
+                            r.param,
+                            format!("{}..{}", r.range.0, r.range.1),
+                            r.current,
+                            water::ranking_text(&r.ranking_at_current),
+                            if flips.is_empty() { "none".to_string() } else { flips.join(", ") }
+                        );
+                    }
+                    s
+                }
+                Format::Table => sweep_table(&results[0]),
             };
             output(&text, None)
         }

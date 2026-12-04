@@ -11,8 +11,13 @@
 
 mod model;
 mod module;
+mod sweep;
 
 pub use model::{
     Allocation, CompareRow, Group, Params, Rule, RunResult, WaterModel, YearRecord, allocate, compare, simulate,
 };
 pub use module::{MODULE_ID, WaterAllocation, WaterConfig, factory};
+pub use sweep::{
+    DEFAULT_TIE, Flip, Metric, Ranking, SweepPoint, SweepResult, Sweepable, rank, ranking_text, sweep, sweepable,
+    with_param,
+};

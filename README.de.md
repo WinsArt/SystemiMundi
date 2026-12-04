@@ -15,6 +15,7 @@ cargo test --workspace
 cargo run -p systemimundi-cli -- compare
 cargo run -p systemimundi-cli -- run --rule veto --format csv
 cargo run -p systemimundi-cli -- assumptions
+cargo run -p systemimundi-cli -- sweep --param all   # welche Annahmen die Rangfolge ändern, siehe docs/de/sensitivitaet.md
 ```
 
 **Online:** https://systemimundi.wins.software/

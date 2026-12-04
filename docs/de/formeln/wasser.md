@@ -37,7 +37,17 @@ Liegt `s_i` `split_years` Jahre in Folge unter `split_at`, will die Gruppe sich 
 - **worst:** Mittel über die Jahre der Versorgung der jeweils am schlechtesten gestellten Gruppe
 - **lost:** nicht verteiltes nutzbares Wasser / nutzbares Wasser, nutzbar = `min(Wasser, N)`
 
+## Sensitivitäts-Durchlauf
+Code: `modules/water_allocation/src/sweep.rs`. Verfahren und Ergebnisse: [sensitivitaet.md](../sensitivitaet.md).
+```
+Wert von Schritt i   x_i = lo + (hi - lo) · i / (n - 1),   i = 0 … n-1   (ganze Zahlen: gerundet, doppelte entfallen)
+Rangfolge            Regeln nach Kennzahl sortiert (peace, worst: hoch zuerst; lost: niedrig zuerst)
+Platz                beginnt bei seiner ersten Regel mit Wert v; eine folgende Regel teilt ihn, solange |Wert - v| <= tie
+Überholung           Regel a lag bei x_i hinter b und liegt bei x_(i+1) vor b
+```
+Jeder Schritt und jede Regel nutzt dieselben Startwerte `1..=runs`.
+
 ## Bekannte Schwächen (bewusst unverändert aus dem Prototyp)
 - „Mehrheit“ bedient kleine Gruppen immer zuletzt; eine Variante mit Minderheitenschutz fehlt.
 - Gruppen reagieren nicht strategisch.
-- Mitsprachebonus und Blockadeverlust prägen das Ergebnis stark (Sensitivität prüfen, Meilenstein 2b).
+- Mitsprachebonus und Blockadeverlust prägen das Ergebnis stark (siehe [sensitivitaet.md](../sensitivitaet.md): je nach diesen Zahlen gewinnt Rat oder Veto).

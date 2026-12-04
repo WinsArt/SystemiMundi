@@ -70,6 +70,10 @@ body[data-view="expert"] .basic-only { display: none; }
 svg { width: 100%; height: auto; display: block; touch-action: pan-y; }
 svg text { fill: var(--mut); font-size: 11px; }
 .verdict { font-weight: 600; }
+#sens-text p { margin: 4px 0; }
+.row label { display: flex; flex-wrap: wrap; gap: 4px 6px; align-items: center; font-size: 14px; max-width: 100%; min-width: 0; }
+/* Long option texts must not widen the page on phones. */
+.row select { max-width: 100%; min-width: 0; text-overflow: ellipsis; }
 
 /* Comparison bars */
 .metric { margin-bottom: 14px; }

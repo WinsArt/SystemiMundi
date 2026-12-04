@@ -37,7 +37,17 @@ If `s_i` stays below `split_at` for `split_years` years in a row, the group want
 - **worst:** mean over the years of the supply of the worst-off group
 - **lost:** usable water not handed out / usable water, usable = `min(water, N)`
 
+## Sensitivity sweep
+Code: `modules/water_allocation/src/sweep.rs`. Method and findings: [sensitivity.md](../sensitivity.md).
+```
+value of step i   x_i = lo + (hi - lo) · i / (n - 1),   i = 0 … n-1   (whole numbers: rounded, duplicates dropped)
+ranking           sort rules by metric (peace, worst: high first; lost: low first)
+place             starts at its first rule with value v; a following rule joins while |value - v| <= tie
+reversal          rule a was placed behind b at x_i and is placed ahead of b at x_(i+1)
+```
+Every step and rule uses the same seeds `1..=runs`.
+
 ## Known weaknesses (deliberately unchanged from the prototype)
 - "Majority" always serves small groups last; a variant with minority protection is missing.
 - Groups do not react strategically.
-- The voice bonus and the blocking loss shape the result strongly (check sensitivity, milestone 2b).
+- The voice bonus and the blocking loss shape the result strongly (see [sensitivity.md](../sensitivity.md): council or veto wins depending on these numbers).

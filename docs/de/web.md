@@ -15,6 +15,7 @@ Text raus (Ergebnis als JSON).
 | `run(szenario, änderungen)` | ganzer Lauf: Zusammenfassung und Zeitreihen (JSON) | `run --format json` |
 | `assumptions(szenario, änderungen)` | alle Annahmen mit Wert, Einheit, Bereich, Quelle | `assumptions --format json` |
 | `compare_water(szenario, änderungen, läufe)` | Vergleich aller Wasser-Regeln | `compare --format json` |
+| `sweep_water(szenario, änderungen, parameter, schritte, läufe, kennzahl, gleichstand)` | Rangfolge der Regeln über den Bereich einer Annahme ([sensitivitaet.md](sensitivitaet.md)) | `sweep --format json` |
 
 `änderungen` ist ein TOML-Text in der Form der Szenariodatei und ändert nur die genannten Werte,
 z. B. `seed = 7` oder
@@ -53,6 +54,8 @@ wie Chrome) und vergleicht sie mit dem Terminalprogramm – Zeichen für Zeichen
 
 - 100 ganze Läufe (Startwerte 1–25, alle vier Regeln)
 - geänderte Annahmen bis an die Bereichsgrenzen, je mit Lauf, Regelvergleich und Annahmenliste
+- Sensitivitäts-Durchläufe: alle drei Kennzahlen, ein ganzzahliger Parameter, verschiedene
+  Gleichstandsgrenzen, mit Änderungen
 - die Sollwerte des JavaScript-Prototyps (`reference/referenz.json`), Bit für Bit
 - fehlerhafte Eingaben müssen als Fehlermeldung ankommen
 
@@ -104,6 +107,9 @@ Startwert, Dauer, Anzahl der Verläufe, Gruppen (Anteil, Bedarf). Dazu:
 - der passende **Terminal-Befehl** – er liefert Zeichen für Zeichen dasselbe Ergebnis
 - **Ergebnis als JSON speichern** – gleiche Bytes wie `systemimundi run --out datei.json`
 - **Selbsttest** – prüft im jeweiligen Browser die Sollwerte aus `reference/referenz.json` Bit für Bit
+- **Sensitivität** – variiert eine Annahme über ihren Bereich (21 Schritte, 500 Läufe,
+  Gleichstandsgrenze 0,1) und zeigt je Wert die Rangfolge der Regeln, die Überholungen und den
+  passenden `sweep`-Befehl ([sensitivitaet.md](sensitivitaet.md)); dauert etwa eine halbe Sekunde
 
 Neue Annahmen eines Moduls erscheinen automatisch; für einen deutschen Namen einen Eintrag in
 `param` in `web/i18n.js` ergänzen.

@@ -4,7 +4,7 @@
 // tool. This file only builds the scenario changes ("overrides"), calls the engine and draws.
 //
 // Provided by the build (web/build.mjs):
-//   wasm_bindgen  – the engine (functions run, assumptions, compare_water, version)
+//   wasm_bindgen  – the engine (functions run, assumptions, compare_water, sweep_water, version)
 //   WASM_BASE64   – the engine binary
 //   SCENARIO      – text of scenarios/water_reference.toml
 //   REFERENCE     – compare500 from reference/referenz.json (for the self-test)
@@ -27,6 +27,9 @@ const METRICS = [
   { key: "worst", title: "metric_worst", better: "better_high" },
   { key: "lost", title: "metric_lost", better: "better_low" },
 ];
+// Sensitivity section: steps across the range and tie margin (percentage points), as in the CLI.
+const SWEEP_STEPS = 21;
+const SWEEP_TIE = 0.1;
 const RUN_LIMITS = {
   years: { min: 5, max: 100, step: 1 },
   runs: { min: 50, max: 2000, step: 50 },
@@ -446,6 +449,130 @@ function drawCompare(rows) {
   ).join("");
 }
 
+// ---- Sensitivity --------------------------------------------------------------------------
+
+let sweepResult = null;
+
+function paramLabel(key) {
+  const text = tTable("param", key);
+  return text ? text : { name: key, unit: "" };
+}
+
+function buildSweepControls() {
+  const params = $("sens-param");
+  const keep = params.value;
+  params.innerHTML = "";
+  for (const a of assumptionList) {
+    const key = a.id.split(".")[1];
+    if (key === "group" || !a.range) continue;
+    const o = document.createElement("option");
+    o.value = key;
+    o.textContent = paramLabel(key).name;
+    params.appendChild(o);
+  }
+  params.value = keep || "mean";
+  const metrics = $("sens-metric");
+  const keepMetric = metrics.value;
+  metrics.innerHTML = "";
+  for (const m of METRICS) {
+    const o = document.createElement("option");
+    o.value = m.key;
+    o.textContent = `${t(m.title)} (${t(m.better)})`;
+    metrics.appendChild(o);
+  }
+  metrics.value = keepMetric || "peace";
+}
+
+function sweepCommand() {
+  const base = terminalCommand().replace(/^systemimundi run/, "systemimundi sweep");
+  return `${base} --param ${$("sens-param").value} --metric ${$("sens-metric").value} --steps ${SWEEP_STEPS} --runs ${state.runs} --tie ${SWEEP_TIE}`;
+}
+
+function runSweep() {
+  $("sens-status").textContent = t("sens_running");
+  setTimeout(() => {
+    try {
+      sweepResult = engine("sweep_water", overridesToml(), $("sens-param").value, SWEEP_STEPS, state.runs, $("sens-metric").value, SWEEP_TIE);
+      drawSweep();
+    } catch (e) {
+      console.error(e);
+      $("sens-status").textContent = "";
+    }
+  }, 20);
+}
+
+// Called whenever assumptions change: an old result no longer matches the settings.
+function markSweepStale() {
+  $("sens-command").textContent = sweepCommand();
+  if (sweepResult) $("sens-status").textContent = t("sens_stale");
+}
+
+function rankingText(ranking) {
+  return ranking.map((place) => place.map(ruleName).join(" = ")).join(" > ");
+}
+
+function drawSweep() {
+  const r = sweepResult;
+  const metric = METRICS.find((m) => m.key === r.metric);
+  const label = paramLabel(r.param);
+  const digits = Number.isInteger(r.range[0]) && Number.isInteger(r.range[1]) && r.range[1] - r.range[0] >= 5 ? 0 : 2;
+  const num = (x) => fmt(x, Number.isInteger(x) ? 0 : digits);
+  $("sens-status").textContent = t("sens_note", { steps: r.points.length, runs: fmt(r.runs), tie: fmt(r.tie, 1) });
+
+  // Chart: key figure (y, percent) over the parameter value (x), one line per rule.
+  const W = 640, H = 260, left = 40, right = 12, top = 10, bottom = 30;
+  const [lo, hi] = r.range;
+  const values = r.points.flatMap((p) => p.rows.map((row) => row[r.metric]));
+  const yMax = Math.max(10, Math.ceil(Math.max(...values) / 10) * 10);
+  const x = (v) => left + ((v - lo) * (W - left - right)) / (hi - lo);
+  const y = (v) => top + ((yMax - v) * (H - top - bottom)) / yMax;
+  let svg = `<svg viewBox="0 0 ${W} ${H}" role="img" aria-label="${escapeHtml(t("sens_axis", { metric: t(metric.title), param: label.name }))}">`;
+  for (let v = 0; v <= yMax; v += yMax / 4) {
+    svg += `<line x1="${left}" x2="${W - right}" y1="${y(v)}" y2="${y(v)}" stroke="var(--line)"/>`;
+    svg += `<text x="${left - 6}" y="${y(v) + 4}" text-anchor="end">${fmt(v)}</text>`;
+  }
+  // Current value of the parameter.
+  if (r.current >= lo && r.current <= hi) {
+    svg += `<line x1="${x(r.current)}" x2="${x(r.current)}" y1="${top}" y2="${H - bottom}" stroke="var(--fg)" stroke-dasharray="4 4" opacity=".6"><title>${escapeHtml(t("sens_current_line"))}</title></line>`;
+  }
+  RULE_KEYS.forEach((rule, i) => {
+    const pts = r.points.map((p) => {
+      const row = p.rows.find((rw) => rw.rule === rule);
+      return `${x(p.value).toFixed(1)},${y(row[r.metric]).toFixed(1)}`;
+    });
+    svg += `<polyline fill="none" stroke="var(--g${i + 1})" stroke-width="2.2" stroke-linejoin="round" points="${pts.join(" ")}"/>`;
+  });
+  svg += `<text x="${left}" y="${H - 8}">${escapeHtml(num(lo))}</text>`;
+  svg += `<text x="${W - right}" y="${H - 8}" text-anchor="end">${escapeHtml(num(hi) + " " + label.unit)}</text>`;
+  svg += `<text x="${(left + W - right) / 2}" y="${H - 8}" text-anchor="middle">${escapeHtml(label.name)}</text></svg>`;
+  $("sens-chart").innerHTML = svg;
+  $("sens-legend").innerHTML =
+    RULE_KEYS.map((rule, i) => `<span><i style="background:var(--g${i + 1})"></i>${escapeHtml(ruleName(rule))}</span>`).join("") +
+    `<span><i style="border-top:2px dashed var(--fg);height:0;opacity:.6"></i>${escapeHtml(t("sens_current_line"))}</span>`;
+
+  // Text: ranking now, then every real reversal.
+  const lines = [t("sens_ranking_now", { value: num(r.current), unit: label.unit, ranking: rankingText(r.ranking_at_current) })];
+  const reversals = r.flips.filter((f) => f.overtakes.length > 0);
+  for (const f of reversals) {
+    for (const [a, b] of f.overtakes) {
+      lines.push(t("sens_overtake", { a: ruleName(a), b: ruleName(b), from: num(f.between[0]), to: num(f.between[1]), unit: label.unit }));
+    }
+  }
+  if (reversals.length === 0) lines.push(t("sens_none"));
+  if (r.flips.length > reversals.length) lines.push(t("sens_ties"));
+  $("sens-text").innerHTML = lines.map((l) => `<p>${escapeHtml(l)}</p>`).join("");
+
+  const head = `<tr><th>${escapeHtml(label.name)}</th>` + RULE_KEYS.map((k) => `<th>${escapeHtml(ruleName(k))}</th>`).join("") + "</tr>";
+  const rows = r.points.map(
+    (p) =>
+      `<tr><td>${num(p.value)}</td>` +
+      RULE_KEYS.map((k) => `<td>${fmt(p.rows.find((rw) => rw.rule === k)[r.metric], 1)}</td>`).join("") +
+      "</tr>",
+  );
+  $("sens-tablebox").innerHTML = `<table>${head}${rows.join("")}</table>`;
+  $("sens-command").textContent = sweepCommand();
+}
+
 // ---- Update cycle -------------------------------------------------------------------------
 
 let pending = false;
@@ -466,6 +593,7 @@ function update() {
     drawRun(lastReport);
     drawCompare(engine("compare_water", overrides, state.runs));
     $("command").textContent = terminalCommand();
+    markSweepStale();
   } catch (e) {
     console.error(e);
   }
@@ -528,6 +656,7 @@ function render() {
   applyStaticTexts();
   buildRules();
   buildControls();
+  buildSweepControls();
   showError();
   $("selftest-result").textContent = "";
   update();
@@ -560,6 +689,9 @@ function start() {
   });
   $("reset").addEventListener("click", reset);
   $("selftest").addEventListener("click", selfTest);
+  $("sens-run").addEventListener("click", runSweep);
+  $("sens-param").addEventListener("change", () => (sweepResult ? runSweep() : markSweepStale()));
+  $("sens-metric").addEventListener("change", () => (sweepResult ? runSweep() : markSweepStale()));
   $("copy").addEventListener("click", async () => {
     try {
       await navigator.clipboard.writeText(terminalCommand());

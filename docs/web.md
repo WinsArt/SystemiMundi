@@ -15,6 +15,7 @@ as JSON).
 | `run(scenario, overrides)` | full run: summary and time series (JSON) | `run --format json` |
 | `assumptions(scenario, overrides)` | all assumptions with value, unit, range, source | `assumptions --format json` |
 | `compare_water(scenario, overrides, runs)` | comparison of all water rules | `compare --format json` |
+| `sweep_water(scenario, overrides, param, steps, runs, metric, tie)` | ranking of the rules across one assumption's range ([sensitivity.md](sensitivity.md)) | `sweep --format json` |
 
 `overrides` is a TOML text shaped like the scenario file and changes only the values it names,
 e.g. `seed = 7` or
@@ -44,6 +45,7 @@ and compares it with the command line tool – character by character:
 
 - 100 full runs (seeds 1–25, all four rules)
 - changed assumptions up to the range limits, each with run, rule comparison and assumption list
+- sensitivity sweeps: all three metrics, a whole-number parameter, different tie margins, with overrides
 - the target values of the JavaScript prototype (`reference/referenz.json`), bit by bit
 - invalid input must arrive as an error message
 
@@ -94,6 +96,9 @@ duration, number of runs, groups (share, demand). Plus:
 - the matching **terminal command** – it gives the same result character by character
 - **save result as JSON** – same bytes as `systemimundi run --out file.json`
 - **self-test** – checks the target values from `reference/referenz.json` bit by bit in this browser
+- **sensitivity** – sweeps one assumption across its range (21 steps, 500 runs, tie margin 0.1) and
+  shows the ranking of the rules per value, the reversals and the matching `sweep` command
+  ([sensitivity.md](sensitivity.md)); takes about half a second
 
 New assumptions of a module appear automatically; for a translated name add an entry under `param`
 in `web/i18n.js`.

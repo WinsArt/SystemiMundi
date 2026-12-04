@@ -110,7 +110,25 @@ for (const sets of variants) {
   );
 }
 
-// 3. Reference values of the JavaScript prototype (reference/referenz.json), bit for bit.
+// 3. Sensitivity sweeps: every metric, several parameters (incl. an integer one), with overrides.
+const sweeps = [
+  ["mean", "peace", 11, 60, "0.1", []],
+  ["council_loss", "worst", 6, 40, "0.1", []],
+  ["split_years", "lost", 7, 30, "0", []],
+  ["drought", "peace", 5, 25, "0.5", ["modules.water_allocation.params.mean=70", "years=40"]],
+];
+for (const [param, metric, steps, runs, tie, sets] of sweeps) {
+  expectSame(
+    `sweep ${param} ${metric} ${sets.join(" ")}`,
+    cliOutput([
+      "sweep", "--scenario", scenarioFile, "--param", param, "--metric", metric, "--steps", String(steps),
+      "--runs", String(runs), "--tie", tie, "--format", "json", ...setArgs(sets),
+    ]),
+    wasm.sweep_water(scenarioText, overridesToml(sets), param, steps, runs, metric, Number(tie)),
+  );
+}
+
+// 4. Reference values of the JavaScript prototype (reference/referenz.json), bit for bit.
 const reference = JSON.parse(readFileSync(path.join(root, "reference/referenz.json"), "utf8"));
 const rows = JSON.parse(wasm.compare_water(scenarioText, "", 500));
 for (const [i, expected] of reference.compare500.entries()) {
@@ -124,7 +142,7 @@ for (const [i, expected] of reference.compare500.entries()) {
   }
 }
 
-// 4. Errors arrive as JavaScript exceptions, not as crashes.
+// 5. Errors arrive as JavaScript exceptions, not as crashes.
 for (const bad of ['[modules.water_allocation]\nrule = "nonsense"', "this is not toml", "typo = 1"]) {
   checks++;
   try {

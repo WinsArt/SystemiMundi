@@ -15,6 +15,7 @@ cargo test --workspace
 cargo run -p systemimundi-cli -- compare
 cargo run -p systemimundi-cli -- run --rule veto --format csv
 cargo run -p systemimundi-cli -- assumptions
+cargo run -p systemimundi-cli -- sweep --param all   # which assumptions change the ranking, see docs/sensitivity.md
 node web/build.mjs        # web page as one offline HTML file, see docs/web.md
 ```
 
