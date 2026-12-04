@@ -123,14 +123,33 @@ historical states would therefore mean having no data for them. Proposal, in two
 
 Since 1990 the list of changes is short and well documented (e.g. Germany 1990, Yemen 1990, Soviet
 Union 1991, Yugoslavia from 1991, Czechoslovakia 1993, Eritrea 1993, Timor-Leste 2002, Montenegro
-2006, Kosovo 2008, South Sudan 2011). Sources for the pack: the state system list of the Correlates
-of War project and, for map outlines, a historical border dataset such as CShapes – **licences still
-to be checked** before use ([data.md](data.md)). Disputed territories (e.g. Kosovo, Western Sahara,
+2006, Kosovo 2008, South Sudan 2011). The membership table (which state consisted of which
+present-day countries, from when to when) records well-documented historical facts; the project writes
+it itself, with a source per entry, under CC BY 4.0 like the other documentation – so it is usable in
+both licence profiles. Disputed territories (e.g. Kosovo, Western Sahara,
 Taiwan) follow the data source and are marked as such; the project takes no position.
 
 **Drawn maps** (outlines on a map) are a separate, later topic of the user interface. They need
-geometry data with their own licence; present-day outlines are freely available (Natural Earth,
-public domain), historical ones still need checking.
+geometry data with their own licence:
+
+| Data | Content | Licence | Profile |
+|---|---|---|---|
+| CShapes 2.0 (ETH Zurich) | borders and capitals of states and dependent territories 1886–2019, yearly changes | **CC BY-NC-SA 4.0** (checked 4 Dec 2026 on the official page) | `open` only |
+| Natural Earth | present-day outlines | public domain | `open` and `commercial` |
+
+CShapes fits the request "borders of the time" very well, but it is **NonCommercial** and
+**ShareAlike** ([data.md](data.md)):
+- Usable in the `open` profile (school, research, the free web page), with attribution: Schvitz,
+  Rüegger, Girardin, Cederman, Weidmann, Gleditsch (2022), *Mapping The International System,
+  1886–2017: The CShapes 2.0 Dataset*, Journal of Conflict Resolution 66(1): 144–61.
+- Never in the `commercial` profile (e.g. a game that is sold). There, Natural Earth with present-day
+  outlines plus the note on deviations is the alternative.
+- ShareAlike: anything derived from CShapes (simplified outlines for the browser, cut-outs) must be
+  published under the same licence and kept in its own data pack, separate from our CC BY files.
+- Only the geometry is taken from CShapes; the membership table above is our own, so the calculation
+  never depends on NC data.
+
+This is a reading of the licence terms, not a legal review.
 
 ## 3. Units
 
@@ -214,9 +233,9 @@ Each step gets its own tests; a scenario that runs today runs unchanged afterwar
 ## Decisions for the owner
 
 1. ✅ **Countries from the start** (about 240), decided 4 Dec 2026.
-2. **Units checked, not converted** – open.
+2. ✅ **Units checked, not converted** – agreed 4 Dec 2026.
 3. **Only one dimension** (several variables instead of region × age tables) – open, explanation
    requested.
 4. ✅ **Borders of the time where possible**, with notes where the data does not allow it – decided
    4 Dec 2026 (two layers as described above).
-5. **`inputs` module** for variables without a writing module – open.
+5. ✅ **`inputs` module** for variables without a writing module – agreed 4 Dec 2026.

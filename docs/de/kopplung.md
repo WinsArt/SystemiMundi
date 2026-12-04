@@ -129,14 +129,34 @@ Staaten zu rechnen hieße also, für sie keine Daten zu haben. Vorschlag, in zwe
 
 Seit 1990 ist die Liste der Änderungen kurz und gut belegt (z. B. Deutschland 1990, Jemen 1990,
 Sowjetunion 1991, Jugoslawien ab 1991, Tschechoslowakei 1993, Eritrea 1993, Osttimor 2002, Montenegro
-2006, Kosovo 2008, Südsudan 2011). Quellen für das Paket: die Staatenliste des Projekts Correlates of
-War und für Umrisse ein Datensatz historischer Grenzen wie CShapes – **Lizenzen vor Gebrauch noch zu
-prüfen** ([daten.md](daten.md)). Umstrittene Gebiete (z. B. Kosovo, Westsahara, Taiwan) folgen der
+2006, Kosovo 2008, Südsudan 2011). Die Zugehörigkeitstabelle (welcher Staat bestand von wann bis wann
+aus welchen heutigen Ländern) hält gut belegte historische Tatsachen fest; das Projekt schreibt sie
+selbst, mit Quelle je Eintrag, unter CC BY 4.0 wie die übrige Doku – damit ist sie in beiden
+Lizenzprofilen nutzbar. Umstrittene Gebiete (z. B. Kosovo, Westsahara, Taiwan) folgen der
 Datenquelle und werden so gekennzeichnet; das Projekt bezieht keine Stellung.
 
 **Gezeichnete Karten** (Umrisse auf einer Karte) sind ein eigenes, späteres Thema der Oberfläche. Sie
-brauchen Geometriedaten mit eigener Lizenz; heutige Umrisse gibt es frei (Natural Earth, gemeinfrei),
-historische sind noch zu prüfen.
+brauchen Geometriedaten mit eigener Lizenz:
+
+| Daten | Inhalt | Lizenz | Profil |
+|---|---|---|---|
+| CShapes 2.0 (ETH Zürich) | Grenzen und Hauptstädte von Staaten und abhängigen Gebieten 1886–2019, jährliche Änderungen | **CC BY-NC-SA 4.0** (am 4. Dez. 2026 auf der offiziellen Seite geprüft) | nur `open` |
+| Natural Earth | heutige Umrisse | gemeinfrei | `open` und `commercial` |
+
+CShapes passt sehr gut zum Wunsch „Grenzen der damaligen Zeit“, ist aber **NonCommercial** und
+**ShareAlike** ([daten.md](daten.md)):
+- Nutzbar im Profil `open` (Schule, Forschung, die freie Webseite), mit Namensnennung: Schvitz,
+  Rüegger, Girardin, Cederman, Weidmann, Gleditsch (2022), *Mapping The International System,
+  1886–2017: The CShapes 2.0 Dataset*, Journal of Conflict Resolution 66(1): 144–61.
+- Nie im Profil `commercial` (z. B. ein verkauftes Spiel). Dort sind Natural Earth mit heutigen
+  Umrissen und der Hinweis auf Abweichungen die Alternative.
+- ShareAlike: Alles, was aus CShapes abgeleitet wird (vereinfachte Umrisse für den Browser,
+  Ausschnitte), muss unter derselben Lizenz veröffentlicht werden und liegt in einem eigenen
+  Datenpaket, getrennt von unseren CC-BY-Dateien.
+- Aus CShapes kommt nur die Geometrie; die Zugehörigkeitstabelle oben ist unsere eigene, damit hängt
+  die Rechnung nie von NC-Daten ab.
+
+Das ist eine Lesart der Lizenzbedingungen, keine rechtliche Prüfung.
 
 ## 3. Einheiten
 
@@ -226,9 +246,9 @@ Jeder Schritt bekommt eigene Tests; ein Szenario, das heute läuft, läuft danac
 ## Entscheidungen für den Inhaber
 
 1. ✅ **Von Anfang an Länder** (etwa 240), entschieden am 4. Dez. 2026.
-2. **Einheiten geprüft, nicht umgerechnet** – offen.
+2. ✅ **Einheiten geprüft, nicht umgerechnet** – zugestimmt am 4. Dez. 2026.
 3. **Nur eine Dimension** (mehrere Variablen statt Tabellen Region × Alter) – offen, Erläuterung
    erbeten.
 4. ✅ **Grenzen der jeweiligen Zeit, wo möglich**, mit Hinweisen, wo die Daten das nicht erlauben –
    entschieden am 4. Dez. 2026 (zwei Ebenen wie oben beschrieben).
-5. **Modul `inputs`** für Variablen ohne schreibendes Modul – offen.
+5. ✅ **Modul `inputs`** für Variablen ohne schreibendes Modul – zugestimmt am 4. Dez. 2026.
