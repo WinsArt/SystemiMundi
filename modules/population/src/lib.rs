@@ -135,7 +135,7 @@ impl Module for Population {
     fn init(&mut self, ctx: &mut Context) -> Result<(), EngineError> {
         let regions = ctx.regions().to_vec();
         let pack = ctx.data(&self.config.pack)?;
-        let load = |name: &str| -> Result<Series, EngineError> {
+        let load = |name: &str| -> Result<std::sync::Arc<Series>, EngineError> {
             let series = pack.series(name)?;
             let unit = if name == "population" { "people" } else { "people/year" };
             if series.unit != unit {

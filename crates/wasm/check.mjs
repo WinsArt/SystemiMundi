@@ -150,13 +150,22 @@ for (const [i, expected] of reference.compare500.entries()) {
 // Population of all countries 1950-2100, and shorter runs.
 const { readPacks } = await import(pathToFileURL(path.join(root, "web/packs.mjs")).href);
 const packs = JSON.stringify(readPacks(path.join(root, "data")));
+// The page loads the packs once (load_packs) and then calls the *_loaded functions; every run below
+// is checked both ways: packs passed as text, and packs loaded once.
+wasm.load_packs(packs);
+// Compares the CLI output with the wasm result for packs as text and for loaded packs.
+function expectSameBoth(label, cli, withText, loaded) {
+  expectSame(label, cli, withText());
+  expectSame(`${label} (loaded packs)`, cli, loaded());
+}
 const popFile = path.join(root, "scenarios/population_un_wpp.toml");
 const popText = readFileSync(popFile, "utf8");
 for (const sets of [[], ["start_year=1950", "years=151"], ["start_year=2000", "years=5"]]) {
-  expectSame(
+  expectSameBoth(
     `run with data ${sets.join(" ")}`,
     cliOutput(["--data", path.join(root, "data"), "run", "--scenario", popFile, "--format", "json", ...setArgs(sets)]),
-    wasm.run_with_data(popText, overridesToml(sets), packs),
+    () => wasm.run_with_data(popText, overridesToml(sets), packs),
+    () => wasm.run_loaded(popText, overridesToml(sets)),
   );
 }
 
@@ -174,10 +183,11 @@ for (const sets of [
   ["start_year=2024", "years=77", ...factors(1.35, 0.55, 0)],
   ["start_year=1990", "years=20", ...factors(0.5, 1.5, 2)],
 ]) {
-  expectSame(
+  expectSameBoth(
     `population model ${sets.join(" ")}`,
     cliOutput(["--data", path.join(root, "data"), "run", "--scenario", modelFile, "--format", "json", ...setArgs(sets)]),
-    wasm.run_with_data(modelText, overridesToml(sets), packs),
+    () => wasm.run_with_data(modelText, overridesToml(sets), packs),
+    () => wasm.run_loaded(modelText, overridesToml(sets)),
   );
 }
 
@@ -195,10 +205,11 @@ for (const sets of [
   ["start_year=2024", "years=77", ...ageFactors(1.35, 0.55, 0)],
   ["start_year=1990", "years=20", ...ageFactors(0.5, 1.5, 2)],
 ]) {
-  expectSame(
+  expectSameBoth(
     `age-group model ${sets.join(" ")}`,
     cliOutput(["--data", path.join(root, "data"), "run", "--scenario", agesFile, "--format", "json", ...setArgs(sets)]),
-    wasm.run_with_data(agesText, overridesToml(sets), packs),
+    () => wasm.run_with_data(agesText, overridesToml(sets), packs),
+    () => wasm.run_loaded(agesText, overridesToml(sets)),
   );
 }
 
@@ -214,11 +225,30 @@ for (const sets of [
   ['modules.population_ages.mortality="trend"', "start_year=2001", "years=23"],
   ['modules.population_ages.fertility="fixed"', "start_year=1981", "years=43"],
 ]) {
-  expectSame(
+  expectSameBoth(
     `backtest ${sets.join(" ")}`,
     cliOutput(["--data", path.join(root, "data"), "backtest", "--scenario", backtestFile, "--format", "json", ...setArgs(sets)]),
-    wasm.backtest(backtestText, overridesToml(sets), packs),
+    () => wasm.backtest(backtestText, overridesToml(sets), packs),
+    () => wasm.backtest_loaded(backtestText, overridesToml(sets)),
   );
+}
+
+// Tables and map sums the page reads with the loaded packs equal the ones from packs as text.
+for (const [label, withText, loaded] of [
+  ["countries", () => wasm.data_table(packs, "countries", "regions.csv"), () => wasm.data_table_loaded("countries", "regions.csv")],
+  ["historical states", () => wasm.historical_states(packs), () => wasm.historical_states_loaded()],
+  [
+    "historical sums 1995",
+    () => wasm.historical_sums(packs, 1995, '["RUS","UKR","DEU"]', "[3,2,1]"),
+    () => wasm.historical_sums_loaded(1995, '["RUS","UKR","DEU"]', "[3,2,1]"),
+  ],
+  [
+    "borders sums 1980",
+    () => wasm.borders_sums(packs, 1980, '["RUS","UKR","DEU"]', "[3,2,1]"),
+    () => wasm.borders_sums_loaded(1980, '["RUS","UKR","DEU"]', "[3,2,1]"),
+  ],
+]) {
+  expectSame(`${label} (loaded packs)`, withText(), loaded());
 }
 
 // 6. Errors arrive as JavaScript exceptions, not as crashes.

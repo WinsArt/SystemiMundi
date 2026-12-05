@@ -102,6 +102,24 @@ Bekannte Schwächen:
 - Gruppen reagieren nicht strategisch
 - Mitsprachebonus und Blockadeverlust prägen das Ergebnis stark
 
+## Größe und Tempo der Webseite (Stand 5. Dez. 2026)
+Die Seite ist eine einzige Datei mit allem darin (offline nutzbar, keine Nachladung).
+- Heute: 9,2 MB roh, 3,2 MB gepackt (gzip); GitHub Pages liefert gepackt aus. Größte Teile: Paket
+  Altersgruppen 2,7 MB (gzip 1,2), Paket Bevölkerung 3,1 MB (gzip 1,1), Engine 1,35 MB (als Text 1,8),
+  CShapes 0,43 MB, Natural Earth 0,24 MB.
+- Grenzen: bis etwa 8–10 MB **übertragen** (gzip) gut für Schulnetze und Handys; das Laden selbst ist
+  nicht das Problem, sondern wie oft die Engine die Daten anfasst.
+- Maßnahme 1 ✅ (5. Dez. 2026): Pakete nur **einmal** laden (`load_packs`, Funktionen `*_loaded`);
+  ein Paket behält jede gelesene CSV-Datei und Zeitreihe. Ergebnisse byte-gleich (check.mjs).
+  Gemessen in Node: „Was wäre wenn“ Altersgruppen 499 → 119 ms, Nachspielen 1950–2100 613 → 228 ms,
+  Rückwärtstest 432 → 34 ms, Bevölkerung 33 → 15 ms (docs/web.md).
+- Maßnahme 2, ab etwa **15 MB roh**: kompakter speichern – breite CSV (Region und Jahr nur einmal je
+  Zeile), Pakete in der Datei gzip-gepackt und im Browser mit `DecompressionStream` entpackt.
+- Maßnahme 3, ab etwa **30 MB roh oder mit Meilenstein 6** (Nahrung, Energie, Klima): Pakete online erst
+  bei Bedarf nachladen; daneben bleibt eine Offline-Datei für Schulen zum Herunterladen.
+- Rest der Rechenzeit (Altersgruppen ~120–230 ms): die Rechnung selbst und das große JSON-Ergebnis;
+  erst angehen, wenn es auf der Seite spürbar wird.
+
 ## Veröffentlichung
 - Entschieden: nur unveränderte Standardlizenzen, keine eigenen Vertragstexte (keine juristische Prüfung nötig).
   Engine Apache-2.0; Doku, Lernmaterial und Szenarien CC BY 4.0; Daten je Paket eigene Lizenz.

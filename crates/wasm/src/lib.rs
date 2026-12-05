@@ -7,9 +7,15 @@
 //! Each function exists twice: a plain Rust version (`*_json`, usable in native tests) and a thin
 //! `#[wasm_bindgen]` wrapper that only converts errors into JavaScript exceptions.
 //!
+//! Data packs: the page calls `load_packs` once with all packs and then the `*_loaded` functions,
+//! so the 6 MB of pack texts are not copied and parsed again for every calculation. The versions
+//! that take `packs` as text stay for the comparison with the command line (`check.mjs`); both
+//! kinds call the same `*_in` function with a `Catalog`.
+//!
 //! `overrides` is a TOML text with the same shape as the scenario file, e.g.
 //! `seed = 7` or `[modules.water_allocation.params]\nmean = 90`. Empty text means no changes.
 
+use std::cell::RefCell;
 use std::collections::BTreeMap;
 
 use systemimundi_core::borders::BordersOfTheTime;
@@ -47,6 +53,28 @@ fn catalog(packs: &str) -> Result<Catalog, String> {
     Catalog::from_texts(folders).map_err(|e| e.to_string())
 }
 
+thread_local! {
+    /// The packs given to `load_packs`. The browser runs this code in one thread, so one slot.
+    static LOADED: RefCell<Option<Catalog>> = const { RefCell::new(None) };
+}
+
+/// Builds the catalog from `packs` (as for [`catalog`]) and keeps it for the `*_loaded` functions.
+/// Calling it again replaces the packs. Returns the number of packs.
+pub fn load_packs_json(packs: &str) -> Result<u32, String> {
+    let catalog = catalog(packs)?;
+    let count = catalog.packs().count() as u32;
+    LOADED.with(|slot| *slot.borrow_mut() = Some(catalog));
+    Ok(count)
+}
+
+/// Calls `f` with the packs given to `load_packs`; an error if there are none yet.
+fn with_loaded<T>(f: impl FnOnce(&Catalog) -> Result<T, String>) -> Result<T, String> {
+    LOADED.with(|slot| match slot.borrow().as_ref() {
+        Some(catalog) => f(catalog),
+        None => Err("no data packs loaded (call load_packs first)".to_string()),
+    })
+}
+
 /// Version of this build, e.g. "0.1.0".
 pub fn version_text() -> String {
     env!("CARGO_PKG_VERSION").to_string()
@@ -66,21 +94,46 @@ pub fn run_json(scenario: &str, overrides: &str) -> Result<String, String> {
 /// Runs the scenario with data packs. Same JSON as `systemimundi run --format json` with the
 /// packs in `--data`.
 pub fn run_with_data_json(scenario: &str, overrides: &str, packs: &str) -> Result<String, String> {
+    run_in(scenario, overrides, &catalog(packs)?)
+}
+
+/// [`run_with_data_json`] with the packs given to `load_packs`.
+pub fn run_loaded_json(scenario: &str, overrides: &str) -> Result<String, String> {
+    with_loaded(|catalog| run_in(scenario, overrides, catalog))
+}
+
+fn run_in(scenario: &str, overrides: &str, catalog: &Catalog) -> Result<String, String> {
     let scenario = load(scenario, overrides)?;
-    to_json(&scenario.run_report_with_data(&registry(), &catalog(packs)?).map_err(|e| e.to_string())?)
+    to_json(&scenario.run_report_with_data(&registry(), catalog).map_err(|e| e.to_string())?)
 }
 
 /// One CSV file of a pack as `{ "header": [...], "rows": [[...], ...] }`, read with the engine's
 /// CSV reader. Only for display (e.g. country names); the open profile is used.
 pub fn data_table_json(packs: &str, pack: &str, file: &str) -> Result<String, String> {
-    let catalog = catalog(packs)?;
+    data_table_in(&catalog(packs)?, pack, file)
+}
+
+/// [`data_table_json`] with the packs given to `load_packs`.
+pub fn data_table_loaded_json(pack: &str, file: &str) -> Result<String, String> {
+    with_loaded(|catalog| data_table_in(catalog, pack, file))
+}
+
+fn data_table_in(catalog: &Catalog, pack: &str, file: &str) -> Result<String, String> {
     let table = catalog.get(pack, Profile::Open).and_then(|p| p.table(file)).map_err(|e| e.to_string())?;
-    to_json(&table)
+    to_json(&*table)
 }
 
 /// The table of historical states (pack `historical_states`, `states.toml`), checked.
 pub fn historical_states_json(packs: &str) -> Result<String, String> {
-    let catalog = catalog(packs)?;
+    historical_states_in(&catalog(packs)?)
+}
+
+/// [`historical_states_json`] with the packs given to `load_packs`.
+pub fn historical_states_loaded_json() -> Result<String, String> {
+    with_loaded(historical_states_in)
+}
+
+fn historical_states_in(catalog: &Catalog) -> Result<String, String> {
     let pack = catalog.get("historical_states", Profile::Open).map_err(|e| e.to_string())?;
     to_json(&HistoricalStates::from_pack(pack).map_err(|e| e.to_string())?)
 }
@@ -88,7 +141,15 @@ pub fn historical_states_json(packs: &str) -> Result<String, String> {
 /// Units to show for `year` – historical states and present-day units – with the sum of a
 /// per-region value over their members. `regions` and `values` are JSON lists of equal length.
 pub fn historical_sums_json(packs: &str, year: i32, regions: &str, values: &str) -> Result<String, String> {
-    let catalog = catalog(packs)?;
+    historical_sums_in(&catalog(packs)?, year, regions, values)
+}
+
+/// [`historical_sums_json`] with the packs given to `load_packs`.
+pub fn historical_sums_loaded_json(year: i32, regions: &str, values: &str) -> Result<String, String> {
+    with_loaded(|catalog| historical_sums_in(catalog, year, regions, values))
+}
+
+fn historical_sums_in(catalog: &Catalog, year: i32, regions: &str, values: &str) -> Result<String, String> {
     let pack = catalog.get("historical_states", Profile::Open).map_err(|e| e.to_string())?;
     let table = HistoricalStates::from_pack(pack).map_err(|e| e.to_string())?;
     let regions: Vec<String> = serde_json::from_str(regions).map_err(|e| format!("regions: {e}"))?;
@@ -100,7 +161,15 @@ pub fn historical_sums_json(packs: &str, year: i32, regions: &str, values: &str)
 /// non-commercial, so the open profile) and present-day units outside them – with the sum of a
 /// per-region value over their members. `regions` and `values` are JSON lists of equal length.
 pub fn borders_sums_json(packs: &str, year: i32, regions: &str, values: &str) -> Result<String, String> {
-    let catalog = catalog(packs)?;
+    borders_sums_in(&catalog(packs)?, year, regions, values)
+}
+
+/// [`borders_sums_json`] with the packs given to `load_packs`.
+pub fn borders_sums_loaded_json(year: i32, regions: &str, values: &str) -> Result<String, String> {
+    with_loaded(|catalog| borders_sums_in(catalog, year, regions, values))
+}
+
+fn borders_sums_in(catalog: &Catalog, year: i32, regions: &str, values: &str) -> Result<String, String> {
     let pack = catalog.get("cshapes_2_0", Profile::Open).map_err(|e| e.to_string())?;
     let borders = BordersOfTheTime::from_pack(pack).map_err(|e| e.to_string())?;
     let regions: Vec<String> = serde_json::from_str(regions).map_err(|e| format!("regions: {e}"))?;
@@ -111,8 +180,17 @@ pub fn borders_sums_json(packs: &str, year: i32, regions: &str, values: &str) ->
 /// Backtest of a scenario with a `[backtest]` section. Same JSON as
 /// `systemimundi backtest --format json` with the packs in `--data`.
 pub fn backtest_json(scenario: &str, overrides: &str, packs: &str) -> Result<String, String> {
+    backtest_in(scenario, overrides, &catalog(packs)?)
+}
+
+/// [`backtest_json`] with the packs given to `load_packs`.
+pub fn backtest_loaded_json(scenario: &str, overrides: &str) -> Result<String, String> {
+    with_loaded(|catalog| backtest_in(scenario, overrides, catalog))
+}
+
+fn backtest_in(scenario: &str, overrides: &str, catalog: &Catalog) -> Result<String, String> {
     let scenario = load(scenario, overrides)?;
-    to_json(&scenario.backtest_report(&registry(), &catalog(packs)?).map_err(|e| e.to_string())?)
+    to_json(&scenario.backtest_report(&registry(), catalog).map_err(|e| e.to_string())?)
 }
 
 /// All assumptions with value, unit, range and source. Same JSON as
@@ -203,6 +281,41 @@ pub fn backtest(scenario: &str, overrides: &str, packs: &str) -> Result<String, 
 }
 
 #[wasm_bindgen]
+pub fn load_packs(packs: &str) -> Result<u32, JsError> {
+    load_packs_json(packs).map_err(|e| JsError::new(&e))
+}
+
+#[wasm_bindgen]
+pub fn run_loaded(scenario: &str, overrides: &str) -> Result<String, JsError> {
+    run_loaded_json(scenario, overrides).map_err(|e| JsError::new(&e))
+}
+
+#[wasm_bindgen]
+pub fn data_table_loaded(pack: &str, file: &str) -> Result<String, JsError> {
+    data_table_loaded_json(pack, file).map_err(|e| JsError::new(&e))
+}
+
+#[wasm_bindgen]
+pub fn historical_states_loaded() -> Result<String, JsError> {
+    historical_states_loaded_json().map_err(|e| JsError::new(&e))
+}
+
+#[wasm_bindgen]
+pub fn historical_sums_loaded(year: i32, regions: &str, values: &str) -> Result<String, JsError> {
+    historical_sums_loaded_json(year, regions, values).map_err(|e| JsError::new(&e))
+}
+
+#[wasm_bindgen]
+pub fn borders_sums_loaded(year: i32, regions: &str, values: &str) -> Result<String, JsError> {
+    borders_sums_loaded_json(year, regions, values).map_err(|e| JsError::new(&e))
+}
+
+#[wasm_bindgen]
+pub fn backtest_loaded(scenario: &str, overrides: &str) -> Result<String, JsError> {
+    backtest_loaded_json(scenario, overrides).map_err(|e| JsError::new(&e))
+}
+
+#[wasm_bindgen]
 pub fn assumptions(scenario: &str, overrides: &str) -> Result<String, JsError> {
     assumptions_json(scenario, overrides).map_err(|e| JsError::new(&e))
 }
@@ -273,6 +386,41 @@ mod tests {
         assert!(sums.contains("\"Russia (Soviet Union)\"") && sums.contains("\"value\": 5.0"));
         assert!(sums.contains("\"value\": null")); // the GDR: no separate data
         assert!(borders_sums_json(&packs, 1990, "[\"RUS\"]", "[1]").is_err()); // after the pack's years
+    }
+
+    #[test]
+    fn loaded_packs_give_the_same_text() {
+        let scenario = include_str!("../../../scenarios/population_un_wpp.toml");
+        let packs = packs();
+        assert!(run_loaded_json(scenario, "").is_err()); // nothing loaded yet in this thread
+        assert_eq!(
+            load_packs_json(&packs).unwrap() as usize,
+            std::fs::read_dir(std::path::Path::new(env!("CARGO_MANIFEST_DIR")).join("../../data"))
+                .unwrap()
+                .filter(|e| e.as_ref().unwrap().path().join("pack.toml").is_file())
+                .count()
+        );
+        let overrides = "start_year = 1950\nyears = 151";
+        assert_eq!(
+            run_loaded_json(scenario, overrides).unwrap(),
+            run_with_data_json(scenario, overrides, &packs).unwrap()
+        );
+        // A second run on the same loaded packs (tables now parsed) gives the same text again.
+        assert_eq!(
+            run_loaded_json(scenario, overrides).unwrap(),
+            run_with_data_json(scenario, overrides, &packs).unwrap()
+        );
+        assert_eq!(
+            data_table_loaded_json("countries", "regions.csv").unwrap(),
+            data_table_json(&packs, "countries", "regions.csv").unwrap()
+        );
+        assert_eq!(historical_states_loaded_json().unwrap(), historical_states_json(&packs).unwrap());
+        let (r, v) = ("[\"RUS\",\"UKR\"]", "[3,2]");
+        assert_eq!(historical_sums_loaded_json(1990, r, v).unwrap(), historical_sums_json(&packs, 1990, r, v).unwrap());
+        assert_eq!(borders_sums_loaded_json(1980, r, v).unwrap(), borders_sums_json(&packs, 1980, r, v).unwrap());
+        let bt = include_str!("../../../scenarios/population_backtest.toml");
+        assert_eq!(backtest_loaded_json(bt, "").unwrap(), backtest_json(bt, "", &packs).unwrap());
+        assert!(load_packs_json("not json").is_err());
     }
 
     #[test]
