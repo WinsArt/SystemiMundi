@@ -72,6 +72,8 @@ body[data-view="expert"] .basic-only { display: none; }
 .legend i { display: inline-block; width: 16px; height: 4px; margin-right: 6px; vertical-align: middle; }
 svg { width: 100%; height: auto; display: block; touch-action: pan-y; }
 svg text { fill: var(--mut); font-size: 11px; }
+/* Charts are 640 units wide and shrink to the screen: on a phone 11 units would be about 5 px. */
+@media (max-width: 520px) { svg text { font-size: 16px; } svg { overflow: visible; } }
 .verdict { font-weight: 600; }
 /* Weather run picker */
 .weather .stepper { display: inline-flex; gap: 4px; white-space: nowrap; }
@@ -82,7 +84,7 @@ svg text { fill: var(--mut); font-size: 11px; }
 #sens-text p { margin: 4px 0; }
 .row label { display: flex; flex-wrap: wrap; gap: 4px 6px; align-items: center; font-size: 14px; max-width: 100%; min-width: 0; }
 /* Long option texts must not widen the page on phones. */
-.row select { max-width: 100%; min-width: 0; text-overflow: ellipsis; }
+.row select, #place-select { max-width: 100%; min-width: 0; text-overflow: ellipsis; }
 
 /* Comparison bars */
 .metric { margin-bottom: 14px; }

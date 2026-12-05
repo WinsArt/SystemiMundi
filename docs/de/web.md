@@ -141,7 +141,10 @@ Neue Annahmen eines Moduls erscheinen automatisch; für einen deutschen Namen ei
 
 **Geprüft (4. Dez. 2026)** im Chromium-Browser des Entwicklungsrechners: Selbsttest 12/12 bitgleich;
 Lauf und Regelvergleich mit geänderten Annahmen haben denselben SHA-256-Hash wie die Ausgabe des
-angezeigten Terminal-Befehls; Handybreite 375 px ohne seitliches Scrollen; heller und dunkler Modus.
+angezeigten Terminal-Befehls; Handybreite 375 px ohne seitliches Scrollen; heller und dunkler Modus. **Erneut am 6. Dez. 2026** bei
+375 px mit gewähltem echten Land: Die Länderliste war breiter als der Bildschirm (behoben); Beschriftungen
+der Diagramme waren etwa 5 px hoch und sind jetzt auf Bildschirmen bis 520 px 16 Einheiten groß (etwa
+9 px), ohne dass sich Beschriftungen überlappen oder ihren Abschnitt verlassen.
 
 **Firefox (4. Dez. 2026):** Firefox 161 (Windows, ohne Fenster, gesteuert über WebDriver BiDi):
 Selbsttest 12/12 bitgleich; ein Lauf (Wetter-Nummer 1971), ein Regelvergleich (mean 60, 100 Läufe) und

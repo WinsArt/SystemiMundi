@@ -131,7 +131,9 @@ in `web/i18n.js`.
 **Verified (4 Dec 2026)** in the Chromium browser of the development machine: self-test 12/12
 bit-identical; run and rule comparison with changed assumptions have the same SHA-256 hash as the
 output of the displayed terminal command; phone width 375 px without sideways scrolling; light and
-dark mode.
+dark mode. **Again on 6 Dec 2026** at 375 px with a real country chosen: the country list was wider than
+the screen (fixed); chart labels were about 5 px high and are now 16 units on screens up to 520 px
+(about 9 px), with no label overlapping another or leaving its section.
 
 **Firefox (4 Dec 2026):** Firefox 161 (Windows, headless, driven via WebDriver BiDi): self-test 12/12
 bit-identical; a run (weather run 1971), a rule comparison (mean 60, 100 runs) and a sensitivity sweep
