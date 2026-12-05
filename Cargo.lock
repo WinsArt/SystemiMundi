@@ -316,6 +316,7 @@ dependencies = [
  "systemimundi-core",
  "systemimundi-inputs",
  "systemimundi-population",
+ "systemimundi-water-allocation",
  "toml",
 ]
 

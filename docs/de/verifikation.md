@@ -36,7 +36,11 @@ nach 1990 (gerechnet mit allen Daten und ohne jede spätere Zeile, bitgleich) un
 Länder (`cereals_fao_data.rs`, [nahrung.md](nahrung.md)). Das Wassermodell mit echten Ländern wird für
 Ägypten von Hand nachgerechnet, für jedes Land seines Regionen-Sets geprüft, und der Text für das
 Szenario sowie das Beispielszenario müssen dieselben Zahlen wie die Daten ergeben (`sectors.rs`,
-[wasser_sektoren.md](wasser_sektoren.md)).
+[wasser_sektoren.md](wasser_sektoren.md)). Wasser und Ernte gekoppelt: In jedem Jahr des
+Ägypten-Szenarios werden Wasserfaktor, Ertrag und Bewässerungsanteil aus dem Wert des Wassermodells und
+dem Paket von Hand nachgerechnet, bitgenau; mit zehnmal so viel Wasser ist die Ernte gleich dem Trend;
+eine unbekannte Gruppe ist ein Fehler, der die Gruppen nennt (`water_harvest.rs`,
+[wasser_ernte.md](wasser_ernte.md)).
 
 ## Unabhängige Prüfungen (`modules/water_allocation/tests/verification.rs`)
 

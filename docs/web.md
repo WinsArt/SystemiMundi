@@ -131,7 +131,9 @@ in `web/i18n.js`.
 **Verified (4 Dec 2026)** in the Chromium browser of the development machine: self-test 12/12
 bit-identical; run and rule comparison with changed assumptions have the same SHA-256 hash as the
 output of the displayed terminal command; phone width 375 px without sideways scrolling; light and
-dark mode.
+dark mode. **Again on 6 Dec 2026** at 375 px with a real country chosen: the country list was wider than
+the screen (fixed); chart labels were about 5 px high and are now 16 units on screens up to 520 px
+(about 9 px), with no label overlapping another or leaving its section.
 
 **Firefox (4 Dec 2026):** Firefox 161 (Windows, headless, driven via WebDriver BiDi): self-test 12/12
 bit-identical; a run (weather run 1971), a rule comparison (mean 60, 100 runs) and a sensitivity sweep
@@ -206,6 +208,17 @@ at the country's values with ranges around them, the list of assumptions names t
 text gives the shares, the water stress, the year each was last reported (in red when 10 or more years old), a note that the model does not know falling groundwater, and the source. Changes made for one country are dropped when
 another is chosen. `check.mjs` compares terminal and browser for four countries (values, run,
 comparison, assumptions, sweep).
+
+### Harvest: what the rule does to the cereals
+Only in the build with profile `open`, and only for a country chosen under "Whose water?" that has
+cereal and irrigation data (packs `fao_cereals_2025`, `fao_land_use_2026`; [water_harvest.md](water_harvest.md)).
+Below the comparison of the rules the page runs `scenarios/water_harvest_egypt.toml` with the page's
+water settings (groups, water, assumptions), the weather run and the rule written out, and the country
+as the only region (`[regions] ids`). A chart shows the harvest of this run against the trend; a table
+gives the harvest of every rule over the weather runs 1–100 (calculated 0.3 s after the last change,
+about 0.7 s), with the current rule marked. The expert view shows the same run as a terminal command.
+`check.mjs` compares terminal and browser for Egypt and India with the page's settings and the scenario
+file under two rules.
 
 ### Food: cereals (real data)
 Only in the build with profile `open`: the FAO pack `fao_cereals_2025` is for that profile only, and

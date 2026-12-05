@@ -75,6 +75,31 @@ const I18N = {
     water_need: "Total demand of all groups",
     h_compare: "4. All rules compared",
     hint_compare_html: "Each rule experiences the same <b>{runs}</b> random weather runs (no. 1 to {runs}).",
+    h_harvest: "Harvest: what the rule does to the cereals",
+    hint_harvest:
+      "The cereal model of the food section runs together with the water model: every year it reads how much of " +
+      "its demand agriculture received. Where irrigated fields get less water, the yield of that year falls " +
+      "(FAO yield response: 10 % less water over the season costs about 10 % of the yield). The trend is the " +
+      "harvest with all the water agriculture withdraws today.",
+    harvest_text:
+      "{name}: {irrigated} of the cropland is equipped for irrigation. In this run ({rule}, weather no. {seed}) " +
+      "the harvest {first}–{last} is {share} of the trend; worst year {worstYear}: {worst}.",
+    harvest_this: "Harvest in this run",
+    harvest_trend: "Trend (all the water needed)",
+    harvest_chart_label: "Cereal harvest of {name} {first} to {last} in this run, compared with the trend",
+    harvest_info: "{year}: harvest {harvest}, trend {trend} ({share}); agriculture received {water} of the water it needs.",
+    harvest_hint: "Point at or tap the chart for the values of one year.",
+    harvest_rules_h: "Harvest under each rule ({runs} weather runs)",
+    harvest_th_rule: "Rule",
+    harvest_th_share: "Harvest, share of the trend",
+    harvest_th_worst: "Worst year of all runs",
+    harvest_running: "Calculating …",
+    harvest_limits:
+      "Only one country, and only the year itself: a dry year does not lower later years. Cropland equipped for " +
+      "irrigation stands for the cereals that need irrigation water. Without reuse of drainage water, fossil " +
+      "groundwater and the water rivers need, the loss is rather an upper bound. Peace under each rule: see the " +
+      "comparison above.",
+    harvest_command_h: "Command for the terminal",
     h_sensitivity: "5. Sensitivity",
     hint_sensitivity:
       "How robust is the ranking of the rules? Vary one assumption across its whole range, keep everything else " +

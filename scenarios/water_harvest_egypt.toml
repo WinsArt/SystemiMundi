@@ -1,0 +1,77 @@
+# Water and harvest coupled: Egypt's renewable water is shared by a rule, and the water agriculture
+# gets changes the cereal yield of the year (docs/water_harvest.md).
+#   systemimundi --data data run --scenario scenarios/water_harvest_egypt.toml
+#   systemimundi --data data run --scenario scenarios/water_harvest_egypt.toml --rule veto
+# Water: as scenarios/water_sectors_egypt.toml (World Bank WDI 2022; fluctuation, droughts and rules
+# invented). Cereals: as scenarios/food_cereals.toml (trend of 2014-2023, FAOSTAT). Irrigation: share of
+# cropland equipped for irrigation (FAOSTAT Land Use). All three packs: profile `open` only.
+format_version = 1
+name = "Water and harvest: Egypt"
+description = "Egypt's renewable water shared by a rule; the water agriculture receives changes the cereal yield (FAO yield response). 2024-2050."
+seed = 1
+years = 27
+start_year = 2024
+
+[regions]
+ids = ["EGY"]
+
+[modules.water_allocation]
+rule = "council"
+groups = [{ name = "Agriculture", pop = 18.9342357113841, need = 79.16129032316645 }, { name = "Industry", pop = 28.6423937858317, need = 6.96774193627871 }, { name = "Households", pop = 52.4233638964086, need = 13.870967740554837 }]
+
+[modules.water_allocation.params]
+mean = 70.83870968738248
+spread = 21.251612906214742
+# The other parameters as in scenarios/water_reference.toml (invented).
+drought = 15             # probability of a drought year, %
+veto_at = 75             # veto threshold, % of demand
+veto_loss = 20           # water lost when blocked, %
+base = 50                # council: share distributed by head count, %
+council_loss = 3         # council: cost of meetings, % of water
+voice = 5                # satisfaction bonus for having a say, points
+split_at = 55            # unhappy below this satisfaction, points
+start_satisfaction = 70  # initial satisfaction, points
+drought_factor = 0.6     # water multiplier in drought years
+split_years = 3          # unhappy years until a group wants to split off
+
+[modules.water_allocation.sectors]
+region = "EGY"
+year = 2022
+mean = 70.83870968738248
+source = "World Bank, World Development Indicators (retrieved 5 December 2026), CC BY 4.0: water withdrawal by sector and level of water stress from FAO AQUASTAT; employment by sector from ILO modelled estimates (ILOSTAT)."
+
+[modules.stock_flow.cereals]
+description = "Cereal harvest: yield on the trend of 2014-2023, reduced in years when irrigated fields get less water than they need."
+per_region = true
+
+[modules.stock_flow.cereals.learned]
+area = { pack = "fao_cereals_2025", series = "cereal_area", unit = "ha", method = "mean", years = 10, description = "Area harvested with cereals: mean of the calibration years" }
+yield_start = { pack = "fao_cereals_2025", series = "cereal_yield", unit = "t/ha", method = "trend_end", years = 10, description = "Yield on the trend line of the calibration years, in their last year" }
+yield_gain = { pack = "fao_cereals_2025", series = "cereal_yield", unit = "t/ha/year", method = "slope", years = 10, description = "Change of the yield per year: slope of the trend line of the calibration years" }
+cropland = { pack = "fao_land_use_2026", series = "cropland", unit = "ha", method = "last", description = "Cropland in the last calibration year" }
+equipped = { pack = "fao_land_use_2026", series = "irrigation_equipped", unit = "ha", method = "last", description = "Land equipped for irrigation in the last calibration year" }
+
+[modules.stock_flow.cereals.constants]
+kg_per_tonne = { value = 1000.0, unit = "kg/t", source = "definition of the tonne", description = "Kilograms per tonne" }
+ky = { value = 1.0, unit = "1", range = [0.9, 1.25], source = "Doorenbos and Kassam (1979), FAO Irrigation and Drainage Paper 33: yield response factor of cereals over the season (wheat 1.0-1.15, maize 1.25, sorghum 0.9); docs/assumptions/water_harvest.md", description = "Yield response factor: relative yield loss per relative water deficit" }
+
+[modules.stock_flow.cereals.data]
+people = { pack = "un_wpp_2024_population", series = "population", unit = "people" }
+
+[modules.stock_flow.cereals.reads]
+water = { variable = "water.supply_ratio", unit = "1", element = "Agriculture" }  # water agriculture receives / its demand, this year
+
+[modules.stock_flow.cereals.flows]
+yield_change = { unit = "t/ha/year", formula = "max(0, yield_gain)", write = false, description = "Change of the trend yield during the year; a falling trend is not carried on" }
+
+[modules.stock_flow.cereals.stocks]
+yield_level = { unit = "t/ha", initial = "yield_start", change = "yield_change", nonnegative = true, write = false, description = "Trend yield at the end of the year" }
+
+[modules.stock_flow.cereals.auxiliaries]
+yield_trend = { unit = "t/ha", formula = "max(0, yield_level + yield_change * dt)", write = true, description = "Cereal yield of the year on the trend, with all the water agriculture needs" }
+irrigated = { unit = "1", formula = "min(1, equipped / cropland)", write = true, description = "Share of cropland equipped for irrigation (at most 1), standing for the share of cereals that depends on irrigation water" }
+water_factor = { unit = "1", formula = "max(0, 1 - ky * irrigated * max(0, 1 - water))", write = true, description = "Yield relative to the trend: 1 - ky x irrigated share x water deficit" }
+yield = { unit = "t/ha", formula = "yield_trend * water_factor", write = true, description = "Cereal yield of the year with the water agriculture received" }
+production = { unit = "t/year", formula = "area * yield / dt", write = true, description = "Cereal production of the year" }
+production_trend = { unit = "t/year", formula = "area * yield_trend / dt", write = true, description = "Cereal production of the year on the trend (all the water agriculture needs)" }
+per_person = { unit = "kg/people/year", formula = "production * kg_per_tonne / people", write = true, description = "Cereal production per person" }

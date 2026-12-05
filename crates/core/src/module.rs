@@ -147,6 +147,18 @@ impl<'a> Context<'a> {
         self.previous.get(id)
     }
 
+    /// Element labels of a variable declared in `reads`, `reads_previous` or `writes`: group names,
+    /// region ids, ... (empty labels for a scalar). Lets a module pick one element by name.
+    pub fn labels(&self, id: &str) -> Result<&[String], EngineError> {
+        let declared = self.declaration.reads.iter().any(|r| r.id == id)
+            || self.declaration.reads_previous.iter().any(|r| r.id == id)
+            || self.declaration.writes.iter().any(|w| w.id == id);
+        if !declared {
+            return Err(self.undeclared("read the labels of", id));
+        }
+        Ok(&self.world.meta(id)?.labels)
+    }
+
     /// Writes a variable declared in `writes`.
     pub fn write(&mut self, id: &str, values: &[f64]) -> Result<(), EngineError> {
         if !self.declaration.writes.iter().any(|w| w.id == id) {

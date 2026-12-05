@@ -227,6 +227,8 @@ that keep the totals plausible but lose or create quantities are caught that way
 
 Stays a standalone teaching model with its own groups (per-category variables). It is not coupled to
 regions; if a real water module comes, it will be a new module using `km3/year` per region.
+Since 5 Dec 2026 a model file can read one group of it by name (`element = "Agriculture"`), and the
+cereal model of one country reads the water agriculture gets ([water_harvest.md](water_harvest.md)).
 
 ## 5. What changes in the code (when the second module starts)
 

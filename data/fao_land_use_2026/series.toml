@@ -1,0 +1,12 @@
+# Time series of this pack (docs/data.md). Both share one file.
+[cropland]
+file = "land.csv"
+column = "cropland"
+unit = "ha"
+description = "Cropland: arable land and permanent crops (FAO item 6620)"
+
+[irrigation_equipped]
+file = "land.csv"
+column = "irrigation_equipped"
+unit = "ha"
+description = "Land area equipped for irrigation (FAO item 6690), whether irrigated in that year or not"

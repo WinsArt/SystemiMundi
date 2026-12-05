@@ -47,6 +47,7 @@ const populationAges = read(root, "scenarios", "population_ages.toml");
 const populationBacktest = read(root, "scenarios", "population_backtest.toml");
 const foodBacktest = read(root, "scenarios", "food_cereals_backtest.toml");
 const foodForecast = read(root, "scenarios", "food_cereals.toml");
+const harvestScenario = read(root, "scenarios", "water_harvest_egypt.toml");
 // All packs of data/, read like the command line reads them. Only packs whose licence allows
 // redistribution belong in data/ (docs/data.md); their attribution is shown on the page.
 // A commercial build leaves out every pack with `commercial = false` (NC licences, docs/data.md rule 5).
@@ -72,6 +73,7 @@ const data =
   `const POPULATION_BACKTEST = ${JSON.stringify(populationBacktest)};\n` +
   `const FOOD_BACKTEST = ${JSON.stringify(foodBacktest)};\n` +
   `const FOOD_FORECAST = ${JSON.stringify(foodForecast)};\n` +
+  `const HARVEST_SCENARIO = ${JSON.stringify(harvestScenario)};\n` +
   `const PACKS =${JSON.stringify(packs)};\n` +
   `const WASM_BASE64 = "${wasmBase64}";\n`;
 

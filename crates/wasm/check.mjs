@@ -365,6 +365,22 @@ for (const region of ["EGY", "DEU", "IND", "SAU"]) {
     ]),
     wasm.sweep_water(scenarioText, overridesToml(sets), "mean", 5, 30, "peace", 0.1),
   );
+  // Water and harvest as the web page runs it (docs/web.md): the harvest scenario with the country's
+  // water values, seed and rule written out, and the country as the only region.
+  if (["EGY", "IND"].includes(region)) {
+    const harvestSets = [
+      ...sets,
+      "seed=7",
+      `modules.water_allocation.rule="veto"`,
+      `regions.ids=[${JSON.stringify(region)}]`,
+    ];
+    const harvestPath = path.join(root, "scenarios/water_harvest_egypt.toml");
+    expectSame(
+      `water and harvest ${region}: page settings`,
+      cliOutput(["--data", path.join(root, "data"), "run", "--scenario", harvestPath, "--format", "json", ...setArgs(harvestSets)]),
+      wasm.run_loaded(readFileSync(harvestPath, "utf8"), overridesToml(harvestSets)),
+    );
+  }
 }
 const egyptFile = path.join(root, "scenarios/water_sectors_egypt.toml");
 expectSame(
@@ -372,6 +388,21 @@ expectSame(
   cliOutput(["compare", "--scenario", egyptFile, "--runs", "100", "--format", "json"]),
   wasm.compare_water(readFileSync(egyptFile, "utf8"), "", 100),
 );
+
+// Water and harvest coupled (docs/water_harvest.md): the cereal model reads the water of the group
+// "Agriculture"; the run under two rules.
+const harvestFile = path.join(root, "scenarios/water_harvest_egypt.toml");
+const harvestText = readFileSync(harvestFile, "utf8");
+for (const rule of ["council", "lottery"]) {
+  const ruleToml = `[modules.water_allocation]
+rule = "${rule}"`;
+  expectSameBoth(
+    `water and harvest: Egypt, ${rule}`,
+    cliOutput(["--data", path.join(root, "data"), "run", "--scenario", harvestFile, "--rule", rule, "--format", "json"]),
+    () => wasm.run_with_data(harvestText, ruleToml, packs),
+    () => wasm.run_loaded(harvestText, ruleToml),
+  );
+}
 
 // 6. Errors arrive as JavaScript exceptions, not as crashes.
 for (const bad of ['[modules.water_allocation]\nrule = "nonsense"', "this is not toml", "typo = 1"]) {

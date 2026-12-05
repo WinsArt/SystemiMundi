@@ -141,7 +141,10 @@ Neue Annahmen eines Moduls erscheinen automatisch; für einen deutschen Namen ei
 
 **Geprüft (4. Dez. 2026)** im Chromium-Browser des Entwicklungsrechners: Selbsttest 12/12 bitgleich;
 Lauf und Regelvergleich mit geänderten Annahmen haben denselben SHA-256-Hash wie die Ausgabe des
-angezeigten Terminal-Befehls; Handybreite 375 px ohne seitliches Scrollen; heller und dunkler Modus.
+angezeigten Terminal-Befehls; Handybreite 375 px ohne seitliches Scrollen; heller und dunkler Modus. **Erneut am 6. Dez. 2026** bei
+375 px mit gewähltem echten Land: Die Länderliste war breiter als der Bildschirm (behoben); Beschriftungen
+der Diagramme waren etwa 5 px hoch und sind jetzt auf Bildschirmen bis 520 px 16 Einheiten groß (etwa
+9 px), ohne dass sich Beschriftungen überlappen oder ihren Abschnitt verlassen.
 
 **Firefox (4. Dez. 2026):** Firefox 161 (Windows, ohne Fenster, gesteuert über WebDriver BiDi):
 Selbsttest 12/12 bitgleich; ein Lauf (Wetter-Nummer 1971), ein Regelvergleich (mean 60, 100 Läufe) und
@@ -223,6 +226,17 @@ Regler beginnen bei den Werten des Landes mit Bereichen darum, die Annahmenliste
 kurzer Text nennt Anteile, Wasserbelastung, das Jahr ihrer letzten Meldung (rot, wenn 10 oder mehr Jahre alt), einen Hinweis, dass das Modell sinkendes Grundwasser nicht kennt, und die Quelle. Änderungen für ein Land fallen weg, wenn ein
 anderes gewählt wird. `check.mjs` vergleicht Terminal und Browser für vier Länder (Werte, Lauf,
 Vergleich, Annahmen, Sensitivität).
+
+### Harvest: was die Regel mit dem Getreide macht
+Nur im Bau mit Profil `open` und nur für ein unter „Whose water?“ gewähltes Land mit Getreide- und
+Bewässerungsdaten (Pakete `fao_cereals_2025`, `fao_land_use_2026`; [wasser_ernte.md](wasser_ernte.md)).
+Unter dem Vergleich der Regeln rechnet die Seite `scenarios/water_harvest_egypt.toml` mit den
+Wassereinstellungen der Seite (Gruppen, Wasser, Annahmen), ausgeschriebenem Wetterlauf und
+ausgeschriebener Regel und dem Land als einziger Region (`[regions] ids`). Ein Diagramm zeigt die Ernte
+dieses Laufs gegen den Trend; eine Tabelle nennt die Ernte jeder Regel über die Wetterläufe 1–100
+(gerechnet 0,3 s nach der letzten Änderung, etwa 0,7 s), die aktuelle Regel markiert. Die
+Expertenansicht zeigt denselben Lauf als Terminal-Befehl. `check.mjs` vergleicht Terminal und Browser
+für Ägypten und Indien mit den Einstellungen der Seite sowie die Szenariodatei unter zwei Regeln.
 
 ### Nahrung: Getreide (echte Daten)
 Nur im Bau mit Profil `open`: Das FAO-Paket `fao_cereals_2025` gilt nur dort, ohne es bleibt der
