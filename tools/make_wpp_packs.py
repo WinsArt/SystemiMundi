@@ -7,6 +7,8 @@
 #
 # Usage: python -I tools/make_wpp_packs.py <download dir> data
 #
+# Series `fertility`: the column TFR (total fertility rate) of the same file, unchanged.
+#
 # Processing: rows of type "Country/Area" only (237 countries and areas); population at the end of
 # year Y = TPopulation1Jan of year Y+1, converted from thousands to people with exact decimals.
 # Flows during year Y (Births, Deaths, NetMigrations of year Y) are converted the same way.
@@ -23,6 +25,7 @@ with open(os.path.join(src, 'WPP2024_Locations_notes.csv'), encoding='utf-8-sig'
 countries = {}
 jan1 = {}
 flows = {}  # (iso, year) -> (births, deaths, net migration) in thousands, as text
+tfr = {}  # (iso, year) -> total fertility rate (children per woman), as published
 with gzip.open(os.path.join(src, 'WPP2024_Demographic_Indicators_Medium.csv.gz'), 'rt', encoding='utf-8-sig', newline='') as f:
     for r in csv.DictReader(f):
         if r['LocTypeName'] != 'Country/Area':
@@ -31,6 +34,7 @@ with gzip.open(os.path.join(src, 'WPP2024_Demographic_Indicators_Medium.csv.gz')
         countries[iso] = (r['LocID'], r['Location'], notes.get(r['Notes'], '') if r['Notes'] else '')
         jan1[(iso, int(r['Time']))] = r['TPopulation1Jan']
         flows[(iso, int(r['Time']))] = (r['Births'], r['Deaths'], r['NetMigrations'])
+        tfr[(iso, int(r['Time']))] = r['TFR']
 os.makedirs(os.path.join(out, 'countries'), exist_ok=True)
 with open(os.path.join(out, 'countries', 'regions.csv'), 'w', encoding='utf-8', newline='') as f:
     w = csv.writer(f, lineterminator='\n')
@@ -69,4 +73,13 @@ for iso in sorted(countries):
             writers[n].writerow([iso, year, people(v)])
 for f in files.values():
     f.close()
+
+# Total fertility rate of each year 1950..2100, unchanged (children per woman, up to four decimals).
+with open(os.path.join(out, 'un_wpp_2024_population', 'fertility.csv'), 'w', encoding='utf-8', newline='') as f:
+    w = csv.writer(f, lineterminator='\n')
+    w.writerow(['region', 'year', 'value'])
+    for iso in sorted(countries):
+        for year in range(1950, 2101):
+            assert Decimal(tfr[(iso, year)]) >= 0, (iso, year)
+            w.writerow([iso, year, tfr[(iso, year)]])
 print(len(countries), 'countries,', rows, 'rows per series')

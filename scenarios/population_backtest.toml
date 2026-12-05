@@ -1,10 +1,12 @@
-# Backtest of the age-group model (docs/backtest.md): the model learns fixed rates per person from
-# 1981-1990, starts from the UN population at the end of 1990 and computes 1991-2023 without any
-# later data. The result is compared with the UN estimates 1991-2023.
+# Backtest of the age-group model (docs/backtest.md): the model learns from the years before 1991
+# (rates of 1981-1990, transition curves of all countries 1950-1990), starts from the UN population
+# at the end of 1990 and computes 1991-2023 without any later data. The result is compared with the
+# UN estimates 1991-2023.
 #   systemimundi backtest --scenario scenarios/population_backtest.toml
+# Set mortality, migration or fertility back to "fixed" / "rate" / "fixed" to see what each formula adds.
 format_version = 1
 name = "Backtest: population by age group from 1990 (UN WPP 2024)"
-description = "Fixed rates per person learned from 1981-1990, simulated 1991-2023, compared with the UN estimates."
+description = "Learned from data up to 1990, simulated 1991-2023, compared with the UN estimates."
 seed = 1
 years = 33
 start_year = 1991
@@ -16,6 +18,9 @@ set = "countries"
 age_pack = "un_wpp_2024_ages"
 pack = "un_wpp_2024_population"
 calibration_years = 10
+mortality = "transition"
+migration = "people"
+fertility = "transition"
 birth_rate_factor = 1.0
 death_rate_factor = 1.0
 migration_factor = 1.0

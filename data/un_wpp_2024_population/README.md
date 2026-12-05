@@ -19,6 +19,10 @@ kept as the series `adjustment`, so that for every country and year
 
 holds exactly. The population model (`modules/population`) uses these flows.
 
+Series `fertility` (unit `children/woman`, 1950–2100): the total fertility rate as published (column
+`TFR`, up to four decimals, unchanged). The backtest uses it up to 1990 to learn how births fall during
+the demographic transition (docs/backtest.md).
+
 Use in a scenario through the `inputs` module:
 
 ```toml

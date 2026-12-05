@@ -1091,15 +1091,26 @@ function drawAges(id, name, showModel) {
 
 let backtestReport = null;
 
+// The choices of the page as [key, TOML value] of [modules.population_ages].
+function backtestSettings() {
+  return [
+    ["calibration_years", String(Number($("bt-years").value))],
+    ["mortality", tomlString($("bt-mortality").checked ? "transition" : "fixed")],
+    ["migration", tomlString($("bt-migration").checked ? "people" : "rate")],
+    ["fertility", tomlString($("bt-fertility").checked ? "transition" : "fixed")],
+  ];
+}
+
+function backtestOverrides() {
+  return `[modules.${MODEL_ID}]\n` + backtestSettings().map(([k, v]) => `${k} = ${v}`).join("\n") + "\n";
+}
+
 function runBacktest() {
-  const years = Number($("bt-years").value);
   $("bt-summary").textContent = t("bt_running");
   // Let the browser show the text before the computation blocks it for a moment.
   setTimeout(() => {
     try {
-      backtestReport = JSON.parse(
-        wasm_bindgen.backtest(POPULATION_BACKTEST, `[modules.${MODEL_ID}]\ncalibration_years = ${years}\n`, PACKS),
-      );
+      backtestReport = JSON.parse(wasm_bindgen.backtest(POPULATION_BACKTEST, backtestOverrides(), PACKS));
     } catch (e) {
       lastError = e && e.message ? e.message : String(e);
       showError();
@@ -1138,7 +1149,8 @@ function drawBacktest(id) {
       })
     : t("bt_country_none", { name });
   $("bt-command").textContent =
-    `systemimundi backtest --scenario scenarios/population_backtest.toml --set modules.${MODEL_ID}.calibration_years=${$("bt-years").value}`;
+    "systemimundi backtest --scenario scenarios/population_backtest.toml " +
+    backtestSettings().map(([k, v]) => `--set 'modules.${MODEL_ID}.${k}=${v}'`).join(" ");
 
   // World chart: start value (end of 1990) and every simulated year, in billions.
   const start = b.start_total; // end of 1990 = the naive forecast

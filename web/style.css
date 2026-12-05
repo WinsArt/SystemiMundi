@@ -119,3 +119,5 @@ footer { color: var(--mut); font-size: 13px; padding-bottom: 24px; }
 .hist-values input[type=range]:disabled { opacity: 1; }
 .hist-values .value { font-weight: 600; }
 .hist-values p { grid-column: 1 / -1; margin-top: 0; }
+.bt-formulas { border: 1px solid var(--line); border-radius: 6px; margin: 8px 0; }
+.bt-formulas label { display: block; font-size: 14px; margin: 4px 0; }

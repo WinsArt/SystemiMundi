@@ -75,7 +75,7 @@ nutzen; Regel 4 kommt mit der Kalibrierung.
 | Paket | Inhalt | Lizenz | Profile |
 |---|---|---|---|
 | `countries` | Regionen-Set: 237 Länder und Gebiete der UN WPP 2024 (ISO-Alpha-3, M49, Name, UN-Hinweis) | CC BY 3.0 IGO | beide |
-| `un_wpp_2024_population` | Reihe `population` (Personen, Jahresende 1950–2100; Schätzungen bis 1. Jan. 2024, danach mittlere Projektionsvariante) und die Flüsse `births`, `deaths`, `net_migration`, `adjustment` (Personen/Jahr) | CC BY 3.0 IGO | beide |
+| `un_wpp_2024_population` | Reihe `population` (Personen, Jahresende 1950–2100; Schätzungen bis 1. Jan. 2024, danach mittlere Projektionsvariante) und die Flüsse `births`, `deaths`, `net_migration`, `adjustment` (Personen/Jahr); `fertility` (Kinder je Frau, 1950–2100) | CC BY 3.0 IGO | beide |
 | `un_wpp_2024_ages` | Altersgruppen 0–14, 15–49, 50–64, 65+: `population_*` (Personen, Jahresende 1949–2100), `deaths_*` und `ageing_15/50/65` (Personen/Jahr), alle in einer Datei `ages.csv` (`column =` in `series.toml`) | CC BY 3.0 IGO | beide |
 | `natural_earth_map` | Weltkarte: vereinfachter Umriss je Einheit, nur Darstellung (Natural Earth 1:50m, `tools/make_map_pack.py`) | gemeinfrei laut Natural Earth (`LicenseRef-NaturalEarth-PublicDomain`, Nutzungsbedingungen unverändert in `LICENSES/`) | beide |
 | `historical_states` | historische Staaten seit 1990 und ihre heutigen Einheiten (kopplung.md) | CC BY 4.0, eigene Zusammenstellung | beide |

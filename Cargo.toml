@@ -18,6 +18,8 @@ serde = { version = "1", features = ["derive"] }
 # float_roundtrip: parse JSON floats exactly; without it values can be off by one ULP.
 serde_json = { version = "1", features = ["float_roundtrip"] }
 toml = "1"
+# exp and ln with the same result on every platform (docs/determinism.md); std versions may differ.
+libm = "0.2"
 clap = { version = "4", features = ["derive"] }
 # Browser binding. The wasm-bindgen-cli used to build web/pkg must have exactly the version in Cargo.lock.
 wasm-bindgen = "0.2"

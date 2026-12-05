@@ -228,3 +228,37 @@ fn calibration_errors() {
     // Two calibration years before 2002 need the end of 1999: not in the pack.
     assert!(build(calibrated("").replace("calibration_years = 1", "calibration_years = 2")).is_err());
 }
+
+#[test]
+fn migration_in_people_per_year_hand_calculation() {
+    let engine = run(&calibrated("migration = \"people\""), &tiny());
+    // Migration of 2001 (the one calibration year) in people: 1 2 0 -50, the same every year.
+    // 65+ in 2002: 45 + 5/200 × 199 − 10/100 × 45 − 0 + (−50).
+    let old = 45.0 + (5.0 / 200.0) * 199.0 - 1.0 * (10.0 / 100.0) * 45.0 - 0.0 * 45.0 + 1.0 * -50.0;
+    assert_eq!(group(&engine, 0, 3), js_max0(old));
+    assert_eq!(value(&engine, 0, ages::NET_MIGRATION), 1.0 + 2.0 + 0.0 - 50.0);
+}
+
+/// The model sets a group below 0 to 0.
+fn js_max0(x: f64) -> f64 {
+    if x > 0.0 { x } else { 0.0 }
+}
+
+#[test]
+fn trend_options_need_a_backtest_and_known_values() {
+    let catalog = tiny();
+    let build =
+        |text: String| Scenario::from_toml(&text).unwrap().build_engine_with_data(&registry(), &catalog).map(|_| ());
+    for option in ["mortality = \"trend\"", "migration = \"people\"", "fertility = \"transition\""] {
+        assert!(build(scenario(option)).is_err(), "{option} without calibration_years");
+    }
+    assert!(build(calibrated("mortality = \"trend\"")).is_ok());
+    // The transition curves learn from every year since 1950; the tiny pack starts in 2000.
+    // (With the UN data: backtest_un_data.rs.)
+    assert!(build(calibrated("mortality = \"transition\"")).is_err());
+    assert!(build(calibrated("mortality = \"sometimes\"")).is_err());
+    assert!(build(calibrated("migration = \"birds\"")).is_err());
+    assert!(build(calibrated("fertility = \"magic\"")).is_err());
+    // The tiny births pack has no series `fertility`.
+    assert!(build(calibrated("fertility = \"transition\"")).is_err());
+}

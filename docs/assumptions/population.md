@@ -38,4 +38,11 @@ Backtest only (`calibration_years` set, [../backtest.md](../backtest.md)):
 |---|---|---|---|---|
 | `population_ages.calibration_years` | 10 | years | 5–20 (allowed 1–50) | years before the start from which fixed rates per person are learned |
 
-Source: method choice. The rates themselves are computed from the UN data of those years.
+| `population_ages.fertility_band` | 0.5 | children/woman | – | width of the level bands of the fertility curve |
+| `population_ages.fertility_onset_drop` | 0.5 | children/woman | – | a country is in decline once this far below its highest value so far |
+| `population_ages.mortality_band` | 0.25 | 1 (ln of a rate) | – | width of the level bands of the mortality curves |
+| `population_ages.curve_min_cases` | 20 | country-years | – | fewer cases in a band: change 0 |
+
+Source: method choices, fixed before the test and not fitted to it; the onset rule is the usual
+definition (Alkema et al. 2011). The rates and curves themselves are computed from the UN data up to
+the year before the start. The curves learn from 1950 on (the first year of the data).

@@ -175,11 +175,14 @@ const I18N = {
     pop_reset: "All factors back to 1",
     h_backtest: "Backtest: how good is a simple forecast from 1990?",
     hint_backtest:
-      "The model learns births, deaths, ageing and migration per person from the years before 1991, starts " +
-      "with the real population at the end of 1990 and computes 1991–2023 without knowing anything later. " +
-      "Then its result is compared with what really happened (UN estimates). Yardstick: a naive forecast in " +
-      "which nothing changes after 1990. A model whose rates never change cannot foresee that families " +
-      "become smaller – the backtest shows how much that matters.",
+      "The model learns only from data up to 1990, starts with the real population at the end of 1990 and " +
+      "computes 1991–2023 without knowing anything later. Then its result is compared with what really " +
+      "happened (UN estimates). Yardstick: a naive forecast in which nothing changes after 1990. Switch the " +
+      "three formulas off one by one to see what each adds: with all off, every rate stays as in 1981–1990.",
+    bt_formulas: "Formulas (all learned from data up to 1990)",
+    bt_mortality: "Death rates fall as they fell in all countries at the same level",
+    bt_migration: "Migration as people per year (off: per person, which compounds)",
+    bt_fertility: "Children per woman follow the demographic transition of all countries",
     bt_years: "Learn the rates from the last … years before 1991:",
     bt_run: "Run the backtest",
     bt_running: "Computing …",
@@ -189,8 +192,8 @@ const I18N = {
       "{within5} countries are within 5 %, {within10} within 10 %, and the model beats the naive forecast in {better}.",
     bt_country: "{name} 2023: model {sim}, UN estimate {obs} ({err}; naive forecast {naive}).",
     bt_country_none: "{name}: not compared (no population in some year).",
-    bt_chart_label: "World population 1991–2023: model with fixed rates, UN estimate and naive forecast",
-    bt_model: "Model with fixed rates",
+    bt_chart_label: "World population 1991–2023: model, UN estimate and naive forecast",
+    bt_model: "Model (learned from data up to 1990)",
     bt_observed: "UN estimate (what happened)",
     bt_naive: "Naive forecast (no change)",
     bt_billions: "billion people",

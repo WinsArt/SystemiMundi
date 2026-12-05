@@ -38,4 +38,11 @@ Nur im Rückwärtstest (`calibration_years` gesetzt, [../rueckwaertstest.md](../
 |---|---|---|---|---|
 | `population_ages.calibration_years` | 10 | Jahre | 5–20 (erlaubt 1–50) | Jahre vor dem Start, aus denen feste Raten je Person gelernt werden |
 
-Quelle: Entscheidung der Methode. Die Raten selbst werden aus den UN-Daten dieser Jahre berechnet.
+| `population_ages.fertility_band` | 0,5 | Kinder/Frau | – | Breite der Bänder der Geburtenkurve |
+| `population_ages.fertility_onset_drop` | 0,5 | Kinder/Frau | – | ein Land ist im Rückgang, sobald es so weit unter seinem bisher höchsten Wert liegt |
+| `population_ages.mortality_band` | 0,25 | 1 (ln einer Rate) | – | Breite der Bänder der Sterbekurven |
+| `population_ages.curve_min_cases` | 20 | Land-Jahre | – | weniger Fälle in einem Band: Änderung 0 |
+
+Quelle: Entscheidungen der Methode, vor dem Test festgelegt und nicht daran angepasst; die Regel für
+den Beginn ist die übliche Definition (Alkema u. a. 2011). Die Raten und Kurven selbst werden aus den
+UN-Daten bis zum Jahr vor dem Start berechnet. Die Kurven lernen ab 1950 (erstes Jahr der Daten).
