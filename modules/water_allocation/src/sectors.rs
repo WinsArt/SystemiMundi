@@ -52,6 +52,14 @@ pub struct SectorSetup {
     pub withdrawal_percent: Vec<f64>,
     pub water_stress_percent: f64,
     pub employment_percent: Vec<f64>,
+    /// Roughly when the water values were last reported: the first year of the run of unchanged values
+    /// that ends in `year`. The World Bank repeats the latest AQUASTAT value until a country reports a
+    /// new one, so a value "of 2022" may be much older. `*_or_earlier` is true when the run reaches the
+    /// first year the pack has for the country: the value may be older still.
+    pub withdrawal_since: i32,
+    pub withdrawal_since_or_earlier: bool,
+    pub water_stress_since: i32,
+    pub water_stress_since_or_earlier: bool,
     /// The table `[modules.water_allocation.sectors]`.
     pub sectors: SectorSource,
     /// All of it as override text for a scenario (same values, TOML).
@@ -81,6 +89,9 @@ pub fn sector_setup(pack: &DataPack, region: &str, year: i32) -> Result<SectorSe
     if stress.is_nan() || stress <= 0.0 {
         return Err(error(format!("{region} {year}: water stress {stress} %; a positive value is needed")));
     }
+    let water_series: Vec<&str> = SECTORS.iter().map(|(_, water, _)| *water).collect();
+    let (withdrawal_since, withdrawal_since_or_earlier) = unchanged_since(pack, &water_series, region, year)?;
+    let (water_stress_since, water_stress_since_or_earlier) = unchanged_since(pack, &["water_stress"], region, year)?;
     let groups: Vec<Group> = SECTORS
         .iter()
         .zip(withdrawal.iter().zip(&employment))
@@ -99,9 +110,40 @@ pub fn sector_setup(pack: &DataPack, region: &str, year: i32) -> Result<SectorSe
         withdrawal_percent: withdrawal,
         water_stress_percent: stress,
         employment_percent: employment,
+        withdrawal_since,
+        withdrawal_since_or_earlier,
+        water_stress_since,
+        water_stress_since_or_earlier,
         sectors,
         overrides,
     })
+}
+
+/// Goes back from `year` while all `series` keep exactly the values they have in `year`. Returns the
+/// earliest such year, and whether the search stopped because the pack has no earlier values.
+fn unchanged_since(pack: &DataPack, series: &[&str], region: &str, year: i32) -> Result<(i32, bool), EngineError> {
+    let mut wanted = Vec::new();
+    for name in series {
+        wanted.push(pack.series(name)?.get(region, year).map_err(|e| error(format!("{SECTOR_PACK}: {name}: {e}")))?);
+    }
+    let mut since = year;
+    loop {
+        let earlier = since - 1;
+        let mut same = true;
+        for (name, want) in series.iter().zip(&wanted) {
+            match pack.series(name)?.get(region, earlier) {
+                // Exactly the same number: the pack copies the published text, so a repeated value
+                // reads back bit for bit.
+                Ok(v) => same = same && v == *want,
+                // No earlier value: the run reaches the start of the data.
+                Err(_) => return Ok((since, true)),
+            }
+        }
+        if !same {
+            return Ok((since, false));
+        }
+        since = earlier;
+    }
 }
 
 /// TOML text with the values, to put over a water scenario. Numbers are written in Rust's shortest

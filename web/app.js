@@ -739,6 +739,7 @@ function setPlace(id) {
 function drawPlace() {
   if (!place) {
     $("place-text").textContent = "";
+    $("place-reported").textContent = "";
     $("place-source").textContent = "";
     return;
   }
@@ -760,6 +761,12 @@ function drawPlace() {
     stress: pct(place.water_stress_percent),
     mean: fmt(place.mean, 0),
     verdict: t(verdict),
+  });
+  // When the values were last reported: a value "of 2022" may be repeated from an older report.
+  const since = (year, earlier) => (earlier ? t("place_or_earlier", { year }) : String(year));
+  $("place-reported").textContent = t("place_reported", {
+    withdrawal: since(place.withdrawal_since, place.withdrawal_since_or_earlier),
+    stress: since(place.water_stress_since, place.water_stress_since_or_earlier),
   });
   $("place-source").textContent = t("place_source", { source: place.sectors.source });
 }

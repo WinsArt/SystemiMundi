@@ -9,7 +9,7 @@ the water a country has and the way it uses it, which rules keep the peace?**
 
 - Data: pack `wdi_water_sectors_2026` (World Bank World Development Indicators: water withdrawal by
   sector and water stress from FAO AQUASTAT, employment by sector from the ILO; 166 countries, values of
-  2022; [data.md](data.md)). Licence CC BY 4.0; **profile `open` only** until FAO's terms for AQUASTAT
+  2022, often repeated from an older report (see Limits); [data.md](data.md)). Licence CC BY 4.0; **profile `open` only** until FAO's terms for AQUASTAT
   are checked (see the pack's `README.md`).
 - Formulas: [formulas/water_sectors.md](formulas/water_sectors.md). Assumptions:
   [assumptions/water_sectors.md](assumptions/water_sectors.md).
@@ -38,16 +38,16 @@ renewable water, so it shows what would happen if a country had to live on it.
 Share of runs without any wish to split off, and in brackets the supply of the worst-off group
 (`systemimundi compare`, [formulas/water.md](formulas/water.md)).
 
-| Country | Water stress | Water | Demand agri. / ind. / households | Working agri. / ind. / services | Majority | Veto | Lottery | Council |
-|---|---|---|---|---|---|---|---|---|
-| Egypt | 141 % | 71 | 79 / 7 / 14 | 19 / 29 / 52 | 50 (62) | 64 (59) | 0 (20) | 49 (56) |
-| Pakistan | 110 % | 91 | 94 / 1 / 5 | 37 / 25 / 38 | 0 (30) | 100 (79) | 12 (49) | 100 (80) |
-| India | 66 % | 150 | 90 / 2 / 7 | 43 / 26 / 31 | 96 (90) | 100 (98) | 99 (93) | 100 (98) |
-| Spain | 43 % | 231 | 65 / 19 / 16 | 4 / 20 / 76 | 100 (100) | 100 (100) | 100 (100) | 100 (100) |
-| China | 42 % | 241 | 62 / 18 / 20 | 24 / 31 / 45 | 100 (100) | 100 (100) | 100 (100) | 100 (100) |
-| Germany | 35 % | 283 | 4 / 54 / 42 | 1 / 27 / 72 | 100 (100) | 100 (100) | 100 (100) | 100 (100) |
-| USA | 28 % | 355 | 40 / 47 / 13 | 2 / 19 / 79 | 100 (100) | 100 (100) | 100 (100) | 100 (100) |
-| Saudi Arabia | 974 % | 10 | 82 / 5 / 13 | 3 / 17 / 80 | 0 (0) | 0 (8) | 0 (0) | 0 (5) |
+| Country | Water stress | Last reported (shares / stress) | Water | Demand agri. / ind. / households | Working agri. / ind. / services | Majority | Veto | Lottery | Council |
+|---|---|---|---|---|---|---|---|---|---|
+| Egypt | 141 % | 2017 / 2017 | 71 | 79 / 7 / 14 | 19 / 29 / 52 | 50 (62) | 64 (59) | 0 (20) | 49 (56) |
+| Pakistan | 110 % | 2008 / 2022 | 91 | 94 / 1 / 5 | 37 / 25 / 38 | 0 (30) | 100 (79) | 12 (49) | 100 (80) |
+| India | 66 % | 2010 / 2010 | 150 | 90 / 2 / 7 | 43 / 26 / 31 | 96 (90) | 100 (98) | 99 (93) | 100 (98) |
+| Spain | 43 % | 2020 / 2020 | 231 | 65 / 19 / 16 | 4 / 20 / 76 | 100 (100) | 100 (100) | 100 (100) | 100 (100) |
+| China | 42 % | 2020 / 2020 | 241 | 62 / 18 / 20 | 24 / 31 / 45 | 100 (100) | 100 (100) | 100 (100) | 100 (100) |
+| Germany | 35 % | 2019 / 2019 | 283 | 4 / 54 / 42 | 1 / 27 / 72 | 100 (100) | 100 (100) | 100 (100) | 100 (100) |
+| USA | 28 % | 2015 / 2015 | 355 | 40 / 47 / 13 | 2 / 19 / 79 | 100 (100) | 100 (100) | 100 (100) | 100 (100) |
+| Saudi Arabia | 974 % | 2018 / 2018 | 10 | 82 / 5 / 13 | 3 / 17 / 80 | 0 (0) | 0 (8) | 0 (0) | 0 (5) |
 
 ## What this means
 - **Where water is short, the rule matters.** In Pakistan the farmers use 94 % of the water but are
@@ -66,7 +66,13 @@ Share of runs without any wish to split off, and in brackets the supply of the w
   share; working people are a stand-in for how many people depend on a sector, and households stand
   for everyone in services. Children, pensioners and the unemployed are not counted.
 - **Old values.** AQUASTAT reports withdrawals only every few years; the World Bank repeats the last
-  value in between ([data.md](data.md)).
+  value in between ([data.md](data.md)). Of the 166 countries, 51 reported their withdrawal shares in
+  2022, 60 between 2010 and 2021 and 55 before 2010 (for 17 the same values go back to the first year the
+  pack has for the country, so they may be older still). `water-sectors` and the web page show the year: `withdrawal_since` and
+  `water_stress_since` are the first year of the run of unchanged values that ends in the year asked
+  for (`*_or_earlier`: the run reaches the start of the data). Pakistan combines withdrawal shares of
+  2008 with water stress of 2022. A country that reports exactly the same value twice looks older
+  than it is.
 - **Invented behaviour.** Fluctuation, droughts, the veto threshold, the cost of the council and how
   satisfaction reacts are the teaching model's invented values. The results show how rules work under
   a country's water situation, not what will happen there.

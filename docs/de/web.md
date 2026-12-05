@@ -220,7 +220,7 @@ Engine seine Gruppen (Landwirtschaft, Industrie, Haushalte) und sein Wasser (`wa
 dasselbe JSON wie `systemimundi water-sectors`); die Seite legt sie wie jede andere Änderung über das
 Szenario, sodass Lauf, Vergleich, Sensitivitätsanalyse und Terminal-Befehl sie unverändert nutzen. Die
 Regler beginnen bei den Werten des Landes mit Bereichen darum, die Annahmenliste nennt die Daten, und ein
-kurzer Text nennt Anteile, Wasserbelastung und Quelle. Änderungen für ein Land fallen weg, wenn ein
+kurzer Text nennt Anteile, Wasserbelastung, das Jahr ihrer letzten Meldung und die Quelle. Änderungen für ein Land fallen weg, wenn ein
 anderes gewählt wird. `check.mjs` vergleicht Terminal und Browser für vier Länder (Werte, Lauf,
 Vergleich, Annahmen, Sensitivität).
 

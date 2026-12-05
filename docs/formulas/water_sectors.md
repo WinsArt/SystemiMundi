@@ -27,3 +27,15 @@ water stress that is not above 0. The table `[modules.water_allocation.sectors]`
 `mean` from the data, source) names the source in the list of assumptions and sets the ranges of the
 sensitivity analysis: `mean` from 0.5 to 1.5 times the value from the data, `spread` from 0 to 0.6
 times it ([../assumptions/water_sectors.md](../assumptions/water_sectors.md)).
+
+## When a value was last reported
+The World Bank repeats the latest AQUASTAT value until a country reports a new one. For the year `y`
+asked for:
+```text
+withdrawal_since   = smallest year a ≤ y such that the three withdrawal shares of every year
+                     a, a+1, …, y are exactly those of y
+water_stress_since = the same for the water stress alone
+*_or_earlier       = true when the pack has no value for the year a − 1 (the run reaches the start)
+```
+"Exactly" means bit for bit: the pack keeps the published numbers as text, so a repeated value reads
+back as the same number. Only shown; the model does not use these years.

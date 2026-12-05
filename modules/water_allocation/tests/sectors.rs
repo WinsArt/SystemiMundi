@@ -122,3 +122,26 @@ fn assumptions_name_the_data_and_ranges_follow_it() {
     assert!(source("water_allocation.group.Agriculture.need").contains("FAO AQUASTAT"));
     assert!(source("water_allocation.drought").starts_with("invented"));
 }
+
+#[test]
+fn the_year_a_value_was_last_reported() {
+    let catalog = catalog();
+    let pack = pack(&catalog);
+    // sectors.csv: Egypt's withdrawal shares and water stress change from 2016 to 2017 and then stay
+    // the same until 2022.
+    let egypt = water::sector_setup(pack, "EGY", 2022).unwrap();
+    assert_eq!((egypt.withdrawal_since, egypt.withdrawal_since_or_earlier), (2017, false));
+    assert_eq!((egypt.water_stress_since, egypt.water_stress_since_or_earlier), (2017, false));
+    // Pakistan: the shares of 2008 are repeated until 2022; the water stress is new in 2022.
+    let pakistan = water::sector_setup(pack, "PAK", 2022).unwrap();
+    assert_eq!((pakistan.withdrawal_since, pakistan.withdrawal_since_or_earlier), (2008, false));
+    assert_eq!((pakistan.water_stress_since, pakistan.water_stress_since_or_earlier), (2022, false));
+    // Asked for 2010, Pakistan's shares are still those of 2008.
+    assert_eq!(water::sector_setup(pack, "PAK", 2010).unwrap().withdrawal_since, 2008);
+    // No country's value is newer than the year asked for, and none older than the first year of data.
+    for region in catalog.region_set(water::SECTOR_PACK, Profile::Open).unwrap() {
+        let s = water::sector_setup(pack, &region, 2022).unwrap();
+        assert!((2000..=2022).contains(&s.withdrawal_since), "{region}");
+        assert!((2000..=2022).contains(&s.water_stress_since), "{region}");
+    }
+}

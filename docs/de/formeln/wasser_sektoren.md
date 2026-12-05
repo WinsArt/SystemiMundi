@@ -27,3 +27,15 @@ liegt, und eine Wasserbelastung, die nicht über 0 liegt. Die Tabelle `[modules.
 (Region, Jahr, `mean` aus den Daten, Quelle) nennt die Quelle in der Annahmenliste und setzt die Bereiche
 der Sensitivitätsanalyse: `mean` vom 0,5- bis 1,5-Fachen des Datenwerts, `spread` von 0 bis zum
 0,6-Fachen ([../annahmen/wasser_sektoren.md](../annahmen/wasser_sektoren.md)).
+
+## Wann ein Wert zuletzt gemeldet wurde
+Die Weltbank wiederholt den letzten AQUASTAT-Wert, bis ein Land einen neuen meldet. Für das gefragte
+Jahr `y`:
+```text
+withdrawal_since   = kleinstes Jahr a ≤ y, sodass die drei Entnahmeanteile jedes Jahres
+                     a, a+1, …, y genau die von y sind
+water_stress_since = dasselbe nur für die Wasserbelastung
+*_or_earlier       = wahr, wenn das Paket für das Jahr a − 1 keinen Wert hat (die Folge reicht bis zum Anfang)
+```
+„Genau“ heißt bitgenau: Das Paket hält die veröffentlichten Zahlen als Text, ein wiederholter Wert
+liest sich also als dieselbe Zahl zurück. Nur angezeigt; das Modell nutzt diese Jahre nicht.

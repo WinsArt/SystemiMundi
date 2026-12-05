@@ -10,7 +10,7 @@ Frieden?**
 
 - Daten: Paket `wdi_water_sectors_2026` (World Development Indicators der Weltbank: Wasserentnahme nach
   Sektor und Wasserbelastung aus FAO AQUASTAT, Beschäftigte nach Sektor von der ILO; 166 Länder, Werte
-  von 2022; [daten.md](daten.md)). Lizenz CC BY 4.0; **nur Profil `open`**, bis die Bedingungen der
+  von 2022, oft aus einer älteren Meldung wiederholt (siehe Grenzen); [daten.md](daten.md)). Lizenz CC BY 4.0; **nur Profil `open`**, bis die Bedingungen der
   FAO für AQUASTAT geprüft sind (siehe `README.md` des Pakets).
 - Formeln: [formeln/wasser_sektoren.md](formeln/wasser_sektoren.md). Annahmen:
   [annahmen/wasser_sektoren.md](annahmen/wasser_sektoren.md).
@@ -40,16 +40,16 @@ leben müsste.
 Anteil der Läufe ohne jeden Abspaltungswunsch, in Klammern die Versorgung der am schlechtesten
 versorgten Gruppe (`systemimundi compare`, [formeln/wasser.md](formeln/wasser.md)).
 
-| Land | Wasserbelastung | Wasser | Bedarf Landw. / Ind. / Haushalte | Erwerbstätige Landw. / Ind. / Dienstl. | Mehrheit | Veto | Los | Rat |
-|---|---|---|---|---|---|---|---|---|
-| Ägypten | 141 % | 71 | 79 / 7 / 14 | 19 / 29 / 52 | 50 (62) | 64 (59) | 0 (20) | 49 (56) |
-| Pakistan | 110 % | 91 | 94 / 1 / 5 | 37 / 25 / 38 | 0 (30) | 100 (79) | 12 (49) | 100 (80) |
-| Indien | 66 % | 150 | 90 / 2 / 7 | 43 / 26 / 31 | 96 (90) | 100 (98) | 99 (93) | 100 (98) |
-| Spanien | 43 % | 231 | 65 / 19 / 16 | 4 / 20 / 76 | 100 (100) | 100 (100) | 100 (100) | 100 (100) |
-| China | 42 % | 241 | 62 / 18 / 20 | 24 / 31 / 45 | 100 (100) | 100 (100) | 100 (100) | 100 (100) |
-| Deutschland | 35 % | 283 | 4 / 54 / 42 | 1 / 27 / 72 | 100 (100) | 100 (100) | 100 (100) | 100 (100) |
-| USA | 28 % | 355 | 40 / 47 / 13 | 2 / 19 / 79 | 100 (100) | 100 (100) | 100 (100) | 100 (100) |
-| Saudi-Arabien | 974 % | 10 | 82 / 5 / 13 | 3 / 17 / 80 | 0 (0) | 0 (8) | 0 (0) | 0 (5) |
+| Land | Wasserbelastung | Zuletzt gemeldet (Anteile / Belastung) | Wasser | Bedarf Landw. / Ind. / Haushalte | Erwerbstätige Landw. / Ind. / Dienstl. | Mehrheit | Veto | Los | Rat |
+|---|---|---|---|---|---|---|---|---|---|
+| Ägypten | 141 % | 2017 / 2017 | 71 | 79 / 7 / 14 | 19 / 29 / 52 | 50 (62) | 64 (59) | 0 (20) | 49 (56) |
+| Pakistan | 110 % | 2008 / 2022 | 91 | 94 / 1 / 5 | 37 / 25 / 38 | 0 (30) | 100 (79) | 12 (49) | 100 (80) |
+| Indien | 66 % | 2010 / 2010 | 150 | 90 / 2 / 7 | 43 / 26 / 31 | 96 (90) | 100 (98) | 99 (93) | 100 (98) |
+| Spanien | 43 % | 2020 / 2020 | 231 | 65 / 19 / 16 | 4 / 20 / 76 | 100 (100) | 100 (100) | 100 (100) | 100 (100) |
+| China | 42 % | 2020 / 2020 | 241 | 62 / 18 / 20 | 24 / 31 / 45 | 100 (100) | 100 (100) | 100 (100) | 100 (100) |
+| Deutschland | 35 % | 2019 / 2019 | 283 | 4 / 54 / 42 | 1 / 27 / 72 | 100 (100) | 100 (100) | 100 (100) | 100 (100) |
+| USA | 28 % | 2015 / 2015 | 355 | 40 / 47 / 13 | 2 / 19 / 79 | 100 (100) | 100 (100) | 100 (100) | 100 (100) |
+| Saudi-Arabien | 974 % | 2018 / 2018 | 10 | 82 / 5 / 13 | 3 / 17 / 80 | 0 (0) | 0 (8) | 0 (0) | 0 (5) |
 
 ## Was das bedeutet
 - **Wo Wasser knapp ist, zählt die Regel.** In Pakistan nutzt die Landwirtschaft 94 % des Wassers,
@@ -70,7 +70,13 @@ versorgten Gruppe (`systemimundi compare`, [formeln/wasser.md](formeln/wasser.md
   Anteil im Rat; Erwerbstätige stehen dafür, wie viele Menschen von einem Sektor leben, und die Haushalte
   stehen für alle in Dienstleistungen. Kinder, Rentner und Arbeitslose werden nicht gezählt.
 - **Alte Werte.** AQUASTAT meldet Entnahmen nur alle paar Jahre; die Weltbank wiederholt dazwischen den
-  letzten Wert ([daten.md](daten.md)).
+  letzten Wert ([daten.md](daten.md)). Von den 166 Ländern haben 51 ihre Entnahmeanteile 2022 gemeldet,
+  60 zwischen 2010 und 2021 und 55 vor 2010 (bei 17 reichen dieselben Werte bis zum ersten Jahr,
+  das das Paket für das Land hat; sie können also noch älter sein).
+  `water-sectors` und die Webseite zeigen das Jahr: `withdrawal_since` und `water_stress_since` sind
+  das erste Jahr der Folge unveränderter Werte, die im gefragten Jahr endet (`*_or_earlier`: die Folge
+  reicht bis zum Anfang der Daten). Pakistan verbindet Entnahmeanteile von 2008 mit der
+  Wasserbelastung von 2022. Ein Land, das zweimal genau denselben Wert meldet, wirkt älter, als es ist.
 - **Erfundenes Verhalten.** Schwankung, Dürren, Vetoschwelle, Kosten des Rats und wie die Zufriedenheit
   reagiert, sind die erfundenen Werte des Lehrmodells. Die Ergebnisse zeigen, wie Regeln unter der
   Wasserlage eines Landes wirken, nicht, was dort geschehen wird.
