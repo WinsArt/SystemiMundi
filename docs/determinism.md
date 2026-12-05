@@ -17,6 +17,7 @@ Differences come from:
 | `HashMap` iterates in random order | `BTreeMap` or `Vec` |
 | `f64::min/max` ignore NaN, JavaScript does not | `num::js_min/js_max` |
 | Time, threads, environment variables | never in the calculation path |
+| Formulas in model files | the same rules: left to right as written, `js_min/js_max`, `libm` ([model_files.md](model_files.md)) |
 | JSON numbers are read imprecisely | `serde_json` with `float_roundtrip` |
 
 ## Randomness

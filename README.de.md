@@ -29,6 +29,8 @@ cargo run -p systemimundi-cli -- backtest            # Bevölkerungsmodell ab 19
 | `crates/core` | Engine ohne Fachwissen: Zufall, Weltzustand, Modul-Schnittstelle, Ablauf, Szenarien |
 | `crates/cli` | Kommandozeile `systemimundi` |
 | `modules/water_allocation` | Wasser-Verteilungsmodell (Plugin) |
+| `modules/population` | Bevölkerung und Altersgruppen mit UN-Daten (Plugin) |
+| `modules/stock_flow` | Bestands-/Flussmodelle in der Szenariodatei, ohne Rust ([docs/de/modelldateien.md](docs/de/modelldateien.md)) |
 | `scenarios/` | Szenariodateien (TOML) |
 | `reference/` | JavaScript-Prototyp und Sollwerte für die Tests |
 | `crates/wasm` | WebAssembly-Anbindung für den Browser |

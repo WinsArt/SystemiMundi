@@ -1,0 +1,120 @@
+# Model files: stock-and-flow models without Rust
+
+*German translation: [de/modelldateien.md](de/modelldateien.md)*
+
+A model can be written as text in the scenario file instead of as a Rust module. The engine reads
+it, checks every name and every unit, and computes it with the same rules as any other module
+(module `stock_flow`, code in `modules/stock_flow/`). This is meant for anyone who can describe a
+model but does not write Rust: teachers, students, subject experts.
+
+**Proof that it calculates right:** the population model exists twice, as a Rust module
+(`scenarios/population_model.toml`) and as a model file (`scenarios/population_file_model.toml`).
+Both give the same numbers bit for bit, for every country and year, with the UN data and with the
+"what if" factors (`modules/stock_flow/tests/population_as_file.rs`); terminal and browser give
+byte-identical output (`crates/wasm/check.mjs`).
+
+## The building blocks
+A model is a section `[modules.stock_flow.<name>]`. The name is the first part of every variable it
+writes (`grain.store`).
+
+| Part | What it is | Example |
+|---|---|---|
+| `constants` | every number of the model, with unit, range and source; listed as assumptions | `need = { value = 0.25, unit = "t/people/year", range = [0.15, 0.35], source = "..." }` |
+| `data` | a series of a data pack: the value of the simulated year, or with `year = "previous"` of the year before | `un_births = { pack = "un_wpp_2024_population", series = "births", unit = "people/year" }` |
+| `reads` | a variable of another module: this year (that module runs first) or with `year = "previous"` the year before (for feedback loops) | `people = { variable = "population.total", unit = "people" }` |
+| `auxiliaries` | a value calculated with a formula; internal unless `write = true` | `wanted = { unit = "t/year", formula = "need * people" }` |
+| `flows` | an amount per year, calculated with a formula | `eaten = { unit = "t/year", formula = "min(wanted, store / dt + harvest)" }` |
+| `stocks` | an amount that changes only through flows | `store = { unit = "t", initial = "start", change = "harvest - eaten", nonnegative = true }` |
+
+`per_region = true` makes every value one value per region of the scenario (`[regions]`); otherwise
+the model has one value for the whole world. Constants may then have one value for all regions
+(`value`) or one per region (`per_region = { DEU = ..., FRA = ... }`). Data series always need
+`per_region = true`.
+
+## How a year is calculated
+For every region (formulas: [formulas/stock_flow.md](formulas/stock_flow.md)):
+
+1. Data and reads of the year are taken.
+2. Auxiliaries and flows are calculated, each with its formula. Stocks have their value from the
+   end of the year before. A formula runs after the auxiliaries and flows it uses; among those that
+   are ready, the alphabetically first goes first.
+3. Every stock: `stock(Y) = stock(Y−1) ± flow × dt ± …` in the order written in `change`, with
+   `dt` = 1 year. With `nonnegative = true` a result below 0 is set to 0 and counted in the summary
+   (`clamped_region_years`).
+
+Before the first year, every stock gets its `initial` value: a formula of constants, data (of the
+year before the first) and reads of the current year. Stocks and flows are written to the world and
+appear in the results; flows are 0 before the first year.
+
+## Formulas
+```
+birth_rate_factor * un_births * scale
+min(need * people, store / dt + harvest)
+if(un_previous > 0, total / un_previous, 1)
+```
+- `+ - * /` with the usual precedence and brackets, a minus sign in front of a value.
+- Functions: `min(a, b)`, `max(a, b)`, `if(condition, a, b)` with `<  <=  >  >=  ==  !=`,
+  `exp(x)`, `ln(x)`. In `if` only the chosen side is calculated.
+- `dt` is the time step, 1 year.
+- **Numbers: only 0 and 1.** Every other number is a constant with unit, range and source, so no
+  model number hides in a formula.
+
+## Units are checked
+Every element has a unit, written as symbols with `*` and `/`: `t`, `t/year`, `t/ha/year`,
+`people`, `1` (no unit), `1/year`. Before the first year the engine works out the unit of every
+formula and refuses the model if it does not fit:
+
+- `+`, `-`, `min`, `max`, `if` and comparisons need the same unit on both sides (`0` fits every unit);
+- `*` and `/` multiply and divide units: `need * people` is `t/people/year × people = t/year`;
+- `exp` and `ln` need a value without unit;
+- a formula must give the unit of its element; the flows of a stock in `t` must be in `t/year`.
+
+Units are never converted: `t` and `kg` are different symbols. Everything written to the world
+(stocks, flows, auxiliaries with `write = true`) must use a unit from the engine's list
+([coupling.md](coupling.md)); internal auxiliaries and constants may use any unit written this way.
+
+## What the engine refuses
+With a message that names the element: an unknown name, a name used twice, a number other than 0 or
+1 in a formula, units that do not fit, formulas that need each other in the same year (break the
+loop with a stock or a read of the previous year), a constant without source, a missing value in a
+data series, and – while running – a result that is not a finite number (e.g. a division by 0),
+with the year and region.
+
+## Example: the population model as a file
+Shortened from `scenarios/population_file_model.toml` (formulas of [formulas/population.md](formulas/population.md)):
+```toml
+[modules.stock_flow.population]
+per_region = true
+
+[modules.stock_flow.population.constants]
+birth_rate_factor = { value = 1.0, unit = "1", range = [0.5, 1.5], source = "scenario choice; ..." }
+
+[modules.stock_flow.population.data]
+un_population = { pack = "un_wpp_2024_population", series = "population", unit = "people" }
+un_previous = { pack = "un_wpp_2024_population", series = "population", unit = "people", year = "previous" }
+un_births = { pack = "un_wpp_2024_population", series = "births", unit = "people/year" }
+
+[modules.stock_flow.population.auxiliaries]
+scale = { unit = "1", formula = "if(un_previous > 0, total / un_previous, 1)" }
+
+[modules.stock_flow.population.flows]
+births = { unit = "people/year", formula = "birth_rate_factor * un_births * scale" }
+
+[modules.stock_flow.population.stocks]
+total = { unit = "people", initial = "un_population", change = "births - deaths + net_migration + adjustment", nonnegative = true }
+```
+Change a constant like any scenario value:
+```
+systemimundi --data data run --scenario scenarios/population_file_model.toml \
+  --set modules.stock_flow.population.constants.birth_rate_factor.value=0.8
+```
+
+## Limits (for now)
+- The time step is one year; no smaller steps.
+- A model lives in the scenario file; a model shared by several scenarios is copied. Separate model
+  files that scenarios include may follow.
+- A model with one value for the world cannot read per-region variables (no sums over regions yet).
+- All models of a scenario run as one module: if one model reads a variable of another module for
+  the current year, all models run after that module.
+- No delays, tables (lookup curves) or random numbers yet; these come when a model needs them, with
+  the same rules (documented, checked, deterministic).

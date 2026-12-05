@@ -167,7 +167,9 @@ Mixed-up units are a classic source of silent errors. Proposal: **checked, never
   | `people`, `people/year` | persons; persons per year |
   | `children/woman` | children per woman (total fertility rate) |
   | `per1000/year` | persons per 1000 persons per year (rates such as births per 1000) |
+  | `t` | tonnes (a stock, e.g. grain in store) |
   | `t/year` | tonnes per year |
+  | `km3` | cubic kilometres (a stock of water, e.g. a reservoir) |
   | `km3/year` | cubic kilometres per year (water) |
   | `EJ/year` | exajoules per year (energy) |
   | `GtCO2/year`, `ppm`, `K` | emissions, concentration, temperature difference |

@@ -24,6 +24,11 @@ limits ([formulas/population.md](formulas/population.md)). The age-group model i
 data in `ages_un_data.rs` ([formulas/population_ages.md](formulas/population_ages.md)). The backtest
 (`backtest_un_data.rs`) checks that the model reads no data after 1990 ([backtest.md](backtest.md)).
 
+Model files (`modules/stock_flow/tests/`): the population model written as a model file gives the
+same numbers as the Rust module bit for bit, for every country and year and five sets of factors
+(`population_as_file.rs`); small invented models are checked by hand, for the balance of every stock
+and for the errors a model file must give (`models.rs`, [model_files.md](model_files.md)).
+
 ## Independent checks (`modules/water_allocation/tests/verification.rs`)
 
 These tests do not use the prototype. They compare the engine with [formulas/water.md](formulas/water.md):

@@ -42,6 +42,8 @@ Weitere Teile eines Moduls: `init` (Startwerte, Zufallsströme), `step` (ein Jah
 (alle Parameter mit Einheit, Bereich, Quelle), `summary` (Kennzahlen am Ende).
 
 ## Neues Modul hinzufügen
+Ein Bestands-/Flussmodell braucht kein Rust: Es steht in der Szenariodatei
+([modelldateien.md](modelldateien.md)). Für ein Modul in Rust:
 1. Crate unter `modules/<name>/` anlegen, `Module` implementieren, eine `factory`-Funktion anbieten.
 2. In `Cargo.toml` (Workspace) eintragen und unter `registry()` in der CLI und in `crates/wasm` registrieren.
 3. Variablen mit Präfix benennen (`population.total`), Einheiten angeben.
@@ -51,8 +53,8 @@ Weitere Teile eines Moduls: `init` (Startwerte, Zufallsströme), `step` (ein Jah
 ## Warum keine Laufzeit-Plugins (DLL)?
 Rust hat kein stabiles Binärformat zwischen Bibliotheken, und im Browser gibt es keine DLLs.
 Plugins werden deshalb beim Bauen eingebunden (wie bei der Bevy-Engine). Für Beiträge ohne
-Rust-Kenntnisse ist ab Meilenstein 4 ein generisches Modul geplant, das Bestands-/Flussmodelle aus
-Dateien lädt (`sd_models`).
+Rust-Kenntnisse rechnet das Modul `stock_flow` Bestands-/Flussmodelle, die in der Szenariodatei
+stehen, mit denselben Prüfungen von Namen und Einheiten: [modelldateien.md](modelldateien.md).
 
 ## Geplante Module
 Bevölkerung → Nahrung/Landwirtschaft → Energie und Klima → Wirtschaft; Politik/Konflikt nur als

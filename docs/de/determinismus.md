@@ -17,6 +17,7 @@ Unterschiede entstehen durch:
 | `HashMap` iteriert zufällig | `BTreeMap` oder `Vec` |
 | `f64::min/max` ignorieren NaN, JavaScript nicht | `num::js_min/js_max` |
 | Zeit, Threads, Umgebungsvariablen | nie im Rechenpfad |
+| Formeln in Modelldateien | dieselben Regeln: von links nach rechts wie geschrieben, `js_min/js_max`, `libm` ([modelldateien.md](modelldateien.md)) |
 | JSON-Zahlen werden ungenau eingelesen | `serde_json` mit `float_roundtrip` |
 
 ## Zufall

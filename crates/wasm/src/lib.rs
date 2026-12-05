@@ -30,6 +30,7 @@ fn registry() -> ModuleRegistry {
     registry.register(systemimundi_inputs::MODULE_ID, systemimundi_inputs::factory);
     registry.register(systemimundi_population::MODULE_ID, systemimundi_population::factory);
     registry.register(systemimundi_population::ages::MODULE_ID, systemimundi_population::ages::factory);
+    registry.register(systemimundi_stock_flow::MODULE_ID, systemimundi_stock_flow::factory);
     registry.register(water::MODULE_ID, water::factory);
     registry
 }
@@ -427,7 +428,7 @@ mod tests {
     fn lists_modules_and_assumptions() {
         assert_eq!(
             modules_json().unwrap(),
-            "[\n  \"inputs\",\n  \"population\",\n  \"population_ages\",\n  \"water_allocation\"\n]"
+            "[\n  \"inputs\",\n  \"population\",\n  \"population_ages\",\n  \"stock_flow\",\n  \"water_allocation\"\n]"
         );
         let list = assumptions_json(SCENARIO, "[modules.water_allocation.params]\nmean = 90").unwrap();
         assert!(list.contains("90"));
