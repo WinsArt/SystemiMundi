@@ -30,8 +30,8 @@ vergleichbar mit echten Statistiken ab 1990 (Rückwärtstest, Meilenstein 5).
   pro Monat), rechnet es intern in seinem `step` und schreibt Jahresergebnisse.
 - Werte sind **Bestände am Jahresende** (Bevölkerung am 31. Dez.) oder **Flüsse während des Jahres**
   (Geburten im Jahr). Die Einheit sagt, was gemeint ist: `people` gegenüber `people/year`.
-- Der Rückwärtstest nutzt `start_year = 1990`. Das Jahr 1990 kommt aus Daten (Anfangszustand),
-  gerechnet wird ab 1991.
+- Der Rückwärtstest startet mit Daten vom Ende 1990 (Anfangszustand) und rechnet ab 1991
+  (`start_year = 1991`; das Startjahr ist das erste gerechnete Jahr, [rueckwaertstest.md](rueckwaertstest.md)).
 
 ## 2. Regionen
 

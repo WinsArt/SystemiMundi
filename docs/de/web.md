@@ -17,6 +17,7 @@ Text raus (Ergebnis als JSON).
 | `compare_water(szenario, änderungen, läufe)` | Vergleich aller Wasser-Regeln | `compare --format json` |
 | `sweep_water(szenario, änderungen, parameter, schritte, läufe, kennzahl, gleichstand)` | Rangfolge der Regeln über den Bereich einer Annahme ([sensitivitaet.md](sensitivitaet.md)) | `sweep --format json` |
 | `run_with_data(szenario, änderungen, pakete)` | ganzer Lauf mit Datenpaketen (JSON) | `--data data run --format json` |
+| `backtest(szenario, änderungen, pakete)` | Lauf und Vergleich mit beobachteten Werten ([rueckwaertstest.md](rueckwaertstest.md)) | `--data data backtest --format json` |
 | `data_table(pakete, paket, datei)` | eine CSV-Datei eines Pakets als `{header, rows}` | – |
 | `historical_states(pakete)` | die geprüfte Tabelle der historischen Staaten | – |
 
@@ -188,6 +189,12 @@ bewegen; es sind die Werte, die die Faktoren von „What if?“ vervielfachen. E
 Raten von 1950 bis 2100; ein Klick wählt das Jahr. Die Engine rechnet die Raten (Altersgruppen-Modell
 mit allen Faktoren 1, Formeln in [formeln/bevoelkerung_alter.md](formeln/bevoelkerung_alter.md#raten-des-jahres));
 die Seite zeigt sie nur an. Jahresregler und Karte teilen sich das Jahr.
+
+**Backtest.** Unter „What if?“ startet ein Knopf den Rückwärtstest ab 1990
+([rueckwaertstest.md](rueckwaertstest.md)) mit 5, 10 oder 20 Kalibrierjahren (etwa eine Sekunde). Die
+Seite zeigt die Weltbevölkerung 1991–2023 von Modell, UN-Schätzung und naiver Vorhersage, die
+Kennzahlen über alle Länder und das Ergebnis für das gewählte Land. Alles rechnet die Engine
+(`backtest`); die Expertenansicht zeigt den Befehl.
 
 **What if? (Altersgruppen-Modell).** Drei Schieberegler (Geburten, Sterbefälle, Wanderung, jeweils als
 Faktor der UN-Daten) rechnen das Altersgruppen-Modell

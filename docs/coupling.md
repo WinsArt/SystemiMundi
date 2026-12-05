@@ -27,8 +27,8 @@ with real statistics from 1990 on (backtest, milestone 5).
   month) loops internally within its `step` and writes yearly results.
 - Values are **end-of-year stocks** (population on 31 Dec) or **flows during the year** (births in
   the year). The unit says which: `people` vs. `people/year`.
-- The backtest uses `start_year = 1990`. Year 1990 is filled from data (initial state), simulation
-  starts with 1991.
+- The backtest starts from data at the end of 1990 (initial state) and simulates from 1991
+  (`start_year = 1991`; the start year is the first simulated year, [backtest.md](backtest.md)).
 
 ## 2. Regions
 

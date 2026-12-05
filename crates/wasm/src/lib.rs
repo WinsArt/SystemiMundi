@@ -108,6 +108,13 @@ pub fn borders_sums_json(packs: &str, year: i32, regions: &str, values: &str) ->
     to_json(&borders.sums_in(year, &regions, &values).map_err(|e| e.to_string())?)
 }
 
+/// Backtest of a scenario with a `[backtest]` section. Same JSON as
+/// `systemimundi backtest --format json` with the packs in `--data`.
+pub fn backtest_json(scenario: &str, overrides: &str, packs: &str) -> Result<String, String> {
+    let scenario = load(scenario, overrides)?;
+    to_json(&scenario.backtest_report(&registry(), &catalog(packs)?).map_err(|e| e.to_string())?)
+}
+
 /// All assumptions with value, unit, range and source. Same JSON as
 /// `systemimundi assumptions --format json`.
 pub fn assumptions_json(scenario: &str, overrides: &str) -> Result<String, String> {
@@ -188,6 +195,11 @@ pub fn historical_sums(packs: &str, year: i32, regions: &str, values: &str) -> R
 #[wasm_bindgen]
 pub fn borders_sums(packs: &str, year: i32, regions: &str, values: &str) -> Result<String, JsError> {
     borders_sums_json(packs, year, regions, values).map_err(|e| JsError::new(&e))
+}
+
+#[wasm_bindgen]
+pub fn backtest(scenario: &str, overrides: &str, packs: &str) -> Result<String, JsError> {
+    backtest_json(scenario, overrides, packs).map_err(|e| JsError::new(&e))
 }
 
 #[wasm_bindgen]

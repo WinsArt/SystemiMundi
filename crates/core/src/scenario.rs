@@ -18,6 +18,7 @@ use std::collections::BTreeMap;
 use serde::Deserialize;
 use serde::de::DeserializeOwned;
 
+use crate::backtest::{self, BacktestSpec};
 use crate::data::{Catalog, Profile};
 use crate::engine::{Engine, EngineBuilder};
 use crate::error::EngineError;
@@ -45,6 +46,9 @@ pub struct Scenario {
     pub profile: Profile,
     /// Module id -> module configuration (module-specific keys).
     pub modules: BTreeMap<String, toml::Table>,
+    /// What to compare the run with in a backtest (docs/backtest.md). Optional.
+    #[serde(default)]
+    pub backtest: Option<BacktestSpec>,
 }
 
 fn default_start_year() -> i32 {
@@ -144,6 +148,34 @@ impl Scenario {
             "data": engine.data_sources(),
             "summary": engine.summaries(),
             "record": engine.record(),
+        }))
+    }
+
+    /// Runs the scenario and compares it with the observed values named in `[backtest]`
+    /// (`systemimundi backtest`, and the same in the browser). Without the time series of the run.
+    pub fn backtest_report(
+        &self,
+        registry: &ModuleRegistry,
+        catalog: &Catalog,
+    ) -> Result<serde_json::Value, EngineError> {
+        let spec = self
+            .backtest
+            .as_ref()
+            .ok_or_else(|| EngineError::Scenario("the scenario has no [backtest] section".into()))?;
+        let mut engine = self.build_engine_with_data(registry, catalog)?;
+        engine.run_to_end()?;
+        let (result, observed) = backtest::compare(&engine, spec, catalog, self.profile)?;
+        let mut data = engine.data_sources().to_vec();
+        if !data.iter().any(|m| m.id == observed.id) {
+            data.push(observed);
+        }
+        Ok(serde_json::json!({
+            "scenario": self.name,
+            "modules": engine.module_ids(),
+            "data": data,
+            "summary": engine.summaries(),
+            "assumptions": engine.assumptions(),
+            "backtest": result,
         }))
     }
 }

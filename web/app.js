@@ -857,6 +857,7 @@ function loadPopulation() {
   });
   buildPopControls();
   $("hist-year").addEventListener("input", (e) => setPopYear(Number(e.target.value)));
+  $("bt-run").addEventListener("click", runBacktest);
   runPopModel();
 }
 
@@ -967,6 +968,7 @@ function drawPopulation() {
 
   drawAges(id, name, showModel);
   drawHistory(id, name);
+  drawBacktest(id);
 
   // Historical states this unit belonged to (end-of-year rule, table from 1990).
   const first = population.states.first_year;
@@ -1081,6 +1083,94 @@ function drawAges(id, name, showModel) {
   el.addEventListener("pointermove", showYear);
   el.addEventListener("pointerdown", showYear);
   $("age-info").textContent = describe(jNow) + " " + describe(frames.length - 1);
+}
+
+// ---- Backtest -----------------------------------------------------------------------------
+// The engine runs scenarios/population_backtest.toml and compares it with the UN estimates
+// (`backtest`, same JSON as `systemimundi backtest --format json`); the page only shows the result.
+
+let backtestReport = null;
+
+function runBacktest() {
+  const years = Number($("bt-years").value);
+  $("bt-summary").textContent = t("bt_running");
+  // Let the browser show the text before the computation blocks it for a moment.
+  setTimeout(() => {
+    try {
+      backtestReport = JSON.parse(
+        wasm_bindgen.backtest(POPULATION_BACKTEST, `[modules.${MODEL_ID}]\ncalibration_years = ${years}\n`, PACKS),
+      );
+    } catch (e) {
+      lastError = e && e.message ? e.message : String(e);
+      showError();
+      backtestReport = null;
+    }
+    drawBacktest($("pop-country").value);
+  }, 20);
+}
+
+function drawBacktest(id) {
+  const b = backtestReport && backtestReport.backtest;
+  if (!b) return;
+  const pct = (x) => (x > 0 ? "+" : "") + fmt(x, 1) + " %";
+  const end = b.total[b.total.length - 1];
+  $("bt-summary").textContent = t("bt_summary", {
+    sim: fmt(end.simulated),
+    obs: fmt(end.observed),
+    err: pct(end.error_percent),
+    naive: pct(end.naive_error_percent),
+    n: b.regions_compared,
+    median: fmt(b.median_abs_error_percent, 1) + " %",
+    naiveMedian: fmt(b.naive_median_abs_error_percent, 1) + " %",
+    within5: b.within_5_percent,
+    within10: b.within_10_percent,
+    better: b.better_than_naive,
+  });
+  const name = population.names[id];
+  const r = b.regions.find((x) => x.region === id);
+  $("bt-country").textContent = r
+    ? t("bt_country", {
+        name,
+        sim: fmt(r.simulated),
+        obs: fmt(r.observed),
+        err: pct(r.error_percent),
+        naive: pct(r.naive_error_percent),
+      })
+    : t("bt_country_none", { name });
+  $("bt-command").textContent =
+    `systemimundi backtest --scenario scenarios/population_backtest.toml --set modules.${MODEL_ID}.calibration_years=${$("bt-years").value}`;
+
+  // World chart: start value (end of 1990) and every simulated year, in billions.
+  const start = b.start_total; // end of 1990 = the naive forecast
+  const years = [b.first_year - 1, ...b.total.map((y) => y.year)];
+  const lines = [
+    { key: "bt_observed", color: "var(--g1)", values: [start, ...b.total.map((y) => y.observed)] },
+    { key: "bt_model", color: "var(--g3)", values: [start, ...b.total.map((y) => y.simulated)] },
+    { key: "bt_naive", color: "var(--mut)", dash: "6 4", values: years.map(() => start) },
+  ];
+  const max = Math.max(...lines.flatMap((l) => l.values));
+  const div = 1e9;
+  const step = niceStep(max / div / 4);
+  const top_ = Math.ceil(max / div / step) * step;
+  const W = 640, H = 220, left = 46, right = 10, top = 22, bottom = 26;
+  const x = (k) => left + (k * (W - left - right)) / (years.length - 1);
+  const y = (v) => top + (1 - v / div / top_) * (H - top - bottom);
+  let svg = `<svg viewBox="0 0 ${W} ${H}" role="img" aria-label="${escapeHtml(t("bt_chart_label"))}">`;
+  for (let v = 0; v <= top_ + 1e-9; v += step) {
+    svg += `<line x1="${left}" x2="${W - right}" y1="${y(v * div)}" y2="${y(v * div)}" stroke="var(--line)"/>`;
+    svg += `<text x="${left - 6}" y="${y(v * div) + 4}" text-anchor="end">${fmt(v, step < 1 ? 1 : 0)}</text>`;
+  }
+  for (const l of lines) {
+    const pts = l.values.map((v, k) => `${x(k).toFixed(1)},${y(v).toFixed(1)}`).join(" ");
+    svg += `<polyline fill="none" stroke="${l.color}" stroke-width="2.4"${l.dash ? ` stroke-dasharray="${l.dash}"` : ""} points="${pts}"/>`;
+  }
+  svg += `<text x="${left}" y="${H - 8}">${years[0]}</text>`;
+  svg += `<text x="${W - right}" y="${H - 8}" text-anchor="end">${years[years.length - 1]}</text>`;
+  svg += `<text x="${left}" y="${top - 8}">${escapeHtml(t("bt_billions"))}</text></svg>`;
+  $("bt-chart").innerHTML = svg;
+  $("bt-legend").innerHTML = lines
+    .map((l) => `<span><i style="${l.dash ? `border-top:2px dashed ${l.color};height:0` : `background:${l.color}`}"></i>${escapeHtml(t(l.key))}</span>`)
+    .join("");
 }
 
 // ---- History: the year in numbers ---------------------------------------------------------

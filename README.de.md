@@ -16,6 +16,7 @@ cargo run -p systemimundi-cli -- compare
 cargo run -p systemimundi-cli -- run --rule veto --format csv
 cargo run -p systemimundi-cli -- assumptions
 cargo run -p systemimundi-cli -- sweep --param all   # welche Annahmen die Rangfolge ändern, siehe docs/de/sensitivitaet.md
+cargo run -p systemimundi-cli -- backtest            # Bevölkerungsmodell ab 1990 gegen die Wirklichkeit, siehe docs/de/rueckwaertstest.md
 ```
 
 **Online:** https://systemimundi.wins.software/

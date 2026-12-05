@@ -173,6 +173,27 @@ const I18N = {
     ages_info: "End of {year}: 0–14: {a}, 15–49: {b}, 50–64: {c}, 65+: {d}; {ratio} people aged 65+ per 100 aged 15–64.",
     ages_none: "End of {year}: no people.",
     pop_reset: "All factors back to 1",
+    h_backtest: "Backtest: how good is a simple forecast from 1990?",
+    hint_backtest:
+      "The model learns births, deaths, ageing and migration per person from the years before 1991, starts " +
+      "with the real population at the end of 1990 and computes 1991–2023 without knowing anything later. " +
+      "Then its result is compared with what really happened (UN estimates). Yardstick: a naive forecast in " +
+      "which nothing changes after 1990. A model whose rates never change cannot foresee that families " +
+      "become smaller – the backtest shows how much that matters.",
+    bt_years: "Learn the rates from the last … years before 1991:",
+    bt_run: "Run the backtest",
+    bt_running: "Computing …",
+    bt_summary:
+      "World 2023: the model gives {sim} people, the UN estimate is {obs} ({err}); the naive forecast is off by " +
+      "{naive}. Across {n} countries the median error in 2023 is {median} (naive forecast: {naiveMedian}); " +
+      "{within5} countries are within 5 %, {within10} within 10 %, and the model beats the naive forecast in {better}.",
+    bt_country: "{name} 2023: model {sim}, UN estimate {obs} ({err}; naive forecast {naive}).",
+    bt_country_none: "{name}: not compared (no population in some year).",
+    bt_chart_label: "World population 1991–2023: model with fixed rates, UN estimate and naive forecast",
+    bt_model: "Model with fixed rates",
+    bt_observed: "UN estimate (what happened)",
+    bt_naive: "Naive forecast (no change)",
+    bt_billions: "billion people",
     h_hist: "History: the year in numbers",
     hint_hist:
       "How it really was: choose a year and see the rates of the chosen country as the UN data gives them. " +

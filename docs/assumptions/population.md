@@ -31,3 +31,11 @@ Choices of the method, not numbers of a scenario (documented in
 - people turning 15, 50, 65 estimated from single ages with the Lexis approximation (half of the deaths
   at that age);
 - migration by age as the remainder of the balance.
+
+Backtest only (`calibration_years` set, [../backtest.md](../backtest.md)):
+
+| Id | Value | Unit | Range | Meaning |
+|---|---|---|---|---|
+| `population_ages.calibration_years` | 10 | years | 5–20 (allowed 1–50) | years before the start from which fixed rates per person are learned |
+
+Source: method choice. The rates themselves are computed from the UN data of those years.

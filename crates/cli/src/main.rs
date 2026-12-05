@@ -98,6 +98,16 @@ enum Command {
         #[arg(long, value_enum, default_value_t = Format::Table)]
         format: Format,
     },
+    /// Backtest: runs the scenario and compares it with the observed values named in its
+    /// `[backtest]` section (docs/backtest.md).
+    Backtest {
+        #[arg(long, default_value = "scenarios/population_backtest.toml")]
+        scenario: PathBuf,
+        #[arg(long = "set", value_name = "KEY=VALUE")]
+        set: Vec<String>,
+        #[arg(long, value_enum, default_value_t = Format::Table)]
+        format: Format,
+    },
     /// Lists the modules this build knows.
     Modules,
     /// Lists and checks the data packs in `--data`: licence, attribution and files.
@@ -251,6 +261,73 @@ fn data_table(catalog: &Catalog, profile: Option<Profile>) -> String {
     s
 }
 
+/// One line per region: region, simulated, observed, error in the last year, mean absolute error,
+/// error of the naive forecast (percent).
+fn backtest_csv(b: &serde_json::Value) -> String {
+    let mut s = String::from("region,simulated,observed,error_percent,mean_abs_error_percent,naive_error_percent\n");
+    for r in b["regions"].as_array().into_iter().flatten() {
+        s += &format!(
+            "{},{},{},{},{},{}\n",
+            r["region"].as_str().unwrap_or(""),
+            r["simulated"],
+            r["observed"],
+            r["error_percent"],
+            r["mean_abs_error_percent"],
+            r["naive_error_percent"]
+        );
+    }
+    s
+}
+
+/// Short text: the key figures, the total by year (every fifth year) and the largest errors.
+fn backtest_table(b: &serde_json::Value) -> String {
+    let f = |v: &serde_json::Value| v.as_f64().unwrap_or(f64::NAN);
+    let text = |v: &serde_json::Value| v.as_str().unwrap_or("").to_string();
+    let mut s = format!(
+        "{} vs {} ({}), {}-{}\n",
+        text(&b["variable"]),
+        text(&b["observed"]),
+        text(&b["unit"]),
+        b["first_year"],
+        b["last_year"]
+    );
+    s += &format!(
+        "{} regions compared ({} left out)\n",
+        b["regions_compared"],
+        b["regions_left_out"].as_array().map_or(0, Vec::len)
+    );
+    s += &format!(
+        "in {}: median error {:.1} % (naive forecast: {:.1} %), within 5 %: {}, within 10 %: {}, closer than naive: {}\n",
+        b["last_year"],
+        f(&b["median_abs_error_percent"]),
+        f(&b["naive_median_abs_error_percent"]),
+        b["within_5_percent"],
+        b["within_10_percent"],
+        b["better_than_naive"]
+    );
+    s += &format!("{:>6} {:>16} {:>16} {:>9} {:>9}\n", "year", "simulated", "observed", "error %", "naive %");
+    let total = b["total"].as_array().cloned().unwrap_or_default();
+    for (k, y) in total.iter().enumerate() {
+        if k % 5 == 0 || k + 1 == total.len() {
+            s += &format!(
+                "{:>6} {:>16.0} {:>16.0} {:>9.2} {:>9.2}\n",
+                y["year"],
+                f(&y["simulated"]),
+                f(&y["observed"]),
+                f(&y["error_percent"]),
+                f(&y["naive_error_percent"])
+            );
+        }
+    }
+    let mut regions = b["regions"].as_array().cloned().unwrap_or_default();
+    regions.sort_by(|a, c| f(&c["error_percent"]).abs().total_cmp(&f(&a["error_percent"]).abs()));
+    s += "largest errors in the last year:\n";
+    for r in regions.iter().take(10) {
+        s += &format!("  {:<4} {:>8.1} %\n", text(&r["region"]), f(&r["error_percent"]));
+    }
+    s
+}
+
 fn output(text: &str, out: Option<&Path>) -> Result<(), String> {
     match out {
         Some(path) => std::fs::write(path, text).map_err(|e| format!("{}: {e}", path.display())),
@@ -319,6 +396,16 @@ fn run(cli: Cli) -> Result<(), String> {
                     }
                     s
                 }
+            };
+            output(&text, None)
+        }
+        Command::Backtest { scenario, set, format } => {
+            let scenario = load_scenario(&scenario, &set)?;
+            let report = scenario.backtest_report(&registry(), &catalog).map_err(|e| e.to_string())?;
+            let text = match format {
+                Format::Json => to_json(&report)?,
+                Format::Csv => backtest_csv(&report["backtest"]),
+                Format::Table => backtest_table(&report["backtest"]),
             };
             output(&text, None)
         }
