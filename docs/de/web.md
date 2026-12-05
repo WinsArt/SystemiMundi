@@ -191,7 +191,8 @@ mit allen Faktoren 1, Formeln in [formeln/bevoelkerung_alter.md](formeln/bevoelk
 die Seite zeigt sie nur an. Jahresregler und Karte teilen sich das Jahr.
 
 **Backtest.** Unter „What if?“ startet ein Knopf den Rückwärtstest ab 1990
-([rueckwaertstest.md](rueckwaertstest.md)) mit 5, 10 oder 20 Kalibrierjahren (etwa eine Sekunde). Die
+([rueckwaertstest.md](rueckwaertstest.md)) mit 5, 10 oder 20 Kalibrierjahren (etwa eine Sekunde) und je
+einem Schalter für seine drei Formeln (Sterblichkeit, Wanderung, Geburten). Die
 Seite zeigt die Weltbevölkerung 1991–2023 von Modell, UN-Schätzung und naiver Vorhersage, die
 Kennzahlen über alle Länder und das Ergebnis für das gewählte Land. Alles rechnet die Engine
 (`backtest`); die Expertenansicht zeigt den Befehl.

@@ -75,7 +75,7 @@ calibration.
 | Pack | Content | Licence | Profiles |
 |---|---|---|---|
 | `countries` | region set: 237 countries and areas of UN WPP 2024 (ISO alpha-3, M49, name, UN note) | CC BY 3.0 IGO | both |
-| `un_wpp_2024_population` | series `population` (people, end of year 1950–2100; estimates to 1 Jan 2024, then medium-variant projection) and the flows `births`, `deaths`, `net_migration`, `adjustment` (people/year) | CC BY 3.0 IGO | both |
+| `un_wpp_2024_population` | series `population` (people, end of year 1950–2100; estimates to 1 Jan 2024, then medium-variant projection) and the flows `births`, `deaths`, `net_migration`, `adjustment` (people/year); `fertility` (children per woman, 1950–2100) | CC BY 3.0 IGO | both |
 | `un_wpp_2024_ages` | age groups 0–14, 15–49, 50–64, 65+: `population_*` (people, end of year 1949–2100), `deaths_*` and `ageing_15/50/65` (people/year), all in one file `ages.csv` (`column =` in `series.toml`) | CC BY 3.0 IGO | both |
 | `natural_earth_map` | world map: simplified outline per unit, display only (Natural Earth 1:50m, `tools/make_map_pack.py`) | public domain per Natural Earth (`LicenseRef-NaturalEarth-PublicDomain`, terms copied unchanged in `LICENSES/`) | both |
 | `historical_states` | historical states since 1990 and their present-day units (docs/coupling.md) | CC BY 4.0, own compilation | both |

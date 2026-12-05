@@ -27,6 +27,7 @@
 //! the number of such region-years is in the summary.
 
 pub mod ages;
+pub mod trends;
 
 use serde::Deserialize;
 use systemimundi_core::num::{js_max, sum};

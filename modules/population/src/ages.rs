@@ -43,6 +43,9 @@
 //! ```
 //!
 //! Comparing such a run with what really happened is the backtest (docs/backtest.md).
+//! Three further options let the rates change over time, learned only from data before the start
+//! (`mortality`, `migration`, `fertility`; formulas in docs/formulas/population_ages.md, curves in
+//! `trends.rs`).
 //!
 //! Rates of the year (shown by the historical mode of the web page), per 1000 people:
 //!
@@ -58,6 +61,10 @@ use serde::Deserialize;
 use systemimundi_core::num::{js_max, sum};
 use systemimundi_core::scenario::parse_config;
 use systemimundi_core::{Assumption, Context, Declaration, EngineError, Module, Series, VarMeta};
+
+use crate::trends::{
+    FERTILITY_BANDS, FERTILITY_ONSET_DROP, MIN_CASES, MORTALITY_BANDS, TransitionCurve, falling_slope,
+};
 
 pub const MODULE_ID: &str = "population_ages";
 
@@ -102,6 +109,27 @@ pub struct AgesConfig {
     /// them. Not set = follow the UN flows of every simulated year.
     #[serde(default)]
     pub calibration_years: Option<u32>,
+    /// Backtest only: "fixed" (death rates as in the calibration years, default), "trend" (each
+    /// country's falling trend of the calibration years continues) or "transition" (death rates fall
+    /// as they fell in all countries at the same level up to the start).
+    #[serde(default = "default_fixed")]
+    pub mortality: String,
+    /// Backtest only: "rate" (net migration per person, default) or "people" (the mean number of
+    /// people per year of the calibration years).
+    #[serde(default = "default_migration")]
+    pub migration: String,
+    /// Backtest only: "fixed" (births per person aged 15–49 as in the calibration years, default) or
+    /// "transition" (children per woman change as in the demographic transition learned from all
+    /// countries up to the start; series `fertility` of `pack`).
+    #[serde(default = "default_fixed")]
+    pub fertility: String,
+}
+
+fn default_migration() -> String {
+    "rate".into()
+}
+fn default_fixed() -> String {
+    "fixed".into()
 }
 
 fn default_age_pack() -> String {
@@ -133,6 +161,32 @@ struct Rates {
     deaths: Vec<Vec<f64>>,
     ageing: Vec<Vec<f64>>,
     net_migration: Vec<Vec<f64>>,
+    /// Yearly trend of each death rate (`mortality = "trend"`; otherwise 0), and the middle of the
+    /// calibration years, where the trend factor is 1.
+    death_slope: Vec<Vec<f64>>,
+    centre: f64,
+    /// Mean net migration in people per year (`migration = "people"`).
+    migration_people: Option<Vec<Vec<f64>>>,
+    /// Children per woman following the transition curve (`fertility = "transition"`).
+    transition: Option<Transition>,
+    /// Death rates following the mortality curves (`mortality = "transition"`).
+    mortality: Option<MortalityTransition>,
+}
+
+/// Death rates per group and region following one transition curve per group.
+struct MortalityTransition {
+    /// Natural logarithm of the death rate in the current year, `[group][region]`.
+    level: Vec<Vec<f64>>,
+    curves: Vec<TransitionCurve>,
+}
+
+/// State of the fertility transition per region.
+struct Transition {
+    /// Births per person aged 15–49 per child per woman, from the calibration years.
+    ratio: Vec<f64>,
+    /// Children per woman in the current year.
+    level: Vec<f64>,
+    curve: TransitionCurve,
 }
 
 pub struct PopulationByAge {
@@ -184,7 +238,31 @@ fn calibrate(years: &[YearData], n: usize) -> Rates {
         deaths: per_group(|y| &y.deaths),
         ageing: per_group(|y| &y.ageing),
         net_migration: per_group(|y| &y.net_migration),
+        death_slope: vec![vec![0.0; n]; GROUPS.len()],
+        centre: 0.0,
+        migration_people: None,
+        transition: None,
+        mortality: None,
     }
+}
+
+/// Falling trend of the death rate of every group and region over the calibration years
+/// (`deaths_g(Y) / population_g(Y-1)` per year, see [`falling_slope`]).
+fn death_trends(years: &[YearData], calendar: &[i32], n: usize) -> Vec<Vec<f64>> {
+    let x: Vec<f64> = calendar.iter().map(|y| *y as f64).collect();
+    (0..GROUPS.len())
+        .map(|g| {
+            (0..n)
+                .map(|i| {
+                    let rates: Vec<f64> = years
+                        .iter()
+                        .map(|y| if y.previous_un[g][i] > 0.0 { y.deaths[g][i] / y.previous_un[g][i] } else { 0.0 })
+                        .collect();
+                    falling_slope(&x, &rates)
+                })
+                .collect()
+        })
+        .collect()
 }
 
 /// `1000 × flow / people` for every region; 0 where there are no people.
@@ -207,6 +285,25 @@ impl PopulationByAge {
             && !(1..=50).contains(&k)
         {
             return Err(error(format!("`calibration_years` must be between 1 and 50, got {k}")));
+        }
+        if !["rate", "people"].contains(&config.migration.as_str()) {
+            return Err(error(format!("`migration` must be \"rate\" or \"people\", got \"{}\"", config.migration)));
+        }
+        if !["fixed", "trend", "transition"].contains(&config.mortality.as_str()) {
+            return Err(error(format!(
+                "`mortality` must be \"fixed\", \"trend\" or \"transition\", got \"{}\"",
+                config.mortality
+            )));
+        }
+        if !["fixed", "transition"].contains(&config.fertility.as_str()) {
+            return Err(error(format!(
+                "`fertility` must be \"fixed\" or \"transition\", got \"{}\"",
+                config.fertility
+            )));
+        }
+        let trends = config.mortality != "fixed" || config.migration != "rate" || config.fertility != "fixed";
+        if trends && config.calibration_years.is_none() {
+            return Err(error("`mortality`, `migration` and `fertility` need `calibration_years` (backtest)".into()));
         }
         Ok(PopulationByAge {
             config,
@@ -330,7 +427,94 @@ impl Module for PopulationByAge {
                     .map(|y| year_data(y).map_err(|e| error(format!("calibration year {y}: {e}"))))
                     .collect::<Result<_, _>>()?;
                 self.world_un_end = None; // a backtest must not know it
-                self.rates = Some(calibrate(&calibration, regions.len()));
+                let mut rates = calibrate(&calibration, regions.len());
+                let years: Vec<i32> = (first - k as i32..first).collect();
+                rates.centre = sum(&years.iter().map(|y| *y as f64).collect::<Vec<f64>>()) / k as f64;
+                if self.config.mortality == "trend" {
+                    rates.death_slope = death_trends(&calibration, &years, regions.len());
+                }
+                if self.config.mortality == "transition" {
+                    // Every country's death rate per group from 1950 to the end of the calibration,
+                    // as logarithms (−∞ where nobody died or nobody lived: a gap for the curve).
+                    let mut level = Vec::new();
+                    let mut curves = Vec::new();
+                    for (g, group) in GROUPS.iter().enumerate() {
+                        let mut history = Vec::new();
+                        for r in &regions {
+                            let mut logs = Vec::new();
+                            for y in 1950..first {
+                                let d =
+                                    deaths[g].get(r, y).map_err(|e| error(format!("series 'deaths_{group}': {e}")))?;
+                                let p = population[g]
+                                    .get(r, y - 1)
+                                    .map_err(|e| error(format!("series 'population_{group}': {e}")))?;
+                                logs.push(if d > 0.0 && p > 0.0 { libm::log(d / p) } else { f64::NEG_INFINITY });
+                            }
+                            history.push(logs);
+                        }
+                        // Start: the death rate of the last calibration year (or of the calibration
+                        // years together if that year had none).
+                        level.push(
+                            (0..regions.len())
+                                .map(|i| match history[i].last() {
+                                    Some(l) if l.is_finite() => *l,
+                                    _ if rates.deaths[g][i] > 0.0 => libm::log(rates.deaths[g][i]),
+                                    _ => f64::NEG_INFINITY,
+                                })
+                                .collect(),
+                        );
+                        curves.push(TransitionCurve::learn(&history, MORTALITY_BANDS));
+                    }
+                    rates.mortality = Some(MortalityTransition { level, curves });
+                }
+                if self.config.migration == "people" {
+                    rates.migration_people = Some(
+                        (0..GROUPS.len())
+                            .map(|g| {
+                                (0..regions.len())
+                                    .map(|i| {
+                                        sum(&calibration.iter().map(|y| y.net_migration[g][i]).collect::<Vec<f64>>())
+                                            / k as f64
+                                    })
+                                    .collect()
+                            })
+                            .collect(),
+                    );
+                }
+                if self.config.fertility == "transition" {
+                    let fertility = ctx.data(&self.config.pack)?.series("fertility")?;
+                    if fertility.unit != "children/woman" {
+                        return Err(error(format!(
+                            "series 'fertility' is in '{}', expected 'children/woman'",
+                            fertility.unit
+                        )));
+                    }
+                    // Every country's children per woman from 1950 to the end of the calibration.
+                    let history: Vec<Vec<f64>> = regions
+                        .iter()
+                        .map(|r| (1950..first).map(|y| fertility.get(r, y)).collect::<Result<Vec<f64>, _>>())
+                        .collect::<Result<_, _>>()
+                        .map_err(|e| error(format!("series 'fertility': {e}")))?;
+                    // Births per person aged 15–49 per child per woman in the calibration years.
+                    let ratio = (0..regions.len())
+                        .map(|i| {
+                            let b = sum(&calibration.iter().map(|y| y.births[i]).collect::<Vec<f64>>());
+                            let per = sum(&calibration
+                                .iter()
+                                .zip(&years)
+                                .map(|(y, year)| history[i][(year - 1950) as usize] * y.previous_un[MOTHERS][i])
+                                .collect::<Vec<f64>>());
+                            if per > 0.0 { b / per } else { 0.0 }
+                        })
+                        .collect();
+                    let level = history.iter().map(|h| h.last().copied().unwrap_or(0.0)).collect();
+                    rates.transition = Some(Transition {
+                        ratio,
+                        level,
+                        curve: TransitionCurve::learn_in_decline(&history, FERTILITY_BANDS, FERTILITY_ONSET_DROP),
+                    });
+                }
+                self.rates = Some(rates);
             }
         }
         ctx.write(TOTAL, &totals(&self.stock))?;
@@ -354,15 +538,42 @@ impl Module for PopulationByAge {
         let total_before = totals(&self.stock);
         let mothers_before = self.stock[MOTHERS].clone();
         // All flows are computed from the stocks at the start of the year, before any group changes.
-        if let Some(rates) = &self.rates {
-            // Backtest: fixed rates per person times the simulated stocks.
+        if let Some(rates) = &mut self.rates {
+            // Backtest: rates per person times the simulated stocks (docs/backtest.md).
+            let since_centre = ctx.year() as f64 - rates.centre;
+            if let Some(t) = &mut rates.transition {
+                for i in 0..n {
+                    t.level[i] = js_max(0.0, t.level[i] + t.curve.change_at(t.level[i]));
+                }
+            }
+            if let Some(m) = &mut rates.mortality {
+                for (level, curve) in m.level.iter_mut().zip(&m.curves) {
+                    for l in level.iter_mut() {
+                        if l.is_finite() {
+                            *l += curve.change_at(*l);
+                        }
+                    }
+                }
+            }
             for i in 0..n {
-                births[i] = c.birth_rate_factor * rates.births[i] * self.stock[MOTHERS][i];
+                let per_person = match &rates.transition {
+                    Some(t) => t.ratio[i] * t.level[i],
+                    None => rates.births[i],
+                };
+                births[i] = c.birth_rate_factor * per_person * self.stock[MOTHERS][i];
                 for g in 0..GROUPS.len() {
                     let p = self.stock[g][i];
-                    deaths[g][i] = c.death_rate_factor * rates.deaths[g][i] * p;
+                    let rate = match &rates.mortality {
+                        // exp(−∞) = 0: no deaths where the group had none.
+                        Some(m) => libm::exp(m.level[g][i]),
+                        None => rates.deaths[g][i] * libm::exp(rates.death_slope[g][i] * since_centre),
+                    };
+                    deaths[g][i] = c.death_rate_factor * rate * p;
                     ageing[g][i] = rates.ageing[g][i] * p;
-                    migration[g][i] = c.migration_factor * rates.net_migration[g][i] * p;
+                    migration[g][i] = match &rates.migration_people {
+                        Some(people) => c.migration_factor * people[g][i],
+                        None => c.migration_factor * rates.net_migration[g][i] * p,
+                    };
                 }
             }
         } else {
@@ -450,6 +661,45 @@ impl Module for PopulationByAge {
                 Some((5.0, 20.0)),
                 "method choice of the backtest (docs/backtest.md)",
                 "Years before the start from which fixed rates per person are learned",
+            ));
+        }
+        let fixed = "fixed setting of the backtest, not fitted (docs/backtest.md)";
+        if c.fertility == "transition" {
+            list.push(Assumption::new(
+                "population_ages.fertility_band",
+                FERTILITY_BANDS.width,
+                "children/woman",
+                None,
+                fixed,
+                "Width of the level bands of the fertility transition curve",
+            ));
+            list.push(Assumption::new(
+                "population_ages.fertility_onset_drop",
+                FERTILITY_ONSET_DROP,
+                "children/woman",
+                None,
+                "usual definition of the onset of the fertility decline (Alkema et al. 2011)",
+                "A country counts as in decline once this far below its highest children per woman so far",
+            ));
+        }
+        if c.mortality == "transition" {
+            list.push(Assumption::new(
+                "population_ages.mortality_band",
+                MORTALITY_BANDS.width,
+                "1",
+                None,
+                fixed,
+                "Width of the level bands of the mortality curves, in the natural logarithm of the death rate",
+            ));
+        }
+        if c.fertility == "transition" || c.mortality == "transition" {
+            list.push(Assumption::new(
+                "population_ages.curve_min_cases",
+                MIN_CASES as f64,
+                "country-years",
+                None,
+                fixed,
+                "A band of a transition curve needs at least this many cases, otherwise its change is 0",
             ));
         }
         list

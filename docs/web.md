@@ -176,7 +176,8 @@ chooses the year. The engine computes the rates (age-group model with all factor
 them. The year slider and the map share the year.
 
 **Backtest.** Below "What if?" a button runs the backtest from 1990 ([backtest.md](backtest.md)) with
-5, 10 or 20 calibration years (about one second). The page shows the world population 1991–2023 of the
+5, 10 or 20 calibration years (about one second) and a switch for each of its three formulas
+(mortality, migration, fertility). The page shows the world population 1991–2023 of the
 model, the UN estimate and the naive forecast, the key figures over all countries and the result for
 the chosen country. The engine computes everything (`backtest`); the expert view shows the command.
 

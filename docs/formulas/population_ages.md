@@ -72,6 +72,52 @@ M_g(Y) = f_M · m_g · P_g(Y-1)                      here per person, not in peo
 The balance is the same as above. Sums over years (not means of yearly rates) weight every year by its
 population. The UN population of the last year is not known to such a run (`world_end_un` is empty).
 
+### Formulas that change the rates over time
+Code: `modules/population/src/trends.rs`. All of them only use data up to the year before the start
+(`S` = start year, `Y` = simulated year). What each adds is shown in [../backtest.md](../backtest.md).
+
+**`migration = "people"`** – migrants in people, not per person:
+```
+M_g(Y) = f_M · (Σ_C M_g,UN) / k                    the mean of the calibration years, every year
+```
+
+**`fertility = "transition"`** – children per woman `F` follow a transition curve:
+```
+F(S-1)   = F_UN(S-1)                                 series `fertility` (UN total fertility rate)
+F(Y)     = max(0, F(Y-1) + c(F(Y-1)))
+B(Y)     = f_B · q · F(Y) · P_15–49(Y-1)
+q        = Σ_C B_UN / Σ_C (F_UN(Y) · P_15–49,UN(Y-1))  births per person aged 15–49 per child per woman
+c(level) = median of F(y) − F(y-1) over all countries and years 1951 … S-1 whose F(y-1) lies in the same
+           band of 0.5 (0–0.5, 0.5–1, …), counting only countries already in decline: F(y-1) at least
+           0.5 below the country's highest F so far; 0 for a band with fewer than 20 cases
+```
+The curve says how fast children per woman fall at each level, learned from all countries together
+(the demographic transition; the idea of Alkema, Raftery et al. 2011, much simplified). It is applied
+to every country, also to those whose decline had not started by `S` – as transition theory says
+(and as the UN assumed around 1990).
+
+**`mortality = "transition"`** – death rates follow one curve per age group:
+```
+L_g(S-1) = ln(D_g,UN(S-1) / P_g,UN(S-2))             logarithm of the death rate of the last year
+L_g(Y)   = L_g(Y-1) + c_g(L_g(Y-1))
+D_g(Y)   = f_D · e^(L_g(Y)) · P_g(Y-1)
+c_g(level) = median of L_g(y) − L_g(y-1) over all countries and years 1951 … S-1 in the same band of
+             0.25 (starting at −12); 0 for a band with fewer than 20 cases
+```
+Countries at the same level of mortality improve at similar speed (the idea behind the UN's projection
+of life expectancy, Raftery et al. 2013, much simplified). Where a group had no deaths, `L = −∞` and
+there are none later either; such years are left out of the curve.
+
+**`mortality = "trend"`** – each country's own trend (kept for comparison):
+```
+s_g      = min(0, slope of ln(D_g,UN(y) / P_g,UN(y-1)) over the calibration years)   least squares
+D_g(Y)   = f_D · d_g · e^(s_g · (Y − mean of the calibration years)) · P_g(Y-1)
+```
+A death rate never rises by trend: over long periods death rates fall almost everywhere (Oeppen and
+Vaupel 2002); rises are mostly crises.
+
+`ln` and `e^x` come from `libm`, the same on every platform (docs/determinism.md).
+
 ## Rates of the year
 For the historical mode of the web page the model also writes rates per 1000 people (unit
 `per1000/year`). The UN divides by the population in the middle of the year; the model has the

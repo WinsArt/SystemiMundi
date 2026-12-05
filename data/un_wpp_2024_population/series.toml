@@ -23,3 +23,8 @@ description = "Immigrants minus emigrants during the year"
 file = "adjustment.csv"
 unit = "people/year"
 description = "Change of the population minus births plus deaths minus net migration: the part of the change the published flows do not explain (mostly rounding); added so that stock and flows balance"
+
+[fertility]
+file = "fertility.csv"
+unit = "children/woman"
+description = "Total fertility rate: the number of children a woman would have if the age-specific birth rates of the year stayed as they are"

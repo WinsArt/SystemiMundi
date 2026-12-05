@@ -210,6 +210,9 @@ for (const sets of [
   ["modules.population_ages.calibration_years=5"],
   ["modules.population_ages.calibration_years=20"],
   ["modules.population_ages.calibration_years=10", ...ageFactors(0.9, 1.1, 0)],
+  ['modules.population_ages.mortality="fixed"', 'modules.population_ages.migration="rate"', 'modules.population_ages.fertility="fixed"'],
+  ['modules.population_ages.mortality="trend"', "start_year=2001", "years=23"],
+  ['modules.population_ages.fertility="fixed"', "start_year=1981", "years=43"],
 ]) {
   expectSame(
     `backtest ${sets.join(" ")}`,

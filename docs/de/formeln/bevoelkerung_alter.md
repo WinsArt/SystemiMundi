@@ -75,6 +75,54 @@ Die Bilanz ist dieselbe wie oben. Summen über die Jahre (statt Mittel der Jahre
 Jahr mit seiner Bevölkerung. Die UN-Bevölkerung des letzten Jahres kennt ein solcher Lauf nicht
 (`world_end_un` ist leer).
 
+### Formeln, die die Raten über die Zeit ändern
+Code: `modules/population/src/trends.rs`. Alle nutzen nur Daten bis zum Jahr vor dem Start
+(`S` = Startjahr, `Y` = gerechnetes Jahr). Was jede bringt, steht in
+[../rueckwaertstest.md](../rueckwaertstest.md).
+
+**`migration = "people"`** – Wandernde in Menschen, nicht je Person:
+```
+M_g(Y) = f_M · (Σ_C M_g,UN) / k                    Mittel der Kalibrierjahre, jedes Jahr gleich
+```
+
+**`fertility = "transition"`** – Kinder je Frau `F` folgen einer Übergangskurve:
+```
+F(S-1)   = F_UN(S-1)                                 Reihe `fertility` (zusammengefasste Geburtenziffer der UN)
+F(Y)     = max(0, F(Y-1) + c(F(Y-1)))
+B(Y)     = f_B · q · F(Y) · P_15–49(Y-1)
+q        = Σ_C B_UN / Σ_C (F_UN(Y) · P_15–49,UN(Y-1))  Geburten je Person von 15–49 je Kind je Frau
+c(Niveau) = Median von F(y) − F(y-1) über alle Länder und Jahre 1951 … S-1, deren F(y-1) im selben
+            Band von 0,5 liegt (0–0,5, 0,5–1, …), nur Länder schon im Rückgang: F(y-1) mindestens 0,5
+            unter dem bisher höchsten F des Landes; 0 für ein Band mit weniger als 20 Fällen
+```
+Die Kurve sagt, wie schnell die Kinderzahl je Frau auf jedem Niveau fällt, gelernt aus allen Ländern
+zusammen (der demografische Übergang; die Idee von Alkema, Raftery u. a. 2011, stark vereinfacht). Sie
+gilt für jedes Land, auch für solche, deren Rückgang bis `S` noch nicht begonnen hatte – so sagt es die
+Theorie des Übergangs (und so nahm es die UN um 1990 an).
+
+**`mortality = "transition"`** – Sterberaten folgen einer Kurve je Altersgruppe:
+```
+L_g(S-1) = ln(D_g,UN(S-1) / P_g,UN(S-2))             Logarithmus der Sterberate des letzten Jahres
+L_g(Y)   = L_g(Y-1) + c_g(L_g(Y-1))
+D_g(Y)   = f_D · e^(L_g(Y)) · P_g(Y-1)
+c_g(Niveau) = Median von L_g(y) − L_g(y-1) über alle Länder und Jahre 1951 … S-1 im selben Band von
+              0,25 (ab −12); 0 für ein Band mit weniger als 20 Fällen
+```
+Länder auf gleichem Niveau der Sterblichkeit verbessern sich ähnlich schnell (die Idee hinter der
+UN-Projektion der Lebenserwartung, Raftery u. a. 2013, stark vereinfacht). Wo eine Gruppe keine
+Sterbefälle hatte, ist `L = −∞`, und es gibt auch später keine; solche Jahre zählen nicht für die
+Kurve.
+
+**`mortality = "trend"`** – der eigene Trend jedes Landes (zum Vergleich erhalten):
+```
+s_g      = min(0, Steigung von ln(D_g,UN(y) / P_g,UN(y-1)) über die Kalibrierjahre)   kleinste Quadrate
+D_g(Y)   = f_D · d_g · e^(s_g · (Y − Mittel der Kalibrierjahre)) · P_g(Y-1)
+```
+Eine Sterberate steigt nie durch einen Trend: Über lange Zeit sinken Sterberaten fast überall (Oeppen
+und Vaupel 2002); Anstiege sind meist Krisen.
+
+`ln` und `e^x` kommen aus `libm`, auf jeder Plattform gleich (docs/de/determinismus.md).
+
 ## Raten des Jahres
 Für den historischen Modus der Webseite schreibt das Modell auch Raten je 1000 Menschen (Einheit
 `per1000/year`). Die UN teilt durch die Bevölkerung zur Jahresmitte; das Modell kennt die Bevölkerung
