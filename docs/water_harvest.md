@@ -9,6 +9,8 @@ how much of its demand the group "Agriculture" got. Where irrigated fields get l
 of that year falls. It asks: **which rule for sharing water keeps the harvest, and what does that cost
 in peace?**
 
+- Web page: section "Harvest" below the comparison of the rules, for a country chosen under "Whose
+  water?" ([web.md](web.md)).
 - Scenario: `scenarios/water_harvest_egypt.toml`; for another rule `--rule veto`, for other years of
   weather `--seed 2`.
 - Formulas: [formulas/water_harvest.md](formulas/water_harvest.md). Assumptions:
@@ -42,7 +44,7 @@ values (`systemimundi water-sectors --region PAK`) and `ids = ["PAK"]`.
 
 | Country | Water | Irrigated | Majority | Veto | Lottery | Council |
 |---|---|---|---|---|---|---|
-| Egypt | 71 | 97 % | 62 % (21 %) | 60 % (26 %) | 71 % (14 %) | 57 % (22 %) |
+| Egypt | 71 | 97 % | 62 % (21 %) | 60 % (26 %) | 70 % (14 %) | 57 % (22 %) |
 | Pakistan | 91 | 64 % | 89 % (60 %) | 86 % (55 %) | 90 % (58 %) | 87 % (57 %) |
 | India | 150 | 45 % | 99 % (84 %) | 99 % (78 %) | 99 % (82 %) | 99 % (81 %) |
 
@@ -67,5 +69,9 @@ values (`systemimundi water-sectors --region PAK`) and `ids = ["PAK"]`.
   share; farmers would rather leave some fields dry and water the rest fully.
 - **Invented behaviour.** Fluctuation, droughts and the rules are those of the teaching model; the
   yield response is a seasonal average (FAO), not a crop model.
+- **Reused water counts twice.** Egypt reuses drainage water from its fields for irrigation; the
+  statistics count it as a second withdrawal. Part of the gap between withdrawal and renewable water is
+  therefore counting, not overuse, and the model's loss is rather an upper bound: it is the harvest
+  without reuse, fossil groundwater and the water the river needs.
 - **Old values.** Water withdrawals and irrigation areas are often repeated from older AQUASTAT
   reports ([water_sectors.md](water_sectors.md)).

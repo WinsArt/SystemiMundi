@@ -224,6 +224,17 @@ kurzer Text nennt Anteile, Wasserbelastung, das Jahr ihrer letzten Meldung (rot,
 anderes gewählt wird. `check.mjs` vergleicht Terminal und Browser für vier Länder (Werte, Lauf,
 Vergleich, Annahmen, Sensitivität).
 
+### Harvest: was die Regel mit dem Getreide macht
+Nur im Bau mit Profil `open` und nur für ein unter „Whose water?“ gewähltes Land mit Getreide- und
+Bewässerungsdaten (Pakete `fao_cereals_2025`, `fao_land_use_2026`; [wasser_ernte.md](wasser_ernte.md)).
+Unter dem Vergleich der Regeln rechnet die Seite `scenarios/water_harvest_egypt.toml` mit den
+Wassereinstellungen der Seite (Gruppen, Wasser, Annahmen), ausgeschriebenem Wetterlauf und
+ausgeschriebener Regel und dem Land als einziger Region (`[regions] ids`). Ein Diagramm zeigt die Ernte
+dieses Laufs gegen den Trend; eine Tabelle nennt die Ernte jeder Regel über die Wetterläufe 1–100
+(gerechnet 0,3 s nach der letzten Änderung, etwa 0,7 s), die aktuelle Regel markiert. Die
+Expertenansicht zeigt denselben Lauf als Terminal-Befehl. `check.mjs` vergleicht Terminal und Browser
+für Ägypten und Indien mit den Einstellungen der Seite sowie die Szenariodatei unter zwei Regeln.
+
 ### Nahrung: Getreide (echte Daten)
 Nur im Bau mit Profil `open`: Das FAO-Paket `fao_cereals_2025` gilt nur dort, ohne es bleibt der
 Abschnitt verborgen ([nahrung.md](nahrung.md)). Man wählt ein Land, das erste simulierte Jahr (1981,

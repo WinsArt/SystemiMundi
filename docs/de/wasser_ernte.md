@@ -9,6 +9,8 @@ liest jedes Jahr, welchen Anteil ihres Bedarfs die Gruppe „Agriculture“ beko
 bewässerte Felder weniger Wasser, sinkt der Ertrag dieses Jahres. Es fragt: **Welche Regel für das
 Wasser hält die Ernte, und was kostet das an Frieden?**
 
+- Webseite: Abschnitt „Harvest“ unter dem Vergleich der Regeln, für ein unter „Whose water?“
+  gewähltes Land ([web.md](web.md)).
 - Szenario: `scenarios/water_harvest_egypt.toml`; für eine andere Regel `--rule veto`, für anderes
   Wetter `--seed 2`.
 - Formeln: [formeln/wasser_ernte.md](formeln/wasser_ernte.md). Annahmen:
@@ -42,7 +44,7 @@ des Landes (`systemimundi water-sectors --region PAK`) und `ids = ["PAK"]`.
 
 | Land | Wasser | Bewässert | Mehrheit | Veto | Los | Rat |
 |---|---|---|---|---|---|---|
-| Ägypten | 71 | 97 % | 62 % (21 %) | 60 % (26 %) | 71 % (14 %) | 57 % (22 %) |
+| Ägypten | 71 | 97 % | 62 % (21 %) | 60 % (26 %) | 70 % (14 %) | 57 % (22 %) |
 | Pakistan | 91 | 64 % | 89 % (60 %) | 86 % (55 %) | 90 % (58 %) | 87 % (57 %) |
 | Indien | 150 | 45 % | 99 % (84 %) | 99 % (78 %) | 99 % (82 %) | 99 % (81 %) |
 
@@ -67,5 +69,10 @@ des Landes (`systemimundi water-sectors --region PAK`) und `ids = ["PAK"]`.
   denselben Anteil; Bauern würden eher einige Felder trocken lassen und die übrigen voll bewässern.
 - **Erfundenes Verhalten.** Schwankung, Dürren und Regeln sind die des Lehrmodells; die Ertragsreaktion
   ist ein Mittel über die Saison (FAO), kein Pflanzenmodell.
+- **Wiederverwendetes Wasser zählt doppelt.** Ägypten nutzt Drainagewasser seiner Felder erneut zur
+  Bewässerung; die Statistik zählt es als zweite Entnahme. Ein Teil der Lücke zwischen Entnahme und
+  erneuerbarem Wasser ist also Zählung, nicht Übernutzung, und der Verlust im Modell eher eine
+  Obergrenze: Er ist die Ernte ohne Wiederverwendung, fossiles Grundwasser und das Wasser, das der Fluss
+  braucht.
 - **Alte Werte.** Wasserentnahmen und Bewässerungsflächen sind oft aus älteren AQUASTAT-Meldungen
   wiederholt ([wasser_sektoren.md](wasser_sektoren.md)).
