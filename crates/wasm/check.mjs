@@ -284,7 +284,7 @@ for (const sets of [[], ["start_year=2001", "years=23"], ["start_year=1981", "ye
   );
 }
 // The web page also runs the backtest scenario as a plain run (model line of a country) and changes the
-// calibration years of the three learned elements (web/app.js, foodSets).
+// calibration years of the three learned elements (web/food.js, foodSets).
 const learnedYears = (k) =>
   ["area", "yield_start", "yield_gain"].map((e) => `modules.stock_flow.cereals.learned.${e}.years=${k}`);
 for (const sets of [[], ["start_year=1981", "years=43", ...learnedYears(20)], ["start_year=2001", "years=23", ...learnedYears(5)]]) {

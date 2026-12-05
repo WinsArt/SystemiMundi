@@ -5,7 +5,7 @@
 //
 // Rules:
 // - Every key must exist in `en`. A key missing in another language falls back to English.
-// - `{name}` placeholders are filled by app.js.
+// - `{name}` placeholders are filled by the page scripts (t() in core.js).
 // - Keys ending in `_html` may contain simple markup (<b>, <code>); all others are plain text.
 // - Group names: the scenario file and the reference data use the German names as identifiers;
 //   `group` maps them to display names. Unknown names are shown as they are.

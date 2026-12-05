@@ -22,7 +22,8 @@ Daten mit NC-Lizenz (nur nichtkommerziell) sind erlaubt, müssen aber als solche
   nach `main` stellen. `main` ist das, was die Webseite veröffentlicht; CI läuft für Pull Requests und
   für `main`, nicht für jeden Push auf einen Branch.
 - Vor dem Pull Request: `cargo fmt --all`, `cargo clippy --workspace --all-targets -- -D warnings`,
-  `cargo test --workspace`.
+  `cargo test --workspace`; nach Änderungen an `web/`: `npm ci` und `npm run typecheck` in `web/`
+  (`docs/de/web.md`).
 - Regeln zu Determinismus und Stil: `docs/determinism.md`, `docs/architecture.md`.
 
 ## Annahmen und Sichtweisen

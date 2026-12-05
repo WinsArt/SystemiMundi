@@ -33,6 +33,11 @@ jobs:
         run: node reference/generate.js --check
       - name: Format
         run: cargo fmt --all --check
+      - name: Web page type check (JSDoc, tsc)
+        working-directory: web
+        run: |
+          npm ci
+          npm run typecheck
       - name: Clippy
         run: cargo clippy --workspace --all-targets -- -D warnings
       - name: Tests (debug)

@@ -1,0 +1,555 @@
+// SystemiMundi web page: population (data packs, age groups, backtest, history).
+//
+// Display only; the engine computes every number.
+// The page scripts are plain scripts that share one global scope; web/build.mjs puts them into the
+// page in the order of index.html (core, water, place, harvest, population, map, food, main). Types: web/types.d.ts,
+// checked by `npm run typecheck` in web/ (docs/web.md).
+"use strict";
+
+// ---- Population (data packs) --------------------------------------------------------------
+// The engine runs scenarios/population_un_wpp.toml with the packs built into the page (PACKS),
+// exactly as `systemimundi run` does with data/ (checked byte for byte by crates/wasm/check.mjs).
+// Everything below only displays the engine's numbers.
+
+const POP_OVERRIDES = "start_year = 1950\nyears = 151";
+const POP_LAST_ESTIMATE = 2023; // value for 2023 = 1 Jan 2024, the last UN estimate
+let population = null; // { report, labels, names: {id: name}, notes: {id: note}, states }
+
+// What if: the age-group model (scenarios/population_ages.toml) from 2024 to 2100 with the factors
+// chosen on the page. All factors 1 = exactly the UN projection of every age group.
+const MODEL_ID = "population_ages";
+const MODEL_TOTAL = "population_ages.total";
+const AGE_GROUPS = [
+  { key: "0_14", name: "age_0_14", color: "var(--g2)" },
+  { key: "15_49", name: "age_15_49", color: "var(--g1)" },
+  { key: "50_64", name: "age_50_64", color: "var(--g4)" },
+  { key: "65_plus", name: "age_65_plus", color: "var(--g3)" },
+];
+const ageVar = (key) => `population_ages.age_${key}`;
+const POP_FACTORS = [
+  { key: "birth_rate_factor", name: "pop_factor_birth", min: 0.5, max: 1.5 },
+  { key: "death_rate_factor", name: "pop_factor_death", min: 0.5, max: 1.5 },
+  { key: "migration_factor", name: "pop_factor_migration", min: 0, max: 2 },
+];
+const popFactors = { birth_rate_factor: 1, death_rate_factor: 1, migration_factor: 1 };
+const popControls = {};
+/** @type {RunReport | null} */
+let popModel = null; // report of the latest model run (also with all factors 1, for the world total)
+
+function popModelOverrides() {
+  let text = `start_year = ${POP_LAST_ESTIMATE + 1}
+years = ${2100 - POP_LAST_ESTIMATE}
+[modules.${MODEL_ID}]
+`;
+  for (const f of POP_FACTORS) text += `${f.key} = ${tomlNumber(popFactors[f.key])}
+`;
+  return text;
+}
+
+function popFactorsAreOne() {
+  return POP_FACTORS.every((f) => popFactors[f.key] === 1);
+}
+
+let popPending = false;
+function schedulePopModel() {
+  if (popPending) return;
+  popPending = true;
+  requestAnimationFrame(() => {
+    popPending = false;
+    runPopModel();
+  });
+}
+
+function runPopModel() {
+  try {
+    popModel = JSON.parse(wasm_bindgen.run_loaded(POPULATION_AGES, popModelOverrides()));
+    lastError = null;
+    $("error").hidden = true;
+  } catch (e) {
+    lastError = e && e.message ? e.message : String(e);
+    showError();
+    popModel = null;
+  }
+  drawPopulation();
+}
+
+function buildPopControls() {
+  const box = $("pop-whatif");
+  box.innerHTML = "";
+  for (const f of POP_FACTORS) {
+    popControls[f.key] = sliderControl(box, {
+      id: "pop_" + f.key,
+      name: t(f.name),
+      unit: t("pop_factor_unit"),
+      min: f.min,
+      max: f.max,
+      step: 0.05,
+      value: popFactors[f.key],
+      meta: null,
+      onChange: (v) => {
+        if (!Number.isFinite(v) || v < f.min || v > f.max) return popControls[f.key].set(popFactors[f.key]);
+        popFactors[f.key] = v;
+        schedulePopModel();
+      },
+    });
+  }
+  $("pop-reset").addEventListener("click", () => {
+    for (const f of POP_FACTORS) {
+      popFactors[f.key] = 1;
+      popControls[f.key].set(1);
+    }
+    runPopModel();
+  });
+}
+
+function loadPopulation() {
+  try {
+    const report = JSON.parse(wasm_bindgen.run_loaded(POPULATION_SCENARIO, POP_OVERRIDES));
+    const table = JSON.parse(wasm_bindgen.data_table_loaded("countries", "regions.csv"));
+    const states = JSON.parse(wasm_bindgen.historical_states_loaded());
+    const col = (name) => table.header.indexOf(name);
+    const names = {}, notes = {};
+    for (const row of table.rows) {
+      names[row[col("id")]] = row[col("name")];
+      notes[row[col("id")]] = row[col("note")];
+    }
+    const labels = report.record.variables.find((v) => v.id === "population.total").labels;
+    // Age groups 1950-2100 as in the UN data (age-group model with all factors 1).
+    const ages = JSON.parse(wasm_bindgen.run_loaded(POPULATION_AGES, POP_OVERRIDES));
+    population = { report, labels, names, notes, states, ages };
+  } catch (e) {
+    lastError = e && e.message ? e.message : String(e);
+    showError();
+    $("population").hidden = true;
+    return;
+  }
+  const select = $("pop-country");
+  const ids = [...population.labels].sort((a, b) => population.names[a].localeCompare(population.names[b], t("locale")));
+  select.innerHTML = ids.map((id) => `<option value="${id}">${escapeHtml(population.names[id])}</option>`).join("");
+  const saved = recall("country");
+  select.value = saved && population.labels.includes(saved) ? saved : "DEU";
+  select.addEventListener("change", () => {
+    remember("country", select.value);
+    drawPopulation();
+  });
+  buildPopControls();
+  $("hist-year").addEventListener("input", (e) => setPopYear(Number(e.target.value)));
+  $("bt-run").addEventListener("click", runBacktest);
+  runPopModel();
+}
+
+function drawPopulation() {
+  if (!population) return;
+  const id = $("pop-country").value;
+  const name = population.names[id];
+  const i = population.labels.indexOf(id);
+  const frames = population.report.record.frames;
+  const values = frames.map((f) => f.values["population.total"][i]);
+  const years = frames.map((f) => f.year);
+  const kind = (year) => (year <= POP_LAST_ESTIMATE ? t("pop_estimate") : t("pop_projection"));
+
+  // Axis in millions or thousands, whichever fits the country.
+  const showModel = popModel && !popFactorsAreOne();
+  const modelMax = showModel
+    ? Math.max(
+        ...popModel.record.frames.map(
+          (f) => f.values[MODEL_TOTAL][popModel.record.variables.find((v) => v.id === MODEL_TOTAL).labels.indexOf(id)],
+        ),
+      )
+    : 0;
+  const max = Math.max(...values, modelMax);
+  const [div, unit] = max >= 1e6 ? [1e6, t("pop_unit_millions")] : [1e3, t("pop_unit_thousands")];
+  const step = niceStep(max / div / 4 || 1);
+  const top_ = Math.ceil(max / div / step) * step;
+  const W = 640, H = 240, left = 46, right = 10, top = 10, bottom = 26;
+  const x = (j) => left + (j * (W - left - right)) / (frames.length - 1);
+  const y = (v) => top + (1 - v / div / top_) * (H - top - bottom);
+
+  const jNow = years.indexOf(POP_LAST_ESTIMATE);
+  let svg = `<svg viewBox="0 0 ${W} ${H}" role="img" aria-label="${escapeHtml(t("pop_chart_label", { name }))}">`;
+  svg += `<rect x="${x(jNow)}" y="${top}" width="${x(frames.length - 1) - x(jNow)}" height="${H - top - bottom}" fill="var(--line)" opacity=".45"/>`;
+  for (let v = 0; v <= top_ + 1e-9; v += step) {
+    svg += `<line x1="${left}" x2="${W - right}" y1="${y(v * div)}" y2="${y(v * div)}" stroke="var(--line)"/>`;
+    svg += `<text x="${left - 6}" y="${y(v * div) + 4}" text-anchor="end">${fmt(v, step < 1 ? 1 : 0)}</text>`;
+  }
+  const pts = (from, to) =>
+    values.slice(from, to + 1).map((v, k) => `${x(from + k).toFixed(1)},${y(v).toFixed(1)}`).join(" ");
+  svg += `<polyline fill="none" stroke="var(--g1)" stroke-width="2.4" points="${pts(0, jNow)}"/>`;
+  svg += `<polyline fill="none" stroke="var(--g1)" stroke-width="2.4" stroke-dasharray="6 4" points="${pts(jNow, frames.length - 1)}"/>`;
+  // Model with the chosen factors: starts at the last UN estimate, one value per later year.
+  let modelValues = null;
+  if (showModel) {
+    const mi = popModel.record.variables.find((v) => v.id === MODEL_TOTAL).labels.indexOf(id);
+    modelValues = [values[jNow], ...popModel.record.frames.map((f) => f.values[MODEL_TOTAL][mi])];
+    const mPts = modelValues.map((v, k) => `${x(jNow + k).toFixed(1)},${y(v).toFixed(1)}`).join(" ");
+    svg += `<polyline fill="none" stroke="var(--g3)" stroke-width="2.4" points="${mPts}"/>`;
+  }
+  svg += `<text x="${left}" y="${H - 8}">${years[0]}</text>`;
+  svg += `<text x="${x(jNow)}" y="${H - 8}" text-anchor="middle">${POP_LAST_ESTIMATE}</text>`;
+  svg += `<text x="${W - right}" y="${H - 8}" text-anchor="end">${years[years.length - 1]}</text>`;
+  svg += `<text x="${left + 4}" y="${top + 14}">${escapeHtml(unit)}</text>`;
+  svg += `<line id="pop-cursor" y1="${top}" y2="${H - bottom}" stroke="var(--fg)" opacity="0"/></svg>`;
+  $("pop-chart").innerHTML = svg;
+  $("pop-legend").innerHTML =
+    `<span><i style="background:var(--g1)"></i>${escapeHtml(t("pop_estimate"))}</span>` +
+    `<span><i style="border-top:2px dashed var(--g1);height:0"></i>${escapeHtml(t("pop_projection"))}</span>` +
+    (showModel ? `<span><i style="background:var(--g3)"></i>${escapeHtml(t("pop_model"))}</span>` : "");
+
+  const el = $("pop-chart").firstChild;
+  const showYear = (e) => {
+    const b = el.getBoundingClientRect();
+    const px = ((e.clientX - b.left) / b.width) * W;
+    const j = Math.max(0, Math.min(frames.length - 1, Math.round(((px - left) / (W - left - right)) * (frames.length - 1))));
+    const c = el.querySelector("#pop-cursor");
+    c.setAttribute("x1", x(j));
+    c.setAttribute("x2", x(j));
+    c.setAttribute("opacity", 0.5);
+    let info = t("pop_info", { year: years[j], value: fmt(values[j]), kind: kind(years[j]) });
+    if (modelValues && j > jNow) info += " · " + t("pop_model") + ": " + fmt(modelValues[j - jNow]);
+    $("pop-info").textContent = info;
+  };
+  el.addEventListener("pointermove", showYear);
+  el.addEventListener("pointerdown", showYear);
+  $("pop-info").textContent = t("pop_hint");
+
+  // World totals come from the model's summary (computed by the engine).
+  if (!popModel) {
+    $("pop-world").textContent = "";
+  } else if (showModel) {
+    const s = popModel.summary[MODEL_ID];
+    const diff = ((s.world_end / s.world_end_un - 1) * 100).toFixed(1);
+    $("pop-world").textContent =
+      t("pop_world", { model: fmt(s.world_end), un: fmt(s.world_end_un), diff: (Number(diff) > 0 ? "+" : "") + diff + " %" }) +
+      " " + t("pop_country_model", { name, value: fmt(/** @type {number[]} */ (modelValues).at(-1)) });
+  } else {
+    $("pop-world").textContent = t("pop_world_same", { un: fmt(popModel.summary[MODEL_ID].world_end_un) });
+  }
+  $("pop-command").textContent = showModel
+    ? "systemimundi run --scenario scenarios/population_ages.toml --set start_year=2024 --set years=77 " +
+      POP_FACTORS.map((f) => `--set modules.${MODEL_ID}.${f.key}=${tomlNumber(popFactors[f.key])}`).join(" ") +
+      " --format csv"
+    : "systemimundi run --scenario scenarios/population_un_wpp.toml --set start_year=1950 --set years=151 --format csv";
+
+  $("pop-text").textContent = t("pop_text", {
+    name,
+    start: fmt(values[0]),
+    now: fmt(values[jNow]),
+    end: fmt(values[values.length - 1]),
+  });
+
+  drawAges(id, name, showModel);
+  drawHistory(id, name);
+  drawBacktest(id);
+
+  // Historical states this unit belonged to (end-of-year rule, table from 1990).
+  const first = population.states.first_year;
+  const items = population.states.state
+    .filter((s) => s.members.includes(id) && s.to >= first)
+    .map((s) => {
+      const from = Math.max(s.from, first);
+      const span = from === s.to ? String(from) : `${from}–${s.to}`;
+      const others = s.members.filter((m) => m !== id).map((m) => population.names[m] || m);
+      let text = t("pop_history_item", { years: span, state: s.name }) + " " + t("pop_history_parts", { members: others.join(", ") });
+      if (s.note) text += " " + s.note;
+      return `<li>${escapeHtml(text)}</li>`;
+    });
+  let history = items.length ? `<ul>${items.join("")}</ul>` : `<p>${escapeHtml(t("pop_history_none"))}</p>`;
+  if (population.notes[id]) history += `<p class="hint">${escapeHtml(t("pop_un_note", { note: population.notes[id] }))}</p>`;
+  history += `<p class="hint">${escapeHtml(t("pop_history_checked"))}</p>`;
+  $("pop-history").innerHTML = history;
+
+  const rows = frames.map((f, j) => `<tr><td>${f.year}</td><td>${fmt(values[j])}</td><td>${escapeHtml(kind(f.year))}</td></tr>`);
+  $("pop-table").innerHTML =
+    `<table><tr><th>${t("pop_th_year")}</th><th>${t("pop_th_value")}</th><th></th></tr>${rows.join("")}</table>`;
+
+  // Attribution of every pack the run used (licence requirement), without repeating equal texts.
+  const sources = [...new Set(population.report.data.map((d) => `${d.attribution} (${d.license})`))];
+  $("pop-source").textContent =
+    t("pop_source", { sources: sources.join(" ") }) + " " + t("pop_source_states");
+  drawMap();
+}
+
+// ---- Age groups ---------------------------------------------------------------------------
+// Stacked areas of the four age groups of one country, 1950-2100: UN numbers (age-group model with all
+// factors 1); from 2024 the model with the chosen factors when they differ from 1.
+
+function drawAges(id, name, showModel) {
+  const ages = population.ages;
+  const frames = ages.record.frames;
+  const years = frames.map((f) => f.year);
+  const i = ages.record.variables.find((v) => v.id === MODEL_TOTAL).labels.indexOf(id);
+  const mi = showModel ? popModel.record.variables.find((v) => v.id === MODEL_TOTAL).labels.indexOf(id) : -1;
+  // groups[k][j]: people of group k in year j (UN up to 2023, then UN or model).
+  const groups = AGE_GROUPS.map((g) =>
+    frames.map((f) => {
+      if (showModel && f.year > POP_LAST_ESTIMATE) {
+        const m = popModel.record.frames.find((mf) => mf.year === f.year);
+        return m.values[ageVar(g.key)][mi];
+      }
+      return f.values[ageVar(g.key)][i];
+    }),
+  );
+  const totals = years.map((_, j) => groups.reduce((s, g) => s + g[j], 0));
+  const max = Math.max(...totals) || 1;
+  const [div, unit] = max >= 1e6 ? [1e6, t("pop_unit_millions")] : [1e3, t("pop_unit_thousands")];
+  const step = niceStep(max / div / 4 || 1);
+  const top_ = Math.ceil(max / div / step) * step;
+  const W = 640, H = 220, left = 46, right = 10, top = 10, bottom = 26;
+  const x = (j) => left + (j * (W - left - right)) / (frames.length - 1);
+  const y = (v) => top + (1 - v / div / top_) * (H - top - bottom);
+  const jNow = years.indexOf(POP_LAST_ESTIMATE);
+
+  let svg = `<svg viewBox="0 0 ${W} ${H}" role="img" aria-label="${escapeHtml(t("ages_chart_label", { name }))}">`;
+  for (let v = 0; v <= top_ + 1e-9; v += step) {
+    svg += `<line x1="${left}" x2="${W - right}" y1="${y(v * div)}" y2="${y(v * div)}" stroke="var(--line)"/>`;
+    svg += `<text x="${left - 6}" y="${y(v * div) + 4}" text-anchor="end">${fmt(v, step < 1 ? 1 : 0)}</text>`;
+  }
+  // Stacked areas, youngest group at the bottom.
+  const below = years.map(() => 0);
+  AGE_GROUPS.forEach((g, k) => {
+    const upper = below.map((b, j) => b + groups[k][j]);
+    const pts = upper.map((v, j) => `${x(j).toFixed(1)},${y(v).toFixed(1)}`);
+    const back = below.map((v, j) => `${x(j).toFixed(1)},${y(v).toFixed(1)}`).reverse();
+    svg += `<polygon fill="${g.color}" opacity=".8" points="${[...pts, ...back].join(" ")}"/>`;
+    upper.forEach((v, j) => (below[j] = v));
+  });
+  svg += `<line x1="${x(jNow)}" x2="${x(jNow)}" y1="${top}" y2="${H - bottom}" stroke="var(--fg)" stroke-dasharray="3 3" opacity=".6"/>`;
+  svg += `<text x="${left}" y="${H - 8}">${years[0]}</text>`;
+  svg += `<text x="${x(jNow)}" y="${H - 8}" text-anchor="middle">${POP_LAST_ESTIMATE}</text>`;
+  svg += `<text x="${W - right}" y="${H - 8}" text-anchor="end">${years[years.length - 1]}</text>`;
+  svg += `<text x="${left + 4}" y="${top + 14}">${escapeHtml(unit)}</text>`;
+  svg += `<line id="age-cursor" y1="${top}" y2="${H - bottom}" stroke="var(--fg)" opacity="0"/></svg>`;
+  $("age-chart").innerHTML = svg;
+  $("age-legend").innerHTML = AGE_GROUPS.map(
+    (g) => `<span><i style="background:${g.color}"></i>${escapeHtml(t(g.name))}</span>`,
+  ).join("");
+
+  // Shares and the ratio of 65+ to working age (15-64) for one year.
+  const describe = (j) => {
+    const total = totals[j];
+    if (!total) return t("ages_none", { year: years[j] });
+    const share = (k) => ((groups[k][j] / total) * 100).toFixed(1).replace(".0", "") + " %";
+    const working = groups[1][j] + groups[2][j];
+    const ratio = working ? Math.round((groups[3][j] / working) * 100) : 0;
+    return t("ages_info", {
+      year: years[j],
+      a: share(0),
+      b: share(1),
+      c: share(2),
+      d: share(3),
+      ratio,
+    }) + (showModel && years[j] > POP_LAST_ESTIMATE ? " (" + t("pop_model") + ")" : "");
+  };
+  const el = $("age-chart").firstChild;
+  const showYear = (e) => {
+    const b = el.getBoundingClientRect();
+    const px = ((e.clientX - b.left) / b.width) * W;
+    const j = Math.max(0, Math.min(frames.length - 1, Math.round(((px - left) / (W - left - right)) * (frames.length - 1))));
+    const c = el.querySelector("#age-cursor");
+    c.setAttribute("x1", x(j));
+    c.setAttribute("x2", x(j));
+    c.setAttribute("opacity", 0.5);
+    $("age-info").textContent = describe(j);
+  };
+  el.addEventListener("pointermove", showYear);
+  el.addEventListener("pointerdown", showYear);
+  $("age-info").textContent = describe(jNow) + " " + describe(frames.length - 1);
+}
+
+// ---- Backtest -----------------------------------------------------------------------------
+// The engine runs scenarios/population_backtest.toml and compares it with the UN estimates
+// (`backtest`, same JSON as `systemimundi backtest --format json`); the page only shows the result.
+
+/** @type {BacktestReport | null} */
+let backtestReport = null;
+
+// The choices of the page as [key, TOML value] of [modules.population_ages].
+function backtestSettings() {
+  return [
+    ["calibration_years", String(Number($("bt-years").value))],
+    ["mortality", tomlString($("bt-mortality").checked ? "transition" : "fixed")],
+    ["migration", tomlString($("bt-migration").checked ? "people" : "rate")],
+    ["fertility", tomlString($("bt-fertility").checked ? "transition" : "fixed")],
+  ];
+}
+
+function backtestOverrides() {
+  return `[modules.${MODEL_ID}]\n` + backtestSettings().map(([k, v]) => `${k} = ${v}`).join("\n") + "\n";
+}
+
+function runBacktest() {
+  $("bt-summary").textContent = t("bt_running");
+  // Let the browser show the text before the computation blocks it for a moment.
+  setTimeout(() => {
+    try {
+      backtestReport = JSON.parse(wasm_bindgen.backtest_loaded(POPULATION_BACKTEST, backtestOverrides()));
+    } catch (e) {
+      lastError = e && e.message ? e.message : String(e);
+      showError();
+      backtestReport = null;
+    }
+    drawBacktest($("pop-country").value);
+  }, 20);
+}
+
+function drawBacktest(id) {
+  const b = backtestReport && backtestReport.backtest;
+  if (!b) return;
+  const pct = (x) => (x > 0 ? "+" : "") + fmt(x, 1) + " %";
+  const end = b.total[b.total.length - 1];
+  $("bt-summary").textContent = t("bt_summary", {
+    sim: fmt(end.simulated),
+    obs: fmt(end.observed),
+    err: pct(end.error_percent),
+    naive: pct(end.naive_error_percent),
+    n: b.regions_compared,
+    median: fmt(b.median_abs_error_percent, 1) + " %",
+    naiveMedian: fmt(b.naive_median_abs_error_percent, 1) + " %",
+    within5: b.within_5_percent,
+    within10: b.within_10_percent,
+    better: b.better_than_naive,
+  });
+  const name = population.names[id];
+  const r = b.regions.find((x) => x.region === id);
+  $("bt-country").textContent = r
+    ? t("bt_country", {
+        name,
+        sim: fmt(r.simulated),
+        obs: fmt(r.observed),
+        err: pct(r.error_percent),
+        naive: pct(r.naive_error_percent),
+      })
+    : t("bt_country_none", { name });
+  $("bt-command").textContent =
+    "systemimundi backtest --scenario scenarios/population_backtest.toml " +
+    backtestSettings().map(([k, v]) => `--set 'modules.${MODEL_ID}.${k}=${v}'`).join(" ");
+
+  // World chart: start value (end of 1990) and every simulated year, in billions.
+  const start = b.start_total; // end of 1990 = the naive forecast
+  const years = [b.first_year - 1, ...b.total.map((y) => y.year)];
+  const lines = [
+    { key: "bt_observed", color: "var(--g1)", values: [start, ...b.total.map((y) => y.observed)] },
+    { key: "bt_model", color: "var(--g3)", values: [start, ...b.total.map((y) => y.simulated)] },
+    { key: "bt_naive", color: "var(--mut)", dash: "6 4", values: years.map(() => start) },
+  ];
+  const max = Math.max(...lines.flatMap((l) => l.values));
+  const div = 1e9;
+  const step = niceStep(max / div / 4);
+  const top_ = Math.ceil(max / div / step) * step;
+  const W = 640, H = 220, left = 46, right = 10, top = 22, bottom = 26;
+  const x = (k) => left + (k * (W - left - right)) / (years.length - 1);
+  const y = (v) => top + (1 - v / div / top_) * (H - top - bottom);
+  let svg = `<svg viewBox="0 0 ${W} ${H}" role="img" aria-label="${escapeHtml(t("bt_chart_label"))}">`;
+  for (let v = 0; v <= top_ + 1e-9; v += step) {
+    svg += `<line x1="${left}" x2="${W - right}" y1="${y(v * div)}" y2="${y(v * div)}" stroke="var(--line)"/>`;
+    svg += `<text x="${left - 6}" y="${y(v * div) + 4}" text-anchor="end">${fmt(v, step < 1 ? 1 : 0)}</text>`;
+  }
+  for (const l of lines) {
+    const pts = l.values.map((v, k) => `${x(k).toFixed(1)},${y(v).toFixed(1)}`).join(" ");
+    svg += `<polyline fill="none" stroke="${l.color}" stroke-width="2.4"${l.dash ? ` stroke-dasharray="${l.dash}"` : ""} points="${pts}"/>`;
+  }
+  svg += `<text x="${left}" y="${H - 8}">${years[0]}</text>`;
+  svg += `<text x="${W - right}" y="${H - 8}" text-anchor="end">${years[years.length - 1]}</text>`;
+  svg += `<text x="${left}" y="${top - 8}">${escapeHtml(t("bt_billions"))}</text></svg>`;
+  $("bt-chart").innerHTML = svg;
+  $("bt-legend").innerHTML = lines
+    .map((l) => `<span><i style="${l.dash ? `border-top:2px dashed ${l.color};height:0` : `background:${l.color}`}"></i>${escapeHtml(t(l.key))}</span>`)
+    .join("");
+}
+
+// ---- History: the year in numbers ---------------------------------------------------------
+// Historical mode: the rates of one country and year as the UN data gives them (age-group model with all
+// factors 1; the engine computes the rates, see docs/formulas/population_ages.md). Read only.
+
+const HIST_RATES = [
+  { id: "population_ages.birth_rate", name: "hist_birth_rate", unit: "hist_unit", min: 0, max: 60, color: "var(--g1)" },
+  { id: "population_ages.death_rate", name: "hist_death_rate", unit: "hist_unit", min: 0, max: 40, color: "var(--g3)" },
+  { id: "population_ages.migration_rate", name: "hist_migration_rate", unit: "hist_unit", min: -30, max: 30, color: "var(--g2)" },
+  { id: "population_ages.births_per_15_49", name: "hist_births_15_49", unit: "hist_unit_15_49", min: 0, max: 250, color: null },
+];
+let histYear = POP_LAST_ESTIMATE; // year of the history section and the map
+
+// One year for the history section and the map. The map starts later without the pack cshapes_2_0.
+function setPopYear(year) {
+  histYear = year;
+  const slider = $("map-year");
+  mapYear = Math.max(year, Number(slider.min) || 1950);
+  slider.value = mapYear;
+  drawHistory($("pop-country").value, population.names[$("pop-country").value]);
+  drawMap();
+}
+
+function drawHistory(id, name) {
+  const ages = population.ages;
+  const frames = ages.record.frames;
+  const years = frames.map((f) => f.year);
+  const i = ages.record.variables.find((v) => v.id === MODEL_TOTAL).labels.indexOf(id);
+  const series = HIST_RATES.map((r) => frames.map((f) => f.values[r.id][i]));
+  const j = Math.max(0, years.indexOf(histYear));
+  const kind = histYear <= POP_LAST_ESTIMATE ? t("pop_estimate") : t("pop_projection");
+  $("hist-year").value = histYear;
+  $("hist-year-out").textContent = histYear;
+  $("hist-title").textContent = t("hist_title", { name, year: histYear, kind });
+
+  // Read-only sliders: the bar shows the value within a fixed scale, the number is exact (1 decimal).
+  $("hist-values").innerHTML = HIST_RATES.map((r, k) => {
+    const v = series[k][j];
+    return `<div class="ctl"><div class="top"><label for="h_${k}">${escapeHtml(t(r.name))}</label>` +
+      `<span><span class="value">${fmt(v, 1)}</span> ${escapeHtml(t(r.unit))}</span></div>` +
+      `<input type="range" id="h_${k}" min="${r.min}" max="${r.max}" step="any" value="${v}" disabled ` +
+      `aria-valuetext="${escapeHtml(fmt(v, 1) + " " + t(r.unit))}"></div>`;
+  }).join("") +
+    `<p class="hint">${escapeHtml(t("hist_growth", {
+      natural: fmt(series[0][j] - series[1][j], 1),
+      total: fmt(series[0][j] - series[1][j] + series[2][j], 1),
+    }))}</p>`;
+
+  // Chart of births, deaths and net migration per 1000 people, 1950-2100.
+  const shown = HIST_RATES.filter((r) => r.color);
+  const all = shown.flatMap((_, k) => series[k]);
+  const lo = Math.min(0, ...all), hi = Math.max(1, ...all);
+  const step = niceStep((hi - lo) / 4);
+  const yLo = Math.floor(lo / step) * step, yHi = Math.ceil(hi / step) * step;
+  const W = 640, H = 210, left = 46, right = 10, top = 22, bottom = 26;
+  const x = (k) => left + (k * (W - left - right)) / (frames.length - 1);
+  const y = (v) => top + (1 - (v - yLo) / (yHi - yLo)) * (H - top - bottom);
+  const jNow = years.indexOf(POP_LAST_ESTIMATE);
+  let svg = `<svg viewBox="0 0 ${W} ${H}" role="img" aria-label="${escapeHtml(t("hist_chart_label", { name }))}">`;
+  svg += `<rect x="${x(jNow)}" y="${top}" width="${x(frames.length - 1) - x(jNow)}" height="${H - top - bottom}" fill="var(--line)" opacity=".45"/>`;
+  for (let v = yLo; v <= yHi + 1e-9; v += step) {
+    svg += `<line x1="${left}" x2="${W - right}" y1="${y(v)}" y2="${y(v)}" stroke="var(--line)"${v === 0 ? ' stroke-width="2"' : ""}/>`;
+    svg += `<text x="${left - 6}" y="${y(v) + 4}" text-anchor="end">${fmt(v)}</text>`;
+  }
+  shown.forEach((r, k) => {
+    const pts = series[k].map((v, n) => `${x(n).toFixed(1)},${y(v).toFixed(1)}`).join(" ");
+    svg += `<polyline fill="none" stroke="${r.color}" stroke-width="2" points="${pts}"/>`;
+  });
+  svg += `<line x1="${x(j)}" x2="${x(j)}" y1="${top}" y2="${H - bottom}" stroke="var(--fg)" opacity=".7"/>`;
+  svg += `<text x="${left}" y="${H - 8}">${years[0]}</text>`;
+  svg += `<text x="${x(jNow)}" y="${H - 8}" text-anchor="middle">${POP_LAST_ESTIMATE}</text>`;
+  svg += `<text x="${W - right}" y="${H - 8}" text-anchor="end">${years[years.length - 1]}</text>`;
+  svg += `<text x="${left}" y="${top - 8}">${escapeHtml(t("hist_unit"))}</text></svg>`;
+  $("hist-chart").innerHTML = svg;
+  $("hist-legend").innerHTML = shown
+    .map((r) => `<span><i style="background:${r.color}"></i>${escapeHtml(t(r.name))}</span>`)
+    .join("");
+  $("hist-info").textContent = t("hist_hint");
+
+  const el = $("hist-chart").firstChild;
+  const yearAt = (e) => {
+    const b = el.getBoundingClientRect();
+    const px = ((e.clientX - b.left) / b.width) * W;
+    return Math.max(0, Math.min(frames.length - 1, Math.round(((px - left) / (W - left - right)) * (frames.length - 1))));
+  };
+  // Pointing shows the values of a year; a click or tap chooses it.
+  el.addEventListener("pointermove", (e) => {
+    const k = yearAt(e);
+    $("hist-info").textContent = t("hist_info", {
+      year: years[k],
+      b: fmt(series[0][k], 1),
+      d: fmt(series[1][k], 1),
+      m: fmt(series[2][k], 1),
+    });
+  });
+  el.addEventListener("pointerdown", (e) => setPopYear(years[yearAt(e)]));
+}
