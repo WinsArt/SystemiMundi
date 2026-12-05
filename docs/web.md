@@ -204,7 +204,12 @@ FAO harvest 1961–2024, the shaded years the model learns from, the model of th
 the naive forecast and the trends of 2014–2023 carried on to 2050. Below: the key figures of the
 backtest over all 141 countries, the result for the chosen country, its harvest and cereals per person
 in 2024 and 2050, and the limits. "The model as a file" shows the model exactly as written in
-`scenarios/food_cereals_backtest.toml`. The engine computes everything (`backtest` for the key figures,
+`scenarios/food_cereals_backtest.toml`, and it can be changed there: "Run this model" runs the backtest
+with the typed model, the engine checks names and units as for any scenario file, and a mistake is shown
+below the text with the element and the reason (the results of the last model that ran stay). With a
+changed model the years to learn from are part of its text (the choice is switched off), and the trends
+to 2050 stay those of the original model. "Download as scenario file" saves the whole scenario as run,
+for `systemimundi backtest` in the terminal; "Back to the original" restores the file's model. The engine computes everything (`backtest` for the key figures,
 `run` of the same scenario for the model line, `run` of `scenarios/food_cereals.toml` for 2050); only the
 sum of the 141 countries in 2024 and 2050 is added on the page, left to right like `num::sum`. The
 expert view shows the commands; `check.mjs` compares terminal and browser for these settings.

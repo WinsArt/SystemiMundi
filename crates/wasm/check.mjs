@@ -12,7 +12,7 @@
 //   node crates/wasm/check.mjs target/release/systemimundi target/wasm-check
 
 import { execFileSync } from "node:child_process";
-import { readFileSync } from "node:fs";
+import { mkdirSync, readFileSync, writeFileSync } from "node:fs";
 import { createRequire } from "node:module";
 import path from "node:path";
 import { pathToFileURL } from "node:url";
@@ -303,6 +303,19 @@ for (const sets of [[], ["start_year=1981", "years=43", ...learnedYears(20)], ["
     () => wasm.run_loaded(cerealsText, overridesToml(sets)),
   );
 }
+// A model changed on the web page ("The model as a file") is a scenario text like any other: the page
+// runs it, the terminal runs the downloaded file. Example: the area on its trend line.
+const editedText = cerealsText.replace('method = "mean"', 'method = "trend_end"');
+if (editedText === cerealsText) throw new Error("check.mjs: the cereal model changed; adjust the edited example");
+mkdirSync(path.join(root, "target"), { recursive: true });
+const editedFile = path.join(root, "target", "check_my_cereals_backtest.toml");
+writeFileSync(editedFile, editedText);
+expectSameBoth(
+  "cereal backtest with a changed model",
+  cliOutput(["--data", path.join(root, "data"), "backtest", "--scenario", editedFile, "--format", "json"]),
+  () => wasm.backtest(editedText, "", packs),
+  () => wasm.backtest_loaded(editedText, ""),
+);
 const forecastFile = path.join(root, "scenarios/food_cereals.toml");
 const forecastText = readFileSync(forecastFile, "utf8");
 expectSameBoth(

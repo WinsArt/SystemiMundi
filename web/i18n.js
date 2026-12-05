@@ -299,10 +299,21 @@ const I18N = {
       "countries they did not. Only the harvest: no trade, stocks, feed, seed or losses, and no link to climate, " +
       "water or prices yet. Countries that split (USSR, Yugoslavia, Czechoslovakia, Ethiopia, Sudan) are missing; " +
       "the 141 countries grow about 90 % of the world's cereals.",
-    food_model_file: "The model as a file",
+    food_model_file: "The model as a file – change it and run it",
     food_model_hint:
-      "This text is the whole model (from scenarios/food_cereals_backtest.toml). Every number has a unit, and " +
-      "the engine checks the units of every formula before the first year.",
+      "This text is the whole model (from scenarios/food_cereals_backtest.toml). Change it and run it: e.g. " +
+      "method = \"trend_end\" instead of \"mean\" for the area (it then follows its trend line), years = 20, or a formula of your own. Every number " +
+      "needs a unit, a range and a source as a constant, and the engine checks the names and units of every " +
+      "formula before the first year; a mistake is shown here with the element and the reason. The model " +
+      "must keep writing production (t/year): the backtest compares it with FAO. With a changed model the " +
+      "years to learn from are set in the text, and the trends to 2050 stay those of the original model.",
+    food_model_run: "Run this model",
+    food_model_reset: "Back to the original",
+    food_model_download: "Download as scenario file",
+    food_model_ok: "The original model of the scenario file.",
+    food_model_ok_edited: "Your model ran; the chart and figures above are its results.",
+    food_model_error: "Not run: {message} The results above are from the last model that ran.",
+    food_edited_note: "Your changed model:",
     food_source: "Data: {sources}",
     // Group names come from the scenario file (English); a translation table would go here.
     group: {},

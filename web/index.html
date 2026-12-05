@@ -268,7 +268,14 @@
     <details>
       <summary data-i18n="food_model_file"></summary>
       <p class="hint" data-i18n="food_model_hint"></p>
-      <pre id="food-model" class="command"></pre>
+      <textarea id="food-model" class="command model-text" rows="24" spellcheck="false" autocomplete="off"
+                aria-describedby="food-model-status"></textarea>
+      <div class="row">
+        <button type="button" id="food-model-run" data-i18n="food_model_run"></button>
+        <button type="button" id="food-model-reset" data-i18n="food_model_reset"></button>
+        <button type="button" id="food-model-download" data-i18n="food_model_download"></button>
+      </div>
+      <p id="food-model-status" aria-live="polite"></p>
     </details>
     <div class="expert-only">
       <p class="hint" data-i18n="pop_command"></p>
