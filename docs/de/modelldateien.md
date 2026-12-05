@@ -21,6 +21,7 @@ Variablen, die es schreibt (`grain.store`).
 |---|---|---|
 | `constants` | jede Zahl des Modells, mit Einheit, Bereich und Quelle; erscheint als Annahme | `need = { value = 0.25, unit = "t/people/year", range = [0.15, 0.35], source = "..." }` |
 | `data` | eine Zeitreihe eines Datenpakets: Wert des simulierten Jahres, mit `year = "previous"` des Vorjahres | `un_births = { pack = "un_wpp_2024_population", series = "births", unit = "people/year" }` |
+| `learned` | ein Wert, gelernt aus einer Zeitreihe eines Datenpakets in den Jahren vor dem ersten simulierten Jahr: `last`, `mean`, `slope` (pro Jahr) oder `trend_end` (die Trendgerade im Jahr vor dem ersten); nichts Späteres wird gelesen | `yield_gain = { pack = "fao_cereals_2025", series = "cereal_yield", unit = "t/ha/year", method = "slope", years = 10 }` |
 | `reads` | eine Variable eines anderen Moduls: dieses Jahr (das Modul rechnet vorher) oder mit `year = "previous"` das Vorjahr (für Rückkopplungen) | `people = { variable = "population.total", unit = "people" }` |
 | `auxiliaries` | Hilfsgröße mit Formel; nur intern, außer mit `write = true` | `wanted = { unit = "t/year", formula = "need * people" }` |
 | `flows` | Menge pro Jahr, mit Formel | `eaten = { unit = "t/year", formula = "min(wanted, store / dt + harvest)" }` |
@@ -42,8 +43,13 @@ Für jede Region (Formeln: [formeln/bestand_fluss.md](formeln/bestand_fluss.md))
    Zusammenfassung gezählt (`clamped_region_years`).
 
 Vor dem ersten Jahr bekommt jeder Bestand seinen Wert `initial`: eine Formel aus Konstanten, Daten
-(des Jahres vor dem ersten) und gelesenen Variablen des laufenden Jahres. Bestände und Flüsse werden
-in die Welt geschrieben und stehen in den Ergebnissen; Flüsse sind vor dem ersten Jahr 0.
+(des Jahres vor dem ersten), gelernten Werten und gelesenen Variablen des laufenden Jahres. Bestände
+und Flüsse werden in die Welt geschrieben und stehen in den Ergebnissen (Flüsse sind vor dem ersten
+Jahr 0); `write = false` hält einen intern, seine Einheit muss dann nicht in der Liste der Engine stehen.
+
+Ein Modell für einen Rückwärtstest lernt mit `learned` und liest keine Datenreihen späterer Jahre; ein
+Test rechnet es mit und ohne die späteren Zeilen des Pakets und verlangt gleiche Ergebnisse (Beispiel:
+Getreide, [nahrung.md](nahrung.md)).
 
 ## Formeln
 ```

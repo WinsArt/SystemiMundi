@@ -4,6 +4,8 @@
 //!
 //! - `constants`: every number of the model, with unit, range and source (listed as assumptions),
 //! - `data`: time series from a data pack (value of the simulated year, or of the year before),
+//! - `learned`: values learned from a series of a data pack in the years before the first simulated
+//!   year (last value, mean, slope, end of the trend line) – for forecasts and backtests,
 //! - `reads`: variables of other modules (this year, or the year before),
 //! - `auxiliaries`: values calculated with a formula, internal unless `write = true`,
 //! - `flows`: amounts per year calculated with a formula,
@@ -18,7 +20,7 @@
 //! ```
 //!
 //! Stocks and flows are written to the world as `<name>.<element>` (e.g. `grain.store`) and appear in
-//! the results; their units must be in the engine's unit list. Formulas are checked for units before
+//! the results (unless `write = false`); their units must be in the engine's unit list. Formulas are checked for units before
 //! the first year: `t/year + t` is an error, never a silent result.
 
 pub mod dims;
@@ -54,6 +56,8 @@ pub struct ModelSpec {
     pub constants: BTreeMap<String, ConstantSpec>,
     #[serde(default)]
     pub data: BTreeMap<String, DataSpec>,
+    #[serde(default)]
+    pub learned: BTreeMap<String, LearnedSpec>,
     #[serde(default)]
     pub reads: BTreeMap<String, ReadSpec>,
     #[serde(default)]
@@ -94,6 +98,27 @@ pub struct DataSpec {
     pub year: Option<String>,
 }
 
+/// A value learned from a series of a data pack, from the `years` years before the first simulated
+/// year only (nothing later is read):
+/// `{ pack = "...", series = "cereal_yield", unit = "t/ha/year", method = "slope", years = 10 }`.
+#[derive(Debug, Clone, PartialEq, Deserialize)]
+#[serde(deny_unknown_fields)]
+pub struct LearnedSpec {
+    pub pack: String,
+    pub series: String,
+    /// The unit of the result: the unit of the series, or for `slope` the unit of the series per year.
+    pub unit: String,
+    /// "last": the value of the year before the first; "mean": the mean over `years`; "slope": the
+    /// slope of the straight line through `years` (least squares, per year); "trend_end": the value of
+    /// that line in the year before the first.
+    pub method: String,
+    /// How many years before the first simulated year (1–50; at least 2 for a line).
+    #[serde(default)]
+    pub years: Option<u32>,
+    #[serde(default)]
+    pub description: Option<String>,
+}
+
 /// A variable of another module: `{ variable = "population.total", unit = "people" }`.
 #[derive(Debug, Clone, PartialEq, Deserialize)]
 #[serde(deny_unknown_fields)]
@@ -125,6 +150,10 @@ pub struct FlowSpec {
     /// Unit of a stock per year, e.g. `t/year` for a stock in `t`.
     pub unit: String,
     pub formula: String,
+    /// Written to the world and the results (default). `false` keeps it internal; its unit then
+    /// need not be in the engine's unit list.
+    #[serde(default = "yes")]
+    pub write: bool,
     #[serde(default)]
     pub description: Option<String>,
 }
@@ -143,8 +172,15 @@ pub struct StockSpec {
     /// Never below 0: a smaller result is set to 0 and counted in the summary.
     #[serde(default)]
     pub nonnegative: bool,
+    /// Written to the world and the results (default); `false` keeps it internal.
+    #[serde(default = "yes")]
+    pub write: bool,
     #[serde(default)]
     pub description: Option<String>,
+}
+
+fn yes() -> bool {
+    true
 }
 
 // ---- A model, checked and ready to run --------------------------------------------------------
@@ -155,6 +191,7 @@ enum Kind {
     TimeStep,
     Constant,
     Data,
+    Learned,
     Read,
     Stock,
     Auxiliary,
@@ -185,6 +222,13 @@ struct DataSlot {
     rows: Vec<Vec<f64>>,
 }
 
+/// A learned value and the years it comes from.
+struct LearnedSlot {
+    slot: usize,
+    spec: LearnedSpec,
+    years: u32,
+}
+
 struct Model {
     name: String,
     spec: ModelSpec,
@@ -196,6 +240,7 @@ struct Model {
     /// with one value).
     slots: Vec<Vec<f64>>,
     data: Vec<DataSlot>,
+    learned: Vec<LearnedSlot>,
     /// Slot, variable and whether the year before is wanted.
     reads: Vec<(usize, String, bool)>,
     stocks: Vec<Stock>,
@@ -238,6 +283,7 @@ impl Model {
             dims: vec![Dim::year()],
             slots: Vec::new(),
             data: Vec::new(),
+            learned: Vec::new(),
             reads: Vec::new(),
             stocks: Vec::new(),
             order: Vec::new(),
@@ -298,6 +344,26 @@ impl Model {
                 rows: Vec::new(),
             });
         }
+        for (element, l) in &spec.learned {
+            let at = |m: &str| fail(format!("learned '{element}': {m}"));
+            if !spec.per_region {
+                return Err(at("data series are per region; set `per_region = true`"));
+            }
+            let years = match (l.method.as_str(), l.years) {
+                ("last", None | Some(1)) => 1,
+                ("last", Some(_)) => return Err(at("`last` uses one year; leave out `years`")),
+                ("mean", Some(k @ 1..=50)) | ("slope" | "trend_end", Some(k @ 2..=50)) => k,
+                ("mean" | "slope" | "trend_end", _) => {
+                    return Err(at("`years` must be 1–50 for a mean and 2–50 for a line"));
+                }
+                (other, _) => {
+                    return Err(at(&format!("method \"{other}\": use \"last\", \"mean\", \"slope\" or \"trend_end\"")));
+                }
+            };
+            let dim = unit(element, &l.unit)?;
+            let slot = add(&mut model, element, Kind::Learned, dim)?;
+            model.learned.push(LearnedSlot { slot, spec: l.clone(), years });
+        }
         for (element, r) in &spec.reads {
             if !r.variable.contains('.') {
                 return Err(fail(format!("read '{element}': variables have the form topic.name")));
@@ -349,11 +415,12 @@ impl Model {
             for used in initial.names() {
                 let s = slot_of(&used).expect("resolved");
                 let previous_read = model.reads.iter().any(|(slot, _, back)| *slot == s && *back);
-                let allowed = matches!(model.kinds[s], Kind::Constant | Kind::Data | Kind::Read) && !previous_read;
+                let allowed = matches!(model.kinds[s], Kind::Constant | Kind::Data | Kind::Learned | Kind::Read)
+                    && !previous_read;
                 if !allowed {
                     return Err(fail(format!(
-                        "stock '{element}': the initial value may use constants, data and reads of the current \
-                         year, not '{used}'"
+                        "stock '{element}': the initial value may use constants, data, learned values and reads \
+                         of the current year, not '{used}'"
                     )));
                 }
             }
@@ -434,7 +501,8 @@ impl Model {
         // What other modules and the results see.
         for (slot, kind) in model.kinds.iter().enumerate() {
             let written = match kind {
-                Kind::Stock | Kind::Flow => true,
+                Kind::Stock => spec.stocks[&model.names[slot]].write,
+                Kind::Flow => spec.flows[&model.names[slot]].write,
                 Kind::Auxiliary => spec.auxiliaries[&model.names[slot]].write,
                 _ => false,
             };
@@ -452,6 +520,7 @@ impl Model {
             Kind::Flow => self.spec.flows[element].description.clone(),
             Kind::Auxiliary => self.spec.auxiliaries[element].description.clone(),
             Kind::Constant => self.spec.constants[element].description.clone(),
+            Kind::Learned => self.spec.learned[element].description.clone(),
             _ => None,
         };
         given.unwrap_or_else(|| format!("'{element}' of the model '{}' (scenario file)", self.name))
@@ -465,6 +534,7 @@ impl Model {
             Kind::Auxiliary => self.spec.auxiliaries[element].unit.clone(),
             Kind::Constant => self.spec.constants[element].unit.clone(),
             Kind::Data => self.spec.data[element].unit.clone(),
+            Kind::Learned => self.spec.learned[element].unit.clone(),
             Kind::Read => self.spec.reads[element].unit.clone(),
             Kind::TimeStep => "year".into(),
         }
@@ -574,6 +644,7 @@ impl Model {
                 d.rows.push(row);
             }
         }
+        self.learn(ctx, start, &regions)?;
         self.load_year(ctx, start - 1, n, true)?;
 
         // Stocks: their values at the end of the year before the first simulated year.
@@ -589,6 +660,34 @@ impl Model {
             } else {
                 ctx.write(id, &vec![0.0; n])?;
             }
+        }
+        Ok(())
+    }
+
+    /// Learned values from the years `start - years` to `start - 1` of their series; nothing later.
+    fn learn(&mut self, ctx: &mut Context, start: i32, regions: &[String]) -> Result<(), EngineError> {
+        for k in 0..self.learned.len() {
+            let (slot, years) = (self.learned[k].slot, self.learned[k].years);
+            let spec = self.learned[k].spec.clone();
+            let at = |m: String| error(&self.name, format!("learned '{}': {m}", self.names[slot]));
+            let series = ctx.data(&spec.pack)?.series(&spec.series)?;
+            let series_dim = Dim::parse(&series.unit).map_err(&at)?;
+            let want = if spec.method == "slope" { series_dim.divided_by(&Dim::year()) } else { series_dim };
+            if want != self.dims[slot] {
+                return Err(at(format!(
+                    "series '{}' is in {}, so `{}` gives {want}, but the unit is {}",
+                    spec.series, series.unit, spec.method, self.dims[slot]
+                )));
+            }
+            let mut values = Vec::with_capacity(regions.len());
+            for region in regions {
+                let mut ys = Vec::with_capacity(years as usize);
+                for year in start - years as i32..start {
+                    ys.push(series.get(region, year).map_err(|e| at(format!("series '{}': {e}", spec.series)))?);
+                }
+                values.push(learn_value(&spec.method, &ys));
+            }
+            self.slots[slot] = values;
         }
         Ok(())
     }
@@ -645,6 +744,25 @@ impl Model {
             ctx.write(id, &self.slots[*slot])?;
         }
         Ok(())
+    }
+}
+
+/// One learned value from the values of consecutive years (oldest first). For a line, the years are
+/// numbered 0, 1, … and the least-squares slope is Σ(x − x̄)(y − ȳ) / Σ(x − x̄)², summed left to right.
+fn learn_value(method: &str, ys: &[f64]) -> f64 {
+    let k = ys.len();
+    let mean = sum(ys) / k as f64;
+    match method {
+        "last" => ys[k - 1],
+        "mean" => mean,
+        _ => {
+            let x_mean = (k - 1) as f64 / 2.0;
+            let dx: Vec<f64> = (0..k).map(|j| j as f64 - x_mean).collect();
+            let top: Vec<f64> = dx.iter().zip(ys).map(|(d, y)| d * (y - mean)).collect();
+            let bottom: Vec<f64> = dx.iter().map(|d| d * d).collect();
+            let slope = sum(&top) / sum(&bottom);
+            if method == "slope" { slope } else { mean + slope * x_mean }
+        }
     }
 }
 
@@ -744,4 +862,25 @@ impl Module for StockFlow {
 pub fn factory(config: &toml::Table) -> Result<Box<dyn Module>, EngineError> {
     let specs: BTreeMap<String, ModelSpec> = parse_config(MODULE_ID, config)?;
     Ok(Box::new(StockFlow::new(specs)?))
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    #[test]
+    fn learned_values_by_hand() {
+        let ys = [1.0, 2.0, 4.0];
+        assert_eq!(learn_value("last", &ys), 4.0);
+        assert_eq!(learn_value("mean", &ys), 7.0 / 3.0);
+        // x = 0, 1, 2; x̄ = 1; slope = ((−1)(1 − 7/3) + 0 + (1)(4 − 7/3)) / 2 = 1.5
+        let mean = 7.0 / 3.0;
+        let slope = (-(1.0 - mean) + 0.0 * (2.0 - mean) + (4.0 - mean)) / 2.0;
+        assert_eq!(learn_value("slope", &ys), slope);
+        assert!((slope - 1.5).abs() < 1e-15);
+        assert_eq!(learn_value("trend_end", &ys), mean + slope * 1.0);
+        // A straight line is found exactly.
+        assert_eq!(learn_value("slope", &[3.0, 5.0, 7.0, 9.0]), 2.0);
+        assert_eq!(learn_value("trend_end", &[3.0, 5.0, 7.0, 9.0]), 9.0);
+    }
 }

@@ -27,7 +27,9 @@ data in `ages_un_data.rs` ([formulas/population_ages.md](formulas/population_age
 Model files (`modules/stock_flow/tests/`): the population model written as a model file gives the
 same numbers as the Rust module bit for bit, for every country and year and five sets of factors
 (`population_as_file.rs`); small invented models are checked by hand, for the balance of every stock
-and for the errors a model file must give (`models.rs`, [model_files.md](model_files.md)).
+and for the errors a model file must give (`models.rs`, [model_files.md](model_files.md)). The
+cereal model reads no FAOSTAT data after 1990 in its backtest (run with all data and with every later
+row removed, equal bit for bit) and compares all 141 countries (`cereals_fao_data.rs`, [food.md](food.md)).
 
 ## Independent checks (`modules/water_allocation/tests/verification.rs`)
 
