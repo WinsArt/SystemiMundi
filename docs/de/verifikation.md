@@ -27,6 +27,12 @@ Handrechnung, Alterung, Grenzfälle, Raten des Jahres) und gegen die UN-Daten in
 (`backtest_un_data.rs`) prüft, dass das Modell keine Daten nach 1990 liest
 ([rueckwaertstest.md](rueckwaertstest.md)).
 
+Modelldateien (`modules/stock_flow/tests/`): Das Bevölkerungsmodell als Modelldatei liefert bitgleich
+dieselben Zahlen wie das Rust-Modul, für jedes Land und Jahr und fünf Sätze von Faktoren
+(`population_as_file.rs`); kleine erfundene Modelle werden von Hand nachgerechnet, auf die Bilanz
+jedes Bestands und auf die Fehler geprüft, die eine Modelldatei melden muss (`models.rs`,
+[modelldateien.md](modelldateien.md)).
+
 ## Unabhängige Prüfungen (`modules/water_allocation/tests/verification.rs`)
 
 Diese Tests nutzen den Prototyp nicht. Sie vergleichen die Engine mit

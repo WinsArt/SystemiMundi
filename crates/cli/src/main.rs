@@ -131,6 +131,7 @@ fn registry() -> ModuleRegistry {
     registry.register(systemimundi_inputs::MODULE_ID, systemimundi_inputs::factory);
     registry.register(systemimundi_population::MODULE_ID, systemimundi_population::factory);
     registry.register(systemimundi_population::ages::MODULE_ID, systemimundi_population::ages::factory);
+    registry.register(systemimundi_stock_flow::MODULE_ID, systemimundi_stock_flow::factory);
     registry.register(water::MODULE_ID, water::factory);
     registry
 }

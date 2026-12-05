@@ -1,6 +1,6 @@
 [workspace]
 resolver = "3"
-members = ["crates/core", "crates/cli", "crates/wasm", "modules/inputs", "modules/population", "modules/water_allocation"]
+members = ["crates/core", "crates/cli", "crates/wasm", "modules/inputs", "modules/population", "modules/stock_flow", "modules/water_allocation"]
 
 [workspace.package]
 version = "0.1.0"
@@ -13,6 +13,7 @@ publish = false
 systemimundi-core = { path = "crates/core" }
 systemimundi-inputs = { path = "modules/inputs" }
 systemimundi-population = { path = "modules/population" }
+systemimundi-stock-flow = { path = "modules/stock_flow" }
 systemimundi-water-allocation = { path = "modules/water_allocation" }
 serde = { version = "1", features = ["derive"] }
 # float_roundtrip: parse JSON floats exactly; without it values can be off by one ULP.

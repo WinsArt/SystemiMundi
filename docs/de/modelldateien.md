@@ -1,0 +1,124 @@
+# Modelldateien: Bestands-/Flussmodelle ohne Rust
+
+*Englisches Original: [../model_files.md](../model_files.md)*
+
+Ein Modell kann als Text in der Szenariodatei stehen statt als Rust-Modul. Die Engine liest es,
+prüft jeden Namen und jede Einheit und rechnet es nach denselben Regeln wie jedes andere Modul
+(Modul `stock_flow`, Code in `modules/stock_flow/`). Gedacht ist das für alle, die ein Modell
+beschreiben können, aber kein Rust schreiben: Lehrkräfte, Schülerinnen und Schüler, Fachleute.
+
+**Beweis, dass richtig gerechnet wird:** Das Bevölkerungsmodell gibt es zweimal, als Rust-Modul
+(`scenarios/population_model.toml`) und als Modelldatei (`scenarios/population_file_model.toml`).
+Beide liefern bitgleich dieselben Zahlen, für jedes Land und Jahr, mit den UN-Daten und mit den
+„Was wäre wenn“-Faktoren (`modules/stock_flow/tests/population_as_file.rs`); Terminal und Browser
+geben byte-gleiche Ausgaben (`crates/wasm/check.mjs`).
+
+## Die Bausteine
+Ein Modell ist ein Abschnitt `[modules.stock_flow.<name>]`. Der Name ist der erste Teil jeder
+Variablen, die es schreibt (`grain.store`).
+
+| Teil | Was es ist | Beispiel |
+|---|---|---|
+| `constants` | jede Zahl des Modells, mit Einheit, Bereich und Quelle; erscheint als Annahme | `need = { value = 0.25, unit = "t/people/year", range = [0.15, 0.35], source = "..." }` |
+| `data` | eine Zeitreihe eines Datenpakets: Wert des simulierten Jahres, mit `year = "previous"` des Vorjahres | `un_births = { pack = "un_wpp_2024_population", series = "births", unit = "people/year" }` |
+| `reads` | eine Variable eines anderen Moduls: dieses Jahr (das Modul rechnet vorher) oder mit `year = "previous"` das Vorjahr (für Rückkopplungen) | `people = { variable = "population.total", unit = "people" }` |
+| `auxiliaries` | Hilfsgröße mit Formel; nur intern, außer mit `write = true` | `wanted = { unit = "t/year", formula = "need * people" }` |
+| `flows` | Menge pro Jahr, mit Formel | `eaten = { unit = "t/year", formula = "min(wanted, store / dt + harvest)" }` |
+| `stocks` | Bestand, der sich nur durch Flüsse ändert | `store = { unit = "t", initial = "start", change = "harvest - eaten", nonnegative = true }` |
+
+Mit `per_region = true` hat jeder Wert einen Wert je Region des Szenarios (`[regions]`), sonst einen
+für die ganze Welt. Konstanten haben dann einen Wert für alle Regionen (`value`) oder einen je
+Region (`per_region = { DEU = ..., FRA = ... }`). Datenreihen brauchen immer `per_region = true`.
+
+## So wird ein Jahr gerechnet
+Für jede Region (Formeln: [formeln/bestand_fluss.md](formeln/bestand_fluss.md)):
+
+1. Daten und gelesene Variablen des Jahres werden übernommen.
+2. Hilfsgrößen und Flüsse werden mit ihrer Formel berechnet. Bestände haben ihren Wert vom Ende des
+   Vorjahres. Eine Formel rechnet nach den Hilfsgrößen und Flüssen, die sie benutzt; unter denen,
+   die bereit sind, kommt der alphabetisch erste zuerst.
+3. Jeder Bestand: `Bestand(Y) = Bestand(Y−1) ± Fluss × dt ± …` in der Reihenfolge von `change`, mit
+   `dt` = 1 Jahr. Mit `nonnegative = true` wird ein Ergebnis unter 0 auf 0 gesetzt und in der
+   Zusammenfassung gezählt (`clamped_region_years`).
+
+Vor dem ersten Jahr bekommt jeder Bestand seinen Wert `initial`: eine Formel aus Konstanten, Daten
+(des Jahres vor dem ersten) und gelesenen Variablen des laufenden Jahres. Bestände und Flüsse werden
+in die Welt geschrieben und stehen in den Ergebnissen; Flüsse sind vor dem ersten Jahr 0.
+
+## Formeln
+```
+birth_rate_factor * un_births * scale
+min(need * people, store / dt + harvest)
+if(un_previous > 0, total / un_previous, 1)
+```
+- `+ - * /` mit üblichem Vorrang und Klammern, ein Minuszeichen vor einem Wert.
+- Funktionen: `min(a, b)`, `max(a, b)`, `if(bedingung, a, b)` mit `<  <=  >  >=  ==  !=`,
+  `exp(x)`, `ln(x)`. Bei `if` wird nur die gewählte Seite gerechnet.
+- `dt` ist der Zeitschritt, 1 Jahr.
+- **Zahlen: nur 0 und 1.** Jede andere Zahl ist eine Konstante mit Einheit, Bereich und Quelle, so
+  versteckt sich keine Modellzahl in einer Formel.
+
+## Einheiten werden geprüft
+Jedes Element hat eine Einheit aus Zeichen mit `*` und `/`: `t`, `t/year`, `t/ha/year`, `people`,
+`1` (ohne Einheit), `1/year`. Vor dem ersten Jahr bestimmt die Engine die Einheit jeder Formel und
+lehnt das Modell ab, wenn sie nicht passt:
+
+- `+`, `-`, `min`, `max`, `if` und Vergleiche brauchen auf beiden Seiten dieselbe Einheit (`0` passt
+  zu jeder);
+- `*` und `/` multiplizieren und teilen Einheiten: `need * people` ist
+  `t/people/year × people = t/year`;
+- `exp` und `ln` brauchen einen Wert ohne Einheit;
+- eine Formel muss die Einheit ihres Elements ergeben; die Flüsse eines Bestands in `t` müssen in
+  `t/year` sein.
+
+Einheiten werden nie umgerechnet: `t` und `kg` sind verschiedene Zeichen. Alles, was in die Welt
+geschrieben wird (Bestände, Flüsse, Hilfsgrößen mit `write = true`), braucht eine Einheit aus der
+Liste der Engine ([kopplung.md](kopplung.md)); interne Hilfsgrößen und Konstanten dürfen jede so
+geschriebene Einheit haben.
+
+## Was die Engine ablehnt
+Mit einer Meldung, die das Element nennt: einen unbekannten Namen, einen doppelten Namen, eine andere
+Zahl als 0 oder 1 in einer Formel, unpassende Einheiten, Formeln, die sich im selben Jahr gegenseitig
+brauchen (die Schleife mit einem Bestand oder einem Vorjahreswert auflösen), eine Konstante ohne
+Quelle, einen fehlenden Wert in einer Datenreihe und – während des Laufs – ein Ergebnis, das keine
+endliche Zahl ist (z. B. Teilen durch 0), mit Jahr und Region.
+
+## Beispiel: das Bevölkerungsmodell als Datei
+Gekürzt aus `scenarios/population_file_model.toml` (Formeln aus [formeln/bevoelkerung.md](formeln/bevoelkerung.md)):
+```toml
+[modules.stock_flow.population]
+per_region = true
+
+[modules.stock_flow.population.constants]
+birth_rate_factor = { value = 1.0, unit = "1", range = [0.5, 1.5], source = "scenario choice; ..." }
+
+[modules.stock_flow.population.data]
+un_population = { pack = "un_wpp_2024_population", series = "population", unit = "people" }
+un_previous = { pack = "un_wpp_2024_population", series = "population", unit = "people", year = "previous" }
+un_births = { pack = "un_wpp_2024_population", series = "births", unit = "people/year" }
+
+[modules.stock_flow.population.auxiliaries]
+scale = { unit = "1", formula = "if(un_previous > 0, total / un_previous, 1)" }
+
+[modules.stock_flow.population.flows]
+births = { unit = "people/year", formula = "birth_rate_factor * un_births * scale" }
+
+[modules.stock_flow.population.stocks]
+total = { unit = "people", initial = "un_population", change = "births - deaths + net_migration + adjustment", nonnegative = true }
+```
+Eine Konstante ändern wie jeden Wert des Szenarios:
+```
+systemimundi --data data run --scenario scenarios/population_file_model.toml \
+  --set modules.stock_flow.population.constants.birth_rate_factor.value=0.8
+```
+
+## Grenzen (vorerst)
+- Der Zeitschritt ist ein Jahr; keine kleineren Schritte.
+- Ein Modell steht in der Szenariodatei; nutzen mehrere Szenarien dasselbe Modell, wird es kopiert.
+  Eigene Modelldateien, die Szenarien einbinden, können folgen.
+- Ein Modell mit einem Wert für die Welt kann keine Variablen je Region lesen (noch keine Summen über
+  Regionen).
+- Alle Modelle eines Szenarios rechnen als ein Modul: Liest ein Modell eine Variable eines anderen
+  Moduls für das laufende Jahr, rechnen alle Modelle nach diesem Modul.
+- Noch keine Verzögerungen, Tabellen (Kurven zum Nachschlagen) oder Zufallszahlen; sie kommen, wenn
+  ein Modell sie braucht, mit denselben Regeln (dokumentiert, geprüft, deterministisch).

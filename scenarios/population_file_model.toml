@@ -1,0 +1,46 @@
+# The population model (docs/formulas/population.md) written as a model file instead of Rust
+# (docs/model_files.md). It gives exactly the same numbers as the module `population` with
+# scenarios/population_model.toml – checked bit for bit in modules/stock_flow/tests/.
+#   systemimundi run --scenario scenarios/population_file_model.toml \
+#     --set modules.stock_flow.population.constants.birth_rate_factor.value=0.8
+format_version = 1
+name = "Population model as a model file (UN WPP 2024)"
+description = "Population of all countries and areas as stock and flows, 1951-2100, written in the scenario file."
+seed = 1
+years = 150
+start_year = 1951
+
+[regions]
+set = "countries"
+
+[modules.stock_flow.population]
+description = "Every country as a stock with births, deaths and migration, driven by UN WPP 2024."
+per_region = true
+
+# Every number of the model, with unit, range and source.
+[modules.stock_flow.population.constants]
+birth_rate_factor = { value = 1.0, unit = "1", range = [0.5, 1.5], source = "scenario choice; 1 = as in the UN data (UN WPP 2024)", description = "Births per person relative to the UN data" }
+death_rate_factor = { value = 1.0, unit = "1", range = [0.5, 1.5], source = "scenario choice; 1 = as in the UN data (UN WPP 2024)", description = "Deaths per person relative to the UN data" }
+migration_factor = { value = 1.0, unit = "1", range = [0.0, 2.0], source = "scenario choice; 1 = as in the UN data (UN WPP 2024)", description = "Net migration relative to the UN data (0 = none)" }
+
+# Series of the data pack: the value of the simulated year, or of the year before.
+[modules.stock_flow.population.data]
+un_population = { pack = "un_wpp_2024_population", series = "population", unit = "people" }
+un_previous = { pack = "un_wpp_2024_population", series = "population", unit = "people", year = "previous" }
+un_births = { pack = "un_wpp_2024_population", series = "births", unit = "people/year" }
+un_deaths = { pack = "un_wpp_2024_population", series = "deaths", unit = "people/year" }
+un_migration = { pack = "un_wpp_2024_population", series = "net_migration", unit = "people/year" }
+un_adjustment = { pack = "un_wpp_2024_population", series = "adjustment", unit = "people/year" }
+
+# Births and deaths per person as in the UN data: scaled to the simulated population.
+[modules.stock_flow.population.auxiliaries]
+scale = { unit = "1", formula = "if(un_previous > 0, total / un_previous, 1)", description = "Simulated population relative to the UN population at the start of the year" }
+
+[modules.stock_flow.population.flows]
+births = { unit = "people/year", formula = "birth_rate_factor * un_births * scale", description = "Births during the year" }
+deaths = { unit = "people/year", formula = "death_rate_factor * un_deaths * scale", description = "Deaths during the year" }
+net_migration = { unit = "people/year", formula = "migration_factor * un_migration", description = "Immigrants minus emigrants during the year" }
+adjustment = { unit = "people/year", formula = "un_adjustment", description = "UN rounding gap between flows and stock" }
+
+[modules.stock_flow.population.stocks]
+total = { unit = "people", initial = "un_population", change = "births - deaths + net_migration + adjustment", nonnegative = true, description = "Population at the end of the year" }

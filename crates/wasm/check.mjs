@@ -191,6 +191,27 @@ for (const sets of [
   );
 }
 
+// The same population model written as a model file (docs/model_files.md), with the same factors.
+const fileModelFile = path.join(root, "scenarios/population_file_model.toml");
+const fileModelText = readFileSync(fileModelFile, "utf8");
+const fileFactors = (b, d, m) => [
+  `modules.stock_flow.population.constants.birth_rate_factor.value=${b}`,
+  `modules.stock_flow.population.constants.death_rate_factor.value=${d}`,
+  `modules.stock_flow.population.constants.migration_factor.value=${m}`,
+];
+for (const sets of [
+  [],
+  ["start_year=2024", "years=77", ...fileFactors(0.8, 1, 1)],
+  ["start_year=1990", "years=20", ...fileFactors(0.5, 1.5, 2)],
+]) {
+  expectSameBoth(
+    `population model file ${sets.join(" ")}`,
+    cliOutput(["--data", path.join(root, "data"), "run", "--scenario", fileModelFile, "--format", "json", ...setArgs(sets)]),
+    () => wasm.run_with_data(fileModelText, overridesToml(sets), packs),
+    () => wasm.run_loaded(fileModelText, overridesToml(sets)),
+  );
+}
+
 // Age-group model: UN replay of all groups 1950-2100 and the page's "what if" runs from 2024.
 const agesFile = path.join(root, "scenarios/population_ages.toml");
 const agesText = readFileSync(agesFile, "utf8");

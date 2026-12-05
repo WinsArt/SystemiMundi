@@ -40,6 +40,8 @@ Other parts of a module: `init` (initial values, random streams), `step` (one ye
 (all parameters with unit, range, source), `summary` (key figures at the end).
 
 ## Adding a module
+A stock-and-flow model needs no Rust: write it in the scenario file ([model_files.md](model_files.md)).
+For a module in Rust:
 1. Create a crate under `modules/<name>/`, implement `Module`, provide a `factory` function.
 2. Add it to the workspace `Cargo.toml` and register it under `registry()` in the CLI and in
    `crates/wasm`.
@@ -49,8 +51,9 @@ Other parts of a module: `init` (initial values, random streams), `step` (one ye
 
 ## Why no runtime plugins (DLLs)?
 Rust has no stable binary interface between libraries, and browsers have no DLLs. Plugins are
-therefore compiled in (like in the Bevy engine). For contributions without Rust knowledge, a generic
-module that loads stock-and-flow models from files (`sd_models`) is planned from milestone 4.
+therefore compiled in (like in the Bevy engine). For contributions without Rust knowledge, the module
+`stock_flow` runs stock-and-flow models written in the scenario file, with the same checks of names
+and units: [model_files.md](model_files.md).
 
 ## Planned modules
 Population → food/agriculture → energy and climate → economy; politics/conflict only as scenarios.

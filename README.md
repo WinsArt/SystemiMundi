@@ -31,6 +31,8 @@ node web/build.mjs        # web page as one offline HTML file, see docs/web.md
 | `crates/cli` | command line tool `systemimundi` |
 | `crates/wasm` | WebAssembly binding for the browser |
 | `modules/water_allocation` | water allocation model (plugin) |
+| `modules/population` | population and age groups with UN data (plugin) |
+| `modules/stock_flow` | stock-and-flow models written in the scenario file, without Rust ([docs/model_files.md](docs/model_files.md)) |
 | `scenarios/` | scenario files (TOML) |
 | `reference/` | JavaScript prototype and target values for the tests |
 | `web/` | web page (English) |
