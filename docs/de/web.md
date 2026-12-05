@@ -100,8 +100,38 @@ einen USB-Stick kopieren.
 | `web/index.html` | Seitengerüst |
 | `web/i18n.js` | alle Texte (derzeit nur Englisch) |
 | `web/style.css` | Gestaltung, heller und dunkler Modus, Handy-Ansicht |
-| `web/app.js` | Bedienung und Grafiken; rechnet selbst nichts |
+| `web/core.js` | gemeinsame Helfer: Engine-Aufrufe, Texte, Zahlenformate, Speicher des Browsers |
+| `web/water.js` | Wassermodell: Regeln, Regler, ein Lauf, Vergleich, Empfindlichkeit, Terminalbefehl |
+| `web/place.js` | „Whose water?“: Wassersektoren eines echten Landes |
+| `web/harvest.js` | Wasser und Ernte: das Getreidemodell zusammen mit dem Wassermodell |
+| `web/population.js` | Bevölkerung: Länder, Altersgruppen, Backtest, Geschichte |
+| `web/map.js` | Weltkarte |
+| `web/food.js` | Nahrung: Getreide und der Modell-Editor |
+| `web/main.js` | `start()`: startet die Engine und verbindet die Knöpfe (läuft zuletzt) |
+| `web/types.d.ts` | Typen des Engine-JSON und der Werte aus dem Build (nur für die Typprüfung) |
 | `web/build.mjs` | baut die Engine und fügt alles zu einer Datei zusammen |
+
+Die Skripte der Seite rechnen selbst nichts. Es sind schlichte Skripte mit einem gemeinsamen globalen
+Bereich, keine ES-Module mit `import`: Eine Seite, die über `file://` geöffnet wird, kann keine Module
+aus anderen Dateien laden. Der Build setzt jedes als eigenes `<script>` in die Seite, in der
+Reihenfolge von `index.html` (core, water, place, harvest, population, map, food, main); ein neues Skript braucht an
+beiden Stellen eine Zeile.
+
+**Typprüfung:** Die Skripte tragen JSDoc-Kommentare (`@param`, `@type`, ...), die TypeScript prüft,
+ohne dass etwas zu TypeScript wird und ohne die Seite zu ändern. Es findet zum Beispiel einen falsch
+geschriebenen Feldnamen des Engine-JSON. Im Ordner `web/`:
+
+```
+npm ci
+npm run typecheck
+```
+
+`npm run typecheck` ruft `tsc -p .` mit `web/tsconfig.json` auf (`checkJs`, `strict` außer
+`strictNullChecks`, `noEmit`) und muss ohne Fehler durchlaufen; die CI prüft es ebenfalls. Einzige
+Abhängigkeit ist `typescript` (feste Version in `web/package.json` und `web/package-lock.json`, Lizenz
+Apache-2.0); es ist ein Entwicklungswerkzeug, nichts davon kommt in die Seite. `deny.toml` deckt nur
+Rust-Crates ab, npm-Abhängigkeiten werden daher von Hand geprüft: nur solche mit Lizenzen aus
+`deny.toml`. Ändert sich das Engine-JSON, auch `web/types.d.ts` anpassen.
 
 **Sprachen:** Die Seite ist derzeit **nur auf Englisch** (Entscheidung des Inhabers, 4. Dez. 2026). Alle
 Texte stehen in `web/i18n.js`; weitere Sprachen lassen sich später ergänzen (Tabelle neben `en` mit
