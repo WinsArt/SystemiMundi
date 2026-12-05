@@ -164,6 +164,7 @@ Mixed-up units are a classic source of silent errors. Proposal: **checked, never
   | Unit | Meaning |
   |---|---|
   | `1` | dimensionless share (0.25 = 25 %) |
+  | `%` | percent of a total (25 = a quarter), for shares as published (e.g. World Bank) |
   | `people`, `people/year` | persons; persons per year |
   | `children/woman` | children per woman (total fertility rate) |
   | `per1000/year` | persons per 1000 persons per year (rates such as births per 1000) |

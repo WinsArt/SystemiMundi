@@ -1,0 +1,11 @@
+SPDX-License-Identifier: CC-BY-4.0
+Creative Commons Attribution 4.0 International: https://creativecommons.org/licenses/by/4.0/legalcode
+Full text: LICENSES/CC-BY-4.0.txt in the repository root.
+
+The World Bank publishes the World Development Indicators of this pack under CC BY 4.0:
+https://datacatalog.worldbank.org/public-licenses#cc-by
+
+Source: World Bank, World Development Indicators, retrieved 5 December 2026. Water withdrawal by
+sector and level of water stress: FAO AQUASTAT. Employment by sector: ILO modelled estimates (ILOSTAT).
+The data was adapted (selection of countries and years, see pack.toml and README.md). Neither the World
+Bank, FAO nor ILO endorse this project or its results.

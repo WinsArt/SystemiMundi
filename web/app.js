@@ -87,6 +87,10 @@ function applyStaticTexts() {
 let defaults; // { seed, years, rule, params: {key: value}, groups: [{name, pop, need}] }
 let assumptionList; // from the engine: [{id, value, unit, range, source, description}]
 const state = { seed: null, years: null, rule: null, params: {}, groups: null, runs: 500 };
+// Groups and water of a real country (engine: `water_sectors`), or null for the invented example.
+let place = null;
+const PLACE_PACK = "wdi_water_sectors_2026";
+const PLACE_YEAR = 2022;
 let lastReport = null;
 
 const current = {
@@ -139,18 +143,32 @@ function overridesToml() {
   if (state.years !== null) top += `years = ${state.years}\n`;
   let module = "";
   if (state.rule !== null) module += `rule = ${tomlString(state.rule)}\n`;
-  if (state.groups !== null) {
-    const items = state.groups.map(
+  // A real country: its groups, mean and spread always (they differ from the scenario file).
+  if (state.groups !== null || place) {
+    const items = current.groups().map(
       (g) => `{ name = ${tomlString(g.name)}, pop = ${tomlNumber(g.pop)}, need = ${tomlNumber(g.need)} }`,
     );
     module += `groups = [${items.join(", ")}]\n`;
   }
   let params = "";
-  for (const [k, v] of Object.entries(state.params)) params += `${k} = ${tomlNumber(v)}\n`;
+  for (const [k, v] of Object.entries(changedParams())) params += `${k} = ${tomlNumber(v)}\n`;
   let text = top;
   if (module) text += `[modules.${MODULE}]\n${module}`;
   if (params) text += `[modules.${MODULE}.params]\n${params}`;
+  if (place) {
+    const s = place.sectors;
+    text +=
+      `[modules.${MODULE}.sectors]\nregion = ${tomlString(s.region)}\nyear = ${s.year}\n` +
+      `mean = ${tomlNumber(s.mean)}\nsource = ${tomlString(s.source)}\n`;
+  }
   return text;
+}
+
+// Parameters that differ from the scenario file: the changed ones, and mean and spread of a real country.
+function changedParams() {
+  const out = {};
+  if (place) for (const k of ["mean", "spread"]) out[k] = current.param(k);
+  return Object.assign(out, state.params);
 }
 
 // The same changes as `--set` arguments for the terminal.
@@ -159,10 +177,16 @@ function terminalCommand() {
   if (state.seed !== null) sets.push(`seed=${state.seed}`);
   if (state.years !== null) sets.push(`years=${state.years}`);
   if (state.rule !== null) sets.push(`modules.${MODULE}.rule=${state.rule}`);
-  for (const [k, v] of Object.entries(state.params)) sets.push(`modules.${MODULE}.params.${k}=${tomlNumber(v)}`);
-  if (state.groups !== null) {
-    const items = state.groups.map((g) => `{name=${tomlString(g.name)},pop=${g.pop},need=${g.need}}`);
+  for (const [k, v] of Object.entries(changedParams())) sets.push(`modules.${MODULE}.params.${k}=${tomlNumber(v)}`);
+  if (state.groups !== null || place) {
+    const items = current.groups().map((g) => `{name=${tomlString(g.name)},pop=${g.pop},need=${g.need}}`);
     sets.push(`modules.${MODULE}.groups=[${items.join(",")}]`);
+  }
+  if (place) {
+    const s = place.sectors;
+    sets.push(
+      `modules.${MODULE}.sectors={region=${tomlString(s.region)},year=${s.year},mean=${s.mean},source=${tomlString(s.source)}}`,
+    );
   }
   const quote = (s) => (/^[\w.=-]+$/.test(s) ? s : `'${s.replace(/'/g, "'\\''")}'`);
   // One line: works in PowerShell and in bash (single quotes protect the group list in both).
@@ -665,6 +689,79 @@ function setWeather(v) {
   state.seed = v === defaults.seed ? null : v;
   $("weather-no").value = v;
   schedule();
+}
+
+// ---- Whose water? A real country ----------------------------------------------------------
+// The engine reads groups and water of a country from the pack (`water_sectors`, same JSON as
+// `systemimundi water-sectors`); the page puts them over the scenario like any other change. Without
+// the pack (commercial build) the choice stays hidden.
+
+function buildPlaces() {
+  let table;
+  try {
+    table = JSON.parse(wasm_bindgen.data_table_loaded(PLACE_PACK, "regions.csv"));
+  } catch (_) {
+    return; // pack not built in
+  }
+  const [ci, ni] = ["id", "name"].map((c) => table.header.indexOf(c));
+  const rows = [...table.rows].sort((a, b) => a[ni].localeCompare(b[ni], t("locale")));
+  const select = $("place-select");
+  select.innerHTML =
+    `<option value="">${escapeHtml(t("place_invented"))}</option>` +
+    rows.map((r) => `<option value="${escapeHtml(r[ci])}">${escapeHtml(r[ni])}</option>`).join("");
+  select.addEventListener("change", () => setPlace(select.value));
+  $("place").hidden = false;
+}
+
+function setPlace(id) {
+  try {
+    place = id ? JSON.parse(wasm_bindgen.water_sectors_loaded(id, PLACE_YEAR)) : null;
+  } catch (e) {
+    lastError = e && e.message ? e.message : String(e);
+    showError();
+    place = null;
+    $("place-select").value = "";
+  }
+  if (place) place.name = $("place-select").selectedOptions[0].textContent;
+  // The country's values become the starting values; changes made for another country are dropped.
+  state.groups = null;
+  delete state.params.mean;
+  delete state.params.spread;
+  // Starting values and ranges: the scenario file with the country's values from the engine.
+  assumptionList = engine("assumptions", place ? place.overrides : "");
+  defaults = readDefaults();
+  buildControls();
+  buildSweepControls();
+  drawPlace();
+  update();
+}
+
+function drawPlace() {
+  if (!place) {
+    $("place-text").textContent = "";
+    $("place-source").textContent = "";
+    return;
+  }
+  const pct = (x) => fmt(x, 1) + " %";
+  const [agri, ind, dom] = place.withdrawal_percent;
+  const [jobsAgri, jobsInd, jobsSrv] = place.employment_percent;
+  // In a drought year the water is drought_factor × mean (docs/formulas/water.md).
+  const verdict =
+    place.mean < 100 ? "place_short" : place.mean * defaults.params.drought_factor < 100 ? "place_tight" : "place_enough";
+  $("place-text").textContent = t("place_text", {
+    name: place.name,
+    year: place.year,
+    agri: pct(agri),
+    ind: pct(ind),
+    dom: pct(dom),
+    jobsAgri: pct(jobsAgri),
+    jobsInd: pct(jobsInd),
+    jobsSrv: pct(jobsSrv),
+    stress: pct(place.water_stress_percent),
+    mean: fmt(place.mean, 0),
+    verdict: t(verdict),
+  });
+  $("place-source").textContent = t("place_source", { source: place.sectors.source });
 }
 
 function reset() {
@@ -1791,6 +1888,7 @@ function start() {
   });
 
   render();
+  buildPlaces();
   loadPopulation();
   buildMap();
   loadFood();

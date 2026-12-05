@@ -325,6 +325,54 @@ expectSameBoth(
   () => wasm.run_loaded(forecastText, ""),
 );
 
+// Water with real data (docs/water_sectors.md): the values of a country, and the water model run with
+// them as the web page does it (mean, spread, groups and the table `sectors` as `--set` entries).
+for (const region of ["EGY", "DEU", "IND", "SAU"]) {
+  const native = cliOutput(["--data", path.join(root, "data"), "water-sectors", "--region", region]);
+  expectSameBoth(
+    `water sectors ${region}`,
+    native,
+    () => wasm.water_sectors(packs, region, 2022),
+    () => wasm.water_sectors_loaded(region, 2022),
+  );
+  const s = JSON.parse(native);
+  const sets = [
+    `modules.water_allocation.params.mean=${s.mean}`,
+    `modules.water_allocation.params.spread=${s.spread}`,
+    `modules.water_allocation.groups=[${s.groups.map((g) => `{name=${JSON.stringify(g.name)},pop=${g.pop},need=${g.need}}`).join(",")}]`,
+    `modules.water_allocation.sectors={region=${JSON.stringify(s.sectors.region)},year=${s.sectors.year},mean=${s.sectors.mean},source=${JSON.stringify(s.sectors.source)}}`,
+  ];
+  expectSame(
+    `water ${region}: run`,
+    cliOutput(["run", "--scenario", scenarioFile, "--format", "json", ...setArgs(sets)]),
+    wasm.run(scenarioText, overridesToml(sets)),
+  );
+  expectSame(
+    `water ${region}: compare`,
+    cliOutput(["compare", "--scenario", scenarioFile, "--runs", "100", "--format", "json", ...setArgs(sets)]),
+    wasm.compare_water(scenarioText, overridesToml(sets), 100),
+  );
+  expectSame(
+    `water ${region}: assumptions`,
+    cliOutput(["assumptions", "--scenario", scenarioFile, "--format", "json", ...setArgs(sets)]),
+    wasm.assumptions(scenarioText, overridesToml(sets)),
+  );
+  expectSame(
+    `water ${region}: sweep mean`,
+    cliOutput([
+      "sweep", "--scenario", scenarioFile, "--param", "mean", "--metric", "peace", "--steps", "5",
+      "--runs", "30", "--format", "json", ...setArgs(sets),
+    ]),
+    wasm.sweep_water(scenarioText, overridesToml(sets), "mean", 5, 30, "peace", 0.1),
+  );
+}
+const egyptFile = path.join(root, "scenarios/water_sectors_egypt.toml");
+expectSame(
+  "water: Egypt scenario file, compare",
+  cliOutput(["compare", "--scenario", egyptFile, "--runs", "100", "--format", "json"]),
+  wasm.compare_water(readFileSync(egyptFile, "utf8"), "", 100),
+);
+
 // 6. Errors arrive as JavaScript exceptions, not as crashes.
 for (const bad of ['[modules.water_allocation]\nrule = "nonsense"', "this is not toml", "typo = 1"]) {
   checks++;

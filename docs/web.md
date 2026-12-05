@@ -196,6 +196,17 @@ follows the factors from 2024, and a line gives the world population in 2100 aga
 projection. All factors 1 equal the UN projection of every age group exactly. The expert view shows the
 matching terminal command.
 
+### Whose water? Real countries in the water model
+Only in the build with profile `open` (pack `wdi_water_sectors_2026`; [water_sectors.md](water_sectors.md)).
+Above the rules a list chooses between the invented example and 166 countries. For a country the engine
+reads its groups (agriculture, industry, households) and its water (`water_sectors_loaded`, same JSON as
+`systemimundi water-sectors`); the page puts them over the scenario like any other change, so the run,
+the comparison, the sensitivity analysis and the terminal command use them unchanged. The sliders start
+at the country's values with ranges around them, the list of assumptions names the data, and a short
+text gives the shares, the water stress and the source. Changes made for one country are dropped when
+another is chosen. `check.mjs` compares terminal and browser for four countries (values, run,
+comparison, assumptions, sweep).
+
 ### Food: cereals (real data)
 Only in the build with profile `open`: the FAO pack `fao_cereals_2025` is for that profile only, and
 without it the section stays hidden ([food.md](food.md)). Choose a country, the first simulated year

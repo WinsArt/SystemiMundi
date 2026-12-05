@@ -57,3 +57,11 @@ path = ["data/cshapes_2_0/**"]
 precedence = "aggregate"
 SPDX-FileCopyrightText = "2022 Schvitz, Rüegger, Girardin, Cederman, Weidmann, Gleditsch (CShapes 2.0), adapted by SystemiMundi contributors"
 SPDX-License-Identifier = "CC-BY-NC-SA-4.0"
+
+# Adapted from the World Bank World Development Indicators (data/wdi_water_sectors_2026/README.md,
+# tools/make_wdi_water_pack.py); open profile only until FAO's AQUASTAT terms are checked.
+[[annotations]]
+path = ["data/wdi_water_sectors_2026/**"]
+precedence = "aggregate"
+SPDX-FileCopyrightText = "2026 The World Bank (World Development Indicators; FAO AQUASTAT, ILO), adapted by SystemiMundi contributors"
+SPDX-License-Identifier = "CC-BY-4.0"

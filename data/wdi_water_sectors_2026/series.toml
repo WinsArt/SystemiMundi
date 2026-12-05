@@ -1,0 +1,42 @@
+# Time series of this pack (docs/data.md). All seven share one file.
+[water_agriculture]
+file = "sectors.csv"
+column = "water_agriculture"
+unit = "%"
+description = "Freshwater withdrawal for agriculture (irrigation, livestock, aquaculture), percent of total freshwater withdrawal (FAO AQUASTAT)"
+
+[water_industry]
+file = "sectors.csv"
+column = "water_industry"
+unit = "%"
+description = "Freshwater withdrawal for industry (including cooling of power plants), percent of total freshwater withdrawal (FAO AQUASTAT)"
+
+[water_domestic]
+file = "sectors.csv"
+column = "water_domestic"
+unit = "%"
+description = "Freshwater withdrawal for municipal use (households, public services), percent of total freshwater withdrawal (FAO AQUASTAT)"
+
+[water_stress]
+file = "sectors.csv"
+column = "water_stress"
+unit = "%"
+description = "Level of water stress (SDG 6.4.2): freshwater withdrawal as percent of renewable freshwater resources minus environmental flow requirements (FAO AQUASTAT)"
+
+[jobs_agriculture]
+file = "sectors.csv"
+column = "jobs_agriculture"
+unit = "%"
+description = "Employment in agriculture, percent of total employment (ILO modelled estimate)"
+
+[jobs_industry]
+file = "sectors.csv"
+column = "jobs_industry"
+unit = "%"
+description = "Employment in industry, percent of total employment (ILO modelled estimate)"
+
+[jobs_services]
+file = "sectors.csv"
+column = "jobs_services"
+unit = "%"
+description = "Employment in services, percent of total employment (ILO modelled estimate)"
