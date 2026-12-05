@@ -1,6 +1,6 @@
 # SystemiMundi: Projektplan
 
-Stand: 3. Dezember 2026. Umsetzung mit Claude Code (Opus) auf dem eigenen Rechner.
+Stand: 5. Dezember 2026. Umsetzung mit Claude Code (Opus) auf dem eigenen Rechner.
 
 ## Ziel
 Eine offene Simulations-Engine, die Teile der Welt möglichst realistisch und nachvollziehbar abbildet.
@@ -60,6 +60,38 @@ Vorbild für gekoppelte Weltmodelle: World3.
 
 Schule: DSGVO (kein Tracking, keine externen Schriften/CDNs), offline nutzbar, barrierearm,
 Material für Lehrkräfte, gestuft für Sek I und Sek II.
+
+## Vision: Modi der Simulation (Wunsch des Inhabers, 5. Dez. 2026)
+Alle Modi sind Ansichten auf dieselbe Engine, kein eigener Neubau. Reihenfolge und Details bleiben anpassbar.
+
+| Modus | Inhalt | Baut auf |
+|---|---|---|
+| Historisch | nur ansehen: Regler zeigen je Jahr und Land die echten Werte (z. B. Geburtenrate DEU 1975) | Daten-Nachspielen mit Faktor 1 (Bevölkerung: erfüllt); Raten je Jahr anzeigen fehlt |
+| Einfacher Test | wenige ausgewählte Regler ausprobieren | „Was wäre wenn“-Regler (Bevölkerung: erfüllt) |
+| Experte | alle Annahmen je Land setzen, tauschen, Läufe vergleichen | Annahmenliste mit Bereich und Quelle; fehlt: Regler je Land, Vergleich auf der Seite |
+| Weltorganisation | Welt ohne Nationalstaaten, andere Regeln (z. B. freie Wanderung, Umverteilung) | Szenario wie M7; Regionen-Set „eine Welt“; braucht Wanderung und Wirtschaft |
+| Realismus | alles wirkt auf alles: Verschmutzung breitet sich über Nachbarn und Flüsse aus, Seuchen wirken auf Sterblichkeit, Wohlstand auf Zufriedenheit usw. | Kopplung der Module über Variablen im `World` (docs/architecture.md, docs/coupling.md) |
+
+Zusätzlich: **ganze Simulationsreihen** – wie wirkt sich A auf B aus unter Szenario X oder Y – als Vergleich
+vieler Läufe (Ausbau von `sweep`/Vergleich, auch auf der Webseite).
+
+Regeln für den Realismus-Modus:
+- Jede Verbindung (A wirkt auf B) ist eine eigene Annahme mit Quelle, Einheit und Bereich.
+- Gut belegte Verbindungen zuerst (Seuchen → Sterblichkeit, Wasser/Ernte → Ernährung, Ausbreitung von
+  Verschmutzung). Umstrittene Verbindungen (z. B. Wohlstand → Kriminalität) nur als wählbare Sichtweisen
+  (Szenario mit starkem, schwachem oder keinem Effekt), nie als feste Wahrheit.
+- Ergebnisse als Bandbreite zeigen (Sensitivität), nicht als eine Linie.
+- Erst wenn der Rückwärtstest (M5) die Entwicklung seit 1990 trifft, gilt ein gekoppeltes Modell als
+  mehr als eine Erzählung.
+
+Vorgeschlagene Reihenfolge: Altersgruppen → historischer Modus Bevölkerung → Rückwärtstest (M5) →
+weitere Module mit wenigen, gut belegten Verbindungen (M6; Wassermodell mit echten Sektordaten, siehe unten)
+→ Weltorganisation als Szenario (M7).
+
+Idee Wassermodell mit echten Daten: Gruppen aus Sektordaten statt erfundener Gruppen – Landwirtschaft,
+Industrie, Gemeinden (FAO AQUASTAT, Wasserentnahme nach Sektor), Stadt/Land (UN World Urbanization
+Prospects), Beschäftigte nach Wirtschaftszweig (ILOSTAT), Fischerei (FAO). Zuordnung Gruppe → Sektor
+als dokumentierte Annahme; Lizenzen vor Nutzung prüfen (FAO teils früher NC).
 
 ## Prototyp als Referenz
 reference/engine.js enthält das bisherige Wassermodell. Alle Zahlen darin sind erfunden.
