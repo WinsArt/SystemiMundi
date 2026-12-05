@@ -91,7 +91,7 @@ impl BordersOfTheTime {
     pub fn from_pack(pack: &DataPack) -> Result<BordersOfTheTime, EngineError> {
         let coverage: Coverage =
             toml::from_str(pack.file("coverage.toml")?).map_err(|e| error(format!("coverage.toml: {e}")))?;
-        Self::from_parts(coverage, &pack.table("states.csv")?)
+        Self::from_parts(coverage, &*pack.table("states.csv")?)
     }
 
     /// Checks the table: ids unique and well formed, `from <= to`, years as numbers, `exact` true

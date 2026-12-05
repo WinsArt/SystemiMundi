@@ -785,7 +785,7 @@ function schedulePopModel() {
 
 function runPopModel() {
   try {
-    popModel = JSON.parse(wasm_bindgen.run_with_data(POPULATION_AGES, popModelOverrides(), PACKS));
+    popModel = JSON.parse(wasm_bindgen.run_loaded(POPULATION_AGES, popModelOverrides()));
     lastError = null;
     $("error").hidden = true;
   } catch (e) {
@@ -827,9 +827,9 @@ function buildPopControls() {
 
 function loadPopulation() {
   try {
-    const report = JSON.parse(wasm_bindgen.run_with_data(POPULATION_SCENARIO, POP_OVERRIDES, PACKS));
-    const table = JSON.parse(wasm_bindgen.data_table(PACKS, "countries", "regions.csv"));
-    const states = JSON.parse(wasm_bindgen.historical_states(PACKS));
+    const report = JSON.parse(wasm_bindgen.run_loaded(POPULATION_SCENARIO, POP_OVERRIDES));
+    const table = JSON.parse(wasm_bindgen.data_table_loaded("countries", "regions.csv"));
+    const states = JSON.parse(wasm_bindgen.historical_states_loaded());
     const col = (name) => table.header.indexOf(name);
     const names = {}, notes = {};
     for (const row of table.rows) {
@@ -838,7 +838,7 @@ function loadPopulation() {
     }
     const labels = report.record.variables.find((v) => v.id === "population.total").labels;
     // Age groups 1950-2100 as in the UN data (age-group model with all factors 1).
-    const ages = JSON.parse(wasm_bindgen.run_with_data(POPULATION_AGES, POP_OVERRIDES, PACKS));
+    const ages = JSON.parse(wasm_bindgen.run_loaded(POPULATION_AGES, POP_OVERRIDES));
     population = { report, labels, names, notes, states, ages };
   } catch (e) {
     lastError = e && e.message ? e.message : String(e);
@@ -1110,7 +1110,7 @@ function runBacktest() {
   // Let the browser show the text before the computation blocks it for a moment.
   setTimeout(() => {
     try {
-      backtestReport = JSON.parse(wasm_bindgen.backtest(POPULATION_BACKTEST, backtestOverrides(), PACKS));
+      backtestReport = JSON.parse(wasm_bindgen.backtest_loaded(POPULATION_BACKTEST, backtestOverrides()));
     } catch (e) {
       lastError = e && e.message ? e.message : String(e);
       showError();
@@ -1306,14 +1306,14 @@ function mapOpacity(value) {
 function buildMap() {
   let table;
   try {
-    table = JSON.parse(wasm_bindgen.data_table(PACKS, "natural_earth_map", "shapes.csv"));
+    table = JSON.parse(wasm_bindgen.data_table_loaded("natural_earth_map", "shapes.csv"));
   } catch (e) {
     $("map").textContent = "";
     return;
   }
   let borders = null;
   try {
-    borders = JSON.parse(wasm_bindgen.data_table(PACKS, "cshapes_2_0", "states.csv"));
+    borders = JSON.parse(wasm_bindgen.data_table_loaded("cshapes_2_0", "states.csv"));
   } catch (e) {
     borders = null; // e.g. a commercial build without non-commercial packs
   }
@@ -1409,8 +1409,7 @@ function drawMap() {
   let units;
   try {
     units = JSON.parse(
-      wasm_bindgen[old ? "borders_sums" : "historical_sums"](
-        PACKS,
+      wasm_bindgen[old ? "borders_sums_loaded" : "historical_sums_loaded"](
         mapYear,
         JSON.stringify(population.labels),
         JSON.stringify(values),
@@ -1473,6 +1472,13 @@ function drawMap() {
 function start() {
   const bytes = Uint8Array.from(atob(WASM_BASE64), (c) => c.charCodeAt(0));
   wasm_bindgen.initSync({ module: bytes });
+  // The engine keeps the built-in packs from here on; every calculation uses them without copying
+  // and reading the 6 MB of texts again. An error shows up at the first calculation.
+  try {
+    wasm_bindgen.load_packs(PACKS);
+  } catch (e) {
+    lastError = e && e.message ? e.message : String(e);
+  }
 
   assumptionList = engine("assumptions", "");
   defaults = readDefaults();

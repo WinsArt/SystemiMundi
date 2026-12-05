@@ -20,10 +20,18 @@ as JSON).
 | `backtest(scenario, overrides, packs)` | run and comparison with observed values ([backtest.md](backtest.md)) | `--data data backtest --format json` |
 | `data_table(packs, pack, file)` | one CSV file of a pack as `{header, rows}` | – |
 | `historical_states(packs)` | the checked table of historical states | – |
+| `load_packs(packs)` | keeps the packs in the engine; returns their number | – |
+| `run_loaded`, `backtest_loaded`, `data_table_loaded`, `historical_states_loaded`, `historical_sums_loaded`, `borders_sums_loaded` | the same as the functions above, with the packs given to `load_packs` (without the `packs` argument) | as above |
 
 `packs` is a JSON text `{ "<pack id>": { "<file name>": "<text>" } }` with the files of `data/`.
 `web/packs.mjs` reads them exactly as the command line does; the build puts them into the page, and
 both sides build the catalog with the same function (`Catalog::from_texts`).
+
+The page calls `load_packs` once at the start and then only the `*_loaded` functions, so the 6 MB of
+pack texts are not copied and read again for every calculation. A pack keeps every CSV file and
+series it has read once; what it keeps is exactly what reading gives. `check.mjs` compares both
+kinds with the command line (e.g. the age-group "what if" from 2024: 499 ms before, 119 ms with
+loaded packs; the backtest: 432 ms before, 34 ms).
 
 `overrides` is a TOML text shaped like the scenario file and changes only the values it names,
 e.g. `seed = 7` or

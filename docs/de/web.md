@@ -20,10 +20,18 @@ Text raus (Ergebnis als JSON).
 | `backtest(szenario, änderungen, pakete)` | Lauf und Vergleich mit beobachteten Werten ([rueckwaertstest.md](rueckwaertstest.md)) | `--data data backtest --format json` |
 | `data_table(pakete, paket, datei)` | eine CSV-Datei eines Pakets als `{header, rows}` | – |
 | `historical_states(pakete)` | die geprüfte Tabelle der historischen Staaten | – |
+| `load_packs(pakete)` | behält die Pakete in der Engine; gibt ihre Anzahl zurück | – |
+| `run_loaded`, `backtest_loaded`, `data_table_loaded`, `historical_states_loaded`, `historical_sums_loaded`, `borders_sums_loaded` | dasselbe wie die Funktionen oben, mit den Paketen aus `load_packs` (ohne das Argument `pakete`) | wie oben |
 
 `pakete` ist ein JSON-Text `{ "<paket-id>": { "<dateiname>": "<text>" } }` mit den Dateien aus `data/`.
 `web/packs.mjs` liest sie genau wie die Kommandozeile; der Bau legt sie in die Seite, und beide Seiten
 bauen den Katalog mit derselben Funktion (`Catalog::from_texts`).
+
+Die Seite ruft `load_packs` einmal beim Start auf und danach nur die Funktionen `*_loaded`. So werden
+die 6 MB Pakettexte nicht für jede Rechnung neu kopiert und gelesen. Ein Paket behält jede CSV-Datei
+und Zeitreihe, die es einmal gelesen hat; behalten wird genau, was das Lesen ergibt. `check.mjs`
+vergleicht beide Arten mit der Kommandozeile (z. B. „Was wäre wenn“ der Altersgruppen ab 2024: vorher
+499 ms, mit geladenen Paketen 119 ms; der Rückwärtstest: vorher 432 ms, jetzt 34 ms).
 
 `änderungen` ist ein TOML-Text in der Form der Szenariodatei und ändert nur die genannten Werte,
 z. B. `seed = 7` oder

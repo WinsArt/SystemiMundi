@@ -14,6 +14,7 @@
 
 use std::collections::BTreeMap;
 use std::path::Path;
+use std::sync::{Arc, Mutex, OnceLock};
 
 use serde::{Deserialize, Serialize};
 
@@ -54,11 +55,20 @@ pub struct PackMeta {
 }
 
 /// One data pack with the texts of its files.
+///
+/// A CSV file is parsed the first time it is asked for and then kept (`parsed`), so a module that
+/// reads ten series from one large file parses it once, not ten times. Series are kept the same
+/// way (`series_kept`), so the next run on the same catalog reads none of them again. What is kept
+/// is exactly what reading gives, so results do not depend on whether something was read before.
 #[derive(Debug, Clone)]
 pub struct DataPack {
     pub meta: PackMeta,
     /// File name -> file content, in name order.
     pub files: BTreeMap<String, String>,
+    /// File name -> the parsed table (or the parse error), filled on first use.
+    parsed: BTreeMap<String, OnceLock<Result<Arc<Table>, String>>>,
+    /// Series name -> the series, filled on first successful use. Errors are not kept.
+    series_kept: Arc<Mutex<BTreeMap<String, Arc<Series>>>>,
 }
 
 impl DataPack {
@@ -86,7 +96,8 @@ impl DataPack {
         if !files.contains_key("LICENSE") {
             return Err(at("a LICENSE file is required (licence text or reference)"));
         }
-        Ok(DataPack { meta, files })
+        let parsed = files.keys().map(|name| (name.clone(), OnceLock::new())).collect();
+        Ok(DataPack { meta, files, parsed, series_kept: Arc::default() })
     }
 
     /// Text of a file of this pack.
@@ -97,9 +108,14 @@ impl DataPack {
             .ok_or_else(|| data_error(format!("pack '{}' has no file '{name}'", self.meta.id)))
     }
 
-    /// A CSV file of this pack as a table.
-    pub fn table(&self, name: &str) -> Result<Table, EngineError> {
-        Table::parse(self.file(name)?).map_err(|e| data_error(format!("pack '{}', {name}: {e}", self.meta.id)))
+    /// A CSV file of this pack as a table. Parsed on the first call, shared after that.
+    pub fn table(&self, name: &str) -> Result<Arc<Table>, EngineError> {
+        let text = self.file(name)?;
+        let slot =
+            self.parsed.get(name).ok_or_else(|| data_error(format!("pack '{}' has no file '{name}'", self.meta.id)))?;
+        slot.get_or_init(|| Table::parse(text).map(Arc::new))
+            .clone()
+            .map_err(|e| data_error(format!("pack '{}', {name}: {e}", self.meta.id)))
     }
 
     /// A time series of this pack, described in `series.toml`:
@@ -115,7 +131,22 @@ impl DataPack {
     /// (default `value`). This keeps large packs small (region and year are written once).
     /// An empty value means "no value for this region and year" (e.g. a year with a stock but no
     /// flows); asking for it is an error, as for a missing row.
-    pub fn series(&self, name: &str) -> Result<Series, EngineError> {
+    pub fn series(&self, name: &str) -> Result<Arc<Series>, EngineError> {
+        // A poisoned lock (a panic while holding it) only loses the kept series; read them again.
+        let kept =
+            |lock: &Mutex<BTreeMap<String, Arc<Series>>>| lock.lock().map(|m| m.get(name).cloned()).ok().flatten();
+        if let Some(series) = kept(&self.series_kept) {
+            return Ok(series);
+        }
+        let series = Arc::new(self.read_series(name)?);
+        if let Ok(mut map) = self.series_kept.lock() {
+            map.insert(name.to_string(), Arc::clone(&series));
+        }
+        Ok(series)
+    }
+
+    /// Reads one series from its file (see [`DataPack::series`]).
+    fn read_series(&self, name: &str) -> Result<Series, EngineError> {
         let at = |m: String| data_error(format!("pack '{}', series '{name}': {m}", self.meta.id));
         let all: BTreeMap<String, SeriesMeta> =
             toml::from_str(self.file("series.toml")?).map_err(|e| at(format!("series.toml: {e}")))?;
@@ -194,9 +225,11 @@ fn data_error(message: String) -> EngineError {
 }
 
 /// All data packs available to a run, by id.
+///
+/// The packs are shared (`Arc`): cloning a catalog, as every run does, copies no file texts.
 #[derive(Debug, Clone, Default)]
 pub struct Catalog {
-    packs: BTreeMap<String, DataPack>,
+    packs: BTreeMap<String, Arc<DataPack>>,
 }
 
 impl Catalog {
@@ -209,7 +242,7 @@ impl Catalog {
         if self.packs.contains_key(&id) {
             return Err(data_error(format!("pack '{id}' added twice")));
         }
-        self.packs.insert(id, pack);
+        self.packs.insert(id, Arc::new(pack));
         Ok(())
     }
 
@@ -243,7 +276,7 @@ impl Catalog {
 
     /// All packs in id order.
     pub fn packs(&self) -> impl Iterator<Item = &DataPack> {
-        self.packs.values()
+        self.packs.values().map(|pack| pack.as_ref())
     }
 
     /// A pack that may be used under `profile`. NonCommercial packs are refused in the
@@ -259,7 +292,7 @@ impl Catalog {
                 pack.meta.license
             )));
         }
-        Ok(pack)
+        Ok(pack.as_ref())
     }
 
     /// Region ids of the region set `id`: the column `id` of `regions.csv` in pack `id`, in file order.
@@ -463,5 +496,61 @@ description='no value column'
         assert!(DataPack::from_texts(&ok.replace("id='a'", "id='A b'"), license()).is_err());
         assert!(DataPack::from_texts(&ok.replace("source='s'", "source=' '"), license()).is_err());
         assert!(DataPack::from_texts(&format!("{ok}typo=1\n"), license()).is_err());
+    }
+
+    #[test]
+    fn tables_and_series_are_read_once_and_shared() {
+        let mut files = BTreeMap::new();
+        files.insert("LICENSE".to_string(), "CC-BY-4.0".to_string());
+        files.insert(
+            "series.toml".to_string(),
+            "[pop]
+file = 'pop.csv'
+unit = 'people'
+description = 'P'
+
+[bad]
+file = 'bad.csv'
+unit = 'people'
+description = 'B'
+"
+            .to_string(),
+        );
+        files.insert(
+            "pop.csv".to_string(),
+            "region,year,value
+FRA,2000,5
+"
+            .to_string(),
+        );
+        files.insert(
+            "bad.csv".to_string(),
+            "region,year,value
+FRA,2000,x
+"
+            .to_string(),
+        );
+        let toml = "id='a'
+title='t'
+source='s'
+retrieved='2026-12-05'
+license='CC-BY-4.0'
+commercial=true
+share_alike=false
+attribution='a'
+";
+        let mut catalog = Catalog::new();
+        catalog.add(DataPack::from_texts(toml, files).unwrap()).unwrap();
+        let pack = catalog.get("a", Profile::Open).unwrap();
+        let first = pack.series("pop").unwrap();
+        assert_eq!(first.get("FRA", 2000).unwrap(), 5.0);
+        // The second call, also through a clone of the catalog, gets the very same series.
+        let copy = catalog.clone();
+        assert!(Arc::ptr_eq(&first, &copy.get("a", Profile::Open).unwrap().series("pop").unwrap()));
+        assert!(Arc::ptr_eq(&pack.table("pop.csv").unwrap(), &pack.table("pop.csv").unwrap()));
+        // Errors are given every time, never kept as a value.
+        assert!(pack.series("bad").is_err());
+        assert!(pack.series("bad").is_err());
+        assert!(pack.series("missing").is_err());
     }
 }

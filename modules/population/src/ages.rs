@@ -352,7 +352,7 @@ impl Module for PopulationByAge {
     fn init(&mut self, ctx: &mut Context) -> Result<(), EngineError> {
         let regions = ctx.regions().to_vec();
         let ages = ctx.data(&self.config.age_pack)?;
-        let load = |name: &str, unit: &str| -> Result<Series, EngineError> {
+        let load = |name: &str, unit: &str| -> Result<std::sync::Arc<Series>, EngineError> {
             let series = ages.series(name)?;
             if series.unit != unit {
                 return Err(error(format!("series '{name}' is in '{}', expected '{unit}'", series.unit)));
