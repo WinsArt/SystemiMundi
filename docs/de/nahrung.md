@@ -15,6 +15,8 @@ Jahren davor?**
 - Szenarien: `scenarios/food_cereals_backtest.toml` (Rückwärtstest ab 1990) und
   `scenarios/food_cereals.toml` (Trends von 2014–2023 bis 2050 fortgeschrieben, mit Getreide je Person
   aus der UN-Bevölkerungsprojektion).
+- Auf der Webseite (nur Bau `open`): Abschnitt „Food“ mit Land, Startjahr und Zahl der Lernjahre
+  zur Wahl ([web.md](web.md)).
 - Formeln: [formeln/getreide.md](formeln/getreide.md). Annahmen: [annahmen/getreide.md](annahmen/getreide.md).
 
 ## Das Modell

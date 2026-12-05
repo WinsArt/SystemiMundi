@@ -260,6 +260,50 @@ const I18N = {
     pop_command: "The same data in the terminal:",
     pop_source: "Data: {sources}",
     pop_source_states: "Historical states: own compilation of the SystemiMundi project, CC BY 4.0.",
+    h_food: "Food: how much grain does every country harvest? (real data)",
+    hint_food:
+      "Cereals – wheat, rice, maize and others – give about half of the world's food energy. The model is a " +
+      "model file without program code: the harvested area stays at its mean of the years it learns from, the " +
+      "yield goes on along its straight-line trend (never falling), and the harvest is area × yield. It learns " +
+      "only from the years before the start and then computes every year up to 2023 without knowing anything " +
+      "later; the result is compared with what FAO recorded. Yardstick: a naive forecast in which nothing " +
+      "changes after the year before the start.",
+    food_start: "First simulated year:",
+    food_years: "Learn from the last … years before:",
+    food_running: "Computing …",
+    food_summary:
+      "World 2023 ({n} countries): the model gives {sim}, FAO recorded {obs} ({err}); the naive forecast is off " +
+      "by {naive}. Across the countries the median error in 2023 is {median} (naive forecast: {naiveMedian}); the " +
+      "model is closer than the naive forecast in {better} of {n} countries. Good for the world, weak for single " +
+      "countries: a trend of a few years cannot see area that grows or shrinks, yields that stop rising, or crises.",
+    food_country: "{name} 2023: model {sim}, FAO {obs} ({err}; naive forecast {naive}).",
+    food_country_none: "{name}: not compared.",
+    food_chart_label: "Cereal harvest of {name} from 1961 to 2050: FAO data, model of the backtest, naive forecast and trends to 2050",
+    food_observed: "FAO (what happened)",
+    food_model: "Model (learned from the shaded years)",
+    food_naive: "Naive forecast (no change)",
+    food_trend: "Trends of 2014–2023 to 2050",
+    food_learned: "learned",
+    food_hint: "Move over the chart to see the values of a year.",
+    food_info: "{year}: {parts}",
+    food_mt: "million tonnes",
+    food_kt: "thousand tonnes",
+    food_tonnes_m: "{v} million t",
+    food_tonnes_k: "{v} thousand t",
+    h_food_forecast: "If the trends of 2014–2023 go on to 2050",
+    food_forecast:
+      "{name}: {first} in 2024, {last} in 2050; per person (UN population projection) {ppFirst} kg in 2024 and " +
+      "{ppLast} kg in 2050. All {n} countries together: {worldFirst} in 2024, {worldLast} in 2050.",
+    food_limits:
+      "A projection of trends, not a prediction: for the world such trends went far in the backtest, for single " +
+      "countries they did not. Only the harvest: no trade, stocks, feed, seed or losses, and no link to climate, " +
+      "water or prices yet. Countries that split (USSR, Yugoslavia, Czechoslovakia, Ethiopia, Sudan) are missing; " +
+      "the 141 countries grow about 90 % of the world's cereals.",
+    food_model_file: "The model as a file",
+    food_model_hint:
+      "This text is the whole model (from scenarios/food_cereals_backtest.toml). Every number has a unit, and " +
+      "the engine checks the units of every formula before the first year.",
+    food_source: "Data: {sources}",
     // Group names come from the scenario file (English); a translation table would go here.
     group: {},
     param: {
