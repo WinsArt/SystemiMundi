@@ -1758,7 +1758,7 @@ function drawMap() {
 // ---- Start --------------------------------------------------------------------------------
 
 // ---- Food: cereals ------------------------------------------------------------------------
-// Cereals as a model file (scenarios/food_cereals_backtest.toml and food_cereals.toml, docs/food.md).
+// Cereals as a model file (scenarios/food_cereals_backtest.toml and food_population.toml, docs/food.md).
 // The engine runs the backtest (numbers of the summary), the same scenario as a run (the model line of the
 // chosen country) and the forecast to 2050; the page only draws. Without the FAO pack (commercial build)
 // the section stays hidden.
@@ -1847,7 +1847,7 @@ function loadFood() {
     }
     const forecast = JSON.parse(wasm_bindgen.run_loaded(FOOD_FORECAST, ""));
     const ids = Object.keys(names).sort((a, b) => names[a].localeCompare(names[b], t("locale")));
-    food = { names, ids, observed, forecast, backtest: null, run: null };
+    food = { names, ids, observed, forecast, whatif: null, backtest: null, run: null };
   } catch (e) {
     lastError = e && e.message ? e.message : String(e);
     showError();
@@ -1877,6 +1877,7 @@ function loadFood() {
     a.download = foodEdited() ? "my_cereals_backtest.toml" : "food_cereals_backtest.toml";
     a.click();
   });
+  buildFoodWhatif();
   $("food").hidden = false;
   runFood();
 }
@@ -2013,15 +2014,122 @@ function drawFood() {
     worldLast: tonnes(worldOf(f, `${FOOD_MODEL}.production`, y1)),
   });
 
-  const sets = foodSets();
   if (food.edited) $("food-summary").textContent = t("food_edited_note") + " " + $("food-summary").textContent;
+  drawFoodCommand();
+  drawFoodWhatif();
+  const sources = [...new Set([...food.backtest.data, ...f.data].map((d) => `${d.attribution} (${d.license})`))];
+  $("food-source").textContent = t("food_source", { sources: sources.join(" ") });
+}
+
+// The same calculations in the terminal: the backtest with the page's settings, and the forecast with
+// the population factors.
+function drawFoodCommand() {
+  if (!food || !food.backtest) return;
+  const factors = foodFactorsAreOne()
+    ? ""
+    : POP_FACTORS.map((f) => ` --set modules.population_ages.${f.key}=${tomlNumber(foodFactors[f.key])}`).join("");
   $("food-command").textContent =
     "systemimundi --data data backtest --scenario " +
     (food.edited ? "my_cereals_backtest.toml" : "scenarios/food_cereals_backtest.toml") +
-    sets.map((s) => ` --set '${s}'`).join("") +
-    "\nsystemimundi --data data run --scenario scenarios/food_cereals.toml --format csv";
-  const sources = [...new Set([...food.backtest.data, ...f.data].map((d) => `${d.attribution} (${d.license})`))];
-  $("food-source").textContent = t("food_source", { sources: sources.join(" ") });
+    foodSets().map((s) => ` --set '${s}'`).join("") +
+    "\nsystemimundi --data data run --scenario scenarios/food_population.toml --format csv" +
+    factors;
+}
+
+// ---- Food: what if fewer or more people share the harvest? (docs/food_population.md) ------
+// The forecast scenario couples the cereal model with the age-group population model. With all
+// factors 1 the population is the UN projection (food.forecast); with other factors the engine runs
+// the same scenario again (food.whatif) and the page compares the two.
+
+const foodFactors = { birth_rate_factor: 1, death_rate_factor: 1, migration_factor: 1 };
+const foodControls = {};
+let foodWhatifPending = false;
+
+function foodFactorsAreOne() {
+  return POP_FACTORS.every((f) => foodFactors[f.key] === 1);
+}
+
+function foodWhatifOverrides() {
+  let text = "[modules.population_ages]\n";
+  for (const f of POP_FACTORS) text += `${f.key} = ${tomlNumber(foodFactors[f.key])}\n`;
+  return text;
+}
+
+function buildFoodWhatif() {
+  const box = $("food-whatif");
+  box.innerHTML = "";
+  for (const f of POP_FACTORS) {
+    foodControls[f.key] = sliderControl(box, {
+      id: "food_" + f.key,
+      name: t(f.name),
+      unit: t("pop_factor_unit"),
+      min: f.min,
+      max: f.max,
+      step: 0.05,
+      value: foodFactors[f.key],
+      meta: null,
+      onChange: (v) => {
+        if (!Number.isFinite(v) || v < f.min || v > f.max) return foodControls[f.key].set(foodFactors[f.key]);
+        foodFactors[f.key] = v;
+        scheduleFoodWhatif();
+      },
+    });
+  }
+  $("food-whatif-reset").addEventListener("click", () => {
+    for (const f of POP_FACTORS) {
+      foodFactors[f.key] = 1;
+      foodControls[f.key].set(1);
+    }
+    runFoodWhatif();
+  });
+}
+
+function scheduleFoodWhatif() {
+  if (foodWhatifPending) return;
+  foodWhatifPending = true;
+  requestAnimationFrame(() => {
+    foodWhatifPending = false;
+    runFoodWhatif();
+  });
+}
+
+function runFoodWhatif() {
+  if (!food) return;
+  try {
+    food.whatif = foodFactorsAreOne() ? null : JSON.parse(wasm_bindgen.run_loaded(FOOD_FORECAST, foodWhatifOverrides()));
+  } catch (e) {
+    lastError = e && e.message ? e.message : String(e);
+    showError();
+    food.whatif = null;
+  }
+  drawFoodWhatif();
+  drawFoodCommand();
+}
+
+function drawFoodWhatif() {
+  if (!food || !food.forecast) return;
+  if (!food.whatif) {
+    $("food-whatif-text").textContent = t("food_whatif_same");
+    return;
+  }
+  const id = $("food-country").value;
+  const [base, w] = [food.forecast, food.whatif];
+  const year = base.record.frames[base.record.frames.length - 1].year;
+  const at = (report, variable) => seriesOf(report, variable, id)[year];
+  // World per person: all countries' cereals over all countries' people (sums left to right).
+  const worldPp = (report) =>
+    (worldOf(report, `${FOOD_MODEL}.production`, year) * 1000) / worldOf(report, "population_ages.total", year);
+  const people = (x) => fmt(x / 1e6, 1) + " " + t("pop_unit_millions");
+  $("food-whatif-text").textContent = t("food_whatif", {
+    name: food.names[id],
+    people: people(at(w, "population_ages.total")),
+    unPeople: people(at(base, "population_ages.total")),
+    pp: fmt(at(w, `${FOOD_MODEL}.per_person`)),
+    unPp: fmt(at(base, `${FOOD_MODEL}.per_person`)),
+    n: food.ids.length,
+    worldPp: fmt(worldPp(w)),
+    unWorldPp: fmt(worldPp(base)),
+  });
 }
 
 function start() {

@@ -1,0 +1,51 @@
+# Population and food coupled (docs/food_population.md): cereals per person with the population of
+# the engine's own age-group model instead of the UN series. With all factors 1 the age-group model
+# gives exactly the UN projection, so cereals per person equal scenarios/food_cereals.toml; change a
+# factor to ask "what if":
+#   systemimundi --data data run --scenario scenarios/food_population.toml --set modules.population_ages.birth_rate_factor=0.8
+# FAOSTAT data: profile `open` only (pack fao_cereals_2025).
+format_version = 1
+name = "Cereals per person with the engine's population model (FAOSTAT, UN WPP 2024)"
+description = "Cereal production of 141 countries 2024-2050 on the trends of 2014-2023, per person of the age-group model."
+seed = 1
+years = 27
+start_year = 2024
+
+[regions]
+set = "fao_cereals_2025"
+
+[modules.population_ages]
+age_pack = "un_wpp_2024_ages"
+pack = "un_wpp_2024_population"
+birth_rate_factor = 1.0
+death_rate_factor = 1.0
+migration_factor = 1.0
+
+[modules.stock_flow.cereals]
+description = "Cereal harvest per country: area as in the calibration years, yield on its straight-line trend."
+per_region = true
+
+# Learned from the ten years before the first simulated year only.
+[modules.stock_flow.cereals.learned]
+area = { pack = "fao_cereals_2025", series = "cereal_area", unit = "ha", method = "mean", years = 10, description = "Area harvested with cereals: mean of the calibration years" }
+yield_start = { pack = "fao_cereals_2025", series = "cereal_yield", unit = "t/ha", method = "trend_end", years = 10, description = "Yield on the trend line of the calibration years, in their last year" }
+yield_gain = { pack = "fao_cereals_2025", series = "cereal_yield", unit = "t/ha/year", method = "slope", years = 10, description = "Change of the yield per year: slope of the trend line of the calibration years" }
+
+[modules.stock_flow.cereals.constants]
+kg_per_tonne = { value = 1000.0, unit = "kg/t", source = "definition of the tonne", description = "Kilograms per tonne" }
+
+# The population of the age-group model of the same year (it runs first).
+[modules.stock_flow.cereals.reads]
+people = { variable = "population_ages.total", unit = "people" }
+
+# The yield goes on along its line, never below 0.
+[modules.stock_flow.cereals.flows]
+yield_change = { unit = "t/ha/year", formula = "max(0, yield_gain)", write = false, description = "Change of the yield during the year; a falling trend is not carried on" }
+
+[modules.stock_flow.cereals.stocks]
+yield_level = { unit = "t/ha", initial = "yield_start", change = "yield_change", nonnegative = true, write = false, description = "Yield at the end of the year" }
+
+[modules.stock_flow.cereals.auxiliaries]
+yield = { unit = "t/ha", formula = "max(0, yield_level + yield_change * dt)", write = true, description = "Cereal yield of the year" }
+production = { unit = "t/year", formula = "area * yield / dt", write = true, description = "Cereal production of the year" }
+per_person = { unit = "kg/people/year", formula = "production * kg_per_tonne / people", write = true, description = "Cereal production per person of the age-group model" }
