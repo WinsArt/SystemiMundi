@@ -174,6 +174,7 @@ umgerechnet.**
   |---|---|
   | `1` | dimensionsloser Anteil (0,25 = 25 %) |
   | `people`, `people/year` | Personen; Personen pro Jahr |
+  | `per1000/year` | Personen pro 1000 Personen und Jahr (Raten wie Geburten pro 1000) |
   | `t/year` | Tonnen pro Jahr |
   | `km3/year` | Kubikkilometer pro Jahr (Wasser) |
   | `EJ/year` | Exajoule pro Jahr (Energie) |

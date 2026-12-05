@@ -181,6 +181,14 @@ Landes, 1950–2100 (Paket `un_wpp_2024_ages`, gerechnet vom Altersgruppen-Model
 Zeigt man darauf, erscheinen die Anteile eines Jahres und die Zahl der Menschen ab 65 je 100 Menschen
 von 15–64.
 
+**History: the year in numbers (historischer Modus).** Ein Jahresregler (1950–2100) zeigt die Raten des
+gewählten Landes in diesem Jahr, wie die UN-Daten sie geben: Geburten, Sterbefälle und Wanderung je 1000
+Menschen sowie Geburten je 1000 Menschen von 15–49. Die Regler zeigen nur Werte und lassen sich nicht
+bewegen; es sind die Werte, die die Faktoren von „What if?“ vervielfachen. Ein Diagramm zeigt die drei
+Raten von 1950 bis 2100; ein Klick wählt das Jahr. Die Engine rechnet die Raten (Altersgruppen-Modell
+mit allen Faktoren 1, Formeln in [formeln/bevoelkerung_alter.md](formeln/bevoelkerung_alter.md#raten-des-jahres));
+die Seite zeigt sie nur an. Jahresregler und Karte teilen sich das Jahr.
+
 **What if? (Altersgruppen-Modell).** Drei Schieberegler (Geburten, Sterbefälle, Wanderung, jeweils als
 Faktor der UN-Daten) rechnen das Altersgruppen-Modell
 ([formeln/bevoelkerung_alter.md](formeln/bevoelkerung_alter.md)) von 2024 bis 2100 für alle Länder. Das

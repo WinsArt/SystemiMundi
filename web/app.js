@@ -856,6 +856,7 @@ function loadPopulation() {
     drawPopulation();
   });
   buildPopControls();
+  $("hist-year").addEventListener("input", (e) => setPopYear(Number(e.target.value)));
   runPopModel();
 }
 
@@ -965,6 +966,7 @@ function drawPopulation() {
   });
 
   drawAges(id, name, showModel);
+  drawHistory(id, name);
 
   // Historical states this unit belonged to (end-of-year rule, table from 1990).
   const first = population.states.first_year;
@@ -1081,6 +1083,103 @@ function drawAges(id, name, showModel) {
   $("age-info").textContent = describe(jNow) + " " + describe(frames.length - 1);
 }
 
+// ---- History: the year in numbers ---------------------------------------------------------
+// Historical mode: the rates of one country and year as the UN data gives them (age-group model with all
+// factors 1; the engine computes the rates, see docs/formulas/population_ages.md). Read only.
+
+const HIST_RATES = [
+  { id: "population_ages.birth_rate", name: "hist_birth_rate", unit: "hist_unit", min: 0, max: 60, color: "var(--g1)" },
+  { id: "population_ages.death_rate", name: "hist_death_rate", unit: "hist_unit", min: 0, max: 40, color: "var(--g3)" },
+  { id: "population_ages.migration_rate", name: "hist_migration_rate", unit: "hist_unit", min: -30, max: 30, color: "var(--g2)" },
+  { id: "population_ages.births_per_15_49", name: "hist_births_15_49", unit: "hist_unit_15_49", min: 0, max: 250, color: null },
+];
+let histYear = POP_LAST_ESTIMATE; // year of the history section and the map
+
+// One year for the history section and the map. The map starts later without the pack cshapes_2_0.
+function setPopYear(year) {
+  histYear = year;
+  const slider = $("map-year");
+  mapYear = Math.max(year, Number(slider.min) || 1950);
+  slider.value = mapYear;
+  drawHistory($("pop-country").value, population.names[$("pop-country").value]);
+  drawMap();
+}
+
+function drawHistory(id, name) {
+  const ages = population.ages;
+  const frames = ages.record.frames;
+  const years = frames.map((f) => f.year);
+  const i = ages.record.variables.find((v) => v.id === MODEL_TOTAL).labels.indexOf(id);
+  const series = HIST_RATES.map((r) => frames.map((f) => f.values[r.id][i]));
+  const j = Math.max(0, years.indexOf(histYear));
+  const kind = histYear <= POP_LAST_ESTIMATE ? t("pop_estimate") : t("pop_projection");
+  $("hist-year").value = histYear;
+  $("hist-year-out").textContent = histYear;
+  $("hist-title").textContent = t("hist_title", { name, year: histYear, kind });
+
+  // Read-only sliders: the bar shows the value within a fixed scale, the number is exact (1 decimal).
+  $("hist-values").innerHTML = HIST_RATES.map((r, k) => {
+    const v = series[k][j];
+    return `<div class="ctl"><div class="top"><label for="h_${k}">${escapeHtml(t(r.name))}</label>` +
+      `<span><span class="value">${fmt(v, 1)}</span> ${escapeHtml(t(r.unit))}</span></div>` +
+      `<input type="range" id="h_${k}" min="${r.min}" max="${r.max}" step="any" value="${v}" disabled ` +
+      `aria-valuetext="${escapeHtml(fmt(v, 1) + " " + t(r.unit))}"></div>`;
+  }).join("") +
+    `<p class="hint">${escapeHtml(t("hist_growth", {
+      natural: fmt(series[0][j] - series[1][j], 1),
+      total: fmt(series[0][j] - series[1][j] + series[2][j], 1),
+    }))}</p>`;
+
+  // Chart of births, deaths and net migration per 1000 people, 1950-2100.
+  const shown = HIST_RATES.filter((r) => r.color);
+  const all = shown.flatMap((_, k) => series[k]);
+  const lo = Math.min(0, ...all), hi = Math.max(1, ...all);
+  const step = niceStep((hi - lo) / 4);
+  const yLo = Math.floor(lo / step) * step, yHi = Math.ceil(hi / step) * step;
+  const W = 640, H = 210, left = 46, right = 10, top = 22, bottom = 26;
+  const x = (k) => left + (k * (W - left - right)) / (frames.length - 1);
+  const y = (v) => top + (1 - (v - yLo) / (yHi - yLo)) * (H - top - bottom);
+  const jNow = years.indexOf(POP_LAST_ESTIMATE);
+  let svg = `<svg viewBox="0 0 ${W} ${H}" role="img" aria-label="${escapeHtml(t("hist_chart_label", { name }))}">`;
+  svg += `<rect x="${x(jNow)}" y="${top}" width="${x(frames.length - 1) - x(jNow)}" height="${H - top - bottom}" fill="var(--line)" opacity=".45"/>`;
+  for (let v = yLo; v <= yHi + 1e-9; v += step) {
+    svg += `<line x1="${left}" x2="${W - right}" y1="${y(v)}" y2="${y(v)}" stroke="var(--line)"${v === 0 ? ' stroke-width="2"' : ""}/>`;
+    svg += `<text x="${left - 6}" y="${y(v) + 4}" text-anchor="end">${fmt(v)}</text>`;
+  }
+  shown.forEach((r, k) => {
+    const pts = series[k].map((v, n) => `${x(n).toFixed(1)},${y(v).toFixed(1)}`).join(" ");
+    svg += `<polyline fill="none" stroke="${r.color}" stroke-width="2" points="${pts}"/>`;
+  });
+  svg += `<line x1="${x(j)}" x2="${x(j)}" y1="${top}" y2="${H - bottom}" stroke="var(--fg)" opacity=".7"/>`;
+  svg += `<text x="${left}" y="${H - 8}">${years[0]}</text>`;
+  svg += `<text x="${x(jNow)}" y="${H - 8}" text-anchor="middle">${POP_LAST_ESTIMATE}</text>`;
+  svg += `<text x="${W - right}" y="${H - 8}" text-anchor="end">${years[years.length - 1]}</text>`;
+  svg += `<text x="${left}" y="${top - 8}">${escapeHtml(t("hist_unit"))}</text></svg>`;
+  $("hist-chart").innerHTML = svg;
+  $("hist-legend").innerHTML = shown
+    .map((r) => `<span><i style="background:${r.color}"></i>${escapeHtml(t(r.name))}</span>`)
+    .join("");
+  $("hist-info").textContent = t("hist_hint");
+
+  const el = $("hist-chart").firstChild;
+  const yearAt = (e) => {
+    const b = el.getBoundingClientRect();
+    const px = ((e.clientX - b.left) / b.width) * W;
+    return Math.max(0, Math.min(frames.length - 1, Math.round(((px - left) / (W - left - right)) * (frames.length - 1))));
+  };
+  // Pointing shows the values of a year; a click or tap chooses it.
+  el.addEventListener("pointermove", (e) => {
+    const k = yearAt(e);
+    $("hist-info").textContent = t("hist_info", {
+      year: years[k],
+      b: fmt(series[0][k], 1),
+      d: fmt(series[1][k], 1),
+      m: fmt(series[2][k], 1),
+    });
+  });
+  el.addEventListener("pointerdown", (e) => setPopYear(years[yearAt(e)]));
+}
+
 // ---- World map ----------------------------------------------------------------------------
 // Outlines from the pack natural_earth_map (display only). From 1990 on, units of the year come from
 // the engine (historical_sums): members of a historical state are drawn as one area and coloured by
@@ -1185,10 +1284,7 @@ function buildMap() {
   slider.min = borderPaths ? 1950 : MAP_FIRST_OWN;
   mapYear = Math.max(mapYear, Number(slider.min));
   slider.value = mapYear;
-  slider.addEventListener("input", () => {
-    mapYear = Number(slider.value);
-    drawMap();
-  });
+  slider.addEventListener("input", () => setPopYear(Number(slider.value)));
 
   const limits = [0, ...MAP_BINS];
   $("map-legend").innerHTML =

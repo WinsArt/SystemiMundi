@@ -52,6 +52,24 @@ O_UN(a, Y) = people aged a on 1 January of Y+1 + ½ · deaths at age a during Y
 Everyone aged a on 1 January of Y+1 turned a during Y. About half of the deaths at age a in a year happen
 to people who turned a in that year (Lexis approximation), so they are added back.
 
+## Rates of the year
+For the historical mode of the web page the model also writes rates per 1000 people (unit
+`per1000/year`). The UN divides by the population in the middle of the year; the model has the
+population at the start and the end of the year and uses their mean instead:
+```
+mean(Y)             = (P(Y-1) + P(Y)) / 2
+birth_rate(Y)       = 1000 · B(Y) / mean(Y)
+death_rate(Y)       = 1000 · D(Y) / mean(Y)                 D = sum of D_g
+migration_rate(Y)   = 1000 · M(Y) / mean(Y)                 M = sum of M_g
+births_per_15_49(Y) = 1000 · B(Y) / ((P_15–49(Y-1) + P_15–49(Y)) / 2)
+```
+A rate is 0 where the mean is 0 (no people). Variables `population_ages.birth_rate`, `…death_rate`,
+`…migration_rate`, `…births_per_15_49`. The rates only describe the run; nothing in the model reads
+them. They differ slightly from the crude rates the UN publishes (mid-year population, which a mean of
+two 1 January values only approximates; in years of sudden migration the difference is larger).
+`births_per_15_49` counts men and women (no split by sex), so it is about half the UN's general
+fertility rate per woman.
+
 ## Properties (checked in `modules/population/tests/ages.rs`)
 - **All factors 1:** every `s_g` is exactly 1 and all numbers are whole or half numbers below 2^52, so
   the model gives the UN groups **bit for bit** (no tolerance).
@@ -60,6 +78,8 @@ to people who turned a in that year (Lexis approximation), so they are added bac
 - **No deaths:** the group 65+ grows by the deaths it no longer has.
 - **Never negative:** a group that would fall below 0 is set to 0; the summary counts these cases
   (`clamped_group_region_years`).
+- **Rates:** hand calculation of all four rates (bit for bit), and every rate stays a number at the
+  limits (no births, emptied group).
 
 ## What the groups add, and their limits
 - **Echo:** births follow the group 15–49. Fewer births today mean fewer people of 15–49 in 15 to 35

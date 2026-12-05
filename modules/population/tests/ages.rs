@@ -143,3 +143,30 @@ fn errors() {
     assert!(build(scenario("").replace("age_pack = 'tiny_ages'", "age_pack = 'tiny_births'")).is_err()); // no age series
     assert!(build(scenario("").replace("pack = 'tiny_births'", "pack = 'tiny_ages'")).is_err()); // no births
 }
+
+#[test]
+fn rates_of_the_year_per_1000_of_the_mean_population() {
+    let engine = run(&scenario(""), &tiny());
+    // 2001: population 1000 at the start, 964 at the end, mean 982; group 15–49: 400 and 412, mean 406.
+    // Same order of operations as the module, so the results are equal bit for bit.
+    let mean = (1000.0 + 964.0) / 2.0;
+    assert_eq!(value(&engine, 0, ages::BIRTH_RATE), 1000.0 * 30.0 / mean);
+    assert_eq!(value(&engine, 0, ages::DEATH_RATE), 1000.0 * 19.0 / mean);
+    assert_eq!(value(&engine, 0, ages::MIGRATION_RATE), 1000.0 * -47.0 / mean);
+    assert_eq!(value(&engine, 0, ages::BIRTHS_PER_15_49), 1000.0 * 30.0 / ((400.0 + 412.0) / 2.0));
+    // About 30.5 births and 19.3 deaths per 1000 people.
+    assert!((value(&engine, 0, ages::BIRTH_RATE) - 30.55).abs() < 0.01);
+}
+
+#[test]
+fn rates_stay_finite_at_the_limits() {
+    // No births, three times the migration (65+ is emptied): every rate is still a number.
+    // A region without people gets the rate 0 instead of a division by zero (`per_thousand`).
+    let engine = run(&scenario("birth_rate_factor = 0.0\nmigration_factor = 3.0"), &tiny());
+    assert_eq!(value(&engine, 0, ages::BIRTH_RATE), 0.0);
+    for k in 0..engine.record().frames.len() {
+        for id in [ages::BIRTH_RATE, ages::DEATH_RATE, ages::MIGRATION_RATE, ages::BIRTHS_PER_15_49] {
+            assert!(value(&engine, k, id).is_finite(), "{id} in frame {k}");
+        }
+    }
+}

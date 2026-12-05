@@ -24,6 +24,7 @@ pub const UNITS: &[Unit] = &[
     Unit { id: "units/year", meaning: "invented quantity per year (teaching models only)" },
     Unit { id: "people", meaning: "number of persons (at the end of the year)" },
     Unit { id: "people/year", meaning: "persons per year (e.g. births)" },
+    Unit { id: "per1000/year", meaning: "persons per 1000 persons per year (demographic rates, e.g. births per 1000)" },
     Unit { id: "t/year", meaning: "tonnes per year" },
     Unit { id: "km3/year", meaning: "cubic kilometres per year (water)" },
     Unit { id: "EJ/year", meaning: "exajoules per year (energy)" },

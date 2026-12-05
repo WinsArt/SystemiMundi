@@ -31,6 +31,16 @@
 //! grow (ageing). Groups are still coarse: within a group everyone counts the same.
 //!
 //! A group that would become negative is set to 0; the number of such cases is in the summary.
+//!
+//! Rates of the year (shown by the historical mode of the web page), per 1000 people:
+//!
+//! ```text
+//! mean(Y)          = (population(Y-1) + population(Y)) / 2      (stand-in for the mid-year population)
+//! birth_rate(Y)    = 1000 × births(Y) / mean(Y)                 (0 if mean is 0; likewise below)
+//! death_rate(Y)    = 1000 × deaths(Y) / mean(Y)
+//! migration_rate(Y) = 1000 × net_migration(Y) / mean(Y)
+//! births_per_15_49(Y) = 1000 × births(Y) / mean of the group 15–49
+//! ```
 
 use serde::Deserialize;
 use systemimundi_core::num::{js_max, sum};
@@ -50,6 +60,10 @@ pub const TOTAL: &str = "population_ages.total";
 pub const BIRTHS: &str = "population_ages.births";
 pub const DEATHS: &str = "population_ages.deaths";
 pub const NET_MIGRATION: &str = "population_ages.net_migration";
+pub const BIRTH_RATE: &str = "population_ages.birth_rate";
+pub const DEATH_RATE: &str = "population_ages.death_rate";
+pub const MIGRATION_RATE: &str = "population_ages.migration_rate";
+pub const BIRTHS_PER_15_49: &str = "population_ages.births_per_15_49";
 
 /// Variable of one age group, e.g. `population_ages.age_15_49`.
 pub fn group_var(group: &str) -> String {
@@ -121,6 +135,11 @@ fn totals(groups: &[Vec<f64>]) -> Vec<f64> {
     (0..groups[0].len()).map(|i| sum(&groups.iter().map(|g| g[i]).collect::<Vec<f64>>())).collect()
 }
 
+/// `1000 × flow / people` for every region; 0 where there are no people.
+fn per_thousand(flow: &[f64], people: &[f64]) -> Vec<f64> {
+    flow.iter().zip(people).map(|(f, p)| if *p > 0.0 { 1000.0 * f / p } else { 0.0 }).collect()
+}
+
 impl PopulationByAge {
     pub fn new(config: AgesConfig) -> Result<Self, EngineError> {
         for (name, v, lo, hi) in [
@@ -154,6 +173,14 @@ impl Module for PopulationByAge {
             VarMeta::per_region(BIRTHS, "people/year", "Births during the year"),
             VarMeta::per_region(DEATHS, "people/year", "Deaths during the year, all ages"),
             VarMeta::per_region(NET_MIGRATION, "people/year", "Net migration during the year, all ages"),
+            VarMeta::per_region(BIRTH_RATE, "per1000/year", "Births per 1000 people (mean of the year)"),
+            VarMeta::per_region(DEATH_RATE, "per1000/year", "Deaths per 1000 people (mean of the year)"),
+            VarMeta::per_region(MIGRATION_RATE, "per1000/year", "Net migration per 1000 people (mean of the year)"),
+            VarMeta::per_region(
+                BIRTHS_PER_15_49,
+                "per1000/year",
+                "Births per 1000 people aged 15–49 (mean of the year)",
+            ),
         ];
         for (g, group) in GROUPS.iter().enumerate() {
             let label = match g {
@@ -238,7 +265,7 @@ impl Module for PopulationByAge {
             });
         }
         ctx.write(TOTAL, &totals(&self.stock))?;
-        for id in [BIRTHS, DEATHS, NET_MIGRATION] {
+        for id in [BIRTHS, DEATHS, NET_MIGRATION, BIRTH_RATE, DEATH_RATE, MIGRATION_RATE, BIRTHS_PER_15_49] {
             ctx.write(id, &zeros)?;
         }
         for (g, group) in GROUPS.iter().enumerate() {
@@ -258,6 +285,9 @@ impl Module for PopulationByAge {
         let mut deaths = vec![vec![0.0; n]; GROUPS.len()];
         let mut ageing = vec![vec![0.0; n]; GROUPS.len()];
         let mut migration = vec![vec![0.0; n]; GROUPS.len()];
+        // Stocks at the start of the year, for the rates below.
+        let total_before = totals(&self.stock);
+        let mothers_before = self.stock[MOTHERS].clone();
         // All flows are computed from the stocks at the start of the year, before any group changes.
         for i in 0..n {
             births[i] = c.birth_rate_factor * data.births[i] * scale(&self.stock, MOTHERS, i);
@@ -279,10 +309,22 @@ impl Module for PopulationByAge {
                 self.stock[g][i] = js_max(0.0, next);
             }
         }
-        ctx.write(TOTAL, &totals(&self.stock))?;
+        let total = totals(&self.stock);
+        let deaths = totals(&deaths);
+        let migration = totals(&migration);
+        let mean = |before: &[f64], after: &[f64]| -> Vec<f64> {
+            before.iter().zip(after).map(|(b, a)| (b + a) / 2.0).collect()
+        };
+        let mean_total = mean(&total_before, &total);
+        let mean_mothers = mean(&mothers_before, &self.stock[MOTHERS]);
+        ctx.write(BIRTH_RATE, &per_thousand(&births, &mean_total))?;
+        ctx.write(DEATH_RATE, &per_thousand(&deaths, &mean_total))?;
+        ctx.write(MIGRATION_RATE, &per_thousand(&migration, &mean_total))?;
+        ctx.write(BIRTHS_PER_15_49, &per_thousand(&births, &mean_mothers))?;
+        ctx.write(TOTAL, &total)?;
         ctx.write(BIRTHS, &births)?;
-        ctx.write(DEATHS, &totals(&deaths))?;
-        ctx.write(NET_MIGRATION, &totals(&migration))?;
+        ctx.write(DEATHS, &deaths)?;
+        ctx.write(NET_MIGRATION, &migration)?;
         for (g, group) in GROUPS.iter().enumerate() {
             ctx.write(&group_var(group), &self.stock[g])?;
         }
