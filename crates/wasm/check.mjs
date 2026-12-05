@@ -272,6 +272,46 @@ for (const [label, withText, loaded] of [
   expectSame(`${label} (loaded packs)`, withText(), loaded());
 }
 
+// Cereals as a model file with FAOSTAT data (docs/food.md): backtest and forecast.
+const cerealsFile = path.join(root, "scenarios/food_cereals_backtest.toml");
+const cerealsText = readFileSync(cerealsFile, "utf8");
+for (const sets of [[], ["start_year=2001", "years=23"], ["start_year=1981", "years=43"]]) {
+  expectSameBoth(
+    `cereal backtest ${sets.join(" ")}`,
+    cliOutput(["--data", path.join(root, "data"), "backtest", "--scenario", cerealsFile, "--format", "json", ...setArgs(sets)]),
+    () => wasm.backtest(cerealsText, overridesToml(sets), packs),
+    () => wasm.backtest_loaded(cerealsText, overridesToml(sets)),
+  );
+}
+// The web page also runs the backtest scenario as a plain run (model line of a country) and changes the
+// calibration years of the three learned elements (web/app.js, foodSets).
+const learnedYears = (k) =>
+  ["area", "yield_start", "yield_gain"].map((e) => `modules.stock_flow.cereals.learned.${e}.years=${k}`);
+for (const sets of [[], ["start_year=1981", "years=43", ...learnedYears(20)], ["start_year=2001", "years=23", ...learnedYears(5)]]) {
+  if (sets.length) {
+    expectSameBoth(
+      `cereal backtest ${sets.join(" ")}`,
+      cliOutput(["--data", path.join(root, "data"), "backtest", "--scenario", cerealsFile, "--format", "json", ...setArgs(sets)]),
+      () => wasm.backtest(cerealsText, overridesToml(sets), packs),
+      () => wasm.backtest_loaded(cerealsText, overridesToml(sets)),
+    );
+  }
+  expectSameBoth(
+    `cereal backtest scenario as a run ${sets.join(" ")}`,
+    cliOutput(["--data", path.join(root, "data"), "run", "--scenario", cerealsFile, "--format", "json", ...setArgs(sets)]),
+    () => wasm.run_with_data(cerealsText, overridesToml(sets), packs),
+    () => wasm.run_loaded(cerealsText, overridesToml(sets)),
+  );
+}
+const forecastFile = path.join(root, "scenarios/food_cereals.toml");
+const forecastText = readFileSync(forecastFile, "utf8");
+expectSameBoth(
+  "cereal forecast to 2050",
+  cliOutput(["--data", path.join(root, "data"), "run", "--scenario", forecastFile, "--format", "json"]),
+  () => wasm.run_with_data(forecastText, "", packs),
+  () => wasm.run_loaded(forecastText, ""),
+);
+
 // 6. Errors arrive as JavaScript exceptions, not as crashes.
 for (const bad of ['[modules.water_allocation]\nrule = "nonsense"', "this is not toml", "typo = 1"]) {
   checks++;

@@ -80,6 +80,7 @@ nutzen; Regel 4 kommt mit der Kalibrierung.
 | `natural_earth_map` | Weltkarte: vereinfachter Umriss je Einheit, nur Darstellung (Natural Earth 1:50m, `tools/make_map_pack.py`) | gemeinfrei laut Natural Earth (`LicenseRef-NaturalEarth-PublicDomain`, Nutzungsbedingungen unverändert in `LICENSES/`) | beide |
 | `historical_states` | historische Staaten seit 1990 und ihre heutigen Einheiten (kopplung.md) | CC BY 4.0, eigene Zusammenstellung | beide |
 | `cshapes_2_0` | Grenzen der Zeit 1950–1989: Staaten und abhängige Gebiete mit vereinfachten Umrissen und ihren heutigen Einheiten (erzeugt, ungeprüft), nur Darstellung (CShapes 2.0, `tools/make_cshapes_pack.py`) | **CC BY-NC-SA 4.0** | nur `open` |
+| `fao_cereals_2025` | Getreide (Position 1717, als trockenes Korn geerntet) je Land 1961–2024: `cereal_area` (ha), `cereal_yield` (t/ha), `cereal_production` (t/Jahr), eine Datei `cereals.csv`; Regionen-Set der 141 Länder mit lückenlosen Reihen 1961–2023 (FAOSTAT, `tools/make_fao_packs.py`, [nahrung.md](nahrung.md)) | CC BY 4.0 mit den FAO-Nutzungsbedingungen für statistische Datenbanken | nur `open` (Entscheidung des Inhabers, 5. Dez. 2026) |
 
 Die beiden UN-Pakete entstehen mit `tools/make_wpp_packs.py` aus den dort genannten UN-Dateien (mit
 Prüfsummen); die Downloads selbst werden nicht aufbewahrt. Beispiel: `scenarios/population_un_wpp.toml`.

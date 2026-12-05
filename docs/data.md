@@ -80,6 +80,7 @@ calibration.
 | `natural_earth_map` | world map: simplified outline per unit, display only (Natural Earth 1:50m, `tools/make_map_pack.py`) | public domain per Natural Earth (`LicenseRef-NaturalEarth-PublicDomain`, terms copied unchanged in `LICENSES/`) | both |
 | `historical_states` | historical states since 1990 and their present-day units (docs/coupling.md) | CC BY 4.0, own compilation | both |
 | `cshapes_2_0` | borders of the time 1950–1989: states and dependencies with simplified outlines and their present-day units (generated, not checked), display only (CShapes 2.0, `tools/make_cshapes_pack.py`) | **CC BY-NC-SA 4.0** | `open` only |
+| `fao_cereals_2025` | cereals (item 1717, grain harvested dry) by country 1961–2024: `cereal_area` (ha), `cereal_yield` (t/ha), `cereal_production` (t/year), one file `cereals.csv`; region set of the 141 countries with complete series 1961–2023 (FAOSTAT, `tools/make_fao_packs.py`, [food.md](food.md)) | CC BY 4.0 with the FAO Statistical Database Terms of Use | `open` only (owner's decision, 5 Dec 2026) |
 
 The two UN packs are built with `tools/make_wpp_packs.py` from the UN files named there (with their
 checksums); the downloads themselves are not kept. Example: `scenarios/population_un_wpp.toml`.
