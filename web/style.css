@@ -96,6 +96,7 @@ table { border-collapse: collapse; width: 100%; font-size: 13px; font-variant-nu
 td, th { border-bottom: 1px solid var(--line); padding: 4px 8px; text-align: right; }
 td:first-child, th:first-child { text-align: left; }
 .questions li, .model li { margin-bottom: 6px; }
+.command.model-text { width: 100%; box-sizing: border-box; font-family: ui-monospace, Consolas, monospace; color: var(--fg); word-break: normal; white-space: pre; overflow: auto; }
 .command { background: var(--bg); border: 1px solid var(--line); border-radius: 6px; padding: 10px; white-space: pre-wrap; word-break: break-all; font-size: 13px; }
 .pass { color: var(--ok); font-weight: 600; }
 .fail { color: var(--bad); font-weight: 600; }

@@ -115,6 +115,12 @@ systemimundi --data data run --scenario scenarios/population_file_model.toml \
   --set modules.stock_flow.population.constants.birth_rate_factor.value=0.8
 ```
 
+## On the web page
+The cereal model can be changed and run on the web page (section "Food", build `open`;
+[web.md](web.md)): the same engine checks and runs the typed model, and "Download as scenario file"
+gives the file for the terminal. `crates/wasm/check.mjs` runs a changed model in both and requires
+byte-identical results.
+
 ## Limits (for now)
 - The time step is one year; no smaller steps.
 - A model lives in the scenario file; a model shared by several scenarios is copied. Separate model

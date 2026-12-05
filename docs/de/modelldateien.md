@@ -118,6 +118,12 @@ systemimundi --data data run --scenario scenarios/population_file_model.toml \
   --set modules.stock_flow.population.constants.birth_rate_factor.value=0.8
 ```
 
+## Auf der Webseite
+Das Getreidemodell lässt sich auf der Webseite ändern und rechnen (Abschnitt „Food“, Bau `open`;
+[web.md](web.md)): Dieselbe Engine prüft und rechnet das getippte Modell, und „Download as scenario
+file“ liefert die Datei für das Terminal. `crates/wasm/check.mjs` rechnet ein geändertes Modell in beiden
+und verlangt byte-gleiche Ergebnisse.
+
 ## Grenzen (vorerst)
 - Der Zeitschritt ist ein Jahr; keine kleineren Schritte.
 - Ein Modell steht in der Szenariodatei; nutzen mehrere Szenarien dasselbe Modell, wird es kopiert.

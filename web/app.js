@@ -1481,13 +1481,29 @@ const FOOD_LEARNED = ["area", "yield_start", "yield_gain"]; // learned elements;
 const FOOD_LAST_DATA = 2023; // last year the backtest compares with
 let food = null; // { names: {id: name}, ids, observed: {id: {year: tonnes}}, forecast, backtest, run }
 
+// The model part of the backtest scenario (everything from its first table on) and the part before it.
+const foodModelStart = () => FOOD_BACKTEST.indexOf(`[modules.stock_flow.${FOOD_MODEL}]`);
+const foodModelText = () => FOOD_BACKTEST.slice(foodModelStart()).trim() + "\n";
+
+// The model text in the editor differs from the scenario file.
+function foodEdited() {
+  return $("food-model").value !== foodModelText();
+}
+
+// The backtest scenario with the model of the editor: the scenario's first part as in the file,
+// the model as typed. The engine checks it like any scenario file.
+function foodScenario() {
+  return FOOD_BACKTEST.slice(0, foodModelStart()) + $("food-model").value;
+}
+
 // Settings of the page as `--set` entries; defaults of the scenario file are left out.
 function foodSets() {
   const startYear = Number($("food-start").value);
   const k = Number($("food-years").value);
   const sets = [];
   if (startYear !== 1991) sets.push(`start_year=${startYear}`, `years=${FOOD_LAST_DATA - startYear + 1}`);
-  if (k !== 10) for (const e of FOOD_LEARNED) sets.push(`modules.stock_flow.${FOOD_MODEL}.learned.${e}.years=${k}`);
+  // With an edited model the learned years are part of its text (the choice is switched off).
+  if (k !== 10 && !foodEdited()) for (const e of FOOD_LEARNED) sets.push(`modules.stock_flow.${FOOD_MODEL}.learned.${e}.years=${k}`);
   return sets;
 }
 
@@ -1559,22 +1575,48 @@ function loadFood() {
   });
   $("food-start").addEventListener("change", runFood);
   $("food-years").addEventListener("change", runFood);
-  // The model as written in the scenario file: everything from its first table on.
-  $("food-model").textContent = FOOD_BACKTEST.slice(FOOD_BACKTEST.indexOf(`[modules.stock_flow.${FOOD_MODEL}]`)).trim();
+  // The model as written in the scenario file; it can be changed and run again.
+  $("food-model").value = foodModelText();
+  $("food-model-run").addEventListener("click", runFood);
+  $("food-model-reset").addEventListener("click", () => {
+    $("food-model").value = foodModelText();
+    runFood();
+  });
+  $("food-model-download").addEventListener("click", () => {
+    // The whole scenario file as the page runs it, to run it in the terminal as well.
+    const a = document.createElement("a");
+    a.href = "data:text/plain;charset=utf-8," + encodeURIComponent(foodScenario());
+    a.download = foodEdited() ? "my_cereals_backtest.toml" : "food_cereals_backtest.toml";
+    a.click();
+  });
   $("food").hidden = false;
   runFood();
 }
 
 function runFood() {
+  const edited = foodEdited();
+  $("food-years").disabled = edited;
   $("food-summary").textContent = t("food_running");
   setTimeout(() => {
     try {
-      food.backtest = JSON.parse(wasm_bindgen.backtest_loaded(FOOD_BACKTEST, foodOverrides()));
-      food.run = JSON.parse(wasm_bindgen.run_loaded(FOOD_BACKTEST, foodOverrides()));
+      const backtest = JSON.parse(wasm_bindgen.backtest_loaded(foodScenario(), foodOverrides()));
+      const run = JSON.parse(wasm_bindgen.run_loaded(foodScenario(), foodOverrides()));
+      food.backtest = backtest;
+      food.run = run;
+      food.edited = edited;
+      $("food-model-status").className = "";
+      $("food-model-status").textContent = t(edited ? "food_model_ok_edited" : "food_model_ok");
     } catch (e) {
-      lastError = e && e.message ? e.message : String(e);
-      showError();
-      food.backtest = food.run = null;
+      // A mistake in the typed model is shown at the model; the results of the last model that ran stay.
+      let message = e && e.message ? e.message : String(e);
+      if (!/[.!?]$/.test(message)) message += ".";
+      if (!edited) {
+        lastError = message;
+        showError();
+        food.backtest = food.run = null;
+      }
+      $("food-model-status").className = "error";
+      $("food-model-status").textContent = t("food_model_error", { message });
     }
     drawFood();
   }, 20);
@@ -1684,8 +1726,10 @@ function drawFood() {
   });
 
   const sets = foodSets();
+  if (food.edited) $("food-summary").textContent = t("food_edited_note") + " " + $("food-summary").textContent;
   $("food-command").textContent =
-    "systemimundi --data data backtest --scenario scenarios/food_cereals_backtest.toml" +
+    "systemimundi --data data backtest --scenario " +
+    (food.edited ? "my_cereals_backtest.toml" : "scenarios/food_cereals_backtest.toml") +
     sets.map((s) => ` --set '${s}'`).join("") +
     "\nsystemimundi --data data run --scenario scenarios/food_cereals.toml --format csv";
   const sources = [...new Set([...food.backtest.data, ...f.data].map((d) => `${d.attribution} (${d.license})`))];

@@ -221,7 +221,13 @@ die FAO-Ernte 1961–2024, die schattierten Lernjahre, das Modell des Rückwärt
 Vorhersage und die Trends von 2014–2023 bis 2050 fortgeschrieben. Darunter: die Kennzahlen des
 Rückwärtstests über alle 141 Länder, das Ergebnis für das gewählte Land, seine Ernte und das Getreide je
 Person 2024 und 2050 sowie die Grenzen. „The model as a file“ zeigt das Modell genau so, wie es in
-`scenarios/food_cereals_backtest.toml` steht. Alles rechnet die Engine (`backtest` für die Kennzahlen,
+`scenarios/food_cereals_backtest.toml` steht, und dort lässt es sich ändern: „Run this model“ rechnet den
+Rückwärtstest mit dem getippten Modell, die Engine prüft Namen und Einheiten wie bei jeder
+Szenariodatei, und ein Fehler erscheint unter dem Text mit Element und Grund (die Ergebnisse des
+zuletzt gerechneten Modells bleiben stehen). Bei einem geänderten Modell stehen die Lernjahre in seinem
+Text (die Auswahl ist abgeschaltet), und die Trends bis 2050 bleiben die des ursprünglichen Modells.
+„Download as scenario file“ speichert das ganze Szenario, wie es gerechnet wurde, für
+`systemimundi backtest` im Terminal; „Back to the original“ stellt das Modell der Datei wieder her. Alles rechnet die Engine (`backtest` für die Kennzahlen,
 `run` desselben Szenarios für die Modelllinie, `run` von `scenarios/food_cereals.toml` für 2050); nur die
 Summe der 141 Länder 2024 und 2050 bildet die Seite, von links nach rechts wie `num::sum`. Die
 Expertenansicht zeigt die Befehle; `check.mjs` vergleicht Terminal und Browser für diese Einstellungen.
