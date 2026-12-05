@@ -86,8 +86,13 @@ const replacements = [
   ['<script src="pkg/systemimundi_wasm.js"></script>', script(read(pkg, "systemimundi_wasm.js"))],
   ['<script src="data.js"></script>', script(data)],
   ['<script src="i18n.js"></script>', script(read(web, "i18n.js"))],
-  ['<script src="app.js"></script>', script(read(web, "app.js"))],
 ];
+// The page scripts (web/*.js), each as its own inline <script>, in this fixed order. They are plain
+// scripts sharing one global scope (no import/export: a page opened from file:// cannot load modules).
+const PAGE_SCRIPTS = ["core", "water", "place", "harvest", "population", "map", "food", "main"];
+for (const name of PAGE_SCRIPTS) {
+  replacements.push([`<script src="${name}.js"></script>`, script(read(web, `${name}.js`))]);
+}
 let html = read(web, "index.html");
 for (const [from, to] of replacements) {
   if (!html.includes(from)) throw new Error(`web/index.html: placeholder not found: ${from}`);

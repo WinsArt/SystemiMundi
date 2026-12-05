@@ -1,0 +1,20 @@
+{
+  // Type check of the page scripts through their JSDoc comments; writes nothing (noEmit).
+  // Run from web/: npm ci, then npm run typecheck (docs/web.md).
+  "compilerOptions": {
+    "allowJs": true,
+    "checkJs": true,
+    "noEmit": true,
+    "strict": true,
+    // Off: the scripts read page elements and results that are set before use (start() runs the engine first);
+    // marking every such place would add noise without catching wrong field names, which is the aim here.
+    "strictNullChecks": false,
+    "noImplicitAny": false,
+    "target": "ES2022",
+    "lib": ["ES2022", "DOM", "DOM.Iterable"],
+    "skipLibCheck": true,
+    // `catch (e)` gives any: engine errors are JsError objects with a message.
+    "useUnknownInCatchVariables": false
+  },
+  "files": ["types.d.ts", "i18n.js", "core.js", "water.js", "place.js", "harvest.js", "population.js", "map.js", "food.js", "main.js"]
+}

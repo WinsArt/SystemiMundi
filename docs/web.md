@@ -90,8 +90,37 @@ stick.
 | `web/index.html` | page skeleton |
 | `web/i18n.js` | all texts (currently English only) |
 | `web/style.css` | styles, light and dark mode, phone layout |
-| `web/app.js` | controls and charts; computes nothing itself |
+| `web/core.js` | shared helpers: engine calls, texts, number formats, browser storage |
+| `web/water.js` | water model: rules, sliders, one run, comparison, sensitivity, terminal command |
+| `web/place.js` | "Whose water?": a real country's water sectors |
+| `web/harvest.js` | water and harvest: the cereal model together with the water model |
+| `web/population.js` | population: countries, age groups, backtest, history |
+| `web/map.js` | world map |
+| `web/food.js` | food: cereals and the model editor |
+| `web/main.js` | `start()`: starts the engine and wires the buttons (runs last) |
+| `web/types.d.ts` | types of the engine JSON and of the build's globals (only for the type check) |
 | `web/build.mjs` | builds the engine and joins everything into one file |
+
+The page scripts compute nothing themselves. They are plain scripts that share one global scope, not
+ES modules with `import`: a page opened from `file://` cannot load modules from other files. The
+build puts each one into the page as its own inline `<script>`, in the order of `index.html`
+(core, water, place, harvest, population, map, food, main); a new script needs a line in both places.
+
+**Type check:** the scripts carry JSDoc comments (`@param`, `@type`, ...) that TypeScript checks
+without turning anything into TypeScript and without changing the page. It finds, for example, a
+misspelt field of the engine JSON. From the `web/` folder:
+
+```
+npm ci
+npm run typecheck
+```
+
+`npm run typecheck` runs `tsc -p .` with `web/tsconfig.json` (`checkJs`, `strict` except
+`strictNullChecks`, `noEmit`) and must report no errors; CI runs it too. The only dependency is
+`typescript` (pinned in `web/package.json` and `web/package-lock.json`, licence Apache-2.0); it is a
+dev tool and nothing of it goes into the page. `deny.toml` covers only Rust crates, so npm
+dependencies are reviewed by hand: only add ones with licences from `deny.toml`. If the engine JSON
+changes, change `web/types.d.ts` as well.
 
 **Languages:** the page is currently **English only** (owner's decision, 4 Dec 2026). All texts are
 in `web/i18n.js`, so more languages can be added later: a table next to `en` with the same keys plus a

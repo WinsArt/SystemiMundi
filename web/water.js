@@ -1,0 +1,663 @@
+// SystemiMundi web page: water allocation teaching model (rules, sliders, compare, sweep, terminal command).
+//
+// Builds the overrides of scenarios/water_reference.toml from the controls and draws the results.
+// The page scripts are plain scripts that share one global scope; web/build.mjs puts them into the
+// page in the order of index.html (core, water, place, harvest, population, map, food, main). Types: web/types.d.ts,
+// checked by `npm run typecheck` in web/ (docs/web.md).
+"use strict";
+
+const MODULE = "water_allocation";
+const SCENARIO_FILE = "scenarios/water_reference.toml";
+
+// Parameters shown in the beginner view; all others only in the expert view.
+const BASIC_PARAMS = ["mean", "drought"];
+// Parameters the engine expects as whole numbers.
+const INTEGER_PARAMS = ["split_years"];
+// Step size for parameters whose range is too small for steps of 1.
+const PARAM_STEP = { drought_factor: 0.05 };
+const RULE_KEYS = ["majority", "veto", "lottery", "council"];
+const METRICS = [
+  { key: "peace", title: "metric_peace", better: "better_high" },
+  { key: "worst", title: "metric_worst", better: "better_high" },
+  { key: "lost", title: "metric_lost", better: "better_low" },
+];
+// Sensitivity section: steps across the range and tie margin (percentage points), as in the CLI.
+const SWEEP_STEPS = 21;
+const SWEEP_TIE = 0.1;
+// Largest seed the engine accepts, and the upper end for "Random weather" (short numbers are
+// easier to note down and type in again).
+const SEED_MAX = 4294967295;
+const WEATHER_RANDOM_MAX = 9999;
+const RUN_LIMITS = {
+  years: { min: 5, max: 100, step: 1 },
+  runs: { min: 50, max: 2000, step: 50 },
+};
+
+// ---- State --------------------------------------------------------------------------------
+// Only values that differ from the scenario file are kept. They become TOML overrides.
+
+/** @type {{ seed: number, years: number, rule: string, params: Record<string, number>, groups: Group[] }} */
+let defaults; // { seed, years, rule, params: {key: value}, groups: [{name, pop, need}] }
+/** @type {Assumption[]} */
+let assumptionList; // from the engine: [{id, value, unit, range, source, description}]
+/**
+ * The changes of the page; null = as in the scenario file.
+ * @type {{ seed: number | null, years: number | null, rule: string | null, params: Record<string, number>, groups: Group[] | null, runs: number }}
+ */
+const state = { seed: null, years: null, rule: null, params: {}, groups: null, runs: 500 };
+// Groups and water of a real country (engine: `water_sectors`), or null for the invented example.
+/** @type {(WaterSectors & { name?: string }) | null} */
+let place = null;
+const PLACE_PACK = "wdi_water_sectors_2026";
+const PLACE_YEAR = 2022;
+/** @type {RunReport | null} */
+let lastReport = null;
+
+const current = {
+  seed: () => (state.seed !== null ? state.seed : defaults.seed),
+  years: () => (state.years !== null ? state.years : defaults.years),
+  rule: () => (state.rule !== null ? state.rule : defaults.rule),
+  groups: () => (state.groups !== null ? state.groups : defaults.groups),
+  param: (key) => (key in state.params ? state.params[key] : defaults.params[key]),
+};
+
+// TOML text with every changed value, same shape as the scenario file.
+/** @returns {string} */
+function overridesToml() {
+  let top = "";
+  if (state.seed !== null) top += `seed = ${state.seed}\n`;
+  if (state.years !== null) top += `years = ${state.years}\n`;
+  let module = "";
+  if (state.rule !== null) module += `rule = ${tomlString(state.rule)}\n`;
+  // A real country: its groups, mean and spread always (they differ from the scenario file).
+  if (state.groups !== null || place) {
+    const items = current.groups().map(
+      (g) => `{ name = ${tomlString(g.name)}, pop = ${tomlNumber(g.pop)}, need = ${tomlNumber(g.need)} }`,
+    );
+    module += `groups = [${items.join(", ")}]\n`;
+  }
+  let params = "";
+  for (const [k, v] of Object.entries(changedParams())) params += `${k} = ${tomlNumber(v)}\n`;
+  let text = top;
+  if (module) text += `[modules.${MODULE}]\n${module}`;
+  if (params) text += `[modules.${MODULE}.params]\n${params}`;
+  if (place) {
+    const s = place.sectors;
+    text +=
+      `[modules.${MODULE}.sectors]\nregion = ${tomlString(s.region)}\nyear = ${s.year}\n` +
+      `mean = ${tomlNumber(s.mean)}\nsource = ${tomlString(s.source)}\n`;
+  }
+  return text;
+}
+
+// Parameters that differ from the scenario file: the changed ones, and mean and spread of a real country.
+function changedParams() {
+  const out = {};
+  if (place) for (const k of ["mean", "spread"]) out[k] = current.param(k);
+  return Object.assign(out, state.params);
+}
+
+// The same changes as `--set` arguments for the terminal.
+/** @returns {string} */
+function terminalCommand() {
+  const sets = [];
+  if (state.seed !== null) sets.push(`seed=${state.seed}`);
+  if (state.years !== null) sets.push(`years=${state.years}`);
+  if (state.rule !== null) sets.push(`modules.${MODULE}.rule=${state.rule}`);
+  for (const [k, v] of Object.entries(changedParams())) sets.push(`modules.${MODULE}.params.${k}=${tomlNumber(v)}`);
+  if (state.groups !== null || place) {
+    const items = current.groups().map((g) => `{name=${tomlString(g.name)},pop=${g.pop},need=${g.need}}`);
+    sets.push(`modules.${MODULE}.groups=[${items.join(",")}]`);
+  }
+  if (place) {
+    const s = place.sectors;
+    sets.push(
+      `modules.${MODULE}.sectors={region=${tomlString(s.region)},year=${s.year},mean=${s.mean},source=${tomlString(s.source)}}`,
+    );
+  }
+  const quote = (s) => (/^[\w.=-]+$/.test(s) ? s : `'${s.replace(/'/g, "'\\''")}'`);
+  // One line: works in PowerShell and in bash (single quotes protect the group list in both).
+  return ["systemimundi run --scenario " + SCENARIO_FILE, ...sets.map((s) => "--set " + quote(s))].join(" ");
+}
+
+// ---- Building the controls ----------------------------------------------------------------
+
+function readDefaults() {
+  const report = engine("run", "years = 1");
+  /** @type {Record<string, number>} */
+  const params = {};
+  /** @type {Group[]} */
+  const groups = [];
+  for (const a of assumptionList) {
+    const parts = a.id.split(".");
+    if (parts[1] === "group") {
+      let g = groups.find((x) => x.name === parts[2]);
+      if (!g) groups.push((g = { name: parts[2], pop: 0, need: 0 }));
+      g[parts[3]] = a.value;
+    } else {
+      params[parts[1]] = a.value;
+    }
+  }
+  // seed and years come from the scenario file itself
+  const years = Number((SCENARIO.match(/^years\s*=\s*(\d+)/m) || [])[1]);
+  return { seed: report.seed, years, rule: report.summary[MODULE].rule, params, groups };
+}
+
+function sliderControl(container, { id, name, unit, min, max, step, value, meta, onChange }) {
+  const div = document.createElement("div");
+  div.className = "ctl";
+  div.innerHTML = `
+    <div class="top"><label for="r_${id}"></label>
+      <span><input type="number" id="n_${id}" min="${min}" max="${max}" step="${step}"> <span class="unit"></span></span></div>
+    <input type="range" id="r_${id}" min="${min}" max="${max}" step="${step}">
+    ${meta ? `<div class="meta"></div>` : ""}`;
+  // Texts via textContent: names and sources never become markup.
+  /** @type {HTMLElement} */ (div.querySelector("label")).textContent = name;
+  /** @type {HTMLElement} */ (div.querySelector(".unit")).textContent = unit;
+  /** @type {HTMLElement} */ (div.querySelector("input[type=number]")).setAttribute("aria-label", `${name} ${t("number_suffix")}`);
+  if (meta) /** @type {HTMLElement} */ (div.querySelector(".meta")).textContent = meta;
+  container.appendChild(div);
+  const range = /** @type {HTMLInputElement} */ (div.querySelector("input[type=range]"));
+  const number = /** @type {HTMLInputElement} */ (div.querySelector("input[type=number]"));
+  /** @param {number | string} v */
+  const set = (v) => {
+    range.value = String(v);
+    number.value = String(v);
+  };
+  set(value);
+  range.addEventListener("input", () => {
+    number.value = range.value;
+    onChange(Number(range.value));
+  });
+  number.addEventListener("change", () => {
+    const v = Number(number.value);
+    if (number.value === "" || !Number.isFinite(v)) return set(range.value);
+    range.value = String(v);
+    onChange(v);
+  });
+  return { div, set };
+}
+
+const controls = {}; // param key -> {div, set}
+
+function buildControls() {
+  const box = $("controls");
+  box.innerHTML = "";
+  for (const a of assumptionList) {
+    const key = a.id.split(".")[1];
+    if (key === "group") continue;
+    // Unknown parameters (new in the engine) fall back to the engine's English description.
+    const text = tTable("param", key) || { name: a.description, unit: a.unit };
+    const [min, max] = a.range || [0, Math.max(1, a.value * 2)];
+    const step = PARAM_STEP[key] || (Number.isInteger(a.value) && max - min >= 5 ? 1 : (max - min) / 100);
+    const digits = Number.isInteger(a.value) ? 0 : 2;
+    const c = sliderControl(box, {
+      id: key,
+      name: text.name,
+      unit: text.unit,
+      min,
+      max,
+      step,
+      value: current.param(key),
+      meta: t("default_range_source", { value: fmt(a.value, digits), min: fmt(min), max: fmt(max), source: a.source }),
+      onChange: (v) => {
+        if (INTEGER_PARAMS.includes(key) && !Number.isInteger(v)) {
+          v = Math.round(v); // the engine expects a whole number here
+          c.set(v);
+        }
+        if (v === defaults.params[key]) delete state.params[key];
+        else state.params[key] = v;
+        c.div.classList.toggle("changed", key in state.params);
+        schedule();
+      },
+    });
+    c.div.classList.toggle("changed", key in state.params);
+    if (!BASIC_PARAMS.includes(key)) c.div.classList.add("expert-only");
+    controls[key] = c;
+  }
+
+  const runBox = $("run-controls");
+  runBox.innerHTML = "";
+  controls.years = sliderControl(runBox, {
+    id: "years",
+    ...tTable("param", "years"),
+    ...RUN_LIMITS.years,
+    value: current.years(),
+    onChange: (v) => {
+      state.years = v === defaults.years ? null : v;
+      schedule();
+    },
+  });
+  controls.runs = sliderControl(runBox, {
+    id: "runs",
+    ...tTable("param", "runs"),
+    ...RUN_LIMITS.runs,
+    value: state.runs,
+    onChange: (v) => {
+      state.runs = v;
+      schedule();
+    },
+  });
+  // The weather run number (seed) is chosen in section 3, next to the run it changes.
+  $("weather-no").value = current.seed();
+
+  buildGroups();
+}
+
+function buildGroups() {
+  const groups = current.groups();
+  const table = $("groups");
+  table.innerHTML = `<tr><th>${t("th_group")}</th><th>${t("th_share")}</th><th>${t("th_demand")}</th></tr>`;
+  groups.forEach((g, i) => {
+    const row = table.insertRow();
+    row.insertCell().textContent = groupName(g.name);
+    for (const [k, max, label] of /** @type {["pop" | "need", number, string][]} */ ([
+      ["pop", 100, "group_share"],
+      ["need", 200, "group_demand"],
+    ])) {
+      const input = document.createElement("input");
+      Object.assign(input, { type: "number", min: k === "need" ? 1 : 0, max, step: 1, value: g[k] });
+      input.setAttribute("aria-label", t(label, { group: groupName(g.name) }));
+      input.addEventListener("change", () => {
+        const v = Number(input.value);
+        if (input.value === "" || !Number.isFinite(v)) return buildGroups();
+        const next = current.groups().map((x) => ({ ...x }));
+        next[i][k] = v;
+        const same = next.every((x, j) => x.pop === defaults.groups[j].pop && x.need === defaults.groups[j].need);
+        state.groups = same ? null : next;
+        schedule();
+      });
+      row.insertCell().appendChild(input);
+    }
+  });
+}
+
+function buildRules() {
+  const box = $("rules");
+  box.innerHTML = "";
+  for (const key of RULE_KEYS) {
+    const b = document.createElement("button");
+    b.type = "button";
+    b.className = "rule";
+    b.setAttribute("role", "radio");
+    b.dataset.rule = key;
+    const name = document.createElement("b");
+    name.textContent = ruleName(key);
+    const text = document.createElement("span");
+    text.textContent = tTable("rule", key).text;
+    b.append(name, text);
+    b.addEventListener("click", () => chooseRule(key));
+    // Radio group keyboard pattern: one Tab stop, arrow keys move and choose.
+    b.addEventListener("keydown", (e) => {
+      const step = { ArrowDown: 1, ArrowRight: 1, ArrowUp: -1, ArrowLeft: -1 }[e.key];
+      if (!step) return;
+      e.preventDefault();
+      const next = RULE_KEYS[(RULE_KEYS.indexOf(key) + step + RULE_KEYS.length) % RULE_KEYS.length];
+      chooseRule(next);
+      box.querySelector(`[data-rule="${next}"]`).focus();
+    });
+    box.appendChild(b);
+  }
+}
+
+function chooseRule(key) {
+  state.rule = key === defaults.rule ? null : key;
+  drawRules(); // at once, so focus and checked state move together
+  schedule();
+}
+
+function drawRules() {
+  for (const b of $("rules").querySelectorAll("button")) {
+    const checked = b.dataset.rule === current.rule();
+    b.setAttribute("aria-checked", checked);
+    b.tabIndex = checked ? 0 : -1;
+  }
+}
+
+function drawRun(report) {
+  const frames = report.record.frames;
+  const satVar = report.record.variables.find((v) => v.id === "water.satisfaction");
+  const names = satVar.labels.map(groupName);
+  const summary = report.summary[MODULE];
+  const splitAt = current.param("split_at");
+  const W = 640, H = 250, left = 34, right = 10, top = 10, bottom = 26;
+  const x = (j) => left + (frames.length === 1 ? 0 : (j * (W - left - right)) / (frames.length - 1));
+  const y = (v) => top + ((100 - v) * (H - top - bottom)) / 100;
+
+  let svg = `<svg viewBox="0 0 ${W} ${H}" role="img" aria-label="${escapeHtml(t("chart_label", { years: frames.length }))}">`;
+  frames.forEach((f, j) => {
+    if (f.values["water.blocked"][0] === 1) {
+      const title = escapeHtml(t("year", { year: f.year }) + ": " + t("chart_blocked"));
+      svg += `<rect x="${x(j) - 3}" y="${top}" width="6" height="${H - top - bottom}" fill="var(--bad)" opacity=".15"><title>${title}</title></rect>`;
+    }
+  });
+  for (const v of [0, 25, 50, 75, 100]) {
+    svg += `<line x1="${left}" x2="${W - right}" y1="${y(v)}" y2="${y(v)}" stroke="var(--line)"/>`;
+    svg += `<text x="${left - 6}" y="${y(v) + 4}" text-anchor="end">${v}</text>`;
+  }
+  svg += `<line x1="${left}" x2="${W - right}" y1="${y(splitAt)}" y2="${y(splitAt)}" stroke="var(--mut)" stroke-dasharray="6 4"/>`;
+  names.forEach((_, i) => {
+    const pts = frames.map((f, j) => `${x(j).toFixed(1)},${y(f.values["water.satisfaction"][i]).toFixed(1)}`);
+    svg += `<polyline fill="none" stroke="var(--g${(i % 4) + 1})" stroke-width="2.2" stroke-linejoin="round" points="${pts.join(" ")}"/>`;
+  });
+  svg += `<text x="${left}" y="${H - 8}">${escapeHtml(t("year", { year: frames[0].year }))}</text>`;
+  svg += `<text x="${W - right}" y="${H - 8}" text-anchor="end">${escapeHtml(t("year", { year: frames[frames.length - 1].year }))}</text>`;
+  svg += `<line id="cursor" y1="${top}" y2="${H - bottom}" stroke="var(--fg)" opacity="0"/></svg>`;
+  $("chart").innerHTML = svg;
+
+  $("legend").innerHTML =
+    names.map((n, i) => `<span><i style="background:var(--g${(i % 4) + 1})"></i>${escapeHtml(n)}</span>`).join("") +
+    `<span><i style="border-top:2px dashed var(--mut);height:0"></i>${escapeHtml(t("chart_threshold"))}</span>` +
+    `<span><i style="background:var(--bad);opacity:.3;height:10px"></i>${escapeHtml(t("chart_blocked"))}</span>`;
+
+  const el = $("chart").firstChild;
+  const showYear = (e) => {
+    const b = el.getBoundingClientRect();
+    const px = ((e.clientX - b.left) / b.width) * W;
+    const j = Math.max(0, Math.min(frames.length - 1, Math.round(((px - left) / (W - left - right)) * (frames.length - 1))));
+    const f = frames[j];
+    const c = el.querySelector("#cursor");
+    c.setAttribute("x1", x(j));
+    c.setAttribute("x2", x(j));
+    c.setAttribute("opacity", 0.5);
+    $("year-info").textContent = t("year_info", {
+      year: f.year,
+      water: fmt(f.values["water.supply"][0]),
+      blocked: f.values["water.blocked"][0] === 1 ? t("year_blocked") : "",
+      values: names.map((n, i) => `${n} ${fmt(f.values["water.satisfaction"][i])}`).join(", "),
+    });
+  };
+  el.addEventListener("pointermove", showYear);
+  el.addEventListener("pointerdown", showYear);
+  $("year-info").textContent = t("year_hint");
+
+  const split = names
+    .map((n, i) => (summary.split[i] !== null ? t("verdict_from", { group: n, year: frames[summary.split[i] - 1].year }) : null))
+    .filter(Boolean);
+  $("verdict").textContent = split.length ? t("verdict_split", { groups: split.join(", ") }) : t("verdict_none");
+  $("weather-no").value = current.seed();
+  drawWeather(frames, { W, left, right });
+
+  const head =
+    `<tr><th>${t("th_year")}</th><th>${t("th_water")}</th>` +
+    names.map((n) => `<th>${escapeHtml(n)}</th>`).join("") +
+    `<th>${t("th_blocked")}</th></tr>`;
+  const rows = frames.map(
+    (f) =>
+      `<tr><td>${f.year}</td><td>${fmt(f.values["water.supply"][0])}</td>` +
+      f.values["water.satisfaction"].map((v) => `<td>${fmt(v)}</td>`).join("") +
+      `<td>${f.values["water.blocked"][0] === 1 ? t("yes") : ""}</td></tr>`,
+  );
+  $("table").innerHTML = `<table>${head}${rows.join("")}</table>`;
+}
+
+// Describes the weather of the shown run: the water of each year (as computed by the engine,
+// variable water.supply) against the total demand of the groups. Display only; nothing here feeds
+// back into a result.
+function drawWeather(frames, { W, left, right }) {
+  const water = frames.map((f) => f.values["water.supply"][0]);
+  const need = current.groups().reduce((s, g) => s + g.need, 0);
+  const short = water.filter((w) => w < need);
+  let lowest = 0;
+  water.forEach((w, j) => {
+    if (w < water[lowest]) lowest = j;
+  });
+  const average = water.reduce((s, w) => s + w, 0) / water.length;
+  $("weather-text").textContent = t("weather_text", {
+    min: fmt(Math.min(...water)),
+    max: fmt(Math.max(...water)),
+    average: fmt(average),
+    share: need > 0 ? fmt((100 * average) / need) : "–",
+    need: fmt(need),
+    short: short.length,
+    years: frames.length,
+    lowest: frames[lowest].year,
+  }) + " " + t("weather_same");
+
+  // Bar strip with the same x positions as the satisfaction chart above.
+  const H = 90, top = 6, bottom = 18;
+  const span = (W - left - right) / frames.length;
+  const cx = (j) => left + (frames.length === 1 ? 0 : (j * (W - left - right)) / (frames.length - 1));
+  const highest = Math.max(need, ...water) * 1.05 || 1;
+  const y = (v) => top + ((highest - v) * (H - top - bottom)) / highest;
+  let svg = `<svg viewBox="0 0 ${W} ${H}" role="img" aria-label="${escapeHtml(t("water_chart_label", { years: frames.length }))}">`;
+  const bw = Math.max(1, Math.min(14, span * 0.7));
+  water.forEach((w, j) => {
+    const isShort = w < need;
+    const title = escapeHtml(t("year_water", { year: frames[j].year, water: fmt(w) }) + (isShort ? " – " + t("water_short") : ""));
+    svg +=
+      `<rect x="${(cx(j) - bw / 2).toFixed(1)}" y="${y(w).toFixed(1)}" width="${bw.toFixed(1)}" height="${(y(0) - y(w)).toFixed(1)}" ` +
+      `fill="var(${isShort ? "--g3" : "--accent"})" opacity="${isShort ? 0.9 : 0.45}"><title>${title}</title></rect>`;
+  });
+  svg += `<line x1="${left}" x2="${W - right}" y1="${y(0)}" y2="${y(0)}" stroke="var(--line)"/>`;
+  svg += `<line x1="${left}" x2="${W - right}" y1="${y(need).toFixed(1)}" y2="${y(need).toFixed(1)}" stroke="var(--fg)" stroke-dasharray="6 4" opacity=".6"/>`;
+  svg += `<text x="${left - 6}" y="${(y(need) + 4).toFixed(1)}" text-anchor="end">${fmt(need)}</text>`;
+  svg += `<text x="${left - 6}" y="${y(0) + 4}" text-anchor="end">0</text></svg>`;
+  $("water-chart").innerHTML = svg;
+  $("water-legend").innerHTML =
+    `<span><b>${escapeHtml(t("water_caption"))}</b></span>` +
+    `<span><i style="background:var(--accent);opacity:.45;height:10px"></i>${escapeHtml(t("water_enough"))}</span>` +
+    `<span><i style="background:var(--g3);height:10px"></i>${escapeHtml(t("water_short"))}</span>` +
+    `<span><i style="border-top:2px dashed var(--fg);height:0;opacity:.6"></i>${escapeHtml(t("water_need"))}</span>`;
+}
+
+function drawCompare(rows) {
+  $("compare-hint").innerHTML = t("hint_compare_html", { runs: fmt(state.runs) });
+  $("bars").innerHTML = METRICS.map(
+    (m) =>
+      `<div class="metric"><h3>${t(m.title)} <span class="hint">(${t(m.better)})</span></h3>` +
+      rows
+        .map((r) => {
+          const v = r[m.key];
+          const sel = r.rule === current.rule() ? " sel" : "";
+          return `<div class="bar${sel}"><span>${escapeHtml(ruleName(r.rule))}</span><div class="track" role="presentation"><div class="fill" style="width:${Math.max(0, Math.min(100, v))}%"></div></div><span class="num">${fmt(v)} %</span></div>`;
+        })
+        .join("") +
+      "</div>",
+  ).join("");
+}
+
+// ---- Sensitivity --------------------------------------------------------------------------
+
+/** @type {SweepResult | null} */
+let sweepResult = null;
+
+function paramLabel(key) {
+  const text = tTable("param", key);
+  return text ? text : { name: key, unit: "" };
+}
+
+function buildSweepControls() {
+  const params = $("sens-param");
+  const keep = params.value;
+  params.innerHTML = "";
+  for (const a of assumptionList) {
+    const key = a.id.split(".")[1];
+    if (key === "group" || !a.range) continue;
+    const o = document.createElement("option");
+    o.value = key;
+    o.textContent = paramLabel(key).name;
+    params.appendChild(o);
+  }
+  params.value = keep || "mean";
+  const metrics = $("sens-metric");
+  const keepMetric = metrics.value;
+  metrics.innerHTML = "";
+  for (const m of METRICS) {
+    const o = document.createElement("option");
+    o.value = m.key;
+    o.textContent = `${t(m.title)} (${t(m.better)})`;
+    metrics.appendChild(o);
+  }
+  metrics.value = keepMetric || "peace";
+}
+
+function sweepCommand() {
+  const base = terminalCommand().replace(/^systemimundi run/, "systemimundi sweep");
+  return `${base} --param ${$("sens-param").value} --metric ${$("sens-metric").value} --steps ${SWEEP_STEPS} --runs ${state.runs} --tie ${SWEEP_TIE}`;
+}
+
+function runSweep() {
+  $("sens-status").textContent = t("sens_running");
+  setTimeout(() => {
+    try {
+      sweepResult = engine("sweep_water", overridesToml(), $("sens-param").value, SWEEP_STEPS, state.runs, $("sens-metric").value, SWEEP_TIE);
+      drawSweep();
+    } catch (e) {
+      console.error(e);
+      $("sens-status").textContent = "";
+    }
+  }, 20);
+}
+
+// Called whenever assumptions change: an old result no longer matches the settings.
+function markSweepStale() {
+  $("sens-command").textContent = sweepCommand();
+  if (sweepResult) $("sens-status").textContent = t("sens_stale");
+}
+
+/**
+ * @param {Ranking} ranking
+ * @returns {string}
+ */
+function rankingText(ranking) {
+  return ranking.map((place) => place.map(ruleName).join(" = ")).join(" > ");
+}
+
+function drawSweep() {
+  // Only called with a result (runSweep).
+  const r = /** @type {SweepResult} */ (sweepResult);
+  const metric = /** @type {(typeof METRICS)[number]} */ (METRICS.find((m) => m.key === r.metric));
+  const label = paramLabel(r.param);
+  const digits = Number.isInteger(r.range[0]) && Number.isInteger(r.range[1]) && r.range[1] - r.range[0] >= 5 ? 0 : 2;
+  const num = (x) => fmt(x, Number.isInteger(x) ? 0 : digits);
+  $("sens-status").textContent = t("sens_note", { steps: r.points.length, runs: fmt(r.runs), tie: fmt(r.tie, 1) });
+
+  // Chart: key figure (y, percent) over the parameter value (x), one line per rule.
+  const W = 640, H = 260, left = 40, right = 12, top = 10, bottom = 30;
+  const [lo, hi] = r.range;
+  const values = r.points.flatMap((p) => p.rows.map((row) => row[r.metric]));
+  const yMax = Math.max(10, Math.ceil(Math.max(...values) / 10) * 10);
+  const x = (v) => left + ((v - lo) * (W - left - right)) / (hi - lo);
+  const y = (v) => top + ((yMax - v) * (H - top - bottom)) / yMax;
+  let svg = `<svg viewBox="0 0 ${W} ${H}" role="img" aria-label="${escapeHtml(t("sens_axis", { metric: t(metric.title), param: label.name }))}">`;
+  for (let v = 0; v <= yMax; v += yMax / 4) {
+    svg += `<line x1="${left}" x2="${W - right}" y1="${y(v)}" y2="${y(v)}" stroke="var(--line)"/>`;
+    svg += `<text x="${left - 6}" y="${y(v) + 4}" text-anchor="end">${fmt(v)}</text>`;
+  }
+  // Current value of the parameter.
+  if (r.current >= lo && r.current <= hi) {
+    svg += `<line x1="${x(r.current)}" x2="${x(r.current)}" y1="${top}" y2="${H - bottom}" stroke="var(--fg)" stroke-dasharray="4 4" opacity=".6"><title>${escapeHtml(t("sens_current_line"))}</title></line>`;
+  }
+  RULE_KEYS.forEach((rule, i) => {
+    const pts = r.points.map((p) => {
+      const row = /** @type {CompareRow} */ (p.rows.find((rw) => rw.rule === rule));
+      return `${x(p.value).toFixed(1)},${y(row[r.metric]).toFixed(1)}`;
+    });
+    svg += `<polyline fill="none" stroke="var(--g${i + 1})" stroke-width="2.2" stroke-linejoin="round" points="${pts.join(" ")}"/>`;
+  });
+  svg += `<text x="${left}" y="${H - 8}">${escapeHtml(num(lo))}</text>`;
+  svg += `<text x="${W - right}" y="${H - 8}" text-anchor="end">${escapeHtml(num(hi) + " " + label.unit)}</text>`;
+  svg += `<text x="${(left + W - right) / 2}" y="${H - 8}" text-anchor="middle">${escapeHtml(label.name)}</text></svg>`;
+  $("sens-chart").innerHTML = svg;
+  $("sens-legend").innerHTML =
+    RULE_KEYS.map((rule, i) => `<span><i style="background:var(--g${i + 1})"></i>${escapeHtml(ruleName(rule))}</span>`).join("") +
+    `<span><i style="border-top:2px dashed var(--fg);height:0;opacity:.6"></i>${escapeHtml(t("sens_current_line"))}</span>`;
+
+  // Text: ranking now, then every real reversal.
+  const lines = [t("sens_ranking_now", { value: num(r.current), unit: label.unit, ranking: rankingText(r.ranking_at_current) })];
+  const reversals = r.flips.filter((f) => f.overtakes.length > 0);
+  for (const f of reversals) {
+    for (const [a, b] of f.overtakes) {
+      lines.push(t("sens_overtake", { a: ruleName(a), b: ruleName(b), from: num(f.between[0]), to: num(f.between[1]), unit: label.unit }));
+    }
+  }
+  if (reversals.length === 0) lines.push(t("sens_none"));
+  if (r.flips.length > reversals.length) lines.push(t("sens_ties"));
+  $("sens-text").innerHTML = lines.map((l) => `<p>${escapeHtml(l)}</p>`).join("");
+
+  const head = `<tr><th>${escapeHtml(label.name)}</th>` + RULE_KEYS.map((k) => `<th>${escapeHtml(ruleName(k))}</th>`).join("") + "</tr>";
+  const rows = r.points.map(
+    (p) =>
+      `<tr><td>${num(p.value)}</td>` +
+      RULE_KEYS.map((k) => `<td>${fmt(/** @type {CompareRow} */ (p.rows.find((rw) => rw.rule === k))[r.metric], 1)}</td>`).join("") +
+      "</tr>",
+  );
+  $("sens-tablebox").innerHTML = `<table>${head}${rows.join("")}</table>`;
+  $("sens-command").textContent = sweepCommand();
+}
+
+// ---- Update cycle -------------------------------------------------------------------------
+
+let pending = false;
+function schedule() {
+  if (pending) return;
+  pending = true;
+  requestAnimationFrame(() => {
+    pending = false;
+    update();
+  });
+}
+
+function update() {
+  const overrides = overridesToml();
+  try {
+    lastReport = engine("run", overrides);
+    drawRules();
+    drawRun(lastReport);
+    drawCompare(engine("compare_water", overrides, state.runs));
+    drawHarvest();
+    $("command").textContent = terminalCommand();
+    markSweepStale();
+  } catch (e) {
+    console.error(e);
+  }
+}
+
+// Chooses weather run number `v` (the seed). Invalid input falls back to the current number.
+function setWeather(v) {
+  if (!Number.isInteger(v) || v < 0 || v > SEED_MAX) v = current.seed();
+  state.seed = v === defaults.seed ? null : v;
+  $("weather-no").value = v;
+  schedule();
+}
+
+function reset() {
+  state.seed = state.years = state.rule = state.groups = null;
+  state.params = {};
+  state.runs = 500;
+  buildControls();
+  update();
+}
+
+// ---- Self-test ----------------------------------------------------------------------------
+
+function selfTest() {
+  const out = $("selftest-result");
+  out.className = "";
+  out.textContent = t("selftest_running");
+  setTimeout(() => {
+    // Reference: scenario file unchanged, 500 runs (same as reference/referenz.json).
+    const rows = JSON.parse(wasm_bindgen.compare_water(SCENARIO, "", 500));
+    let total = 0, same = 0;
+    REFERENCE.forEach((expected, i) => {
+      for (const key of ["peace", "worst", "lost"]) {
+        total++;
+        if (Object.is(expected[key], rows[i][key])) same++;
+      }
+    });
+    out.className = same === total ? "pass" : "fail";
+    out.textContent = t(same === total ? "selftest_pass" : "selftest_fail", { same, total });
+  }, 20);
+}
+
+// Draws everything that depends on the language (static texts, controls, results).
+function render() {
+  applyStaticTexts();
+  buildRules();
+  buildControls();
+  buildSweepControls();
+  showError();
+  $("selftest-result").textContent = "";
+  update();
+}
