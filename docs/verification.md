@@ -20,7 +20,7 @@ The golden tests remain useful as a guard: any unintended change in the arithmet
 The population model has its own checks in `modules/population/tests/population.rs`: exact replay of
 the UN data (no tolerance), the balance of stock and flows every year, a hand calculation and the
 limits ([formulas/population.md](formulas/population.md)). The age-group model is checked in
-`modules/population/tests/ages.rs` (exact replay, hand calculation, ageing, limits) and against the UN
+`modules/population/tests/ages.rs` (exact replay, hand calculation, ageing, limits, rates of the year) and against the UN
 data in `ages_un_data.rs` ([formulas/population_ages.md](formulas/population_ages.md)).
 
 ## Independent checks (`modules/water_allocation/tests/verification.rs`)

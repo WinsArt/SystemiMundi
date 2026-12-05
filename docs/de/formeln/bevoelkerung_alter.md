@@ -54,6 +54,24 @@ Wer am 1. Januar Y+1 a Jahre alt ist, ist während Y a geworden. Etwa die Hälft
 Alter a eines Jahres betrifft Menschen, die in diesem Jahr a geworden sind (Lexis-Näherung); sie
 werden wieder dazugezählt.
 
+## Raten des Jahres
+Für den historischen Modus der Webseite schreibt das Modell auch Raten je 1000 Menschen (Einheit
+`per1000/year`). Die UN teilt durch die Bevölkerung zur Jahresmitte; das Modell kennt die Bevölkerung
+am Anfang und am Ende des Jahres und nimmt stattdessen deren Mittel:
+```
+mean(Y)             = (P(Y-1) + P(Y)) / 2
+birth_rate(Y)       = 1000 · B(Y) / mean(Y)
+death_rate(Y)       = 1000 · D(Y) / mean(Y)                 D = Summe der D_g
+migration_rate(Y)   = 1000 · M(Y) / mean(Y)                 M = Summe der M_g
+births_per_15_49(Y) = 1000 · B(Y) / ((P_15–49(Y-1) + P_15–49(Y)) / 2)
+```
+Wo das Mittel 0 ist (keine Menschen), ist die Rate 0. Variablen `population_ages.birth_rate`,
+`…death_rate`, `…migration_rate`, `…births_per_15_49`. Die Raten beschreiben nur den Lauf; nichts im
+Modell liest sie. Sie weichen leicht von den rohen Raten der UN ab (Bevölkerung zur Jahresmitte, die
+das Mittel zweier Werte vom 1. Januar nur annähert; in Jahren plötzlicher Wanderung ist der Unterschied
+größer). `births_per_15_49` zählt Männer und Frauen (keine Trennung nach Geschlecht) und ist deshalb
+etwa halb so groß wie die allgemeine Fruchtbarkeitsrate der UN je Frau.
+
 ## Eigenschaften (geprüft in `modules/population/tests/ages.rs`)
 - **Alle Faktoren 1:** Jedes `s_g` ist genau 1, alle Zahlen sind ganz oder halb und kleiner als 2^52,
   also liefert das Modell die UN-Gruppen **bitgenau** (ohne Toleranz).
@@ -62,6 +80,8 @@ werden wieder dazugezählt.
 - **Keine Sterbefälle:** Die Gruppe 65+ wächst um die Sterbefälle, die sie nicht mehr hat.
 - **Nie negativ:** Eine Gruppe, die unter 0 fiele, wird auf 0 gesetzt; die Zusammenfassung zählt diese
   Fälle (`clamped_group_region_years`).
+- **Raten:** Handrechnung aller vier Raten (bitgenau), und jede Rate bleibt an den Grenzen eine Zahl
+  (keine Geburten, geleerte Gruppe).
 
 ## Was die Gruppen bringen, und ihre Grenzen
 - **Echo:** Geburten folgen der Gruppe 15–49. Weniger Geburten heute bedeuten in 15 bis 35 Jahren

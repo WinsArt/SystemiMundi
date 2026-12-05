@@ -115,3 +115,7 @@ footer { color: var(--mut); font-size: 13px; padding-bottom: 24px; }
 .map path.map-selected { fill: none; stroke: var(--fg); stroke-width: 2; pointer-events: none; }
 .map-year { display: flex; align-items: center; gap: 10px; max-width: 420px; }
 .map-year input { flex: 1; }
+.hist-values { display: grid; grid-template-columns: repeat(auto-fit, minmax(220px, 1fr)); gap: 0 18px; }
+.hist-values input[type=range]:disabled { opacity: 1; }
+.hist-values .value { font-weight: 600; }
+.hist-values p { grid-column: 1 / -1; margin-top: 0; }

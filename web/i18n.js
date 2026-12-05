@@ -173,6 +173,22 @@ const I18N = {
     ages_info: "End of {year}: 0–14: {a}, 15–49: {b}, 50–64: {c}, 65+: {d}; {ratio} people aged 65+ per 100 aged 15–64.",
     ages_none: "End of {year}: no people.",
     pop_reset: "All factors back to 1",
+    h_hist: "History: the year in numbers",
+    hint_hist:
+      "How it really was: choose a year and see the rates of the chosen country as the UN data gives them. " +
+      "Here the sliders only show values; you cannot move them. These are the values that the factors of " +
+      "\"What if?\" below multiply (factor 1 = exactly these values). The year also moves the map.",
+    hist_title: "{name}, {year} ({kind}):",
+    hist_birth_rate: "Births",
+    hist_death_rate: "Deaths",
+    hist_migration_rate: "Net migration",
+    hist_births_15_49: "Births per 1000 people aged 15–49",
+    hist_unit: "per 1000 people",
+    hist_unit_15_49: "per 1000 aged 15–49",
+    hist_growth: "Natural change (births − deaths): {natural} per 1000; with migration: {total} per 1000.",
+    hist_chart_label: "Births, deaths and net migration per 1000 people in {name} from 1950 to 2100",
+    hist_info: "{year}: births {b}, deaths {d}, net migration {m} per 1000 people.",
+    hist_hint: "Point at the chart to see the values of a year; click or tap it to choose the year.",
     h_map: "World map",
     hint_map:
       "Darker = more people. Move the year: the map shows the states of that time – the Soviet Union, " +

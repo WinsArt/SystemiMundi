@@ -166,6 +166,14 @@ without non-commercial packs; its map starts in 1990.
 1950–2100 (pack `un_wpp_2024_ages`, computed by the age-group model with all factors 1). Pointing at
 it gives the shares of a year and the number of people aged 65+ per 100 aged 15–64.
 
+**History: the year in numbers (historical mode).** A year slider (1950–2100) shows the rates of the
+chosen country in that year as the UN data gives them: births, deaths and net migration per 1000 people
+and births per 1000 people aged 15–49. The sliders only show values and cannot be moved; they are the
+values the factors of "What if?" multiply. A chart shows the three rates from 1950 to 2100; a click
+chooses the year. The engine computes the rates (age-group model with all factors 1, formulas in
+[formulas/population_ages.md](formulas/population_ages.md#rates-of-the-year)); the page only shows
+them. The year slider and the map share the year.
+
 **What if? (age-group model).** Three sliders (births, deaths, migration, each as a factor of the UN
 data) run the age-group model ([formulas/population_ages.md](formulas/population_ages.md)) from 2024 to
 2100 for all countries. The population chart adds the model line for the chosen country, the age chart

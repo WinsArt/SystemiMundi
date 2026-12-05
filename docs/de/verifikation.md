@@ -22,7 +22,7 @@ Das Bevölkerungsmodell hat eigene Prüfungen in `modules/population/tests/popul
 Wiedergabe der UN-Daten (ohne Toleranz), die Bilanz von Bestand und Flüssen in jedem Jahr, eine
 Handrechnung und die Grenzfälle ([formeln/bevoelkerung.md](formeln/bevoelkerung.md)). Das
 Altersgruppen-Modell wird in `modules/population/tests/ages.rs` geprüft (genaue Wiedergabe,
-Handrechnung, Alterung, Grenzfälle) und gegen die UN-Daten in `ages_un_data.rs`
+Handrechnung, Alterung, Grenzfälle, Raten des Jahres) und gegen die UN-Daten in `ages_un_data.rs`
 ([formeln/bevoelkerung_alter.md](formeln/bevoelkerung_alter.md)).
 
 ## Unabhängige Prüfungen (`modules/water_allocation/tests/verification.rs`)
