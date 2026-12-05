@@ -197,6 +197,24 @@
     <div id="pop-whatif"></div>
     <button type="button" id="pop-reset" data-i18n="pop_reset"></button>
     <p id="pop-world" aria-live="polite"></p>
+    <h3 data-i18n="h_backtest"></h3>
+    <p class="hint" data-i18n="hint_backtest"></p>
+    <div class="row">
+      <label for="bt-years" data-i18n="bt_years"></label>
+      <select id="bt-years">
+        <option value="5">5</option>
+        <option value="10" selected>10</option>
+        <option value="20">20</option>
+      </select>
+      <button type="button" id="bt-run" data-i18n="bt_run"></button>
+    </div>
+    <p id="bt-summary" aria-live="polite"></p>
+    <div id="bt-legend" class="legend"></div>
+    <div id="bt-chart"></div>
+    <p id="bt-country"></p>
+    <div class="expert-only">
+      <pre id="bt-command" class="command"></pre>
+    </div>
     <h3 data-i18n="h_pop_history"></h3>
     <div id="pop-history"></div>
     <details>

@@ -54,6 +54,27 @@ Wer am 1. Januar Y+1 a Jahre alt ist, ist während Y a geworden. Etwa die Hälft
 Alter a eines Jahres betrifft Menschen, die in diesem Jahr a geworden sind (Lexis-Näherung); sie
 werden wieder dazugezählt.
 
+## Kalibrierte Raten (Rückwärtstest)
+Mit `calibration_years = k` folgt das Modell nicht den UN-Flüssen der gerechneten Jahre. Es lernt feste
+Raten je Person aus den k Jahren vor dem Start (`C` = Start−k … Start−1) und liest **keine Daten danach**
+([../rueckwaertstest.md](../rueckwaertstest.md)). Für jede Region und Gruppe, mit den Beständen am
+Anfang jedes Kalibrierjahres:
+```
+b    = Σ_C B_UN / Σ_C P_15–49,UN(Y-1)              Geburten je Person von 15–49
+d_g  = Σ_C D_g,UN / Σ_C P_g,UN(Y-1)                Sterbefälle je Person der Gruppe
+a_g  = Σ_C O_g,UN / Σ_C P_g,UN(Y-1)                Anteil, der 15, 50, 65 wird
+m_g  = Σ_C M_g,UN / Σ_C P_g,UN(Y-1)                Nettowanderung je Person der Gruppe
+(0, wo die Summe der Bestände 0 ist)
+
+B(Y)   = f_B · b · P_15–49(Y-1)
+D_g(Y) = f_D · d_g · P_g(Y-1)
+O_g(Y) = a_g · P_g(Y-1)
+M_g(Y) = f_M · m_g · P_g(Y-1)                      hier je Person, nicht in Menschen
+```
+Die Bilanz ist dieselbe wie oben. Summen über die Jahre (statt Mittel der Jahresraten) gewichten jedes
+Jahr mit seiner Bevölkerung. Die UN-Bevölkerung des letzten Jahres kennt ein solcher Lauf nicht
+(`world_end_un` ist leer).
+
 ## Raten des Jahres
 Für den historischen Modus der Webseite schreibt das Modell auch Raten je 1000 Menschen (Einheit
 `per1000/year`). Die UN teilt durch die Bevölkerung zur Jahresmitte; das Modell kennt die Bevölkerung
@@ -82,6 +103,9 @@ etwa halb so groß wie die allgemeine Fruchtbarkeitsrate der UN je Frau.
   Fälle (`clamped_group_region_years`).
 - **Raten:** Handrechnung aller vier Raten (bitgenau), und jede Rate bleibt an den Grenzen eine Zahl
   (keine Geburten, geleerte Gruppe).
+- **Kalibrierte Raten:** Handrechnung (bitgenau); derselbe Rückwärtstest ohne die Daten nach den
+  Kalibrierjahren gibt dieselben Zahlen, mit dem Mini-Paket und mit den UN-Daten
+  (`backtest_un_data.rs`); ungültige `calibration_years` werden abgelehnt.
 
 ## Was die Gruppen bringen, und ihre Grenzen
 - **Echo:** Geburten folgen der Gruppe 15–49. Weniger Geburten heute bedeuten in 15 bis 35 Jahren

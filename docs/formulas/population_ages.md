@@ -52,6 +52,26 @@ O_UN(a, Y) = people aged a on 1 January of Y+1 + ½ · deaths at age a during Y
 Everyone aged a on 1 January of Y+1 turned a during Y. About half of the deaths at age a in a year happen
 to people who turned a in that year (Lexis approximation), so they are added back.
 
+## Calibrated rates (backtest)
+With `calibration_years = k` the model does not follow the UN flows of the simulated years. It learns
+fixed rates per person from the k years before the start (`C` = start−k … start−1) and reads **no data
+after them** ([../backtest.md](../backtest.md)). For every region and group, with stocks at the start of
+each calibration year:
+```
+b    = Σ_C B_UN / Σ_C P_15–49,UN(Y-1)              births per person aged 15–49
+d_g  = Σ_C D_g,UN / Σ_C P_g,UN(Y-1)                deaths per person of the group
+a_g  = Σ_C O_g,UN / Σ_C P_g,UN(Y-1)                share turning 15, 50, 65
+m_g  = Σ_C M_g,UN / Σ_C P_g,UN(Y-1)                net migration per person of the group
+(0 where the sum of the stocks is 0)
+
+B(Y)   = f_B · b · P_15–49(Y-1)
+D_g(Y) = f_D · d_g · P_g(Y-1)
+O_g(Y) = a_g · P_g(Y-1)
+M_g(Y) = f_M · m_g · P_g(Y-1)                      here per person, not in people
+```
+The balance is the same as above. Sums over years (not means of yearly rates) weight every year by its
+population. The UN population of the last year is not known to such a run (`world_end_un` is empty).
+
 ## Rates of the year
 For the historical mode of the web page the model also writes rates per 1000 people (unit
 `per1000/year`). The UN divides by the population in the middle of the year; the model has the
@@ -80,6 +100,9 @@ fertility rate per woman.
   (`clamped_group_region_years`).
 - **Rates:** hand calculation of all four rates (bit for bit), and every rate stays a number at the
   limits (no births, emptied group).
+- **Calibrated rates:** hand calculation (bit for bit); the same backtest with the data after the
+  calibration years removed gives the same numbers, with the tiny pack and with the UN data
+  (`backtest_un_data.rs`); invalid `calibration_years` are rejected.
 
 ## What the groups add, and their limits
 - **Echo:** births follow the group 15–49. Fewer births today mean fewer people of 15–49 in 15 to 35

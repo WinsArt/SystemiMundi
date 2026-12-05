@@ -21,7 +21,8 @@ The population model has its own checks in `modules/population/tests/population.
 the UN data (no tolerance), the balance of stock and flows every year, a hand calculation and the
 limits ([formulas/population.md](formulas/population.md)). The age-group model is checked in
 `modules/population/tests/ages.rs` (exact replay, hand calculation, ageing, limits, rates of the year) and against the UN
-data in `ages_un_data.rs` ([formulas/population_ages.md](formulas/population_ages.md)).
+data in `ages_un_data.rs` ([formulas/population_ages.md](formulas/population_ages.md)). The backtest
+(`backtest_un_data.rs`) checks that the model reads no data after 1990 ([backtest.md](backtest.md)).
 
 ## Independent checks (`modules/water_allocation/tests/verification.rs`)
 
@@ -73,7 +74,8 @@ be validated against measurements; it is a teaching model about rules. What can 
 - **Review:** the formulas are short and public; anyone can recompute them.
 
 Real validation starts with real data: population (milestone 4) and the backtest from 1990 with
-separate calibration and test periods (milestone 5) – see `PLAN.md`.
+separate calibration and test periods (milestone 5, [backtest.md](backtest.md)). Its first result: an
+age-group model with fixed rates overshoots the world population of 2023 by about 29 %.
 
 ## Run
 

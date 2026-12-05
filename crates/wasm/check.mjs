@@ -202,6 +202,22 @@ for (const sets of [
   );
 }
 
+// Backtest of the age-group model from 1990, as the page runs it (docs/backtest.md).
+const backtestFile = path.join(root, "scenarios/population_backtest.toml");
+const backtestText = readFileSync(backtestFile, "utf8");
+for (const sets of [
+  [],
+  ["modules.population_ages.calibration_years=5"],
+  ["modules.population_ages.calibration_years=20"],
+  ["modules.population_ages.calibration_years=10", ...ageFactors(0.9, 1.1, 0)],
+]) {
+  expectSame(
+    `backtest ${sets.join(" ")}`,
+    cliOutput(["--data", path.join(root, "data"), "backtest", "--scenario", backtestFile, "--format", "json", ...setArgs(sets)]),
+    wasm.backtest(backtestText, overridesToml(sets), packs),
+  );
+}
+
 // 6. Errors arrive as JavaScript exceptions, not as crashes.
 for (const bad of ['[modules.water_allocation]\nrule = "nonsense"', "this is not toml", "typo = 1"]) {
   checks++;

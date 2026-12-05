@@ -17,6 +17,7 @@ as JSON).
 | `compare_water(scenario, overrides, runs)` | comparison of all water rules | `compare --format json` |
 | `sweep_water(scenario, overrides, param, steps, runs, metric, tie)` | ranking of the rules across one assumption's range ([sensitivity.md](sensitivity.md)) | `sweep --format json` |
 | `run_with_data(scenario, overrides, packs)` | full run with data packs (JSON) | `--data data run --format json` |
+| `backtest(scenario, overrides, packs)` | run and comparison with observed values ([backtest.md](backtest.md)) | `--data data backtest --format json` |
 | `data_table(packs, pack, file)` | one CSV file of a pack as `{header, rows}` | – |
 | `historical_states(packs)` | the checked table of historical states | – |
 
@@ -173,6 +174,11 @@ values the factors of "What if?" multiply. A chart shows the three rates from 19
 chooses the year. The engine computes the rates (age-group model with all factors 1, formulas in
 [formulas/population_ages.md](formulas/population_ages.md#rates-of-the-year)); the page only shows
 them. The year slider and the map share the year.
+
+**Backtest.** Below "What if?" a button runs the backtest from 1990 ([backtest.md](backtest.md)) with
+5, 10 or 20 calibration years (about one second). The page shows the world population 1991–2023 of the
+model, the UN estimate and the naive forecast, the key figures over all countries and the result for
+the chosen country. The engine computes everything (`backtest`); the expert view shows the command.
 
 **What if? (age-group model).** Three sliders (births, deaths, migration, each as a factor of the UN
 data) run the age-group model ([formulas/population_ages.md](formulas/population_ages.md)) from 2024 to

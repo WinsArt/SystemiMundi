@@ -31,3 +31,11 @@ Entscheidungen der Methode, keine Zahlen eines Szenarios (beschrieben in
 - wer 15, 50, 65 wird, geschätzt aus Einzelaltern mit der Lexis-Näherung (halbe Sterbefälle dieses
   Alters);
 - Wanderung nach Alter als Rest der Bilanz.
+
+Nur im Rückwärtstest (`calibration_years` gesetzt, [../rueckwaertstest.md](../rueckwaertstest.md)):
+
+| Id | Wert | Einheit | Bereich | Bedeutung |
+|---|---|---|---|---|
+| `population_ages.calibration_years` | 10 | Jahre | 5–20 (erlaubt 1–50) | Jahre vor dem Start, aus denen feste Raten je Person gelernt werden |
+
+Quelle: Entscheidung der Methode. Die Raten selbst werden aus den UN-Daten dieser Jahre berechnet.

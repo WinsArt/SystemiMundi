@@ -45,6 +45,17 @@ const META: &str = "id = '{id}'\ntitle = 't'\nsource = 'invented'\nretrieved = '
 /// end of 2002: 316 422 198 40
 /// ```
 fn tiny() -> Catalog {
+    tiny_until(2002)
+}
+
+/// The tiny pack without the rows of the years after `last`.
+fn tiny_until(last: i32) -> Catalog {
+    let keep = |rows: &str| -> String {
+        rows.lines()
+            .filter(|l| l.split(',').nth(1).and_then(|y| y.parse::<i32>().ok()).is_none_or(|y| y <= last))
+            .map(|l| format!("{l}\n"))
+            .collect()
+    };
     let mut series = String::new();
     for g in ages::GROUPS {
         series += &format!("[population_{g}]\nfile='a.csv'\ncolumn='p{g}'\nunit='people'\ndescription='x'\n");
@@ -60,12 +71,12 @@ fn tiny() -> Catalog {
     let ages_files = BTreeMap::from([
         ("LICENSE".to_string(), "x".to_string()),
         ("series.toml".to_string(), series),
-        ("a.csv".to_string(), format!("{header}{rows}")),
+        ("a.csv".to_string(), keep(&format!("{header}{rows}"))),
     ]);
     let births_files = BTreeMap::from([
         ("LICENSE".to_string(), "x".to_string()),
         ("series.toml".to_string(), "[births]\nfile='b.csv'\nunit='people/year'\ndescription='x'\n".to_string()),
-        ("b.csv".to_string(), "region,year,value\nAAA,2001,30\nAAA,2002,31\n".to_string()),
+        ("b.csv".to_string(), keep("region,year,value\nAAA,2001,30\nAAA,2002,31\n")),
     ]);
     let mut catalog = Catalog::new();
     catalog.add(DataPack::from_texts(&META.replace("{id}", "tiny_ages"), ages_files).unwrap()).unwrap();
@@ -169,4 +180,51 @@ fn rates_stay_finite_at_the_limits() {
             assert!(value(&engine, k, id).is_finite(), "{id} in frame {k}");
         }
     }
+}
+
+/// Backtest scenario on the tiny pack: rates learned from 2001 only, simulated 2002-2004.
+fn calibrated(extra: &str) -> String {
+    scenario(&format!("calibration_years = 1\n{extra}"))
+        .replace("start_year = 2001", "start_year = 2002")
+        .replace("years = 2", "years = 3")
+}
+
+#[test]
+fn calibrated_rates_hand_calculation() {
+    let engine = run(&calibrated(""), &tiny());
+    // Rates from 2001 (stocks at the end of 2000: 300 400 200 100):
+    // births 30/400, deaths 3/300 2/400 4/200 10/100, ageing 20/300 8/400 5/200, migration 1/300 2/400 0/200 -50/100.
+    // 2002 starts from the UN groups at the end of 2001: 308 412 199 45. Same order of operations as the module.
+    let births = 1.0 * (30.0 / 400.0) * 412.0;
+    let young = 308.0 + births - 1.0 * (3.0 / 300.0) * 308.0 - (20.0 / 300.0) * 308.0 + 1.0 * (1.0 / 300.0) * 308.0;
+    let old = 45.0 + (5.0 / 200.0) * 199.0 - 1.0 * (10.0 / 100.0) * 45.0 - 0.0 * 45.0 + 1.0 * (-50.0 / 100.0) * 45.0;
+    assert_eq!(value(&engine, 0, ages::BIRTHS), births);
+    assert_eq!(group(&engine, 0, 0), young);
+    assert_eq!(group(&engine, 0, 3), old);
+    // The summary does not know the UN value of the last year.
+    assert!(engine.summaries()["population_ages"]["world_end_un"].is_null());
+}
+
+#[test]
+fn calibrated_rates_read_no_data_after_the_start() {
+    // The tiny pack ends in 2002, yet a backtest from 2002 to 2004 runs: it reads nothing of 2002-2004.
+    // The same run with the 2002 row removed from both packs gives the same numbers, bit for bit.
+    let full = run(&calibrated(""), &tiny());
+    let without = run(&calibrated(""), &tiny_until(2001));
+    assert_eq!(full.record().frames.len(), 3);
+    for (a, b) in full.record().frames.iter().zip(&without.record().frames) {
+        assert_eq!(a.values, b.values, "year {}", a.year);
+    }
+}
+
+#[test]
+fn calibration_errors() {
+    let catalog = tiny();
+    let build =
+        |text: String| Scenario::from_toml(&text).unwrap().build_engine_with_data(&registry(), &catalog).map(|_| ());
+    assert!(build(calibrated("")).is_ok());
+    assert!(build(scenario("calibration_years = 0")).is_err());
+    assert!(build(scenario("calibration_years = 51")).is_err());
+    // Two calibration years before 2002 need the end of 1999: not in the pack.
+    assert!(build(calibrated("").replace("calibration_years = 1", "calibration_years = 2")).is_err());
 }

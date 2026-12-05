@@ -32,6 +32,18 @@
 //!
 //! A group that would become negative is set to 0; the number of such cases is in the summary.
 //!
+//! Calibrated rates (backtest, `calibration_years = k`): instead of following the UN flows year by
+//! year, the model learns fixed rates from the k years before `start_year` and reads no data after
+//! them. For every region and group, summed over the calibration years C:
+//!
+//! ```text
+//! b    = Σ births / Σ population_15-49(Y-1)        births per person aged 15–49
+//! d_g  = Σ deaths_g / Σ population_g(Y-1)         and likewise ageing_out_g and net_migration_g
+//! births(Y) = birth_rate_factor × b × population_15-49(Y-1), deaths_g(Y) = death_rate_factor × d_g × population_g(Y-1), ...
+//! ```
+//!
+//! Comparing such a run with what really happened is the backtest (docs/backtest.md).
+//!
 //! Rates of the year (shown by the historical mode of the web page), per 1000 people:
 //!
 //! ```text
@@ -86,6 +98,10 @@ pub struct AgesConfig {
     pub death_rate_factor: f64,
     #[serde(default = "one")]
     pub migration_factor: f64,
+    /// Backtest: learn fixed rates from this many years before `start_year` and read no data after
+    /// them. Not set = follow the UN flows of every simulated year.
+    #[serde(default)]
+    pub calibration_years: Option<u32>,
 }
 
 fn default_age_pack() -> String {
@@ -110,13 +126,26 @@ struct YearData {
     net_migration: Vec<Vec<f64>>,
 }
 
+/// Fixed rates per person, learned from the calibration years: `[group][region]` or `[region]`.
+struct Rates {
+    /// Births per person aged 15–49.
+    births: Vec<f64>,
+    deaths: Vec<Vec<f64>>,
+    ageing: Vec<Vec<f64>>,
+    net_migration: Vec<Vec<f64>>,
+}
+
 pub struct PopulationByAge {
     config: AgesConfig,
+    /// UN numbers of every simulated year (following the UN flows).
     years: Vec<YearData>,
+    /// Fixed rates (backtest with `calibration_years`); then `years` stays empty.
+    rates: Option<Rates>,
     /// Simulated population `[group][region]` at the end of the last computed year.
     stock: Vec<Vec<f64>>,
     world_start: f64,
-    world_un_end: f64,
+    /// UN population of the last year; unknown (None) to a backtest.
+    world_un_end: Option<f64>,
     /// Group-region-years that would have become negative and were set to 0.
     clamped: u32,
 }
@@ -135,6 +164,29 @@ fn totals(groups: &[Vec<f64>]) -> Vec<f64> {
     (0..groups[0].len()).map(|i| sum(&groups.iter().map(|g| g[i]).collect::<Vec<f64>>())).collect()
 }
 
+/// Fixed rates per person from the calibration years: for every region (and group)
+/// `Σ flow / Σ stock at the start of the year`, 0 where the stock sum is 0.
+fn calibrate(years: &[YearData], n: usize) -> Rates {
+    let ratio = |flow: &dyn Fn(&YearData, usize) -> f64, stock: &dyn Fn(&YearData, usize) -> f64| -> Vec<f64> {
+        (0..n)
+            .map(|i| {
+                let f = sum(&years.iter().map(|y| flow(y, i)).collect::<Vec<f64>>());
+                let s = sum(&years.iter().map(|y| stock(y, i)).collect::<Vec<f64>>());
+                if s > 0.0 { f / s } else { 0.0 }
+            })
+            .collect()
+    };
+    let per_group = |flow: fn(&YearData) -> &Vec<Vec<f64>>| -> Vec<Vec<f64>> {
+        (0..GROUPS.len()).map(|g| ratio(&|y, i| flow(y)[g][i], &|y, i| y.previous_un[g][i])).collect()
+    };
+    Rates {
+        births: ratio(&|y, i| y.births[i], &|y, i| y.previous_un[MOTHERS][i]),
+        deaths: per_group(|y| &y.deaths),
+        ageing: per_group(|y| &y.ageing),
+        net_migration: per_group(|y| &y.net_migration),
+    }
+}
+
 /// `1000 × flow / people` for every region; 0 where there are no people.
 fn per_thousand(flow: &[f64], people: &[f64]) -> Vec<f64> {
     flow.iter().zip(people).map(|(f, p)| if *p > 0.0 { 1000.0 * f / p } else { 0.0 }).collect()
@@ -151,12 +203,18 @@ impl PopulationByAge {
                 return Err(error(format!("`{name}` must be between {lo} and {hi}, got {v}")));
             }
         }
+        if let Some(k) = config.calibration_years
+            && !(1..=50).contains(&k)
+        {
+            return Err(error(format!("`calibration_years` must be between 1 and 50, got {k}")));
+        }
         Ok(PopulationByAge {
             config,
             years: Vec::new(),
+            rates: None,
             stock: Vec::new(),
             world_start: 0.0,
-            world_un_end: 0.0,
+            world_un_end: None,
             clamped: 0,
         })
     }
@@ -227,10 +285,9 @@ impl Module for PopulationByAge {
         self.stock = groups_in(first - 1)
             .map_err(|e| error(format!("the simulation needs the population at the end of {}: {e}", first - 1)))?;
         self.world_start = sum(&totals(&self.stock));
-        self.world_un_end = sum(&totals(&groups_in(last)?));
-        self.years.clear();
         let zeros = vec![0.0; regions.len()];
-        for year in first..=last {
+        // The UN numbers of one year, with the net migration per group implied by the balance.
+        let year_data = |year: i32| -> Result<YearData, EngineError> {
             let previous_un = groups_in(year - 1)?;
             let now_un = groups_in(year)?;
             let births_un = row(&births, &regions, year, "births")?;
@@ -256,13 +313,25 @@ impl Module for PopulationByAge {
                         .collect(),
                 );
             }
-            self.years.push(YearData {
-                previous_un,
-                births: births_un,
-                deaths: deaths_un,
-                ageing: ageing_un,
-                net_migration,
-            });
+            Ok(YearData { previous_un, births: births_un, deaths: deaths_un, ageing: ageing_un, net_migration })
+        };
+        self.years.clear();
+        self.rates = None;
+        match self.config.calibration_years {
+            None => {
+                self.world_un_end = Some(sum(&totals(&groups_in(last)?)));
+                for year in first..=last {
+                    self.years.push(year_data(year)?);
+                }
+            }
+            Some(k) => {
+                // Only the calibration years first-k ..= first-1 are read; nothing after them.
+                let calibration: Vec<YearData> = (first - k as i32..first)
+                    .map(|y| year_data(y).map_err(|e| error(format!("calibration year {y}: {e}"))))
+                    .collect::<Result<_, _>>()?;
+                self.world_un_end = None; // a backtest must not know it
+                self.rates = Some(calibrate(&calibration, regions.len()));
+            }
         }
         ctx.write(TOTAL, &totals(&self.stock))?;
         for id in [BIRTHS, DEATHS, NET_MIGRATION, BIRTH_RATE, DEATH_RATE, MIGRATION_RATE, BIRTHS_PER_15_49] {
@@ -275,12 +344,8 @@ impl Module for PopulationByAge {
     }
 
     fn step(&mut self, ctx: &mut Context) -> Result<(), EngineError> {
-        let data = &self.years[ctx.step() as usize];
         let c = &self.config;
         let n = self.stock[0].len();
-        let scale = |stock: &[Vec<f64>], g: usize, i: usize| {
-            if data.previous_un[g][i] > 0.0 { stock[g][i] / data.previous_un[g][i] } else { 1.0 }
-        };
         let mut births = vec![0.0; n];
         let mut deaths = vec![vec![0.0; n]; GROUPS.len()];
         let mut ageing = vec![vec![0.0; n]; GROUPS.len()];
@@ -289,13 +354,30 @@ impl Module for PopulationByAge {
         let total_before = totals(&self.stock);
         let mothers_before = self.stock[MOTHERS].clone();
         // All flows are computed from the stocks at the start of the year, before any group changes.
-        for i in 0..n {
-            births[i] = c.birth_rate_factor * data.births[i] * scale(&self.stock, MOTHERS, i);
-            for g in 0..GROUPS.len() {
-                let s = scale(&self.stock, g, i);
-                deaths[g][i] = c.death_rate_factor * data.deaths[g][i] * s;
-                ageing[g][i] = data.ageing[g][i] * s;
-                migration[g][i] = c.migration_factor * data.net_migration[g][i];
+        if let Some(rates) = &self.rates {
+            // Backtest: fixed rates per person times the simulated stocks.
+            for i in 0..n {
+                births[i] = c.birth_rate_factor * rates.births[i] * self.stock[MOTHERS][i];
+                for g in 0..GROUPS.len() {
+                    let p = self.stock[g][i];
+                    deaths[g][i] = c.death_rate_factor * rates.deaths[g][i] * p;
+                    ageing[g][i] = rates.ageing[g][i] * p;
+                    migration[g][i] = c.migration_factor * rates.net_migration[g][i] * p;
+                }
+            }
+        } else {
+            let data = &self.years[ctx.step() as usize];
+            let scale = |stock: &[Vec<f64>], g: usize, i: usize| {
+                if data.previous_un[g][i] > 0.0 { stock[g][i] / data.previous_un[g][i] } else { 1.0 }
+            };
+            for i in 0..n {
+                births[i] = c.birth_rate_factor * data.births[i] * scale(&self.stock, MOTHERS, i);
+                for g in 0..GROUPS.len() {
+                    let s = scale(&self.stock, g, i);
+                    deaths[g][i] = c.death_rate_factor * data.deaths[g][i] * s;
+                    ageing[g][i] = data.ageing[g][i] * s;
+                    migration[g][i] = c.migration_factor * data.net_migration[g][i];
+                }
             }
         }
         for i in 0..n {
@@ -334,7 +416,7 @@ impl Module for PopulationByAge {
     fn assumptions(&self) -> Vec<Assumption> {
         let c = &self.config;
         let source = "scenario choice; 1 = as in the UN data (UN WPP 2024)";
-        vec![
+        let mut list = vec![
             Assumption::new(
                 "population_ages.birth_rate_factor",
                 c.birth_rate_factor,
@@ -359,7 +441,18 @@ impl Module for PopulationByAge {
                 source,
                 "Net migration of each age group relative to the UN data (0 = none)",
             ),
-        ]
+        ];
+        if let Some(k) = c.calibration_years {
+            list.push(Assumption::new(
+                "population_ages.calibration_years",
+                k as f64,
+                "years",
+                Some((5.0, 20.0)),
+                "method choice of the backtest (docs/backtest.md)",
+                "Years before the start from which fixed rates per person are learned",
+            ));
+        }
+        list
     }
 
     fn summary(&self) -> serde_json::Value {
