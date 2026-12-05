@@ -31,7 +31,9 @@ Modelldateien (`modules/stock_flow/tests/`): Das Bevölkerungsmodell als Modelld
 dieselben Zahlen wie das Rust-Modul, für jedes Land und Jahr und fünf Sätze von Faktoren
 (`population_as_file.rs`); kleine erfundene Modelle werden von Hand nachgerechnet, auf die Bilanz
 jedes Bestands und auf die Fehler geprüft, die eine Modelldatei melden muss (`models.rs`,
-[modelldateien.md](modelldateien.md)).
+[modelldateien.md](modelldateien.md)). Das Getreidemodell liest im Rückwärtstest keine FAOSTAT-Daten
+nach 1990 (gerechnet mit allen Daten und ohne jede spätere Zeile, bitgleich) und vergleicht alle 141
+Länder (`cereals_fao_data.rs`, [nahrung.md](nahrung.md)).
 
 ## Unabhängige Prüfungen (`modules/water_allocation/tests/verification.rs`)
 

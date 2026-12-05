@@ -177,7 +177,10 @@ umgerechnet.**
   | `children/woman` | Kinder je Frau (zusammengefasste Geburtenziffer) |
   | `per1000/year` | Personen pro 1000 Personen und Jahr (Raten wie Geburten pro 1000) |
   | `t` | Tonnen (ein Bestand, z. B. Getreide im Lager) |
+  | `ha` | Hektar (Landfläche, z. B. mit Getreide abgeerntet) |
+  | `t/ha` | Tonnen pro Hektar (Ernteertrag) |
   | `t/year` | Tonnen pro Jahr |
+  | `kg/people/year` | Kilogramm pro Person und Jahr (z. B. Getreide je Person) |
   | `km3` | Kubikkilometer (ein Wasserbestand, z. B. ein Stausee) |
   | `km3/year` | Kubikkilometer pro Jahr (Wasser) |
   | `EJ/year` | Exajoule pro Jahr (Energie) |

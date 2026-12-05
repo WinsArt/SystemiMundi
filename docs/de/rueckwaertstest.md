@@ -121,5 +121,6 @@ Länder schlechter: Zehn Jahre eines Landes sind eine kurze Grundlage für 33 Ja
 - **Feste Einstellungen, nicht angepasst:** Bandbreiten, Mindestzahl der Fälle und die Regel für den
   Beginn stehen in [annahmen/bevoelkerung.md](annahmen/bevoelkerung.md); keine wurde an den
   Testzeitraum angepasst.
-- **Bisher eine Größe:** die Bevölkerung. Andere Module bekommen einen eigenen Abschnitt `[backtest]`,
-  sobald sie echte Daten haben.
+- **Bisher zwei Größen:** die Bevölkerung und die Getreideernte mit einer Modelldatei
+  ([nahrung.md](nahrung.md)). Andere Module bekommen einen eigenen Abschnitt `[backtest]`, sobald sie
+  echte Daten haben.

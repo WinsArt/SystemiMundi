@@ -216,10 +216,14 @@ fn mistakes_in_model_files_are_explained() {
         ("[modules.stock_flow.m.constants]\na = { value = 1.0, unit = \"t\", sorce = \"x\" }\n".into(), "sorce"),
         ("[modules.stock_flow.m.reads]\np = { variable = \"population.total\", unit = \"people\", year = \"next\" }\n".into(), "previous"),
         ("[modules.stock_flow.m.data]\nd = { pack = \"p\", series = \"s\", unit = \"t\" }\n".into(), "per_region = true"),
+        // Learned values: a known method and a sensible number of years.
+        ("per_region = true\n[modules.stock_flow.m.learned]\nl = { pack = \"p\", series = \"s\", unit = \"t\", method = \"median\", years = 5 }\n".into(), "trend_end"),
+        ("per_region = true\n[modules.stock_flow.m.learned]\nl = { pack = \"p\", series = \"s\", unit = \"t\", method = \"slope\", years = 1 }\n".into(), "2–50"),
+        ("per_region = true\n[modules.stock_flow.m.learned]\nl = { pack = \"p\", series = \"s\", unit = \"t\", method = \"last\", years = 3 }\n".into(), "leave out"),
         // A stock in a unit that is not in the engine's list cannot be written.
         (
-            "[modules.stock_flow.m.constants]\na = { value = 1.0, unit = \"ha\", source = \"x\" }\n[modules.stock_flow.m.stocks]\ns = { unit = \"ha\", initial = \"a\" }\n".into(),
-            "unknown unit 'ha'",
+            "[modules.stock_flow.m.constants]\na = { value = 1.0, unit = \"kg\", source = \"x\" }\n[modules.stock_flow.m.stocks]\ns = { unit = \"kg\", initial = \"a\" }\n".into(),
+            "unknown unit 'kg'",
         ),
         // A division by 0 while running names the element and the year.
         (
