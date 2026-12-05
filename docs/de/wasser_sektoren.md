@@ -77,6 +77,13 @@ versorgten Gruppe (`systemimundi compare`, [formeln/wasser.md](formeln/wasser.md
   das erste Jahr der Folge unveränderter Werte, die im gefragten Jahr endet (`*_or_earlier`: die Folge
   reicht bis zum Anfang der Daten). Pakistan verbindet Entnahmeanteile von 2008 mit der
   Wasserbelastung von 2022. Ein Land, das zweimal genau denselben Wert meldet, wirkt älter, als es ist.
+  Werte, die 10 oder mehr Jahre vor dem gezeigten Jahr gemeldet wurden, sind als alt gekennzeichnet
+  (`withdrawal_old`, `water_stress_old`; auf der Seite rot): 66 Länder bei den Entnahmeanteilen, 69 bei
+  der Wasserbelastung, 71 bei mindestens einem davon.
+- **Kein sinkendes Grundwasser.** Das Modell kennt nur erneuerbares Wasser. Wo Grundwasser schneller
+  abgepumpt wird, als es sich erneuert, schrumpft der Vorrat Jahr für Jahr; Satellitenmessungen der
+  Schwerkraft (GRACE) zeigen große Verluste, etwa in Nordindien, Pakistan und Iran (Rodell u. a. 2018,
+  *Nature* 557, 651–659). Die Seite sagt das bei jedem Land.
 - **Erfundenes Verhalten.** Schwankung, Dürren, Vetoschwelle, Kosten des Rats und wie die Zufriedenheit
   reagiert, sind die erfundenen Werte des Lehrmodells. Die Ergebnisse zeigen, wie Regeln unter der
   Wasserlage eines Landes wirken, nicht, was dort geschehen wird.

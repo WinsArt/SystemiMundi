@@ -72,7 +72,13 @@ Share of runs without any wish to split off, and in brackets the supply of the w
   `water_stress_since` are the first year of the run of unchanged values that ends in the year asked
   for (`*_or_earlier`: the run reaches the start of the data). Pakistan combines withdrawal shares of
   2008 with water stress of 2022. A country that reports exactly the same value twice looks older
-  than it is.
+  than it is. Values reported 10 or more years before the year shown are flagged as old
+  (`withdrawal_old`, `water_stress_old`; on the page in red): 66 countries for the withdrawal shares,
+  69 for the water stress, 71 for at least one of them.
+- **No falling groundwater.** The model knows only renewable water. Where groundwater is pumped faster
+  than it refills, the stock shrinks year by year; satellite measurements of gravity (GRACE) show large
+  losses, for example in northern India, Pakistan and Iran (Rodell et al. 2018, *Nature* 557, 651–659).
+  The page says so for every country.
 - **Invented behaviour.** Fluctuation, droughts, the veto threshold, the cost of the council and how
   satisfaction reacts are the teaching model's invented values. The results show how rules work under
   a country's water situation, not what will happen there.

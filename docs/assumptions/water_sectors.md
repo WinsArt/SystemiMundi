@@ -15,4 +15,5 @@ every result. Choices made here:
 | `spread` | 0.3 × mean (`SPREAD_SHARE`) | invented, near the example's 25 / 85; no data on year-to-year variability yet |
 | ranges | mean 0.5–1.5 × the data value; spread 0–0.6 × the data mean | for the sensitivity analysis: data are old and national averages hide dry years and regions |
 | year | 2022 | last year with values for most countries |
+| old value | last reported 10 or more years before the year shown (`OLD_AFTER_YEARS`) | only a label for readers, chosen by the owner ("older than about 10 years"); the model does not use it |
 | all other values | as in `scenarios/water_reference.toml` | invented ([water.md](water.md)) |

@@ -15,4 +15,5 @@ Ergebnis. Hier getroffene Entscheidungen:
 | `spread` | 0,3 × Mittel (`SPREAD_SHARE`) | erfunden, nahe den 25 / 85 des Beispiels; noch keine Daten zur Schwankung von Jahr zu Jahr |
 | Bereiche | Mittel 0,5–1,5 × Datenwert; Schwankung 0–0,6 × Datenmittel | für die Sensitivitätsanalyse: Die Daten sind alt, und Landesmittel verdecken trockene Jahre und Regionen |
 | Jahr | 2022 | letztes Jahr mit Werten für die meisten Länder |
+| alter Wert | 10 oder mehr Jahre vor dem gezeigten Jahr zuletzt gemeldet (`OLD_AFTER_YEARS`) | nur eine Kennzeichnung für Lesende, vom Inhaber gewählt („älter als etwa 10 Jahre“); das Modell nutzt sie nicht |
 | alle anderen Werte | wie in `scenarios/water_reference.toml` | erfunden ([wasser.md](wasser.md)) |

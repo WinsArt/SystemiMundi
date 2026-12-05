@@ -29,6 +29,10 @@ pub const SECTOR_YEAR: i32 = 2022;
 /// Year-to-year fluctuation of the water as a share of the mean (invented; the reference scenario has
 /// 25 / 85 ≈ 0.29). No data source for this yet.
 pub const SPREAD_SHARE: f64 = 0.3;
+/// A water value counts as old when it was last reported this many years or more before the year
+/// asked for (only a label for readers; the model does not use it). Chosen by the owner: "older than
+/// about 10 years" (docs/water_sectors.md, Limits).
+pub const OLD_AFTER_YEARS: i32 = 10;
 
 /// The three groups: name, withdrawal series, employment series.
 const SECTORS: [(&str, &str, &str); 3] = [
@@ -60,6 +64,11 @@ pub struct SectorSetup {
     pub withdrawal_since_or_earlier: bool,
     pub water_stress_since: i32,
     pub water_stress_since_or_earlier: bool,
+    /// True when `year - *_since` is at least [`OLD_AFTER_YEARS`]: the value is old.
+    pub withdrawal_old: bool,
+    pub water_stress_old: bool,
+    /// [`OLD_AFTER_YEARS`], so that readers of the JSON (the web page) use the same limit.
+    pub old_after_years: i32,
     /// The table `[modules.water_allocation.sectors]`.
     pub sectors: SectorSource,
     /// All of it as override text for a scenario (same values, TOML).
@@ -114,6 +123,9 @@ pub fn sector_setup(pack: &DataPack, region: &str, year: i32) -> Result<SectorSe
         withdrawal_since_or_earlier,
         water_stress_since,
         water_stress_since_or_earlier,
+        withdrawal_old: year - withdrawal_since >= OLD_AFTER_YEARS,
+        water_stress_old: year - water_stress_since >= OLD_AFTER_YEARS,
+        old_after_years: OLD_AFTER_YEARS,
         sectors,
         overrides,
     })

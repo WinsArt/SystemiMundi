@@ -28,6 +28,8 @@ h3 { font-size: 15px; margin: 16px 0 6px; }
 p { max-width: 70ch; }
 .lead { font-size: 17px; margin-top: 20px; }
 .note, .hint { color: var(--mut); font-size: 14px; }
+.warn { color: var(--bad); font-size: 14px; font-weight: 600; }
+.warn:empty { display: none; }
 .error { background: var(--card); border: 2px solid var(--bad); color: var(--bad); padding: 10px 14px; border-radius: 6px; }
 .grid { display: grid; grid-template-columns: 340px minmax(0, 1fr); gap: 16px; align-items: start; }
 @media (max-width: 800px) { .grid { grid-template-columns: minmax(0, 1fr); } }

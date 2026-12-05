@@ -740,6 +740,7 @@ function drawPlace() {
   if (!place) {
     $("place-text").textContent = "";
     $("place-reported").textContent = "";
+    $("place-old").textContent = "";
     $("place-source").textContent = "";
     return;
   }
@@ -768,6 +769,16 @@ function drawPlace() {
     withdrawal: since(place.withdrawal_since, place.withdrawal_since_or_earlier),
     stress: since(place.water_stress_since, place.water_stress_since_or_earlier),
   });
+  // Values last reported old_after_years or more before the year shown are flagged by the engine
+  // (withdrawal_old, water_stress_old; docs/water_sectors.md).
+  const old = [];
+  if (place.withdrawal_old)
+    old.push(t("place_old_withdrawal", { since: since(place.withdrawal_since, place.withdrawal_since_or_earlier) }));
+  if (place.water_stress_old)
+    old.push(t("place_old_stress", { since: since(place.water_stress_since, place.water_stress_since_or_earlier) }));
+  $("place-old").textContent = old.length
+    ? t("place_old", { years: place.old_after_years, year: place.year, items: old.join("; ") })
+    : "";
   $("place-source").textContent = t("place_source", { source: place.sectors.source });
 }
 

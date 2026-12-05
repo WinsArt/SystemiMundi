@@ -36,11 +36,17 @@ const I18N = {
       "{name} {year}. Share of the water withdrawn: agriculture {agri}, industry {ind}, households {dom}. " +
       "Share of the people working: {jobsAgri}, {jobsInd}, {jobsSrv} (households: services). Water: {mean} " +
       "units for a withdrawal of 100 (water stress {stress}). {verdict}",
-    place_source: "Data: {source} Droughts, fluctuation and the rules are invented as in the example.",
+    place_source:
+      "Data: {source} Droughts, fluctuation and the rules are invented as in the example. The model does not " +
+      "know falling groundwater: satellite measurements (GRACE) show large losses, for example in India, " +
+      "Pakistan and Iran.",
     place_reported:
       "Last reported: withdrawal shares {withdrawal}, water stress {stress}. Until a country reports new " +
       "values, the World Bank repeats the latest ones.",
     place_or_earlier: "{year} or earlier",
+    place_old: "Old values – {years} years or more before {year}: {items}. The way the country uses its water may have changed since.",
+    place_old_withdrawal: "withdrawal shares of {since}",
+    place_old_stress: "water stress of {since}",
     place_short: "Less renewable water than the country withdraws: the rest comes from groundwater that does not refill, desalination or water the rivers need.",
     place_enough: "More water than the country withdraws: every rule can serve everyone in most years.",
     place_tight: "Barely more water than the country withdraws: in dry years the rules decide who goes short.",

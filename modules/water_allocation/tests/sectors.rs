@@ -136,6 +136,10 @@ fn the_year_a_value_was_last_reported() {
     let pakistan = water::sector_setup(pack, "PAK", 2022).unwrap();
     assert_eq!((pakistan.withdrawal_since, pakistan.withdrawal_since_or_earlier), (2008, false));
     assert_eq!((pakistan.water_stress_since, pakistan.water_stress_since_or_earlier), (2022, false));
+    // 2022 − 2017 = 5 years: Egypt's values are not old; Pakistan's shares (14 years) are.
+    assert!(!egypt.withdrawal_old && !egypt.water_stress_old);
+    assert!(pakistan.withdrawal_old && !pakistan.water_stress_old);
+    assert_eq!(water::OLD_AFTER_YEARS, 10);
     // Asked for 2010, Pakistan's shares are still those of 2008.
     assert_eq!(water::sector_setup(pack, "PAK", 2010).unwrap().withdrawal_since, 2008);
     // No country's value is newer than the year asked for, and none older than the first year of data.

@@ -97,6 +97,12 @@ ILO, CC BY 4.0, vorerst nur `open`), Befehl `water-sectors`, Gruppen Landwirtsch
 mit Entnahmeanteilen als Bedarf und Erwerbstätigen als Kopfzahl, Wasser aus der Wasserbelastung
 (SDG 6.4.2); auf der Seite „Whose water?“ mit 166 Ländern (docs/water_sectors.md). Offen: Flussgebiete
 und Jahreszeiten, Schwankung aus Daten, Stadt/Land, Fischerei, AQUASTAT-Bedingungen der FAO prüfen.
+Alte Werte gekennzeichnet (5. Dez. 2026): Die Weltbank wiederholt den letzten AQUASTAT-Wert, bis ein Land
+neu meldet (2022 echt neu: nur 51 von 166 Ländern bei den Sektoranteilen; Pakistan Anteile von 2008).
+Erledigt: Meldejahr je Land in `water-sectors` und auf der Seite; Werte 10 oder mehr Jahre alt rot
+markiert (71 Länder); Hinweis, dass das Modell sinkendes Grundwasser nicht kennt (GRACE: Verluste z. B.
+in Indien, Pakistan, Iran). Prüfen: neuere Werte direkt aus AQUASTAT, Flussgebiete aus
+WRI Aqueduct (Lizenzen vorher prüfen).
 
 ## Prototyp als Referenz
 reference/engine.js enthält das bisherige Wassermodell. Alle Zahlen darin sind erfunden.

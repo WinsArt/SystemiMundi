@@ -203,7 +203,7 @@ reads its groups (agriculture, industry, households) and its water (`water_secto
 `systemimundi water-sectors`); the page puts them over the scenario like any other change, so the run,
 the comparison, the sensitivity analysis and the terminal command use them unchanged. The sliders start
 at the country's values with ranges around them, the list of assumptions names the data, and a short
-text gives the shares, the water stress, the year each was last reported and the source. Changes made for one country are dropped when
+text gives the shares, the water stress, the year each was last reported (in red when 10 or more years old), a note that the model does not know falling groundwater, and the source. Changes made for one country are dropped when
 another is chosen. `check.mjs` compares terminal and browser for four countries (values, run,
 comparison, assumptions, sweep).
 
