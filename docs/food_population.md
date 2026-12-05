@@ -49,6 +49,6 @@ Cereals per person in 2050, kg per year, with the births of the UN projection mu
 - **One direction.** The harvest does not act on the population (no hunger, no change in births); such
   a link is disputed and would come only as a selectable view (PLAN.md, rules for the realism mode).
 - **Production, not food.** Cereals per person is the harvest divided by the people; trade, feed, seed
-  and losses are missing ([food.md](food.md)).
+  and losses are added by the food balance model ([food_balance.md](food_balance.md)).
 - **The factors are "what if"**, not forecasts; the limits of the population model and the cereal
   trends apply ([formulas/population_ages.md](formulas/population_ages.md), [food.md](food.md)).

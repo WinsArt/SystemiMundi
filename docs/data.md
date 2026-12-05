@@ -82,6 +82,7 @@ calibration.
 | `cshapes_2_0` | borders of the time 1950–1989: states and dependencies with simplified outlines and their present-day units (generated, not checked), display only (CShapes 2.0, `tools/make_cshapes_pack.py`) | **CC BY-NC-SA 4.0** | `open` only |
 | `fao_cereals_2025` | cereals (item 1717, grain harvested dry) by country 1961–2024: `cereal_area` (ha), `cereal_yield` (t/ha), `cereal_production` (t/year), one file `cereals.csv`; region set of the 141 countries with complete series 1961–2023 (FAOSTAT, `tools/make_fao_packs.py`, [food.md](food.md)) | CC BY 4.0 with the FAO Statistical Database Terms of Use | `open` only (owner's decision, 5 Dec 2026) |
 | `fao_land_use_2026` | cropland and land area equipped for irrigation by country 1961–2024: `cropland`, `irrigation_equipped` (ha), one file `land.csv`; region set of the 136 cereal countries with both areas in 2014–2023 (FAOSTAT Land Use, `tools/make_fao_land_pack.py`, [water_harvest.md](water_harvest.md)) | CC BY 4.0 with the FAO Statistical Database Terms of Use | `open` only (as `fao_cereals_2025`) |
+| `fao_food_balances_2026` | cereal food balance by country 2010–2024 (`production`, `imports`, `exports`, `stock_variation`, `domestic_supply`, `food`, `feed`, `seed`, `losses`, `processing`, `other_uses`, `tourist_consumption`, `residuals` in t/year) and food supply per person (`food_per_person` kg/people/year, `food_kcal` and `all_food_kcal` kcal/people/day), one file `cereals_balance.csv`; region set of the 132 cereal countries with a complete balance 2014–2023 (FAOSTAT Food Balances, `tools/make_fao_fbs_pack.py`, [food_balance.md](food_balance.md)) | CC BY 4.0 with the FAO Statistical Database Terms of Use | `open` only (as `fao_cereals_2025`) |
 | `wdi_water_sectors_2026` | water withdrawal by sector (agriculture, industry, municipal), water stress (SDG 6.4.2) and employment by sector, by country 2000–2022, all in `%`, one file `sectors.csv`; region set of the 166 countries with values in 2022 (World Bank WDI from FAO AQUASTAT and ILO, `tools/make_wdi_water_pack.py`, [water_sectors.md](water_sectors.md)) | CC BY 4.0 (World Bank; source of the water values FAO AQUASTAT) | `open` only (terms read 6 Dec 2026, see below; owner decides) |
 
 The two UN packs are built with `tools/make_wpp_packs.py` from the UN files named there (with their
@@ -122,7 +123,7 @@ were read.
     accepting the amended terms.
   Commercial use as such is not forbidden; the open question is whether a product that is sold (e.g. a
   game) counts as use "in conjunction with the promotion" of a product. That needs a legal answer, so
-  `fao_cereals_2025` and `fao_land_use_2026` stay in profile `open` only (owner's decision of
+  `fao_cereals_2025`, `fao_land_use_2026` and `fao_food_balances_2026` stay in profile `open` only (owner's decision of
   5 Dec 2026).
 - **World Bank Terms of Use for Datasets** (https://www.worldbank.org/ext/en/legal/terms-conditions/datasets,
   last updated 23 Mar 2018): CC BY 4.0 unless labelled otherwise, plus mediation and arbitration for

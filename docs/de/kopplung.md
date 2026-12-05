@@ -182,6 +182,7 @@ umgerechnet.**
   | `t/ha` | Tonnen pro Hektar (Ernteertrag) |
   | `t/year` | Tonnen pro Jahr |
   | `kg/people/year` | Kilogramm pro Person und Jahr (z. B. Getreide je Person) |
+  | `kcal/people/day` | Kilokalorien pro Person und Tag (Nahrungsenergie) |
   | `km3` | Kubikkilometer (ein Wasserbestand, z. B. ein Stausee) |
   | `km3/year` | Kubikkilometer pro Jahr (Wasser) |
   | `EJ/year` | Exajoule pro Jahr (Energie) |

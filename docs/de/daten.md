@@ -82,6 +82,7 @@ nutzen; Regel 4 kommt mit der Kalibrierung.
 | `cshapes_2_0` | Grenzen der Zeit 1950–1989: Staaten und abhängige Gebiete mit vereinfachten Umrissen und ihren heutigen Einheiten (erzeugt, ungeprüft), nur Darstellung (CShapes 2.0, `tools/make_cshapes_pack.py`) | **CC BY-NC-SA 4.0** | nur `open` |
 | `fao_cereals_2025` | Getreide (Position 1717, als trockenes Korn geerntet) je Land 1961–2024: `cereal_area` (ha), `cereal_yield` (t/ha), `cereal_production` (t/Jahr), eine Datei `cereals.csv`; Regionen-Set der 141 Länder mit lückenlosen Reihen 1961–2023 (FAOSTAT, `tools/make_fao_packs.py`, [nahrung.md](nahrung.md)) | CC BY 4.0 mit den FAO-Nutzungsbedingungen für statistische Datenbanken | nur `open` (Entscheidung des Inhabers, 5. Dez. 2026) |
 | `fao_land_use_2026` | Ackerland und Fläche mit Bewässerungsanlagen je Land 1961–2024: `cropland`, `irrigation_equipped` (ha), eine Datei `land.csv`; Regionen-Set der 136 Getreideländer mit beiden Flächen 2014–2023 (FAOSTAT Landnutzung, `tools/make_fao_land_pack.py`, [wasser_ernte.md](wasser_ernte.md)) | CC BY 4.0 mit den FAO-Nutzungsbedingungen für statistische Datenbanken | nur `open` (wie `fao_cereals_2025`) |
+| `fao_food_balances_2026` | Getreidebilanz je Land 2010–2024 (`production`, `imports`, `exports`, `stock_variation`, `domestic_supply`, `food`, `feed`, `seed`, `losses`, `processing`, `other_uses`, `tourist_consumption`, `residuals` in t/Jahr) und Nahrungsangebot je Person (`food_per_person` kg/people/year, `food_kcal` und `all_food_kcal` kcal/people/day), eine Datei `cereals_balance.csv`; Regionen-Set der 132 Getreideländer mit vollständiger Bilanz 2014–2023 (FAOSTAT-Ernährungsbilanzen, `tools/make_fao_fbs_pack.py`, [ernaehrungsbilanz.md](ernaehrungsbilanz.md)) | CC BY 4.0 mit den FAO-Nutzungsbedingungen für statistische Datenbanken | nur `open` (wie `fao_cereals_2025`) |
 | `wdi_water_sectors_2026` | Wasserentnahme nach Sektor (Landwirtschaft, Industrie, Gemeinden), Wasserbelastung (SDG 6.4.2) und Beschäftigte nach Sektor je Land 2000–2022, alles in `%`, eine Datei `sectors.csv`; Regionen-Set der 166 Länder mit Werten 2022 (Weltbank WDI aus FAO AQUASTAT und ILO, `tools/make_wdi_water_pack.py`, [wasser_sektoren.md](wasser_sektoren.md)) | CC BY 4.0 (Weltbank; Quelle der Wasserwerte FAO AQUASTAT) | nur `open` (Bedingungen gelesen am 6. Dez. 2026, siehe unten; Inhaber entscheidet) |
 
 Die beiden UN-Pakete entstehen mit `tools/make_wpp_packs.py` aus den dort genannten UN-Dateien (mit
@@ -123,7 +124,7 @@ Eine Lesart der veröffentlichten Bedingungen, keine juristische Prüfung. Die B
     spätere Nutzung gilt als Zustimmung zur geänderten Fassung.
   Kommerzielle Nutzung als solche ist nicht verboten; offen ist, ob ein verkauftes Produkt (z. B. ein
   Spiel) als Nutzung „in Verbindung mit der Werbung“ für ein Produkt gilt. Das braucht eine juristische
-  Antwort, deshalb bleiben `fao_cereals_2025` und `fao_land_use_2026` nur im Profil `open`
+  Antwort, deshalb bleiben `fao_cereals_2025`, `fao_land_use_2026` und `fao_food_balances_2026` nur im Profil `open`
   (Entscheidung des Inhabers vom 5. Dez. 2026).
 - **World Bank Terms of Use for Datasets** (https://www.worldbank.org/ext/en/legal/terms-conditions/datasets,
   zuletzt geändert 23. März 2018): CC BY 4.0, wenn nicht anders gekennzeichnet, dazu Schlichtung und

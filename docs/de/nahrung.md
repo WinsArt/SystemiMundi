@@ -15,7 +15,9 @@ Jahren davor?**
 - Szenarien: `scenarios/food_cereals_backtest.toml` (Rückwärtstest ab 1990) und
   `scenarios/food_cereals.toml` (Trends von 2014–2023 bis 2050 fortgeschrieben, mit Getreide je Person
   aus der UN-Bevölkerungsprojektion) und `scenarios/food_population.toml` (dasselbe mit dem eigenen
-  Bevölkerungsmodell der Engine, dessen Faktoren sich ändern lassen: [nahrung_bevoelkerung.md](nahrung_bevoelkerung.md)).
+  Bevölkerungsmodell der Engine, dessen Faktoren sich ändern lassen: [nahrung_bevoelkerung.md](nahrung_bevoelkerung.md))
+  und `scenarios/food_balance.toml` (dasselbe in der Ernährungsbilanz: Handel, Verwendung und
+  Nahrungsenergie je Person: [ernaehrungsbilanz.md](ernaehrungsbilanz.md)).
 - Auf der Webseite (nur Bau `open`): Abschnitt „Food“ mit Land, Startjahr und Zahl der Lernjahre
   zur Wahl ([web.md](web.md)).
 - Formeln: [formeln/getreide.md](formeln/getreide.md). Annahmen: [annahmen/getreide.md](annahmen/getreide.md).
@@ -84,9 +86,9 @@ Trendgeraden, Fläche des letzten Jahres) wurden ausprobiert und stehen oben; si
 - **Länder, die sich teilten, fehlen:** Sowjetunion, Jugoslawien, Tschechoslowakei, Äthiopien, Sudan
   und Belgien-Luxemburg haben in FAOSTAT keine lückenlosen Reihen als heutige Länder. Die 141 Länder
   ernteten 1990 87 % und 2023 90 % des Getreides der Welt.
-- **Nur die Ernte.** Noch kein Handel, keine Lager, kein Futter, kein Saatgut, keine Verluste: Die
-  Ernte ist nicht, was Menschen essen. Die Ernährungsbilanzen der FAO (65 + 72 MB) würden das ergänzen;
-  sie sind noch nicht heruntergeladen.
+- **Nur die Ernte.** Kein Handel, keine Lager, kein Futter, kein Saatgut, keine Verluste: Die Ernte
+  ist nicht, was Menschen essen. Das Modell der Ernährungsbilanz ergänzt das aus den
+  Ernährungsbilanzen der FAO ([ernaehrungsbilanz.md](ernaehrungsbilanz.md)).
 - **Noch keine Verbindung zu Klima, Wasser oder Preisen.** Diese kommen mit den nächsten Modulen, jede
   als eigene dokumentierte und geprüfte Verbindung ([PLAN.md](../../PLAN.md), Realismus-Modus).
 - FAO-Daten sind teils geschätzt oder ergänzt (Kennzeichen in der Quelle); sie werden wie

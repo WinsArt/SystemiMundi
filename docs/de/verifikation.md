@@ -44,6 +44,11 @@ eine unbekannte Gruppe ist ein Fehler, der die Gruppen nennt (`water_harvest.rs`
 je Person bitgleich zur Fortschreibung mit UN-Bevölkerung und wird aus dem Bevölkerungsmodell von Hand
 nachgerechnet; mit weniger Geburten bleibt die Ernte bitgleich, und jedes Land hat weniger Menschen und
 mindestens so viel je Person (`food_population.rs`, [nahrung_bevoelkerung.md](nahrung_bevoelkerung.md)).
+Ernährungsbilanz: Ernte, Menschen und Getreide je Person sind für jedes der 132 Länder bitgleich zur
+Fortschreibung mit dem Bevölkerungsmodell; Nahrung je Person und Anteil am Bedarf werden von Hand
+nachgerechnet, bitgenau; Verfügbares, Nahrung und Futter sind nie unter 0, Nahrung und Futter zusammen
+nie über dem Verfügbaren; ohne Getreidehandel hat jedes Einfuhrland weniger Nahrungsenergie und jedes
+Ausfuhrland mindestens so viel (`food_balance.rs`, [ernaehrungsbilanz.md](ernaehrungsbilanz.md)).
 
 ## Unabhängige Prüfungen (`modules/water_allocation/tests/verification.rs`)
 

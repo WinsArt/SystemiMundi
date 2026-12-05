@@ -32,6 +32,7 @@ pub const UNITS: &[Unit] = &[
     Unit { id: "t/ha", meaning: "tonnes per hectare (crop yield)" },
     Unit { id: "t/year", meaning: "tonnes per year" },
     Unit { id: "kg/people/year", meaning: "kilograms per person per year (e.g. cereals per person)" },
+    Unit { id: "kcal/people/day", meaning: "kilocalories per person per day (food energy)" },
     Unit { id: "km3", meaning: "cubic kilometres (a stock of water, e.g. a reservoir)" },
     Unit { id: "km3/year", meaning: "cubic kilometres per year (water)" },
     Unit { id: "EJ/year", meaning: "exajoules per year (energy)" },
