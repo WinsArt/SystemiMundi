@@ -240,6 +240,9 @@ So fallen Fehler auf, bei denen die Summen plausibel bleiben, aber Mengen verlor
 
 Bleibt ein eigenständiges Lehrmodell mit eigenen Gruppen (Variablen je Kategorie). Es wird nicht an
 Regionen gekoppelt; kommt ein echtes Wassermodul, wird es ein neues Modul mit `km3/year` je Region.
+Seit 5. Dez. 2026 kann eine Modelldatei eine Gruppe davon mit Namen lesen (`element = "Agriculture"`),
+und das Getreidemodell eines Landes liest das Wasser, das die Landwirtschaft bekommt
+([wasser_ernte.md](wasser_ernte.md)).
 
 ## 5. Was sich im Code ändert (wenn das zweite Modul beginnt)
 

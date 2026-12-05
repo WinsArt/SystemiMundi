@@ -6,7 +6,8 @@
 //! - `data`: time series from a data pack (value of the simulated year, or of the year before),
 //! - `learned`: values learned from a series of a data pack in the years before the first simulated
 //!   year (last value, mean, slope, end of the trend line) – for forecasts and backtests,
-//! - `reads`: variables of other modules (this year, or the year before),
+//! - `reads`: variables of other modules (this year, or the year before; one named element of a
+//!   variable with groups, e.g. the group "Agriculture" of `water.supply_ratio`),
 //! - `auxiliaries`: values calculated with a formula, internal unless `write = true`,
 //! - `flows`: amounts per year calculated with a formula,
 //! - `stocks`: amounts that change only through flows.
@@ -129,6 +130,10 @@ pub struct ReadSpec {
     /// the end of the year before (for feedback loops).
     #[serde(default)]
     pub year: Option<String>,
+    /// Only this element of the variable, by its label (e.g. the group "Agriculture" of
+    /// `water.supply_ratio`): one value for all regions.
+    #[serde(default)]
+    pub element: Option<String>,
 }
 
 #[derive(Debug, Clone, PartialEq, Deserialize)]
@@ -222,6 +227,17 @@ struct DataSlot {
     rows: Vec<Vec<f64>>,
 }
 
+/// A variable of another module read into a slot.
+#[derive(Clone)]
+struct ReadSlot {
+    slot: usize,
+    variable: String,
+    /// The value at the end of the year before (feedback loops).
+    previous: bool,
+    /// Only the element with this label (one value for all regions).
+    element: Option<String>,
+}
+
 /// A learned value and the years it comes from.
 struct LearnedSlot {
     slot: usize,
@@ -241,8 +257,8 @@ struct Model {
     slots: Vec<Vec<f64>>,
     data: Vec<DataSlot>,
     learned: Vec<LearnedSlot>,
-    /// Slot, variable and whether the year before is wanted.
-    reads: Vec<(usize, String, bool)>,
+    /// The variables of other modules this model reads.
+    reads: Vec<ReadSlot>,
     stocks: Vec<Stock>,
     /// Auxiliaries and flows in calculation order.
     order: Vec<(usize, Expr)>,
@@ -371,7 +387,12 @@ impl Model {
             let back = year_back(&r.year).map_err(|e| fail(format!("read '{element}': {e}")))?;
             let dim = unit(element, &r.unit)?;
             let slot = add(&mut model, element, Kind::Read, dim)?;
-            model.reads.push((slot, r.variable.clone(), back == 1));
+            model.reads.push(ReadSlot {
+                slot,
+                variable: r.variable.clone(),
+                previous: back == 1,
+                element: r.element.clone(),
+            });
         }
         for (element, s) in &spec.stocks {
             let dim = unit(element, &s.unit)?;
@@ -414,7 +435,7 @@ impl Model {
             let initial = compile(element, &s.initial, &model.dims[slot])?;
             for used in initial.names() {
                 let s = slot_of(&used).expect("resolved");
-                let previous_read = model.reads.iter().any(|(slot, _, back)| *slot == s && *back);
+                let previous_read = model.reads.iter().any(|r| r.slot == s && r.previous);
                 let allowed = matches!(model.kinds[s], Kind::Constant | Kind::Data | Kind::Learned | Kind::Read)
                     && !previous_read;
                 if !allowed {
@@ -701,12 +722,25 @@ impl Model {
             let row = &d.rows[(year - d.back - d.first_year) as usize];
             self.slots[d.slot] = row.clone();
         }
-        for (slot, variable, previous) in self.reads.clone() {
-            if init && previous {
+        for r in self.reads.clone() {
+            if init && r.previous {
                 continue;
             }
-            let values = if previous { ctx.read_previous(&variable)? } else { ctx.read(&variable)? };
-            self.slots[slot] = self.read_values(values, &variable, n)?;
+            let values = if r.previous { ctx.read_previous(&r.variable)? } else { ctx.read(&r.variable)? };
+            self.slots[r.slot] = match &r.element {
+                None => self.read_values(values, &r.variable, n)?,
+                // One element by its label: the same value for every region.
+                Some(label) => {
+                    let labels = ctx.labels(&r.variable)?;
+                    let Some(i) = labels.iter().position(|l| l == label) else {
+                        return Err(error(
+                            &self.name,
+                            format!("'{}' has no element '{label}'; it has: {}", r.variable, labels.join(", ")),
+                        ));
+                    };
+                    vec![values[i]]
+                }
+            };
         }
         Ok(())
     }
@@ -797,7 +831,7 @@ impl Module for StockFlow {
                     VarMeta::scalar(id, &unit, &description)
                 });
             }
-            for (slot, variable, back) in &m.reads {
+            for ReadSlot { slot, variable, previous: back, .. } in &m.reads {
                 let entry = (variable.clone(), m.unit_text(*slot));
                 if *back {
                     previous.insert(entry)

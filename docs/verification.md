@@ -32,7 +32,10 @@ cereal model reads no FAOSTAT data after 1990 in its backtest (run with all data
 row removed, equal bit for bit) and compares all 141 countries (`cereals_fao_data.rs`, [food.md](food.md)). The water model with real
 countries is checked by hand for Egypt, for every country of its region set, and for the override text and
 the example scenario, which must give the same numbers as the data (`sectors.rs`,
-[water_sectors.md](water_sectors.md)).
+[water_sectors.md](water_sectors.md)). Water and harvest coupled: every year of the Egypt scenario the
+water factor, the yield and the irrigated share are recalculated by hand from the water model's value
+and the pack, bit for bit; with ten times the water the harvest equals the trend; an unknown group is
+an error that names the groups (`water_harvest.rs`, [water_harvest.md](water_harvest.md)).
 
 ## Independent checks (`modules/water_allocation/tests/verification.rs`)
 
