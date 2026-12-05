@@ -46,7 +46,9 @@ const populationModel = read(root, "scenarios", "population_model.toml");
 const populationAges = read(root, "scenarios", "population_ages.toml");
 const populationBacktest = read(root, "scenarios", "population_backtest.toml");
 const foodBacktest = read(root, "scenarios", "food_cereals_backtest.toml");
-const foodForecast = read(root, "scenarios", "food_cereals.toml");
+// The forecast to 2050 with the engine's population model: with all factors 1 bit-identical to
+// scenarios/food_cereals.toml (modules/stock_flow/tests/food_population.rs), and the factors can change.
+const foodForecast = read(root, "scenarios", "food_population.toml");
 const harvestScenario = read(root, "scenarios", "water_harvest_egypt.toml");
 // All packs of data/, read like the command line reads them. Only packs whose licence allows
 // redistribution belong in data/ (docs/data.md); their attribution is shown on the page.

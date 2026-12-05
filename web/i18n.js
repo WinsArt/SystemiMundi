@@ -338,6 +338,16 @@ const I18N = {
     food_tonnes_m: "{v} million t",
     food_tonnes_k: "{v} thousand t",
     h_food_forecast: "If the trends of 2014–2023 go on to 2050",
+    h_food_whatif: "What if fewer or more people share the harvest?",
+    hint_food_whatif:
+      "Here the population comes from the engine's own population model (the one of the population section), " +
+      "not from the UN series: two models coupled. With all factors at 1 it gives exactly the UN projection. " +
+      "The harvest stays the same; only the number of people who share it changes.",
+    food_whatif:
+      "With these factors {name} has {people} people in 2050 (UN projection: {unPeople}) and {pp} kg of cereals " +
+      "per person (UN projection: {unPp} kg). All {n} countries together: {worldPp} kg per person (UN projection: " +
+      "{unWorldPp} kg).",
+    food_whatif_same: "All factors are 1: the population is the UN projection, as above.",
     food_forecast:
       "{name}: {first} in 2024, {last} in 2050; per person (UN population projection) {ppFirst} kg in 2024 and " +
       "{ppLast} kg in 2050. All {n} countries together: {worldFirst} in 2024, {worldLast} in 2050.",

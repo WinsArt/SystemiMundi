@@ -253,8 +253,12 @@ zuletzt gerechneten Modells bleiben stehen). Bei einem geänderten Modell stehen
 Text (die Auswahl ist abgeschaltet), und die Trends bis 2050 bleiben die des ursprünglichen Modells.
 „Download as scenario file“ speichert das ganze Szenario, wie es gerechnet wurde, für
 `systemimundi backtest` im Terminal; „Back to the original“ stellt das Modell der Datei wieder her. Alles rechnet die Engine (`backtest` für die Kennzahlen,
-`run` desselben Szenarios für die Modelllinie, `run` von `scenarios/food_cereals.toml` für 2050); nur die
-Summe der 141 Länder 2024 und 2050 bildet die Seite, von links nach rechts wie `num::sum`. Die
+`run` desselben Szenarios für die Modelllinie, `run` von `scenarios/food_population.toml` für 2050 – mit
+allen Faktoren 1 dieselben Zahlen wie `scenarios/food_cereals.toml`); nur die Summe der 141 Länder 2024
+und 2050 bildet die Seite, von links nach rechts wie `num::sum`. „What if fewer or more people share the
+harvest?“ hat die drei Faktoren des Bevölkerungsmodells (Geburten, Sterbefälle, Wanderung); die Engine
+rechnet das gekoppelte Szenario damit erneut (etwa 40 ms), und die Seite vergleicht Menschen und Getreide
+je Person 2050 mit der UN-Projektion ([nahrung_bevoelkerung.md](nahrung_bevoelkerung.md)). Die
 Expertenansicht zeigt die Befehle; `check.mjs` vergleicht Terminal und Browser für diese Einstellungen.
 
 Spätere Ergänzung (entschieden 4. Dez. 2026): eigene Datenpaket-Ordner auf der Seite laden, z. B. für

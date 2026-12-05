@@ -324,6 +324,17 @@ expectSameBoth(
   () => wasm.run_with_data(forecastText, "", packs),
   () => wasm.run_loaded(forecastText, ""),
 );
+// Cereals per person with the engine's population model (docs/food_population.md), as the page runs it.
+const foodPopFile = path.join(root, "scenarios/food_population.toml");
+const foodPopText = readFileSync(foodPopFile, "utf8");
+for (const sets of [[], ["modules.population_ages.birth_rate_factor=0.8", "modules.population_ages.migration_factor=0"]]) {
+  expectSameBoth(
+    `cereals per person with the population model ${sets.join(" ") || "(factors 1)"}`,
+    cliOutput(["--data", path.join(root, "data"), "run", "--scenario", foodPopFile, "--format", "json", ...setArgs(sets)]),
+    () => wasm.run_with_data(foodPopText, overridesToml(sets), packs),
+    () => wasm.run_loaded(foodPopText, overridesToml(sets)),
+  );
+}
 
 // Water with real data (docs/water_sectors.md): the values of a country, and the water model run with
 // them as the web page does it (mean, spread, groups and the table `sectors` as `--set` entries).

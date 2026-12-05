@@ -234,8 +234,12 @@ below the text with the element and the reason (the results of the last model th
 changed model the years to learn from are part of its text (the choice is switched off), and the trends
 to 2050 stay those of the original model. "Download as scenario file" saves the whole scenario as run,
 for `systemimundi backtest` in the terminal; "Back to the original" restores the file's model. The engine computes everything (`backtest` for the key figures,
-`run` of the same scenario for the model line, `run` of `scenarios/food_cereals.toml` for 2050); only the
-sum of the 141 countries in 2024 and 2050 is added on the page, left to right like `num::sum`. The
+`run` of the same scenario for the model line, `run` of `scenarios/food_population.toml` for 2050 –
+with all factors 1 the same numbers as `scenarios/food_cereals.toml`); only the sum of the 141
+countries in 2024 and 2050 is added on the page, left to right like `num::sum`. "What if fewer or more
+people share the harvest?" has the three factors of the population model (births, deaths, migration);
+the engine runs the coupled scenario again with them (about 40 ms) and the page compares people and
+cereals per person in 2050 with the UN projection ([food_population.md](food_population.md)). The
 expert view shows the commands; `check.mjs` compares terminal and browser for these settings.
 
 Later addition (decided 4 Dec 2026): loading one's own data pack folder on the page, e.g. for data we
