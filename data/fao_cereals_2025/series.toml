@@ -1,0 +1,18 @@
+# Time series of this pack (docs/data.md). All three share one file.
+[cereal_area]
+file = "cereals.csv"
+column = "area"
+unit = "ha"
+description = "Area harvested with cereals (grain harvested dry) during the year"
+
+[cereal_yield]
+file = "cereals.csv"
+column = "yield"
+unit = "t/ha"
+description = "Cereal yield: production per hectare harvested (FAO, converted from kg/ha)"
+
+[cereal_production]
+file = "cereals.csv"
+column = "production"
+unit = "t/year"
+description = "Cereal production (grain harvested dry) during the year"

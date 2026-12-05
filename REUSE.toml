@@ -36,6 +36,14 @@ precedence = "aggregate"
 SPDX-FileCopyrightText = "2024 United Nations, Department of Economic and Social Affairs, Population Division"
 SPDX-License-Identifier = "CC-BY-3.0-IGO"
 
+# Adapted from FAOSTAT (data/fao_cereals_2025/README.md, tools/make_fao_packs.py); with FAO's terms of use,
+# open profile only.
+[[annotations]]
+path = ["data/fao_cereals_2025/**"]
+precedence = "aggregate"
+SPDX-FileCopyrightText = "2025 Food and Agriculture Organization of the United Nations (FAOSTAT), adapted by SystemiMundi contributors"
+SPDX-License-Identifier = "CC-BY-4.0"
+
 # Adapted from Natural Earth; terms of use copied unchanged in LICENSES/ (data/natural_earth_map/README.md).
 [[annotations]]
 path = ["data/natural_earth_map/**"]

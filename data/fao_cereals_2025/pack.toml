@@ -1,0 +1,11 @@
+id = "fao_cereals_2025"
+title = "Cereals: harvested area, yield and production by country, 1961-2024 (FAOSTAT)"
+source = "https://www.fao.org/faostat/en/#data/QCL (bulk file Production_Crops_Livestock_E_All_Data_(Normalized).zip, last update 31 Dec 2025)"
+retrieved = "2026-12-05"
+license = "CC-BY-4.0"
+# FAO adds its own terms of use to CC BY 4.0, among them a restriction on use with the promotion of
+# commercial products. Without a legal review, the owner decided (5 Dec 2026): open profile only.
+commercial = false
+share_alike = false
+attribution = "FAO. 2025. FAOSTAT: Crops and livestock products. Accessed on 5 December 2026. https://www.fao.org/faostat/en/#data/QCL Licence: CC-BY-4.0."
+notes = "Item 1717 'Cereals; primary' (grain harvested dry). Yield converted from kg/ha to t/ha; area and production unchanged. Countries matched by M49 code; historical units (USSR, Yugoslav SFR, Czechoslovakia, Ethiopia PDR, Sudan (former), Belgium-Luxembourg, Serbia and Montenegro) are left out, so their successors have values only from their first year. The region set (regions.csv) lists the 141 countries with complete values 1961-2023. Built with tools/make_fao_packs.py."
