@@ -161,6 +161,17 @@ const I18N = {
     pop_unit_millions: "million",
     pop_unit_thousands: "thousand",
     h_pop_history: "Borders of the time",
+    h_ages: "Age groups",
+    hint_ages:
+      "People aged 0–14, 15–49, 50–64 and 65 and older (UN numbers). From 2024 the chart follows your factors " +
+      "below when they differ from 1. Point at the chart to see the shares of a year.",
+    age_0_14: "0–14",
+    age_15_49: "15–49",
+    age_50_64: "50–64",
+    age_65_plus: "65 and older",
+    ages_chart_label: "Population of {name} by age group from 1950 to 2100",
+    ages_info: "End of {year}: 0–14: {a}, 15–49: {b}, 50–64: {c}, 65+: {d}; {ratio} people aged 65+ per 100 aged 15–64.",
+    ages_none: "End of {year}: no people.",
     pop_reset: "All factors back to 1",
     h_map: "World map",
     hint_map:
@@ -186,7 +197,8 @@ const I18N = {
     hint_pop_whatif:
       "From 2024 on, the model computes every country as a stock: population + births − deaths + migration. " +
       "With all factors at 1 it gives exactly the UN projection. Change a factor to see what follows from it. " +
-      "The model has no age groups, so effects of ageing or of a baby boom are missing.",
+      "The model counts four age groups: births follow the number of people aged 15–49, so fewer births today " +
+      "mean fewer parents later (echo), and fewer deaths make the group 65+ grow. Within a group everyone counts the same.",
     pop_factor_birth: "Births per person",
     pop_factor_death: "Deaths per person",
     pop_factor_migration: "Migration",

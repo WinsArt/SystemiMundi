@@ -739,8 +739,17 @@ const POP_OVERRIDES = "start_year = 1950\nyears = 151";
 const POP_LAST_ESTIMATE = 2023; // value for 2023 = 1 Jan 2024, the last UN estimate
 let population = null; // { report, labels, names: {id: name}, notes: {id: note}, states }
 
-// What if: the population model (scenarios/population_model.toml) from 2024 to 2100 with the
-// factors chosen on the page. All factors 1 = exactly the UN projection.
+// What if: the age-group model (scenarios/population_ages.toml) from 2024 to 2100 with the factors
+// chosen on the page. All factors 1 = exactly the UN projection of every age group.
+const MODEL_ID = "population_ages";
+const MODEL_TOTAL = "population_ages.total";
+const AGE_GROUPS = [
+  { key: "0_14", name: "age_0_14", color: "var(--g2)" },
+  { key: "15_49", name: "age_15_49", color: "var(--g1)" },
+  { key: "50_64", name: "age_50_64", color: "var(--g4)" },
+  { key: "65_plus", name: "age_65_plus", color: "var(--g3)" },
+];
+const ageVar = (key) => `population_ages.age_${key}`;
 const POP_FACTORS = [
   { key: "birth_rate_factor", name: "pop_factor_birth", min: 0.5, max: 1.5 },
   { key: "death_rate_factor", name: "pop_factor_death", min: 0.5, max: 1.5 },
@@ -753,7 +762,7 @@ let popModel = null; // report of the latest model run (also with all factors 1,
 function popModelOverrides() {
   let text = `start_year = ${POP_LAST_ESTIMATE + 1}
 years = ${2100 - POP_LAST_ESTIMATE}
-[modules.population]
+[modules.${MODEL_ID}]
 `;
   for (const f of POP_FACTORS) text += `${f.key} = ${tomlNumber(popFactors[f.key])}
 `;
@@ -776,7 +785,7 @@ function schedulePopModel() {
 
 function runPopModel() {
   try {
-    popModel = JSON.parse(wasm_bindgen.run_with_data(POPULATION_MODEL, popModelOverrides(), PACKS));
+    popModel = JSON.parse(wasm_bindgen.run_with_data(POPULATION_AGES, popModelOverrides(), PACKS));
     lastError = null;
     $("error").hidden = true;
   } catch (e) {
@@ -828,7 +837,9 @@ function loadPopulation() {
       notes[row[col("id")]] = row[col("note")];
     }
     const labels = report.record.variables.find((v) => v.id === "population.total").labels;
-    population = { report, labels, names, notes, states };
+    // Age groups 1950-2100 as in the UN data (age-group model with all factors 1).
+    const ages = JSON.parse(wasm_bindgen.run_with_data(POPULATION_AGES, POP_OVERRIDES, PACKS));
+    population = { report, labels, names, notes, states, ages };
   } catch (e) {
     lastError = e && e.message ? e.message : String(e);
     showError();
@@ -869,7 +880,7 @@ function drawPopulation() {
   const modelMax = showModel
     ? Math.max(
         ...popModel.record.frames.map(
-          (f) => f.values["population.total"][popModel.record.variables.find((v) => v.id === "population.total").labels.indexOf(id)],
+          (f) => f.values[MODEL_TOTAL][popModel.record.variables.find((v) => v.id === MODEL_TOTAL).labels.indexOf(id)],
         ),
       )
     : 0;
@@ -895,8 +906,8 @@ function drawPopulation() {
   // Model with the chosen factors: starts at the last UN estimate, one value per later year.
   let modelValues = null;
   if (showModel) {
-    const mi = popModel.record.variables.find((v) => v.id === "population.total").labels.indexOf(id);
-    modelValues = [values[jNow], ...popModel.record.frames.map((f) => f.values["population.total"][mi])];
+    const mi = popModel.record.variables.find((v) => v.id === MODEL_TOTAL).labels.indexOf(id);
+    modelValues = [values[jNow], ...popModel.record.frames.map((f) => f.values[MODEL_TOTAL][mi])];
     const mPts = modelValues.map((v, k) => `${x(jNow + k).toFixed(1)},${y(v).toFixed(1)}`).join(" ");
     svg += `<polyline fill="none" stroke="var(--g3)" stroke-width="2.4" points="${mPts}"/>`;
   }
@@ -932,17 +943,17 @@ function drawPopulation() {
   if (!popModel) {
     $("pop-world").textContent = "";
   } else if (showModel) {
-    const s = popModel.summary.population;
+    const s = popModel.summary[MODEL_ID];
     const diff = ((s.world_end / s.world_end_un - 1) * 100).toFixed(1);
     $("pop-world").textContent =
       t("pop_world", { model: fmt(s.world_end), un: fmt(s.world_end_un), diff: (diff > 0 ? "+" : "") + diff + " %" }) +
       " " + t("pop_country_model", { name, value: fmt(modelValues.at(-1)) });
   } else {
-    $("pop-world").textContent = t("pop_world_same", { un: fmt(popModel.summary.population.world_end_un) });
+    $("pop-world").textContent = t("pop_world_same", { un: fmt(popModel.summary[MODEL_ID].world_end_un) });
   }
   $("pop-command").textContent = showModel
-    ? "systemimundi run --scenario scenarios/population_model.toml --set start_year=2024 --set years=77 " +
-      POP_FACTORS.map((f) => `--set modules.population.${f.key}=${tomlNumber(popFactors[f.key])}`).join(" ") +
+    ? "systemimundi run --scenario scenarios/population_ages.toml --set start_year=2024 --set years=77 " +
+      POP_FACTORS.map((f) => `--set modules.${MODEL_ID}.${f.key}=${tomlNumber(popFactors[f.key])}`).join(" ") +
       " --format csv"
     : "systemimundi run --scenario scenarios/population_un_wpp.toml --set start_year=1950 --set years=151 --format csv";
 
@@ -952,6 +963,8 @@ function drawPopulation() {
     now: fmt(values[jNow]),
     end: fmt(values[values.length - 1]),
   });
+
+  drawAges(id, name, showModel);
 
   // Historical states this unit belonged to (end-of-year rule, table from 1990).
   const first = population.states.first_year;
@@ -979,6 +992,93 @@ function drawPopulation() {
   $("pop-source").textContent =
     t("pop_source", { sources: sources.join(" ") }) + " " + t("pop_source_states");
   drawMap();
+}
+
+// ---- Age groups ---------------------------------------------------------------------------
+// Stacked areas of the four age groups of one country, 1950-2100: UN numbers (age-group model with all
+// factors 1); from 2024 the model with the chosen factors when they differ from 1.
+
+function drawAges(id, name, showModel) {
+  const ages = population.ages;
+  const frames = ages.record.frames;
+  const years = frames.map((f) => f.year);
+  const i = ages.record.variables.find((v) => v.id === MODEL_TOTAL).labels.indexOf(id);
+  const mi = showModel ? popModel.record.variables.find((v) => v.id === MODEL_TOTAL).labels.indexOf(id) : -1;
+  // groups[k][j]: people of group k in year j (UN up to 2023, then UN or model).
+  const groups = AGE_GROUPS.map((g) =>
+    frames.map((f) => {
+      if (showModel && f.year > POP_LAST_ESTIMATE) {
+        const m = popModel.record.frames.find((mf) => mf.year === f.year);
+        return m.values[ageVar(g.key)][mi];
+      }
+      return f.values[ageVar(g.key)][i];
+    }),
+  );
+  const totals = years.map((_, j) => groups.reduce((s, g) => s + g[j], 0));
+  const max = Math.max(...totals) || 1;
+  const [div, unit] = max >= 1e6 ? [1e6, t("pop_unit_millions")] : [1e3, t("pop_unit_thousands")];
+  const step = niceStep(max / div / 4 || 1);
+  const top_ = Math.ceil(max / div / step) * step;
+  const W = 640, H = 220, left = 46, right = 10, top = 10, bottom = 26;
+  const x = (j) => left + (j * (W - left - right)) / (frames.length - 1);
+  const y = (v) => top + (1 - v / div / top_) * (H - top - bottom);
+  const jNow = years.indexOf(POP_LAST_ESTIMATE);
+
+  let svg = `<svg viewBox="0 0 ${W} ${H}" role="img" aria-label="${escapeHtml(t("ages_chart_label", { name }))}">`;
+  for (let v = 0; v <= top_ + 1e-9; v += step) {
+    svg += `<line x1="${left}" x2="${W - right}" y1="${y(v * div)}" y2="${y(v * div)}" stroke="var(--line)"/>`;
+    svg += `<text x="${left - 6}" y="${y(v * div) + 4}" text-anchor="end">${fmt(v, step < 1 ? 1 : 0)}</text>`;
+  }
+  // Stacked areas, youngest group at the bottom.
+  const below = years.map(() => 0);
+  AGE_GROUPS.forEach((g, k) => {
+    const upper = below.map((b, j) => b + groups[k][j]);
+    const pts = upper.map((v, j) => `${x(j).toFixed(1)},${y(v).toFixed(1)}`);
+    const back = below.map((v, j) => `${x(j).toFixed(1)},${y(v).toFixed(1)}`).reverse();
+    svg += `<polygon fill="${g.color}" opacity=".8" points="${[...pts, ...back].join(" ")}"/>`;
+    upper.forEach((v, j) => (below[j] = v));
+  });
+  svg += `<line x1="${x(jNow)}" x2="${x(jNow)}" y1="${top}" y2="${H - bottom}" stroke="var(--fg)" stroke-dasharray="3 3" opacity=".6"/>`;
+  svg += `<text x="${left}" y="${H - 8}">${years[0]}</text>`;
+  svg += `<text x="${x(jNow)}" y="${H - 8}" text-anchor="middle">${POP_LAST_ESTIMATE}</text>`;
+  svg += `<text x="${W - right}" y="${H - 8}" text-anchor="end">${years[years.length - 1]}</text>`;
+  svg += `<text x="${left + 4}" y="${top + 14}">${escapeHtml(unit)}</text>`;
+  svg += `<line id="age-cursor" y1="${top}" y2="${H - bottom}" stroke="var(--fg)" opacity="0"/></svg>`;
+  $("age-chart").innerHTML = svg;
+  $("age-legend").innerHTML = AGE_GROUPS.map(
+    (g) => `<span><i style="background:${g.color}"></i>${escapeHtml(t(g.name))}</span>`,
+  ).join("");
+
+  // Shares and the ratio of 65+ to working age (15-64) for one year.
+  const describe = (j) => {
+    const total = totals[j];
+    if (!total) return t("ages_none", { year: years[j] });
+    const share = (k) => ((groups[k][j] / total) * 100).toFixed(1).replace(".0", "") + " %";
+    const working = groups[1][j] + groups[2][j];
+    const ratio = working ? Math.round((groups[3][j] / working) * 100) : 0;
+    return t("ages_info", {
+      year: years[j],
+      a: share(0),
+      b: share(1),
+      c: share(2),
+      d: share(3),
+      ratio,
+    }) + (showModel && years[j] > POP_LAST_ESTIMATE ? " (" + t("pop_model") + ")" : "");
+  };
+  const el = $("age-chart").firstChild;
+  const showYear = (e) => {
+    const b = el.getBoundingClientRect();
+    const px = ((e.clientX - b.left) / b.width) * W;
+    const j = Math.max(0, Math.min(frames.length - 1, Math.round(((px - left) / (W - left - right)) * (frames.length - 1))));
+    const c = el.querySelector("#age-cursor");
+    c.setAttribute("x1", x(j));
+    c.setAttribute("x2", x(j));
+    c.setAttribute("opacity", 0.5);
+    $("age-info").textContent = describe(j);
+  };
+  el.addEventListener("pointermove", showYear);
+  el.addEventListener("pointerdown", showYear);
+  $("age-info").textContent = describe(jNow) + " " + describe(frames.length - 1);
 }
 
 // ---- World map ----------------------------------------------------------------------------

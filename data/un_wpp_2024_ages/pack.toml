@@ -1,0 +1,9 @@
+id = "un_wpp_2024_ages"
+title = "Population and deaths by age group, and people moving into the next group, by country and area, 1950-2100 (UN WPP 2024)"
+source = "https://population.un.org/wpp/ (WPP2024_Population1JanuaryBySingleAgeSex_Medium_*.csv.gz, WPP2024_DeathsBySingleAgeSex_Medium_*.csv.gz)"
+retrieved = "2026-12-05"
+license = "CC-BY-3.0-IGO"
+commercial = true
+share_alike = false
+attribution = "Adapted from: United Nations, Department of Economic and Social Affairs, Population Division (2024). World Population Prospects 2024, Online Edition."
+notes = "Age groups 0-14, 15-49, 50-64, 65+. Stock for year Y = people of the group on 1 January of Y+1, converted from thousands to people. Deaths by age during the year. People moving into the next group estimated from single ages (Lexis approximation, see README.md). Estimates up to 1 January 2024, medium-variant projection after that. Built with tools/make_wpp_ages_pack.py."
