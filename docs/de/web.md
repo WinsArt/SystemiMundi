@@ -213,6 +213,25 @@ Bevölkerungsdiagramm zeigt zusätzlich die Modelllinie des gewählten Landes, d
 Faktoren 1 ergeben genau die UN-Projektion jeder Altersgruppe. Die Expertenansicht zeigt den passenden
 Terminal-Befehl.
 
+### Nahrung: Getreide (echte Daten)
+Nur im Bau mit Profil `open`: Das FAO-Paket `fao_cereals_2025` gilt nur dort, ohne es bleibt der
+Abschnitt verborgen ([nahrung.md](nahrung.md)). Man wählt ein Land, das erste simulierte Jahr (1981,
+1991 oder 2001) und die Zahl der Jahre, aus denen das Modell lernt (5, 10 oder 20). Das Diagramm zeigt
+die FAO-Ernte 1961–2024, die schattierten Lernjahre, das Modell des Rückwärtstests bis 2023, die naive
+Vorhersage und die Trends von 2014–2023 bis 2050 fortgeschrieben. Darunter: die Kennzahlen des
+Rückwärtstests über alle 141 Länder, das Ergebnis für das gewählte Land, seine Ernte und das Getreide je
+Person 2024 und 2050 sowie die Grenzen. „The model as a file“ zeigt das Modell genau so, wie es in
+`scenarios/food_cereals_backtest.toml` steht, und dort lässt es sich ändern: „Run this model“ rechnet den
+Rückwärtstest mit dem getippten Modell, die Engine prüft Namen und Einheiten wie bei jeder
+Szenariodatei, und ein Fehler erscheint unter dem Text mit Element und Grund (die Ergebnisse des
+zuletzt gerechneten Modells bleiben stehen). Bei einem geänderten Modell stehen die Lernjahre in seinem
+Text (die Auswahl ist abgeschaltet), und die Trends bis 2050 bleiben die des ursprünglichen Modells.
+„Download as scenario file“ speichert das ganze Szenario, wie es gerechnet wurde, für
+`systemimundi backtest` im Terminal; „Back to the original“ stellt das Modell der Datei wieder her. Alles rechnet die Engine (`backtest` für die Kennzahlen,
+`run` desselben Szenarios für die Modelllinie, `run` von `scenarios/food_cereals.toml` für 2050); nur die
+Summe der 141 Länder 2024 und 2050 bildet die Seite, von links nach rechts wie `num::sum`. Die
+Expertenansicht zeigt die Befehle; `check.mjs` vergleicht Terminal und Browser für diese Einstellungen.
+
 Spätere Ergänzung (entschieden 4. Dez. 2026): eigene Datenpaket-Ordner auf der Seite laden, z. B. für
 Daten, die wir nicht mitliefern dürfen.
 

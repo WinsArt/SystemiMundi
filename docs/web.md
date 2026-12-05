@@ -196,6 +196,24 @@ follows the factors from 2024, and a line gives the world population in 2100 aga
 projection. All factors 1 equal the UN projection of every age group exactly. The expert view shows the
 matching terminal command.
 
+### Food: cereals (real data)
+Only in the build with profile `open`: the FAO pack `fao_cereals_2025` is for that profile only, and
+without it the section stays hidden ([food.md](food.md)). Choose a country, the first simulated year
+(1981, 1991 or 2001) and the number of years the model learns from (5, 10 or 20). The chart shows the
+FAO harvest 1961–2024, the shaded years the model learns from, the model of the backtest up to 2023,
+the naive forecast and the trends of 2014–2023 carried on to 2050. Below: the key figures of the
+backtest over all 141 countries, the result for the chosen country, its harvest and cereals per person
+in 2024 and 2050, and the limits. "The model as a file" shows the model exactly as written in
+`scenarios/food_cereals_backtest.toml`, and it can be changed there: "Run this model" runs the backtest
+with the typed model, the engine checks names and units as for any scenario file, and a mistake is shown
+below the text with the element and the reason (the results of the last model that ran stay). With a
+changed model the years to learn from are part of its text (the choice is switched off), and the trends
+to 2050 stay those of the original model. "Download as scenario file" saves the whole scenario as run,
+for `systemimundi backtest` in the terminal; "Back to the original" restores the file's model. The engine computes everything (`backtest` for the key figures,
+`run` of the same scenario for the model line, `run` of `scenarios/food_cereals.toml` for 2050); only the
+sum of the 141 countries in 2024 and 2050 is added on the page, left to right like `num::sum`. The
+expert view shows the commands; `check.mjs` compares terminal and browser for these settings.
+
 Later addition (decided 4 Dec 2026): loading one's own data pack folder on the page, e.g. for data we
 may not ship.
 

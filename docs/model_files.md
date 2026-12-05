@@ -21,6 +21,7 @@ writes (`grain.store`).
 |---|---|---|
 | `constants` | every number of the model, with unit, range and source; listed as assumptions | `need = { value = 0.25, unit = "t/people/year", range = [0.15, 0.35], source = "..." }` |
 | `data` | a series of a data pack: the value of the simulated year, or with `year = "previous"` of the year before | `un_births = { pack = "un_wpp_2024_population", series = "births", unit = "people/year" }` |
+| `learned` | a value learned from a series of a data pack in the years before the first simulated year: `last`, `mean`, `slope` (per year) or `trend_end` (the trend line in the year before the first); nothing later is read | `yield_gain = { pack = "fao_cereals_2025", series = "cereal_yield", unit = "t/ha/year", method = "slope", years = 10 }` |
 | `reads` | a variable of another module: this year (that module runs first) or with `year = "previous"` the year before (for feedback loops) | `people = { variable = "population.total", unit = "people" }` |
 | `auxiliaries` | a value calculated with a formula; internal unless `write = true` | `wanted = { unit = "t/year", formula = "need * people" }` |
 | `flows` | an amount per year, calculated with a formula | `eaten = { unit = "t/year", formula = "min(wanted, store / dt + harvest)" }` |
@@ -43,8 +44,13 @@ For every region (formulas: [formulas/stock_flow.md](formulas/stock_flow.md)):
    (`clamped_region_years`).
 
 Before the first year, every stock gets its `initial` value: a formula of constants, data (of the
-year before the first) and reads of the current year. Stocks and flows are written to the world and
-appear in the results; flows are 0 before the first year.
+year before the first), learned values and reads of the current year. Stocks and flows are written to
+the world and appear in the results (flows are 0 before the first year); `write = false` keeps one
+internal, and its unit then need not be in the engine's list.
+
+A model for a backtest learns with `learned` and reads no data series of later years; a test runs it
+with and without the later rows of the pack and requires equal results (example: cereals,
+[food.md](food.md)).
 
 ## Formulas
 ```
@@ -108,6 +114,12 @@ Change a constant like any scenario value:
 systemimundi --data data run --scenario scenarios/population_file_model.toml \
   --set modules.stock_flow.population.constants.birth_rate_factor.value=0.8
 ```
+
+## On the web page
+The cereal model can be changed and run on the web page (section "Food", build `open`;
+[web.md](web.md)): the same engine checks and runs the typed model, and "Download as scenario file"
+gives the file for the terminal. `crates/wasm/check.mjs` runs a changed model in both and requires
+byte-identical results.
 
 ## Limits (for now)
 - The time step is one year; no smaller steps.

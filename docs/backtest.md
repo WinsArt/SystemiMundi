@@ -115,5 +115,5 @@ single countries: ten years of one country are a short base for 33 years.
   present-day parts.
 - **Fixed settings, not fitted:** band widths, the minimum number of cases and the onset rule are
   listed in [assumptions/population.md](assumptions/population.md); none was fitted to the test period.
-- **One variable so far:** population. Other modules get their own `[backtest]` section when they have
-  real data.
+- **Two variables so far:** population, and cereal production with a model file
+  ([food.md](food.md)). Other modules get their own `[backtest]` section when they have real data.
