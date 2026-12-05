@@ -289,7 +289,7 @@ mod tests {
     use crate::model::Group;
 
     fn config() -> WaterConfig {
-        WaterConfig { rule: Rule::Council, groups: Group::reference(), params: Params::default() }
+        WaterConfig { rule: Rule::Council, groups: Group::reference(), params: Params::default(), sectors: None }
     }
 
     fn row(rule: Rule, peace: f64, lost: f64) -> CompareRow {

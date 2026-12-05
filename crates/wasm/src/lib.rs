@@ -124,6 +124,22 @@ fn data_table_in(catalog: &Catalog, pack: &str, file: &str) -> Result<String, St
     to_json(&*table)
 }
 
+/// Water allocation with real data: groups and water of one country (pack `wdi_water_sectors_2026`).
+/// Same JSON as `systemimundi water-sectors --region <id> --year <year>`.
+pub fn water_sectors_json(packs: &str, region: &str, year: i32) -> Result<String, String> {
+    water_sectors_in(&catalog(packs)?, region, year)
+}
+
+/// [`water_sectors_json`] with the packs given to `load_packs`.
+pub fn water_sectors_loaded_json(region: &str, year: i32) -> Result<String, String> {
+    with_loaded(|catalog| water_sectors_in(catalog, region, year))
+}
+
+fn water_sectors_in(catalog: &Catalog, region: &str, year: i32) -> Result<String, String> {
+    let pack = catalog.get(water::SECTOR_PACK, Profile::Open).map_err(|e| e.to_string())?;
+    to_json(&water::sector_setup(pack, region, year).map_err(|e| e.to_string())?)
+}
+
 /// The table of historical states (pack `historical_states`, `states.toml`), checked.
 pub fn historical_states_json(packs: &str) -> Result<String, String> {
     historical_states_in(&catalog(packs)?)
@@ -294,6 +310,16 @@ pub fn run_loaded(scenario: &str, overrides: &str) -> Result<String, JsError> {
 #[wasm_bindgen]
 pub fn data_table_loaded(pack: &str, file: &str) -> Result<String, JsError> {
     data_table_loaded_json(pack, file).map_err(|e| JsError::new(&e))
+}
+
+#[wasm_bindgen]
+pub fn water_sectors(packs: &str, region: &str, year: i32) -> Result<String, JsError> {
+    water_sectors_json(packs, region, year).map_err(|e| JsError::new(&e))
+}
+
+#[wasm_bindgen]
+pub fn water_sectors_loaded(region: &str, year: i32) -> Result<String, JsError> {
+    water_sectors_loaded_json(region, year).map_err(|e| JsError::new(&e))
 }
 
 #[wasm_bindgen]

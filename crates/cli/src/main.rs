@@ -108,6 +108,19 @@ enum Command {
         #[arg(long, value_enum, default_value_t = Format::Table)]
         format: Format,
     },
+    /// Water allocation with real data: groups and water of one country from the pack
+    /// `wdi_water_sectors_2026` (docs/formulas/water_sectors.md). Prints the values as JSON, or with
+    /// `--overrides` as TOML text to put over a water scenario.
+    WaterSectors {
+        /// Country id, e.g. EGY (see data/wdi_water_sectors_2026/regions.csv).
+        #[arg(long)]
+        region: String,
+        #[arg(long, default_value_t = water::SECTOR_YEAR)]
+        year: i32,
+        /// Print only the TOML override text.
+        #[arg(long)]
+        overrides: bool,
+    },
     /// Lists the modules this build knows.
     Modules,
     /// Lists and checks the data packs in `--data`: licence, attribution and files.
@@ -481,6 +494,11 @@ fn run(cli: Cli) -> Result<(), String> {
                 Format::Table => sweep_table(&results[0]),
             };
             output(&text, None)
+        }
+        Command::WaterSectors { region, year, overrides } => {
+            let pack = catalog.get(water::SECTOR_PACK, Profile::Open).map_err(|e| e.to_string())?;
+            let setup = water::sector_setup(pack, &region, year).map_err(|e| e.to_string())?;
+            output(&if overrides { setup.overrides } else { to_json(&setup)? }, None)
         }
         Command::Modules => output(&registry().ids().join("\n"), None),
         Command::Data { profile } => {

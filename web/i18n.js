@@ -26,8 +26,30 @@ const I18N = {
       "Four groups share a river. Every year a different amount of water arrives, and sometimes there is a drought. " +
       "A <strong>rule</strong> decides who gets how much. A group that gets too little for several years wants to split off.",
     note:
-      "All numbers are invented. The model shows how rules can work – it predicts nothing about a real river. " +
-      "Change the assumptions and watch when the ranking of the rules flips.",
+      "In the invented example all numbers are invented; for a real country the groups and the water come from " +
+      "data, droughts and rules stay invented. The model shows how rules can work – it predicts nothing about a " +
+      "real river or country. Change the assumptions and watch when the ranking of the rules flips.",
+    h_place: "Whose water?",
+    place_label: "Invented groups, or the water of a real country:",
+    place_invented: "Invented example: four groups share a river",
+    place_text:
+      "{name} {year}. Share of the water withdrawn: agriculture {agri}, industry {ind}, households {dom}. " +
+      "Share of the people working: {jobsAgri}, {jobsInd}, {jobsSrv} (households: services). Water: {mean} " +
+      "units for a withdrawal of 100 (water stress {stress}). {verdict}",
+    place_source:
+      "Data: {source} Droughts, fluctuation and the rules are invented as in the example. The model does not " +
+      "know falling groundwater: satellite measurements (GRACE) show large losses, for example in India, " +
+      "Pakistan and Iran.",
+    place_reported:
+      "Last reported: withdrawal shares {withdrawal}, water stress {stress}. Until a country reports new " +
+      "values, the World Bank repeats the latest ones.",
+    place_or_earlier: "{year} or earlier",
+    place_old: "Old values – {years} years or more before {year}: {items}. The way the country uses its water may have changed since.",
+    place_old_withdrawal: "withdrawal shares of {since}",
+    place_old_stress: "water stress of {since}",
+    place_short: "Less renewable water than the country withdraws: the rest comes from groundwater that does not refill, desalination or water the rivers need.",
+    place_enough: "More water than the country withdraws: every rule can serve everyone in most years.",
+    place_tight: "Barely more water than the country withdraws: in dry years the rules decide who goes short.",
     h_rule: "1. Choose a rule",
     h_assumptions: "2. Change assumptions",
     hint_more: "The expert view lets you change all assumptions.",

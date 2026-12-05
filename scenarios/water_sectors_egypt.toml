@@ -1,0 +1,39 @@
+# Water allocation with real data: Egypt in 2022 (docs/water_sectors.md).
+# The groups are the three sectors that withdraw water; their demand is their share of the withdrawal,
+# their head count is the share of people working in them (households: services). The water is the
+# renewable freshwater after environmental flows, with Egypt's withdrawal = 100 units.
+# Groups, mean, spread and [sectors] were made with
+#   systemimundi water-sectors --region EGY --overrides
+# from the pack wdi_water_sectors_2026 (World Bank WDI: FAO AQUASTAT, ILO; open profile only).
+# Droughts and all rule parameters are the invented values of the teaching model.
+#   systemimundi compare --scenario scenarios/water_sectors_egypt.toml
+format_version = 1
+name = "Water: Egypt's sectors (World Bank WDI 2022)"
+description = "Agriculture, industry and households share Egypt's renewable water; data of 2022, rules and fluctuation invented."
+seed = 1
+years = 30
+
+[modules.water_allocation]
+rule = "council"
+groups = [{ name = "Agriculture", pop = 18.9342357113841, need = 79.16129032316645 }, { name = "Industry", pop = 28.6423937858317, need = 6.96774193627871 }, { name = "Households", pop = 52.4233638964086, need = 13.870967740554837 }]
+
+[modules.water_allocation.params]
+mean = 70.83870968738248
+spread = 21.251612906214742
+# The other parameters as in scenarios/water_reference.toml (invented).
+drought = 15             # probability of a drought year, %
+veto_at = 75             # veto threshold, % of demand
+veto_loss = 20           # water lost when blocked, %
+base = 50                # council: share distributed by head count, %
+council_loss = 3         # council: cost of meetings, % of water
+voice = 5                # satisfaction bonus for having a say, points
+split_at = 55            # unhappy below this satisfaction, points
+start_satisfaction = 70  # initial satisfaction, points
+drought_factor = 0.6     # water multiplier in drought years
+split_years = 3          # unhappy years until a group wants to split off
+
+[modules.water_allocation.sectors]
+region = "EGY"
+year = 2022
+mean = 70.83870968738248
+source = "World Bank, World Development Indicators (retrieved 5 December 2026), CC BY 4.0: water withdrawal by sector and level of water stress from FAO AQUASTAT; employment by sector from ILO modelled estimates (ILOSTAT)."

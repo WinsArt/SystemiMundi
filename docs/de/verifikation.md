@@ -33,7 +33,10 @@ dieselben Zahlen wie das Rust-Modul, für jedes Land und Jahr und fünf Sätze v
 jedes Bestands und auf die Fehler geprüft, die eine Modelldatei melden muss (`models.rs`,
 [modelldateien.md](modelldateien.md)). Das Getreidemodell liest im Rückwärtstest keine FAOSTAT-Daten
 nach 1990 (gerechnet mit allen Daten und ohne jede spätere Zeile, bitgleich) und vergleicht alle 141
-Länder (`cereals_fao_data.rs`, [nahrung.md](nahrung.md)).
+Länder (`cereals_fao_data.rs`, [nahrung.md](nahrung.md)). Das Wassermodell mit echten Ländern wird für
+Ägypten von Hand nachgerechnet, für jedes Land seines Regionen-Sets geprüft, und der Text für das
+Szenario sowie das Beispielszenario müssen dieselben Zahlen wie die Daten ergeben (`sectors.rs`,
+[wasser_sektoren.md](wasser_sektoren.md)).
 
 ## Unabhängige Prüfungen (`modules/water_allocation/tests/verification.rs`)
 

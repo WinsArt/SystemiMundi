@@ -19,6 +19,7 @@ pub struct Unit {
 /// All units a variable may have.
 pub const UNITS: &[Unit] = &[
     Unit { id: "1", meaning: "dimensionless share or ratio (0.25 = 25 %)" },
+    Unit { id: "%", meaning: "percent of a total (25 = a quarter; shares as published, e.g. by the World Bank)" },
     Unit { id: "flag", meaning: "0 or 1 (no / yes)" },
     Unit { id: "points", meaning: "score from 0 to 100 (teaching models)" },
     Unit { id: "units/year", meaning: "invented quantity per year (teaching models only)" },

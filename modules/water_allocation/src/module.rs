@@ -1,6 +1,6 @@
 //! Engine plugin wrapping [`WaterModel`].
 
-use serde::Deserialize;
+use serde::{Deserialize, Serialize};
 use systemimundi_core::scenario::parse_config;
 use systemimundi_core::{Assumption, Context, Declaration, EngineError, Module, VarMeta};
 
@@ -22,6 +22,24 @@ pub struct WaterConfig {
     pub groups: Vec<Group>,
     #[serde(default)]
     pub params: Params,
+    /// Groups and water from data of a real country (sectors.rs); absent for the invented groups.
+    #[serde(default)]
+    pub sectors: Option<SectorSource>,
+}
+
+/// `[modules.water_allocation.sectors]`: where the groups and the water of a scenario come from when
+/// they were taken from data (`sector_setup`). It only names the source in the list of assumptions and
+/// sets the ranges for the sensitivity analysis; the values themselves are `groups` and `params`.
+#[derive(Debug, Clone, PartialEq, Serialize, Deserialize)]
+#[serde(deny_unknown_fields)]
+pub struct SectorSource {
+    /// Country id, e.g. "EGY".
+    pub region: String,
+    pub year: i32,
+    /// `params.mean` as computed from the data (the slider may have changed `params.mean` since).
+    pub mean: f64,
+    /// Attribution of the data pack.
+    pub source: String,
 }
 
 /// The water allocation module.
@@ -97,21 +115,37 @@ impl Module for WaterAllocation {
         let p = &self.config.params;
         let invented = "invented (prototype reference/engine.js)";
         let id = |name: &str| format!("{MODULE_ID}.{name}");
+        // Groups and water from data: their source, and ranges around the value from the data
+        // (half to one and a half times the mean; docs/assumptions/water_sectors.md).
+        let data = self.config.sectors.as_ref().map(|s| {
+            let at = format!("{} Values of {} in {}.", s.source, s.region, s.year);
+            (s.mean, at)
+        });
+        let (mean_range, spread_range, mean_source, spread_source, group_source) = match &data {
+            None => ((50.0, 130.0), (0.0, 50.0), invented.to_string(), invented.to_string(), invented.to_string()),
+            Some((mean, at)) => (
+                (0.5 * mean, 1.5 * mean),
+                (0.0, 0.6 * mean),
+                format!("100 × 100 / water stress (docs/formulas/water_sectors.md). {at}"),
+                format!("{} × mean, invented (docs/assumptions/water_sectors.md)", crate::sectors::SPREAD_SHARE),
+                format!("Sector shares (docs/formulas/water_sectors.md). {at}"),
+            ),
+        };
         let mut list = vec![
             Assumption::new(
                 &id("mean"),
                 p.mean,
                 "water units/year",
-                Some((50.0, 130.0)),
-                invented,
+                Some(mean_range),
+                &mean_source,
                 "Mean water per year",
             ),
             Assumption::new(
                 &id("spread"),
                 p.spread,
                 "water units",
-                Some((0.0, 50.0)),
-                invented,
+                Some(spread_range),
+                &spread_source,
                 "Random deviation +/-",
             ),
             Assumption::new(
@@ -180,7 +214,7 @@ impl Module for WaterAllocation {
                 g.pop,
                 "% of population",
                 None,
-                invented,
+                &group_source,
                 "Population share",
             ));
             list.push(Assumption::new(
@@ -188,7 +222,7 @@ impl Module for WaterAllocation {
                 g.need,
                 "water units/year",
                 None,
-                invented,
+                &group_source,
                 "Water demand",
             ));
         }

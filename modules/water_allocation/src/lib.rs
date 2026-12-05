@@ -11,12 +11,14 @@
 
 mod model;
 mod module;
+mod sectors;
 mod sweep;
 
 pub use model::{
     Allocation, CompareRow, Group, Params, Rule, RunResult, WaterModel, YearRecord, allocate, compare, simulate,
 };
-pub use module::{MODULE_ID, WaterAllocation, WaterConfig, factory};
+pub use module::{MODULE_ID, SectorSource, WaterAllocation, WaterConfig, factory};
+pub use sectors::{OLD_AFTER_YEARS, SECTOR_PACK, SECTOR_YEAR, SPREAD_SHARE, SectorSetup, sector_setup};
 pub use sweep::{
     DEFAULT_TIE, Flip, Metric, Ranking, SweepPoint, SweepResult, Sweepable, rank, ranking_text, sweep, sweepable,
     with_param,

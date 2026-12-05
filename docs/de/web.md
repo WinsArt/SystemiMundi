@@ -213,6 +213,17 @@ Bevölkerungsdiagramm zeigt zusätzlich die Modelllinie des gewählten Landes, d
 Faktoren 1 ergeben genau die UN-Projektion jeder Altersgruppe. Die Expertenansicht zeigt den passenden
 Terminal-Befehl.
 
+### Whose water? Echte Länder im Wassermodell
+Nur im Bau mit Profil `open` (Paket `wdi_water_sectors_2026`; [wasser_sektoren.md](wasser_sektoren.md)).
+Über den Regeln wählt eine Liste zwischen dem erfundenen Beispiel und 166 Ländern. Für ein Land liest die
+Engine seine Gruppen (Landwirtschaft, Industrie, Haushalte) und sein Wasser (`water_sectors_loaded`,
+dasselbe JSON wie `systemimundi water-sectors`); die Seite legt sie wie jede andere Änderung über das
+Szenario, sodass Lauf, Vergleich, Sensitivitätsanalyse und Terminal-Befehl sie unverändert nutzen. Die
+Regler beginnen bei den Werten des Landes mit Bereichen darum, die Annahmenliste nennt die Daten, und ein
+kurzer Text nennt Anteile, Wasserbelastung, das Jahr ihrer letzten Meldung (rot, wenn 10 oder mehr Jahre alt), einen Hinweis, dass das Modell sinkendes Grundwasser nicht kennt, und die Quelle. Änderungen für ein Land fallen weg, wenn ein
+anderes gewählt wird. `check.mjs` vergleicht Terminal und Browser für vier Länder (Werte, Lauf,
+Vergleich, Annahmen, Sensitivität).
+
 ### Nahrung: Getreide (echte Daten)
 Nur im Bau mit Profil `open`: Das FAO-Paket `fao_cereals_2025` gilt nur dort, ohne es bleibt der
 Abschnitt verborgen ([nahrung.md](nahrung.md)). Man wählt ein Land, das erste simulierte Jahr (1981,
