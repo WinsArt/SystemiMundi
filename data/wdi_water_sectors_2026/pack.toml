@@ -3,9 +3,10 @@ title = "Water withdrawal by sector, water stress and employment by sector, 2000
 source = "https://data.worldbank.org/indicator/ (World Development Indicators ER.H2O.FWAG.ZS, ER.H2O.FWIN.ZS, ER.H2O.FWDM.ZS, ER.H2O.FWST.ZS, SL.AGR.EMPL.ZS, SL.IND.EMPL.ZS, SL.SRV.EMPL.ZS; CSV downloads from api.worldbank.org)"
 retrieved = "2026-12-05"
 license = "CC-BY-4.0"
-# The World Bank publishes the seven indicators under CC BY 4.0. The water values come from FAO
-# AQUASTAT, whose own terms were not checked; like the FAO cereal pack (decision of 5 Dec 2026), this
-# pack is for the open profile only until a review.
+# The World Bank publishes the seven indicators under CC BY 4.0 (metadata read 6 Dec 2026: no
+# third-party exception). The water values come from FAO AQUASTAT, whose database terms add a
+# restriction on use with the promotion of commercial products (docs/data.md). Open profile only until
+# the owner decides.
 commercial = false
 share_alike = false
 attribution = "World Bank, World Development Indicators (retrieved 5 December 2026), CC BY 4.0: water withdrawal by sector and level of water stress from FAO AQUASTAT; employment by sector from ILO modelled estimates (ILOSTAT)."

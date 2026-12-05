@@ -96,7 +96,7 @@ Erster Schritt erledigt (5. Dez. 2026): Paket `wdi_water_sectors_2026` (Weltbank
 ILO, CC BY 4.0, vorerst nur `open`), Befehl `water-sectors`, Gruppen Landwirtschaft/Industrie/Haushalte
 mit Entnahmeanteilen als Bedarf und Erwerbstätigen als Kopfzahl, Wasser aus der Wasserbelastung
 (SDG 6.4.2); auf der Seite „Whose water?“ mit 166 Ländern (docs/water_sectors.md). Offen: Flussgebiete
-und Jahreszeiten, Schwankung aus Daten, Stadt/Land, Fischerei, AQUASTAT-Bedingungen der FAO prüfen.
+und Jahreszeiten, Schwankung aus Daten, Stadt/Land, Fischerei. AQUASTAT-Bedingungen gelesen (6. Dez. 2026, docs/data.md): dieselben wie FAOSTAT; das WDI-Paket ist bei der Weltbank als CC BY 4.0 ohne Ausnahme gekennzeichnet; bleibt bis zur Entscheidung des Inhabers nur `open`.
 Alte Werte gekennzeichnet (5. Dez. 2026): Die Weltbank wiederholt den letzten AQUASTAT-Wert, bis ein Land
 neu meldet (2022 echt neu: nur 51 von 166 Ländern bei den Sektoranteilen; Pakistan Anteile von 2008).
 Erledigt: Meldejahr je Land in `water-sectors` und auf der Seite; Werte 10 oder mehr Jahre alt rot

@@ -82,7 +82,7 @@ calibration.
 | `cshapes_2_0` | borders of the time 1950–1989: states and dependencies with simplified outlines and their present-day units (generated, not checked), display only (CShapes 2.0, `tools/make_cshapes_pack.py`) | **CC BY-NC-SA 4.0** | `open` only |
 | `fao_cereals_2025` | cereals (item 1717, grain harvested dry) by country 1961–2024: `cereal_area` (ha), `cereal_yield` (t/ha), `cereal_production` (t/year), one file `cereals.csv`; region set of the 141 countries with complete series 1961–2023 (FAOSTAT, `tools/make_fao_packs.py`, [food.md](food.md)) | CC BY 4.0 with the FAO Statistical Database Terms of Use | `open` only (owner's decision, 5 Dec 2026) |
 | `fao_land_use_2026` | cropland and land area equipped for irrigation by country 1961–2024: `cropland`, `irrigation_equipped` (ha), one file `land.csv`; region set of the 136 cereal countries with both areas in 2014–2023 (FAOSTAT Land Use, `tools/make_fao_land_pack.py`, [water_harvest.md](water_harvest.md)) | CC BY 4.0 with the FAO Statistical Database Terms of Use | `open` only (as `fao_cereals_2025`) |
-| `wdi_water_sectors_2026` | water withdrawal by sector (agriculture, industry, municipal), water stress (SDG 6.4.2) and employment by sector, by country 2000–2022, all in `%`, one file `sectors.csv`; region set of the 166 countries with values in 2022 (World Bank WDI from FAO AQUASTAT and ILO, `tools/make_wdi_water_pack.py`, [water_sectors.md](water_sectors.md)) | CC BY 4.0 (World Bank) | `open` only until FAO's AQUASTAT terms are checked |
+| `wdi_water_sectors_2026` | water withdrawal by sector (agriculture, industry, municipal), water stress (SDG 6.4.2) and employment by sector, by country 2000–2022, all in `%`, one file `sectors.csv`; region set of the 166 countries with values in 2022 (World Bank WDI from FAO AQUASTAT and ILO, `tools/make_wdi_water_pack.py`, [water_sectors.md](water_sectors.md)) | CC BY 4.0 (World Bank; source of the water values FAO AQUASTAT) | `open` only (terms read 6 Dec 2026, see below; owner decides) |
 
 The two UN packs are built with `tools/make_wpp_packs.py` from the UN files named there (with their
 checksums); the downloads themselves are not kept. Example: `scenarios/population_un_wpp.toml`.
@@ -105,6 +105,35 @@ assumption list.
 The entries of `historical_states` were checked on 5 Dec 2026 against the Gleditsch–Ward dates in
 CShapes 2.0 and, for the Netherlands Antilles, the Government of the Netherlands (`checked = true`,
 data/historical_states/README.md).
+
+## Terms of FAO and World Bank data (read on 6 Dec 2026)
+A reading of the published terms, not a legal review. The terms may change; the dates say when they
+were read.
+
+- **FAO Statistical Database Terms of Use** (https://www.fao.org/contact-us/terms/db-terms-of-use/en/):
+  they cover FAOSTAT **and AQUASTAT** (both listed in the annex). Datasets are CC BY 4.0 "as
+  complemented by" additional terms:
+  - no use for or in conjunction with the *promotion* of a commercial enterprise or its products or
+    services, nothing that suggests FAO endorses a company or product, and no use that falsifies or
+    misrepresents the data;
+  - third-party data may have other terms, named in the dataset metadata;
+  - citation in FAO's format (our packs' `attribution` follows it), no claim of FAO endorsement;
+  - disputes go to UNCITRAL arbitration; the terms may be amended, and using the data later means
+    accepting the amended terms.
+  Commercial use as such is not forbidden; the open question is whether a product that is sold (e.g. a
+  game) counts as use "in conjunction with the promotion" of a product. That needs a legal answer, so
+  `fao_cereals_2025` and `fao_land_use_2026` stay in profile `open` only (owner's decision of
+  5 Dec 2026).
+- **World Bank Terms of Use for Datasets** (https://www.worldbank.org/ext/en/legal/terms-conditions/datasets,
+  last updated 23 Mar 2018): CC BY 4.0 unless labelled otherwise, plus mediation and arbitration for
+  disputes, attribution "The World Bank: dataset name: data source", and the same attribution
+  requirement passed on to anyone the data is shared with. Third-party indicators may have other terms,
+  named in their metadata.
+- **The indicators of `wdi_water_sectors_2026`**: the World Bank metadata (API, read 6 Dec 2026) labels
+  them `CC BY-4.0` with no third-party exception, also the ones whose source is FAO AQUASTAT
+  (`ER.H2O.FWAG.ZS`, `ER.H2O.FWST.ZS`, ...) and the ILO ones (`SL.AGR.EMPL.ZS`, ...). Whether FAO's
+  additional terms still apply to AQUASTAT values passed on by the World Bank is not said anywhere.
+  Until the owner decides otherwise the pack stays in profile `open` only.
 
 ## Preferred sources
 CC0, CC BY, ODbL before NC. Candidates: UN WPP (CC BY 3.0 IGO), World Bank (CC BY 4.0), Our World in

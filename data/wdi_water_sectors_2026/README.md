@@ -27,5 +27,5 @@ Seven World Development Indicators in one file `sectors.csv`, all in percent:
 ## Source and licence
 World Bank, World Development Indicators, retrieved 5 December 2026, licence CC BY 4.0 (see
 `LICENSE`); water values from FAO AQUASTAT, employment from ILO modelled estimates (ILOSTAT). In
-SystemiMundi only in the profile `open` (`commercial = false`) until FAO's terms for AQUASTAT are
-checked. Built with `tools/make_wdi_water_pack.py`.
+SystemiMundi only in the profile `open` (`commercial = false`) until the owner decides; the terms of
+FAO and the World Bank were read on 6 Dec 2026 (`docs/data.md`). Built with `tools/make_wdi_water_pack.py`.

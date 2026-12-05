@@ -10,8 +10,8 @@ Frieden?**
 
 - Daten: Paket `wdi_water_sectors_2026` (World Development Indicators der Weltbank: Wasserentnahme nach
   Sektor und Wasserbelastung aus FAO AQUASTAT, Beschäftigte nach Sektor von der ILO; 166 Länder, Werte
-  von 2022, oft aus einer älteren Meldung wiederholt (siehe Grenzen); [daten.md](daten.md)). Lizenz CC BY 4.0; **nur Profil `open`**, bis die Bedingungen der
-  FAO für AQUASTAT geprüft sind (siehe `README.md` des Pakets).
+  von 2022, oft aus einer älteren Meldung wiederholt (siehe Grenzen); [daten.md](daten.md)). Lizenz CC BY 4.0; **nur Profil `open`**, bis der Inhaber entscheidet
+  (Bedingungen von FAO und Weltbank gelesen am 6. Dez. 2026: [daten.md](daten.md)).
 - Formeln: [formeln/wasser_sektoren.md](formeln/wasser_sektoren.md). Annahmen:
   [annahmen/wasser_sektoren.md](annahmen/wasser_sektoren.md).
 - Beispielszenario: `scenarios/water_sectors_egypt.toml`. Webseite: „Whose water?“ ([web.md](web.md)).
