@@ -233,6 +233,49 @@
     </div>
     <p id="pop-source" class="hint"></p>
   </section>
+
+  <!-- Food: cereals as a model file with FAOSTAT data (docs/food.md). Hidden when the pack is not built in
+       (commercial build: the FAO pack is for profile `open` only). -->
+  <section aria-labelledby="h-food" id="food" hidden>
+    <h2 id="h-food" data-i18n="h_food"></h2>
+    <p class="hint" data-i18n="hint_food"></p>
+    <div class="row">
+      <label for="food-country" data-i18n="pop_country"></label>
+      <select id="food-country"></select>
+    </div>
+    <div class="row">
+      <label for="food-start" data-i18n="food_start"></label>
+      <select id="food-start">
+        <option value="1981">1981</option>
+        <option value="1991" selected>1991</option>
+        <option value="2001">2001</option>
+      </select>
+      <label for="food-years" data-i18n="food_years"></label>
+      <select id="food-years">
+        <option value="5">5</option>
+        <option value="10" selected>10</option>
+        <option value="20">20</option>
+      </select>
+    </div>
+    <p id="food-summary" aria-live="polite"></p>
+    <div id="food-legend" class="legend"></div>
+    <div id="food-chart"></div>
+    <p id="food-info" class="hint" aria-live="polite"></p>
+    <p id="food-country-text"></p>
+    <h3 data-i18n="h_food_forecast"></h3>
+    <p id="food-forecast"></p>
+    <p class="hint" data-i18n="food_limits"></p>
+    <details>
+      <summary data-i18n="food_model_file"></summary>
+      <p class="hint" data-i18n="food_model_hint"></p>
+      <pre id="food-model" class="command"></pre>
+    </details>
+    <div class="expert-only">
+      <p class="hint" data-i18n="pop_command"></p>
+      <pre id="food-command" class="command"></pre>
+    </div>
+    <p id="food-source" class="hint"></p>
+  </section>
 </main>
 
 <footer class="wrap">

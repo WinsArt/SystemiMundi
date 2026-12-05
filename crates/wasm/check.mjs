@@ -283,6 +283,26 @@ for (const sets of [[], ["start_year=2001", "years=23"], ["start_year=1981", "ye
     () => wasm.backtest_loaded(cerealsText, overridesToml(sets)),
   );
 }
+// The web page also runs the backtest scenario as a plain run (model line of a country) and changes the
+// calibration years of the three learned elements (web/app.js, foodSets).
+const learnedYears = (k) =>
+  ["area", "yield_start", "yield_gain"].map((e) => `modules.stock_flow.cereals.learned.${e}.years=${k}`);
+for (const sets of [[], ["start_year=1981", "years=43", ...learnedYears(20)], ["start_year=2001", "years=23", ...learnedYears(5)]]) {
+  if (sets.length) {
+    expectSameBoth(
+      `cereal backtest ${sets.join(" ")}`,
+      cliOutput(["--data", path.join(root, "data"), "backtest", "--scenario", cerealsFile, "--format", "json", ...setArgs(sets)]),
+      () => wasm.backtest(cerealsText, overridesToml(sets), packs),
+      () => wasm.backtest_loaded(cerealsText, overridesToml(sets)),
+    );
+  }
+  expectSameBoth(
+    `cereal backtest scenario as a run ${sets.join(" ")}`,
+    cliOutput(["--data", path.join(root, "data"), "run", "--scenario", cerealsFile, "--format", "json", ...setArgs(sets)]),
+    () => wasm.run_with_data(cerealsText, overridesToml(sets), packs),
+    () => wasm.run_loaded(cerealsText, overridesToml(sets)),
+  );
+}
 const forecastFile = path.join(root, "scenarios/food_cereals.toml");
 const forecastText = readFileSync(forecastFile, "utf8");
 expectSameBoth(

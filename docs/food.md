@@ -13,6 +13,8 @@ much grain does every country harvest, if area and yield go on as in the years b
 - Scenarios: `scenarios/food_cereals_backtest.toml` (backtest from 1990) and
   `scenarios/food_cereals.toml` (trends of 2014–2023 carried on to 2050, with cereals per person from
   the UN population projection).
+- On the web page (build `open` only): section "Food" with country, start year and calibration
+  years to choose ([web.md](web.md)).
 - Formulas: [formulas/food_cereals.md](formulas/food_cereals.md). Assumptions:
   [assumptions/food_cereals.md](assumptions/food_cereals.md).
 
