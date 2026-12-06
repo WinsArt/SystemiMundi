@@ -15,7 +15,8 @@ Mehr Menschen und mehr Wohlstand erhöhen den Ausstoß; eine sauberere Wirtschaf
 senkt ihn. Energie (Energie je Dollar, CO₂ je Energieeinheit) ist der nächste Schritt: Die üblichen
 Energiedaten (Energy Institute) haben Bedingungen, die noch nicht geprüft sind.
 
-- Modell: `models/co2_kaya.toml`. Szenarien: `scenarios/climate_co2.toml` (2025–2050) und
+- Modell: `models/co2_kaya.toml`; Erwärmung aus dem aufsummierten CO₂: `models/co2_warming.toml` (nur
+  Vorausschau, siehe „Erwärmung“ unten). Szenarien: `scenarios/climate_co2.toml` (2025–2050) und
   `scenarios/climate_co2_backtest.toml` (Rückwärtstest ab 2000, oder ab 2010 mit
   `--set start_year=2010 --set years=15`).
 - Daten: `gcb_co2_2026` (Global Carbon Budget 2026, CO₂ aus fossilen Brennstoffen und Zement, CC BY 4.0),
@@ -25,8 +26,8 @@ Energiedaten (Energy Institute) haben Bedingungen, die noch nicht geprüft sind.
 - Neu in Modelldateien: Ein gelernter Wert kann aus einer Zeitreihe geteilt durch eine andere gelernt
   werden, z. B. BIP je Person: `per = { pack = "un_wpp_2024_population", series = "population" }`
   ([modelldateien.md](modelldateien.md)).
-- Auf der Webseite (nur Bau `open`): Abschnitt „Climate“ mit Land, CO₂ oder CO₂ je Person und zwei
-  Reglern ([web.md](web.md)).
+- Auf der Webseite (nur Bau `open`): Abschnitt „Climate“ mit Land, CO₂ oder CO₂ je Person, der Erwärmung
+  der Welt und drei Reglern ([web.md](web.md)).
 - Formeln: [formeln/klima_co2.md](formeln/klima_co2.md). Annahmen:
   [annahmen/klima_co2.md](annahmen/klima_co2.md).
 
@@ -57,6 +58,26 @@ Beispiele 2025 → 2050: China 12,1 → 9,9 Gt, USA 4,7 → 2,6 Gt, Indien 3,1 �
 0,8 → 1,5 Gt, Deutschland 0,54 → 0,13 Gt. Die Welt sinkt nur langsam, weil wachsende Wirtschaften in
 Asien und Afrika den Rückgang in Europa, Nordamerika und China ausgleichen.
 
+## Erwärmung
+`models/co2_warming.toml` summiert das CO₂ der ganzen Welt seit Ende 2024 auf und rechnet es mit der TCRE
+(Erwärmung je aufsummierter CO₂-Menge) in Grad um: Je 1000 Gt CO₂ erwärmt sich die Erde um etwa 0,45 °C
+(IPCC AR6, wahrscheinlich 0,27–0,63 °C). Die ganze Welt sind die 177 Länder plus eine feste Menge für das,
+was sie nicht abdecken: fossiles CO₂ außerhalb der Ländermenge, vor allem Schiffe und Flugzeuge auf
+internationalen Strecken (1,73 Gt pro Jahr, Global Carbon Budget 2015–2024), und Landnutzung (4,1 Gt pro
+Jahr, Global Carbon Budget 2014–2023). Der Start ist die menschengemachte Erwärmung 2024, 1,36 °C
+(Forster u. a. 2025); die Datei passt deshalb nur zu Szenarien, die 2025 beginnen, der Rückwärtstest
+bindet sie nicht ein.
+
+| 2050 | CO₂ 2025–2050, ganze Welt | Erwärmung gegenüber 1850–1900 |
+|---|---|---|
+| Trends von 2015–2024 | 1051 Gt | 1,83 °C |
+| `intensity_extra = −0.03` | 763 Gt | 1,70 °C |
+| `growth_factor = 0` | 848 Gt | 1,74 °C |
+| Trends, TCRE 0,27 / 0,63 °C je 1000 Gt | 1051 Gt | 1,64 / 2,02 °C |
+
+Auch ein schneller Rückgang des CO₂ bremst die Erwärmung nur: Sie hört erst auf, wenn das CO₂ der Welt
+nahe null ist.
+
 ## Rückwärtstest
 Aus zehn Jahren gelernt, mit der echten Bevölkerung gerechnet, mit dem Global Carbon Budget verglichen:
 
@@ -74,6 +95,10 @@ Wirtschaften mit Öl, Gas oder einem großen Werk). Eine Fortschreibung, keine V
   sinkt.
 - Territoriale Emissionen: CO₂, das im Land ausgestoßen wird; Emissionen für eingeführte Waren zählen
   beim ausführenden Land.
-- Ohne Landnutzung und ohne andere Treibhausgase; noch keine Konzentration oder Temperatur.
+- Landnutzung ist eine feste Menge für die ganze Welt, nicht je Land; andere Treibhausgase, Aerosole
+  (die kühlen) und die Konzentration in der Luft fehlen. Der Startwert von 2024 enthält sie alle; nach
+  2024 kommt die Erwärmung allein aus CO₂.
+- Die TCRE ist eine Gerade: Sie gilt bis etwa 2 °C Erwärmung und solange die Emissionen nicht auf null
+  fallen; die langsame Antwort des tiefen Ozeans ist nicht darin.
 - BIP je Person geht auf einer Geraden weiter, CO₂ je Dollar um einen festen Anteil: keine Krisen,
   keine Politikwechsel, keine Grenzen der Ressourcen.

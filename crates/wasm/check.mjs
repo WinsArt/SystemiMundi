@@ -370,13 +370,14 @@ for (const sets of [
   );
 }
 
-// CO2 with the Kaya identity (docs/climate_co2.md): forecast with "what if" factors, and the backtests.
+// CO2 with the Kaya identity and the warming from it (docs/climate_co2.md): forecast with "what if" factors, and the backtests.
 const co2File = path.join(root, "scenarios/climate_co2.toml");
 const co2Text = readFileSync(co2File, "utf8");
 for (const sets of [
   [],
   ["modules.stock_flow.co2.constants.intensity_extra.value=-0.03"],
   ["modules.stock_flow.co2.constants.growth_factor.value=0.5", "start_year=2020", "years=31"],
+  ["modules.stock_flow.co2.constants.tcre.value=0.00063", "modules.stock_flow.co2.constants.land_use.value=1.5e9"],
 ]) {
   expectSameBoth(
     `co2 forecast ${sets.join(" ") || "(factors as learned)"}`,

@@ -15,3 +15,8 @@ Modell: [../klima_co2.md](../klima_co2.md), Formeln: [../formeln/klima_co2.md](.
 | BIP | Kaufkraftparität, konstante internationale Dollar von 2021 (Weltbank) | vergleichbar über Länder und Jahre |
 | CO₂ | territorial, fossile Brennstoffe und Zement, ohne Bunkertreibstoffe (Global Carbon Budget 2026, Version 0.1) | die übliche nationale Reihe; Version 0.1 ist eine erste Fassung |
 | Länder | 177 mit CO₂ und BIP über 0 in jedem Jahr 1990–2024 | der Rückwärtstest ab 2000 braucht 1990–1999 |
+| TCRE (`tcre`) | 0,00045 K je Gt CO₂ (0,45 °C je 1000 Gt), Bereich 0,00027–0,00063 | IPCC AR6 WG1, Zusammenfassung für politische Entscheidungsträger D.1.1: beste Schätzung und wahrscheinlicher Bereich; Forster u. a. 2025 nutzen denselben Wert |
+| Erwärmung Ende 2024 (`warming_start`) | 1,36 K gegenüber 1850–1900, Bereich 1,1–1,7 | Forster u. a. 2025, Indicators of Global Climate Change 2024 (ESSD 17): menschengemachte Erwärmung 2024; gemessen war 2024 durch natürliche Schwankungen wärmer (1,52 °C) |
+| fossiles CO₂ außerhalb der 177 Länder (`other_fossil`) | 1,73 Gt pro Jahr, fest, Bereich 1,5–2,0 | Global Carbon Budget 2026 v0.1: Welt minus die 177 Länder, Mittel 2015–2024 (1,725 Gt; etwa zwei Drittel Bunkertreibstoffe von Schiffen und Flugzeugen) |
+| CO₂ aus Landnutzung (`land_use`) | 4,1 Gt pro Jahr, fest, Bereich 1,5–6,7 | Global Carbon Budget 2024 (Friedlingstein u. a. 2025, ESSD 17): Landnutzungsänderung 2014–2023, 4,1 ± 2,6 Gt CO₂ pro Jahr |
+| nach 2024 nur CO₂ | andere Gase und Aerosole in ihrer Wirkung unverändert | ein erster Schritt; die TCRE ist für CO₂ bestimmt |

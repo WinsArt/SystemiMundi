@@ -15,3 +15,8 @@ Model: [../climate_co2.md](../climate_co2.md), formulas: [../formulas/climate_co
 | GDP | PPP, constant 2021 international dollars (World Bank) | comparable across countries and years |
 | CO₂ | territorial, fossil fuels and cement, without bunker fuels (Global Carbon Budget 2026, version 0.1) | the standard national series; version 0.1 is a first release |
 | countries | 177 with CO₂ and GDP above 0 in every year 1990–2024 | the backtest from 2000 needs 1990–1999 |
+| TCRE (`tcre`) | 0.00045 K per Gt CO₂ (0.45 °C per 1000 Gt), range 0.00027–0.00063 | IPCC AR6 WG1, Summary for Policymakers D.1.1: best estimate and likely range; Forster et al. 2025 use the same value |
+| warming at the end of 2024 (`warming_start`) | 1.36 K over 1850–1900, range 1.1–1.7 | Forster et al. 2025, Indicators of Global Climate Change 2024 (ESSD 17): human-induced warming in 2024; the observed 2024 was higher (1.52 °C) through natural variation |
+| fossil CO₂ outside the 177 countries (`other_fossil`) | 1.73 Gt per year, constant, range 1.5–2.0 | Global Carbon Budget 2026 v0.1: world minus the 177 countries, mean 2015–2024 (1.725 Gt; about two thirds bunker fuels of ships and planes) |
+| CO₂ from land use (`land_use`) | 4.1 Gt per year, constant, range 1.5–6.7 | Global Carbon Budget 2024 (Friedlingstein et al. 2025, ESSD 17): land-use change 2014–2023, 4.1 ± 2.6 Gt CO₂ per year |
+| only CO₂ after 2024 | other gases and aerosols unchanged in their effect | a first step; TCRE is defined for CO₂ |

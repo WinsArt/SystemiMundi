@@ -325,8 +325,11 @@ das Szenario: Wachstum des BIP je Person (`growth_factor`, 0–2) und eine zusä
 Dollar (`intensity_extra`, −10 bis +5 % pro Jahr; die Datei enthält den Anteil, z. B. −0,03). Bei einer
 Änderung rechnet die Engine neu, das Diagramm bekommt eine Linie „with your changes“, und der Text nennt
 zum Vergleich die Weltsumme der Datei. Die Weltsumme ist die Summe der 177 Länder
-([klima_co2.md](klima_co2.md)). `check.mjs` vergleicht Terminal und Browser für die Werte der Datei,
-−3 % pro Jahr und halbes Wachstum ab 2020.
+([klima_co2.md](klima_co2.md)). Darunter die Erwärmung der Welt (`models/co2_warming.toml`): das CO₂ der
+ganzen Welt 2025 und 2050, die Summe und die Erwärmung gegenüber 1850–1900 im Jahr 2050; ein dritter
+Regler stellt die Erwärmung je 1000 Gt CO₂ ein (`tcre`, 0,27–0,63 °C, die Datei enthält Grad je Gt).
+`check.mjs` vergleicht Terminal und Browser für die Werte der Datei, −3 % pro Jahr, halbes Wachstum ab
+2020 sowie die höchste TCRE mit der niedrigsten Landnutzung.
 
 ## Veröffentlichung (GitHub Pages)
 

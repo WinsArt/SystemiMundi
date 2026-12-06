@@ -304,8 +304,10 @@ scenario: growth of GDP per person (`growth_factor`, 0–2) and an extra change 
 (`intensity_extra`, −10 to +5 % per year; the file holds the share, e.g. −0.03). With a change the
 engine runs again, the chart adds a line "with your changes" and the text gives the world total of the
 file for comparison. The world total is the sum of the 177 countries ([climate_co2.md](climate_co2.md)).
-`check.mjs` compares terminal and browser for the file's values, −3 % a year, and half the growth from
-2020.
+Below it, the warming of the world (`models/co2_warming.toml`): the CO₂ of the whole world in 2025 and
+2050, the sum, and the warming over 1850–1900 in 2050; a third slider sets the warming per 1000 Gt CO₂
+(`tcre`, 0.27–0.63 °C, the file holds degrees per Gt). `check.mjs` compares terminal and browser for the
+file's values, −3 % a year, half the growth from 2020, and the highest TCRE with the lowest land use.
 
 ## Publishing (GitHub Pages)
 

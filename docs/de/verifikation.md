@@ -57,7 +57,8 @@ von Hand nachgerechnet. CO₂ (Kaya-Identität): BIP und CO₂ werden aus den ge
 UN-Bevölkerung von Hand nachgerechnet, bitgenau, für alle 177 Länder und Jahre; ein schnellerer Rückgang
 des CO₂ je Dollar und kein Wachstum ergeben weniger CO₂; beide Rückwärtstests (ab 2000 und 2010) liegen
 für die Welt und das mittlere Land näher als die naive Vorhersage; ein gelernter Wert, geteilt durch eine
-Reihe in der falschen Einheit, wird abgelehnt (`climate_co2.rs`, [klima_co2.md](klima_co2.md)).
+Reihe in der falschen Einheit, wird abgelehnt; CO₂ der Welt und Erwärmung werden aus dem CO₂ der Länder
+von Hand nachgerechnet, bitgenau (`climate_co2.rs`, [klima_co2.md](klima_co2.md)).
 
 ## Unabhängige Prüfungen (`modules/water_allocation/tests/verification.rs`)
 
