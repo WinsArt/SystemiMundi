@@ -1,0 +1,68 @@
+# GDP of a country from capital, workers, their skills and productivity (docs/economy.md,
+# docs/formulas/economy.md): a Solow growth model with a Cobb-Douglas production function,
+#   GDP = productivity x capital^a x (workers x skills)^(1-a),
+# written as indexes (1 = the year before the first simulated year):
+#   - capital: what is left after depreciation plus the investment out of the GDP of the year before,
+#     with the investment rate, the depreciation rate and the capital per GDP of the calibration years
+#     (Penn World Table 11.0, tools/make_pwt_pack.py);
+#   - workers: the people aged 15-64 of the population model, relative to the year before the first
+#     (the share of them that works stays as it is);
+#   - skills (human capital per worker): grow by the mean yearly share of the calibration years;
+#   - productivity (TFP): grows by the mean yearly share of the calibration years from growth accounting,
+#     kept between the 10th and 90th percentile of the countries;
+#   - a: the mean capital share of the calibration years.
+# GDP = the GDP of the year before the first (World Bank WDI, PPP) x the GDP index. For comparison the model
+# also writes GDP per person on the straight line of the calibration years, as co2_kaya uses it.
+# The scenario gives the people:
+#   [modules.stock_flow.economy.reads]
+#   people = { variable = "population_ages.total", unit = "people" }
+#   young = { variable = "population_ages.age_15_49", unit = "people" }
+#   older = { variable = "population_ages.age_50_64", unit = "people" }
+per_region = true
+
+# Learned from the ten years before the first simulated year only (the start values from the last of them).
+[learned]
+capital_share = { pack = "pwt_11_0", series = "capital_share", unit = "1", method = "mean", years = 10, description = "Share of capital in GDP (1 - labour share): mean of the calibration years" }
+depreciation = { pack = "pwt_11_0", series = "depreciation", unit = "1/year", method = "mean", years = 10, description = "Share of the capital stock used up per year: mean of the calibration years" }
+investment_rate = { pack = "pwt_11_0", series = "investment_rate", unit = "1", method = "mean", years = 10, description = "Investment relative to the GDP of the year before: mean of the calibration years" }
+capital_output_start = { pack = "pwt_11_0", series = "capital_output", unit = "year", method = "last", years = 1, description = "Capital stock per GDP in the year before the first" }
+tfp_growth_mean = { pack = "pwt_11_0", series = "tfp_growth", unit = "1/year", method = "mean", years = 10, description = "Growth of total factor productivity per year: mean of the calibration years" }
+skill_growth_mean = { pack = "pwt_11_0", series = "human_capital_growth", unit = "1/year", method = "mean", years = 10, description = "Growth of the human capital index per year: mean of the calibration years" }
+young_start = { pack = "un_wpp_2024_ages", series = "population_15_49", unit = "people", method = "last", years = 1, description = "People aged 15-49 at the end of the year before the first" }
+older_start = { pack = "un_wpp_2024_ages", series = "population_50_64", unit = "people", method = "last", years = 1, description = "People aged 50-64 at the end of the year before the first" }
+gdp_start = { pack = "wdi_gdp_2026", series = "gdp", unit = "USD2021PPP/year", method = "last", years = 1, description = "GDP of the year before the first" }
+gdp_pp_start = { pack = "wdi_gdp_2026", series = "gdp", per = { pack = "un_wpp_2024_population", series = "population" }, unit = "USD2021PPP/people/year", method = "trend_end", years = 10, description = "GDP per person on the trend line of the calibration years, in their last year (for comparison)" }
+gdp_pp_gain = { pack = "wdi_gdp_2026", series = "gdp", per = { pack = "un_wpp_2024_population", series = "population" }, unit = "USD2021PPP/people/year/year", method = "slope", years = 10, description = "Change of GDP per person per year: slope of the trend line of the calibration years (for comparison)" }
+
+[constants]
+investment_factor = { value = 1.0, unit = "1", range = [0.5, 1.5], source = "scenario choice; 1 = the country invests the same share of its GDP as in the calibration years (docs/assumptions/economy.md)", description = "Investment rate as a multiple of the calibration years" }
+tfp_low = { value = -0.0195, unit = "1/year", range = [-0.03, 0.0], source = "10th percentile of the mean TFP growth 2014-2023 of the 140 countries (Penn World Table 11.0, growth accounting of tools/make_pwt_pack.py); a crisis decade is not carried on in full (docs/assumptions/economy.md)", description = "Lowest TFP growth carried on" }
+tfp_high = { value = 0.0127, unit = "1/year", range = [0.0, 0.03], source = "90th percentile of the mean TFP growth 2014-2023 of the 140 countries (Penn World Table 11.0, growth accounting of tools/make_pwt_pack.py); a boom decade is not carried on in full (docs/assumptions/economy.md)", description = "Highest TFP growth carried on" }
+tfp_extra = { value = 0.0, unit = "1/year", range = [-0.02, 0.02], source = "scenario choice; 0 = productivity grows as in the calibration years; e.g. 0.005 for half a percent a year faster (research, technology) (docs/assumptions/economy.md)", description = "Extra yearly growth of productivity" }
+skill_factor = { value = 1.0, unit = "1", range = [0.0, 2.0], source = "scenario choice; 1 = schooling keeps raising the human capital per worker as in the calibration years, 0 = it stays as it is (docs/assumptions/economy.md)", description = "Growth of the human capital per worker as a multiple of the calibration years" }
+
+[flows]
+capital_change = { unit = "1/year", formula = "investment_factor * investment_rate * output_level / capital_output_start - depreciation * capital_level", write = false, description = "Change of the capital index during the year: investment out of the GDP of the year before minus depreciation" }
+tfp_change = { unit = "1/year", formula = "tfp_growth * tfp_level", write = false, description = "Change of the productivity index during the year" }
+skill_change = { unit = "1/year", formula = "skill_factor * skill_growth_mean * skill_level", write = false, description = "Change of the human capital index during the year" }
+output_change = { unit = "1/year", formula = "(output - output_level) / dt", write = false, description = "Change of the GDP index during the year" }
+trend_change = { unit = "USD2021PPP/people/year/year", formula = "max(0, gdp_pp_gain)", write = false, description = "Change of GDP per person on the trend line during the year; a falling trend is not carried on (as co2_kaya)" }
+
+[stocks]
+capital_level = { unit = "1", initial = "1", change = "capital_change", nonnegative = true, write = false, description = "Capital index at the end of the year" }
+tfp_level = { unit = "1", initial = "1", change = "tfp_change", nonnegative = true, write = false, description = "Productivity index at the end of the year" }
+skill_level = { unit = "1", initial = "1", change = "skill_change", nonnegative = true, write = false, description = "Human capital index at the end of the year" }
+output_level = { unit = "1", initial = "1", change = "output_change", nonnegative = true, write = false, description = "GDP index of the year (stored for the investment of the next year)" }
+trend_level = { unit = "USD2021PPP/people/year", initial = "gdp_pp_start", change = "trend_change", nonnegative = true, write = false, description = "GDP per person on the trend line at the end of the year" }
+
+[auxiliaries]
+tfp_growth = { unit = "1/year", formula = "max(tfp_low, min(tfp_high, tfp_growth_mean)) + tfp_extra", write = false, description = "Growth of productivity per year: the calibration years, kept between tfp_low and tfp_high, plus the extra growth" }
+capital = { unit = "1", formula = "capital_level + capital_change * dt", write = true, description = "Capital stock of the year relative to the year before the first" }
+tfp = { unit = "1", formula = "tfp_level + tfp_change * dt", write = true, description = "Total factor productivity of the year relative to the year before the first" }
+skills = { unit = "1", formula = "skill_level + skill_change * dt", write = true, description = "Human capital per worker of the year relative to the year before the first" }
+labour = { unit = "1", formula = "(young + older) / (young_start + older_start)", write = true, description = "People aged 15-64 of the year relative to the year before the first" }
+output = { unit = "1", formula = "tfp * exp(capital_share * ln(capital)) * exp((1 - capital_share) * ln(labour * skills))", write = true, description = "GDP of the year relative to the year before the first: productivity x capital^a x (workers x skills)^(1-a)" }
+gdp_growth = { unit = "1", formula = "output / output_level - 1", write = true, description = "Growth of GDP from the year before (share)" }
+gdp = { unit = "USD2021PPP/year", formula = "gdp_start * output", write = true, description = "GDP of the year" }
+gdp_per_person = { unit = "USD2021PPP/people/year", formula = "gdp / people", write = true, description = "GDP per person of the year" }
+trend_gdp_per_person = { unit = "USD2021PPP/people/year", formula = "trend_level + trend_change * dt", write = true, description = "GDP per person on the straight line of the calibration years, for comparison (as co2_kaya)" }

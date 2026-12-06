@@ -195,6 +195,10 @@ umgerechnet.**
   | `MJ/USD2021PPP` | Energie je Dollar BIP (Energieintensität) |
   | `tCO2/TJ` | CO₂ je Energieeinheit (Kohlenstoffintensität der Energie) |
   | `GJ/people/year` | Energie je Person |
+  | `1/year` | Anteil je Jahr (Wachstums- oder Abschreibungsrate) |
+  | `year` | Jahre (z. B. Kapital je BIP) |
+  | `USD2021` | konstante US-Dollar von 2021 zu nationalen Preisen (z. B. Kapitalstock) |
+  | `USD2021/year` | konstante US-Dollar von 2021 zu nationalen Preisen je Jahr (z. B. BIP für Wachstumsraten) |
   | `points` | Punktwert 0–100 (Lehrmodelle) |
   | `units/year` | erfundene Menge pro Jahr (nur Lehrmodelle) |
   | `flag` | 0 oder 1 (ja/nein) |

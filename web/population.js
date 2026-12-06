@@ -137,6 +137,7 @@ function loadPopulation() {
   $("bt-run").addEventListener("click", runBacktest);
   buildEducationControls();
   runEducation();
+  loadEconomy();
   runPopModel();
 }
 
@@ -245,6 +246,131 @@ function drawEducation(id, name) {
   $("edu-text").textContent = text + " " + t("edu_world", { world: fmt(w), diff: pct(w / wb - 1), base: fmt(wb) });
 }
 
+// ---- Economy: GDP from capital, workers, skills and productivity -----------------------------------
+// The engine runs scenarios/economy_growth.toml (ECONOMY_SCENARIO, models/economy_growth.toml) from 2024
+// to 2050: a Solow growth model per country, calibrated with the Penn World Table on 2014-2023
+// (docs/economy.md). Not in the commercial build (World Bank GDP pack).
+const ECONOMY_FILE = "scenarios/economy_growth.toml";
+const ECONOMY_KEYS = [
+  { key: "investment_factor", name: "eco_invest", unit: "eco_invest_unit", min: 0.5, max: 1.5, step: 0.05, value: 1, scale: 1 },
+  { key: "tfp_extra", name: "eco_tfp", unit: "eco_tfp_unit", min: -2, max: 2, step: 0.1, value: 0, scale: 100 },
+  { key: "skill_factor", name: "eco_skills", unit: "eco_skills_unit", min: 0, max: 2, step: 0.1, value: 1, scale: 1 },
+];
+const ecoValues = { investment_factor: 1, tfp_extra: 0, skill_factor: 1 };
+/** @type {{ base: RunReport | null, run: RunReport | null }} */
+const economy = { base: null, run: null };
+
+function economySets() {
+  return ECONOMY_KEYS.map(
+    (k) => `modules.stock_flow.economy.constants.${k.key}.value=${tomlNumber(ecoValues[k.key] / k.scale)}`,
+  );
+}
+
+function economyOverrides() {
+  return ECONOMY_KEYS.map(
+    (k) => `[modules.stock_flow.economy.constants.${k.key}]\nvalue = ${tomlNumber(ecoValues[k.key] / k.scale)}\n`,
+  ).join("");
+}
+
+function loadEconomy() {
+  try {
+    economy.base = JSON.parse(wasm_bindgen.run_loaded(ECONOMY_SCENARIO, ""));
+  } catch (_) {
+    return; // packs not built in (commercial build): no part
+  }
+  economy.run = economy.base;
+  $("economy").hidden = false;
+  const box = $("eco-controls");
+  let pending = false;
+  for (const k of ECONOMY_KEYS) {
+    const control = sliderControl(box, {
+      id: "eco_" + k.key,
+      name: t(k.name),
+      unit: t(k.unit),
+      min: k.min,
+      max: k.max,
+      step: k.step,
+      value: ecoValues[k.key],
+      meta: null,
+      onChange: (v) => {
+        if (!Number.isFinite(v) || v < k.min || v > k.max) return control.set(ecoValues[k.key]);
+        ecoValues[k.key] = v;
+        if (pending) return;
+        pending = true;
+        requestAnimationFrame(() => {
+          pending = false;
+          runEconomy();
+          if (population) drawEconomy($("pop-country").value, population.names[$("pop-country").value]);
+        });
+      },
+    });
+  }
+}
+
+function runEconomy() {
+  try {
+    economy.run = JSON.parse(wasm_bindgen.run_loaded(ECONOMY_SCENARIO, economyOverrides()));
+  } catch (e) {
+    lastError = e && e.message ? e.message : String(e);
+    showError();
+    economy.run = null;
+  }
+}
+
+/**
+ * @param {string} id
+ * @param {string} name
+ */
+function drawEconomy(id, name) {
+  const run = economy.run;
+  if (!economy.base) return;
+  $("eco-command").textContent =
+    `systemimundi --data data run --scenario ${ECONOMY_FILE} --format csv` + economySets().map((s) => ` --set ${s}`).join("");
+  if (!run) {
+    $("eco-text").textContent = "";
+    return;
+  }
+  const frames = run.record.frames;
+  const start = frames[0].values, end = frames[frames.length - 1].values;
+  const year = frames[frames.length - 1].year, first = frames[0].year;
+  const labels = run.record.variables.find((v) => v.id === "economy.gdp").labels;
+  const yearly = (/** @type {number} */ a, /** @type {number} */ b) => {
+    const g = 100 * (Math.pow(b / a, 1 / (year - first)) - 1);
+    return (g > 0 ? "+" : g < 0 ? "−" : "") + fmt(Math.abs(g), 1) + " %";
+  };
+  const i = labels.indexOf(id);
+  let text = "";
+  if (i < 0) {
+    text = t("eco_none", { name });
+  } else {
+    text = t("eco_country", {
+      name,
+      first,
+      year,
+      from: fmt(start["economy.gdp_per_person"][i]),
+      to: fmt(end["economy.gdp_per_person"][i]),
+      growth: yearly(start["economy.gdp"][i], end["economy.gdp"][i]),
+      line: fmt(end["economy.trend_gdp_per_person"][i]),
+      capital: fmt(end["economy.capital"][i], 2),
+      labour: fmt(end["economy.labour"][i], 2),
+      skills: fmt(end["economy.skills"][i], 2),
+      tfp: fmt(end["economy.tfp"][i], 2),
+    });
+  }
+  const total = (/** @type {Record<string, number[]>} */ v) => v["economy.gdp"].reduce((a, b) => a + b, 0);
+  text +=
+    " " +
+    t("eco_world", {
+      n: labels.length,
+      year,
+      first,
+      from: fmt(total(start) / 1e12),
+      to: fmt(total(end) / 1e12),
+      growth: yearly(total(start), total(end)),
+    });
+  $("eco-text").textContent = text;
+}
+
 function drawPopulation() {
   if (!population) return;
   const id = $("pop-country").value;
@@ -346,6 +472,7 @@ function drawPopulation() {
 
   drawAges(id, name, showModel);
   drawEducation(id, name);
+  drawEconomy(id, name);
   drawHistory(id, name);
   drawBacktest(id);
 
@@ -371,7 +498,11 @@ function drawPopulation() {
     `<table><tr><th>${t("pop_th_year")}</th><th>${t("pop_th_value")}</th><th></th></tr>${rows.join("")}</table>`;
 
   // Attribution of every pack the run used (licence requirement), without repeating equal texts.
-  const used = [...population.report.data, ...(education.base ? education.base.data : [])];
+  const used = [
+    ...population.report.data,
+    ...(education.base ? education.base.data : []),
+    ...(economy.base ? economy.base.data : []),
+  ];
   const sources = [...new Set(used.map((d) => `${d.attribution} (${d.license})`))];
   $("pop-source").textContent =
     t("pop_source", { sources: sources.join(" ") }) + " " + t("pop_source_states");

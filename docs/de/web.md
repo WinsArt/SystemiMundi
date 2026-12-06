@@ -257,6 +257,15 @@ Land den Anteil der Frauen von 20–39 Jahren mit höherer Sekundarbildung 2050 
 Änderung der Geburten 2050 und die Menschen 2100 gegenüber dem Mittelweg, dazu die Welt 2100. Die
 Expertenansicht zeigt den Terminal-Befehl; die Quellenzeile nennt das Wittgenstein Centre.
 
+**What if? Economy: capital, workers, skills, productivity.** Nur im Bau mit Profil `open` (Paket
+`wdi_gdp_2026`). Drei Schieberegler rechnen `scenarios/economy_growth.toml` ([wirtschaft.md](wirtschaft.md))
+von 2024 bis 2050 für die 140 Länder der Penn World Table: die Investitionen (0,5–1,5 × die von 2014–2023),
+ein zusätzliches Wachstum der Produktivität (−2 bis +2 % im Jahr) und das Wachstum der Fähigkeiten (0–2 × das
+von 2014–2023). Eine Zeile nennt für das gewählte Land das BIP je Person 2024 und 2050 mit seinem Wachstum je
+Jahr, zum Vergleich die Gerade von 2014–2023 und wie sich Kapital, Arbeitskräfte, Fähigkeiten und
+Produktivität gegenüber 2023 geändert haben; eine zweite Zeile das BIP der 140 Länder. Die Expertenansicht
+zeigt den Terminal-Befehl; die Quellenzeile nennt die Penn World Table.
+
 ### Whose water? Echte Länder im Wassermodell
 Nur im Bau mit Profil `open` (Paket `wdi_water_sectors_2026`; [wasser_sektoren.md](wasser_sektoren.md)).
 Über den Regeln wählt eine Liste zwischen dem erfundenen Beispiel und 166 Ländern. Für ein Land liest die

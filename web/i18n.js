@@ -314,6 +314,25 @@ const I18N = {
     meat_world:
       "The {n} countries eat {meat} million t of meat in {year} ({meatStart} million t in 2024) and feed {feed} million t " +
       "of cereals; {below} countries are below the need ({belowBalance} with feed as a fixed share of the supply).",
+    h_economy: "What if? Economy: capital, workers, skills, productivity",
+    hint_economy:
+      "GDP grows when there is more capital (machines, buildings, roads), more workers aged 15–64, more skills per " +
+      "worker (schooling) and higher productivity (better technology and organisation). Each country goes on as in " +
+      "2014–2023 (Penn World Table, 140 countries): its investment share, its depreciation, the growth of skills and " +
+      "of productivity; the workers come from the population model above. The sliders change the investment, the " +
+      "productivity growth and the growth of skills; for comparison, the straight line of GDP per person of " +
+      "2014–2023 (as in the CO₂ model).",
+    eco_invest: "Investment",
+    eco_invest_unit: "× 2014–2023",
+    eco_tfp: "Extra productivity growth",
+    eco_tfp_unit: "% per year",
+    eco_skills: "Growth of skills",
+    eco_skills_unit: "× 2014–2023",
+    eco_country:
+      "{name}: GDP per person {from} USD in {first}, {to} USD in {year} (GDP {growth} per year); straight line {line} USD. " +
+      "Against 2023: capital × {capital}, workers × {labour}, skills × {skills}, productivity × {tfp}.",
+    eco_none: "{name}: not in the Penn World Table with every value 2003–2023, or no GDP of the World Bank.",
+    eco_world: "The {n} countries: GDP {from} trillion USD in {first}, {to} trillion USD in {year} ({growth} per year).",
     h_education: "What if? Schooling of young women",
     hint_education:
       "Women with more schooling have fewer children. The UN projection already expects schooling to keep " +

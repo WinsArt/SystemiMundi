@@ -1,0 +1,10 @@
+SPDX-License-Identifier: CC-BY-4.0
+Creative Commons Attribution 4.0 International: https://creativecommons.org/licenses/by/4.0/legalcode
+Full text: LICENSES/CC-BY-4.0.txt in the repository root.
+
+Source: Feenstra, Robert C., Robert Inklaar and Marcel P. Timmer (2015), "The Next Generation of the Penn
+World Table", American Economic Review, 105(10), 3150-3182. Penn World Table version 11.0, Groningen
+Growth and Development Centre, https://doi.org/10.34894/FABVLR, retrieved 6 December 2026.
+The data was adapted (units converted, capital share, capital per GDP, investment rate and growth
+accounting computed, countries selected; see pack.toml and README.md). The authors and the Groningen
+Growth and Development Centre do not endorse this project or its results.

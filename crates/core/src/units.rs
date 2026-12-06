@@ -61,6 +61,16 @@ pub const UNITS: &[Unit] = &[
     Unit { id: "MJ/USD2021PPP", meaning: "megajoules per constant 2021 international dollar (energy intensity)" },
     Unit { id: "tCO2/TJ", meaning: "tonnes of CO2 per terajoule of energy (carbon intensity of energy)" },
     Unit { id: "GJ/people/year", meaning: "gigajoules per person per year (energy per person)" },
+    Unit { id: "1/year", meaning: "share per year (a rate of growth or depreciation; 0.02 = 2 % a year)" },
+    Unit { id: "year", meaning: "years (a time span, e.g. capital per GDP: years of GDP the capital is worth)" },
+    Unit {
+        id: "USD2021",
+        meaning: "constant 2021 US dollars at national prices (a stock, e.g. capital; Penn World Table)",
+    },
+    Unit {
+        id: "USD2021/year",
+        meaning: "constant 2021 US dollars at national prices per year (e.g. GDP for growth rates; Penn World Table)",
+    },
 ];
 
 /// Ok if `unit` is in the list, otherwise an error that names `what` (e.g. the variable).

@@ -1,0 +1,66 @@
+# Time series of this pack (docs/data.md). One value per country and year, 1990-2023.
+[gdp_national]
+file = "pwt.csv"
+column = "gdp_national"
+unit = "USD2021/year"
+description = "Real GDP at constant 2021 national prices, in 2021 US dollars (PWT rgdpna); for growth rates over time"
+
+[capital]
+file = "pwt.csv"
+column = "capital"
+unit = "USD2021"
+description = "Capital stock at constant 2021 national prices, in 2021 US dollars (PWT rnna)"
+
+[workers]
+file = "pwt.csv"
+column = "workers"
+unit = "people"
+description = "Persons engaged: employees and self-employed (PWT emp)"
+
+[human_capital]
+file = "pwt.csv"
+column = "human_capital"
+unit = "1"
+description = "Human capital index per worker from the years of schooling and the returns to education (PWT hc)"
+
+[labour_share]
+file = "pwt.csv"
+column = "labour_share"
+unit = "1"
+description = "Share of labour compensation in GDP at current national prices (PWT labsh); empty where PWT gives none"
+
+[depreciation]
+file = "pwt.csv"
+column = "depreciation"
+unit = "1/year"
+description = "Average depreciation rate of the capital stock (PWT delta)"
+
+[capital_share]
+file = "pwt.csv"
+column = "capital_share"
+unit = "1"
+description = "Share of capital in GDP: 1 - labour share; for countries without a labour share in every year 1990-2023 the median of the countries that have one"
+
+[capital_output]
+file = "pwt.csv"
+column = "capital_output"
+unit = "year"
+description = "Capital stock divided by GDP (both at constant national prices): how many years of GDP the capital is worth"
+
+[investment_rate]
+file = "pwt.csv"
+column = "investment_rate"
+unit = "1"
+description = "Investment that built the capital stock of the year, (capital - (1 - depreciation) x capital of the year before), divided by the GDP of the year before"
+
+[human_capital_growth]
+file = "pwt.csv"
+column = "human_capital_growth"
+unit = "1/year"
+description = "Growth of the human capital index from the year before (share per year)"
+
+[tfp_growth]
+file = "pwt.csv"
+column = "tfp_growth"
+unit = "1/year"
+description = "Growth of total factor productivity from the year before (share per year): what GDP growth leaves after the growth of capital, workers and human capital, with the capital share as weight (Cobb-Douglas)"

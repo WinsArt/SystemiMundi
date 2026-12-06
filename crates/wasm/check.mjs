@@ -476,6 +476,29 @@ for (const sets of [
     () => wasm.run_loaded(livestockText, overridesToml(sets)),
   );
 }
+// Economy (docs/economy.md): GDP from capital, workers, skills and productivity; and its backtest.
+const economyFile = path.join(root, "scenarios/economy_growth.toml");
+const economyText = readFileSync(economyFile, "utf8");
+for (const sets of [
+  [],
+  ["modules.stock_flow.economy.constants.investment_factor.value=1.2", "modules.stock_flow.economy.constants.tfp_extra.value=0.005"],
+  ["modules.stock_flow.economy.constants.skill_factor.value=0", "modules.population_ages.birth_rate_factor=0.8"],
+]) {
+  expectSameBoth(
+    `economy ${sets.join(" ") || "(file values)"}`,
+    cliOutput([...folders, "run", "--scenario", economyFile, "--format", "json", ...setArgs(sets)]),
+    () => wasm.run_with_data(economyText, overridesToml(sets), packs),
+    () => wasm.run_loaded(economyText, overridesToml(sets)),
+  );
+}
+const economyBacktestFile = path.join(root, "scenarios/economy_backtest.toml");
+const economyBacktestText = readFileSync(economyBacktestFile, "utf8");
+expectSameBoth(
+  "economy backtest",
+  cliOutput([...folders, "backtest", "--scenario", economyBacktestFile, "--format", "json"]),
+  () => wasm.backtest(economyBacktestText, "", packs),
+  () => wasm.backtest_loaded(economyBacktestText, ""),
+);
 // Climate, water and harvest coupled (docs/climate_water_harvest.md): heat, missing irrigation water and droughts.
 const climateFullFile = path.join(root, "scenarios/food_water_climate.toml");
 const climateFullText = readFileSync(climateFullFile, "utf8");

@@ -62,7 +62,12 @@ schooling more in 2050 and 2100; without a causal effect nothing changes (`educa
 food balance; meat per person, the feed factor, feed and food are recalculated bit for bit from the packs and
 the GDP per person of the year; the harvest is that of the food balance bit for bit; with 2 % less meat a
 year every country feeds less and eats more cereals in 2050 (`food_livestock.rs`,
-[livestock.md](livestock.md)). Population
+[livestock.md](livestock.md)). Economy: the regions are the 140 countries of the Penn World Table pack; capital,
+productivity, skills, workers, the GDP index, GDP and GDP per person are recalculated bit for bit from the packs
+and the population model; more investment or productivity gives more GDP, no growth of skills less; the
+backtest reads no economic data after 2013 (bit for bit equal without those rows), beats the naive forecast and
+misses the world GDP of 2023 by −1.2 %, less than the straight line (−3.6 %) (`economy.rs`,
+[economy.md](economy.md)). Population
 and food coupled: with all factors 1 cereals per person equal the UN-based forecast bit for bit and are
 recalculated by hand from the population model; with fewer births the harvest stays bit-identical and
 every country has fewer people and at least as much per person (`food_population.rs`,
