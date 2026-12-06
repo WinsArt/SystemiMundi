@@ -30,7 +30,7 @@ migration_factor = 1.0
 description = "CO2 per country with the Kaya identity including energy, the warming and the CO2 in the air from it."
 # The model: models/co2_kaya_energy.toml, land use per country: models/co2_land_use.toml, warming from the
 # summed-up CO2: models/co2_warming.toml, CO2 in the air: models/co2_air.toml (docs/model_files.md).
-include = ["co2_kaya_energy", "co2_land_use", "co2_gases", "co2_warming", "co2_air"]
+include = ["co2_kaya_energy", "co2_land_use", "co2_gases", "co2_aerosols", "co2_warming", "co2_air"]
 # The region set has 175 countries, two fewer than gcb_co2_2026 (Andorra and Tuvalu have no energy series).
 # Their fossil CO2 (0.0005 Gt a year) is within the rounding of other_fossil (1.73 Gt) and their land use
 # (0.00001 Gt) within that of land_use_rest (0.033 Gt), so both stay as they are.

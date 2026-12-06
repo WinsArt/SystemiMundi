@@ -382,6 +382,7 @@ for (const sets of [
   ["modules.stock_flow.co2.constants.sink_rate.value=0.018", "modules.stock_flow.co2.constants.intensity_extra.value=-0.08"],
   ["modules.stock_flow.co2.constants.sink_weakening.value=0.25", "modules.stock_flow.co2.constants.warming_sinks.value=1.0"],
   ["modules.stock_flow.co2.constants.ch4_change.value=-0.1", "modules.stock_flow.co2.constants.n2o_change.value=0.05", "modules.stock_flow.co2.constants.gwp_ch4.value=29.8"],
+  ["modules.stock_flow.co2.constants.so2_change.value=-0.08", "modules.stock_flow.co2.constants.aerosol_erf.value=-2.0", "modules.stock_flow.co2.constants.fgases_change.value=-0.05"],
 ]) {
   expectSameBoth(
     `co2 forecast ${sets.join(" ") || "(factors as learned)"}`,

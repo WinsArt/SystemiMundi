@@ -125,3 +125,10 @@ path = ["data/primap_gases_2024/**"]
 precedence = "aggregate"
 SPDX-FileCopyrightText = "2024 Johannes Guetschow, Daniel Busch, Mika Pflueger, adapted by SystemiMundi contributors"
 SPDX-License-Identifier = "CC-BY-4.0"
+
+# Adapted from CEDS v_2025_03_18 (data/ceds_so2_2025/README.md, tools/make_ceds_so2_pack.py).
+[[annotations]]
+path = ["data/ceds_so2_2025/**"]
+precedence = "aggregate"
+SPDX-FileCopyrightText = "2025 Rachel Hoesly, Steven J. Smith and the CEDS authors, adapted by SystemiMundi contributors"
+SPDX-License-Identifier = "CC-BY-4.0"

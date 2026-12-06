@@ -452,7 +452,10 @@ const I18N = {
     climate_world_land: "Land use of these countries: {l0} billion t CO₂ in {y0}, {l1} billion t in {y1}.",
     climate_methane: "Extra change of methane (cattle, rice, waste, coal, oil and gas)",
     climate_gases_text:
-      "Methane and nitrous oxide since 2024 change the warming of {y1} by {g} °C (methane of these countries: {m0} million t in {y0}, {m1} million t in {y1}; other gases and aerosols as in 2024).",
+      "Methane, nitrous oxide and F-gases since 2024 change the warming of {y1} by {g} °C (methane of these countries: {m0} million t in {y0}, {m1} million t in {y1}).",
+    climate_so2: "Extra change of SO₂ (coal, oil, smelters; cleaner air means more warming)",
+    climate_aerosols_text:
+      "Aerosols: SO₂ forms particles that reflect sunlight and cool. The world emits {s0} million t SO₂ in {y0} and {s1} million t in {y1}; the change since 2024 changes the warming of {y1} by {a} °C (ozone as in 2024).",
     climate_heat: "Share of the yield losses per degree not made up by adaptation",
     climate_heat_unit: "%",
     climate_country:

@@ -13,16 +13,18 @@ CO₂ = people × GDP per person × CO₂ per dollar of GDP
 More people and more prosperity raise emissions; a cleaner economy (less CO₂ per dollar) lowers them.
 With energy (EIA data) the identity has four factors, see "With energy" below.
 
-- Model: `models/co2_kaya.toml`; land use per country: `models/co2_land_use.toml`, methane and nitrous
-  oxide per country: `models/co2_gases.toml`, warming from the summed-up CO₂: `models/co2_warming.toml`,
-  CO₂ in the air: `models/co2_air.toml` (forecast only, see "Land use", "Other gases", "Warming" and "CO₂ in
-  the air" below). Scenarios: `scenarios/climate_co2.toml` (2025–2050) and
+- Model: `models/co2_kaya.toml`; land use per country: `models/co2_land_use.toml`, methane, nitrous
+  oxide and F-gases per country: `models/co2_gases.toml`, sulphur dioxide (aerosols) per country:
+  `models/co2_aerosols.toml`, warming from the summed-up CO₂: `models/co2_warming.toml`,
+  CO₂ in the air: `models/co2_air.toml` (forecast only, see "Land use", "Other gases", "Aerosols",
+  "Warming" and "CO₂ in the air" below). Scenarios: `scenarios/climate_co2.toml` (2025–2050) and
   `scenarios/climate_co2_backtest.toml` (backtest from 2000, or from 2010 with
   `--set start_year=2010 --set years=15`).
 - Data: `gcb_co2_2026` (Global Carbon Budget 2026, CO₂ from fossil fuels and cement, CC BY 4.0),
   `wdi_gdp_2026` (World Bank, GDP in constant 2021 international dollars, CC BY 4.0; profile `open` only
   for now), `gcb_land_use_2026` (Global Carbon Budget 2026, land-use change, CC BY 4.0),
-  `primap_gases_2024` (PRIMAP-hist v2.6, methane and nitrous oxide, CC BY 4.0) and
+  `primap_gases_2024` (PRIMAP-hist v2.6, methane, nitrous oxide and F-gases, CC BY 4.0), `ceds_so2_2025`
+  (CEDS v_2025_03_18, sulphur dioxide, CC BY 4.0) and
   `un_wpp_2024_population` ([data.md](data.md)). 177 countries with CO₂ and GDP in every
   year 1990–2024.
 - New in model files: a learned value can be learned from one series divided by another, e.g. GDP per
@@ -91,36 +93,77 @@ Until 6 Dec 2026 land use was one fixed amount for the world, 4.1 Gt a year (Glo
 4.45 Gt, close to the old value, and the warming of 2050 rose from 1.83 to 1.84 °C.
 
 ## Other gases
-`models/co2_gases.toml`: methane (CH₄, mostly from cattle, rice, waste, coal, oil and gas) and nitrous
-oxide (N₂O, mostly from fertilised soils and manure) per country (pack `primap_gases_2024`, PRIMAP-hist
-v2.6, national totals without land use). Every country carries on the straight line through its emissions
+`models/co2_gases.toml`: methane (CH₄, mostly from cattle, rice, waste, coal, oil and gas), nitrous
+oxide (N₂O, mostly from fertilised soils and manure) and F-gases (HFCs, PFCs, SF₆ and NF₃ from cooling,
+insulation foams and electrical equipment) per country (pack `primap_gases_2024`, PRIMAP-hist v2.6,
+national totals without land use). Every country carries on the straight line through its emissions
 of 2014–2023, like GDP per person; the source ends in 2023, so the line is learned up to 2023
 (`until = 2023`) and carried one year on to 2024. A slider adds a yearly change by a share
-(`ch4_change`, `n2o_change`). Gases outside the 177 countries are constant (`ch4_rest` 7.55 Mt,
-`n2o_rest` 0.27 Mt a year).
+(`ch4_change`, `n2o_change`, `fgases_change`). Gases outside the 177 countries are constant (`ch4_rest`
+7.55 Mt, `n2o_rest` 0.27 Mt, `fgases_rest` 0.033 Gt CO₂ equivalent a year).
 
-Both gases warm differently from CO₂. Methane lives about 12 years in the air: a steady amount keeps the
+Methane and nitrous oxide warm differently from CO₂. Methane lives about 12 years in the air: a steady amount keeps the
 warming it has caused nearly steady, a rising amount warms fast, a falling amount cools. GWP* (Smith,
 Cain and Allen 2021) turns this into CO₂-warming-equivalent emissions that the TCRE can sum up like CO₂:
 ```
 methane: GWP100 × (0.28 × E + 85 years × yearly change of E)        nitrous oxide: GWP100 × E
 ```
 with GWP100 = 27 for methane and 273 for nitrous oxide (IPCC AR6). Nitrous oxide lives about 110 years, so
-it counts like CO₂. The result goes into the warming (`gases_warming`), not into the CO₂ in the air.
-Other gases (F-gases, ozone) and aerosols (mostly from burning coal and oil, which cool) stay as in 2024.
+it counts like CO₂. The F-gases come as CO₂ equivalent with their GWP100 (IPCC AR6) and count like CO₂ too.
+The result goes into the warming (`gases_warming`), not into the CO₂ in the air. Ozone stays as in 2024;
+aerosols: see "Aerosols".
 
-| | methane | nitrous oxide | CO₂-warming-equivalent | warming added by 2050 |
-|---|---|---|---|---|
-| 2023, PRIMAP-hist (world) | 317 Mt | 10.5 Mt | | |
-| 2025 (177 countries) | 316 Mt | 10.3 Mt | 10.7 Gt | |
-| 2050 on the trends | 378 Mt | 12.0 Mt | 11.9 Gt | 0.13 °C |
-| `ch4_change = −0.03` (3 % less methane a year) | 189 Mt | 12.0 Mt | −2.0 Gt | −0.07 °C |
-| `n2o_change = −0.03` | 378 Mt | 5.9 Mt | 10.2 Gt | 0.12 °C |
+| | methane | nitrous oxide | F-gases (CO₂ eq.) | CO₂-warming-equivalent | warming added by 2050 |
+|---|---|---|---|---|---|
+| 2023, PRIMAP-hist (world) | 317 Mt | 10.5 Mt | 1.55 Gt | | |
+| 2025 (177 countries) | 316 Mt | 10.3 Mt | 1.60 Gt | 12.3 Gt | |
+| 2050 on the trends | 378 Mt | 12.0 Mt | 2.98 Gt | 14.9 Gt | 0.16 °C |
+| `ch4_change = −0.03` (3 % less methane a year) | 189 Mt | 12.0 Mt | 2.98 Gt | 0.9 Gt | −0.04 °C |
+| `n2o_change = −0.03` | 378 Mt | 5.9 Mt | 2.98 Gt | 13.2 Gt | 0.15 °C |
+| `fgases_change = −0.05` | 378 Mt | 12.0 Mt | 1.24 Gt | 13.2 Gt | 0.15 °C |
 
 Methane on the trend rises by 2.5 Mt a year, more than half of it in China (70 → 103 Mt), then Mexico and
 Pakistan; it falls in the USA, Canada and Nigeria. Six countries reach 0 before 2050 on their lines (the
 stock stops at 0). The rise counts much more than the amount. Cutting it by 3 % a year (about the Global Methane Pledge, 30 % less by 2030) lowers the
 warming of 2050 by 0.2 °C, as much as about 450 Gt less CO₂.
+
+F-gases on the trend almost double by 2050 (1.60 → 2.98 Gt CO₂ equivalent): the line of 2014–2023 knows
+nothing of the Kigali Amendment, which asks for 80–85 % less HFCs by the late 2040s. Their warming is
+small: 0.03 °C by 2050. Counting them like CO₂ is rough: the most used HFCs live 15 years or less, so
+like methane a steady amount warms less than this and a falling amount cools.
+
+## Aerosols
+`models/co2_aerosols.toml`: sulphur dioxide (SO₂, mostly from burning coal and oil and from smelters) per
+country (pack `ceds_so2_2025`, CEDS v_2025_03_18). In the air SO₂ forms tiny sulphate particles that
+reflect sunlight and make clouds brighter: they cool. They stay only days to weeks, so less SO₂ warms
+within a few years: cleaner air uncovers part of the warming of the greenhouse gases.
+
+Every country carries on from 2023 (learned up to 2023, `until = 2023`): a country whose SO₂ fell in
+2014–2023 keeps falling by the same share of its mean every year (slope / mean, at most 38 % a year, Malta),
+so it never gets below 0; a country whose SO₂ rose keeps rising by the same amount every year (a straight
+line, not a share: a rise by a share would grow without limit). A slider adds a yearly change by a share
+(`so2_change`). Ships, planes and countries outside the 177 are constant (`so2_rest` 5.55 Mt a year, of it
+2.59 Mt ships and planes, after the new limits for sulphur in ship fuel of 2020).
+
+The warming: all aerosols (also soot, nitrate and organic particles) changed the energy balance of the
+Earth by −1.3 W/m² from 1750 to 2019 (IPCC AR6, very likely −2.0 to −0.6), while the world's SO₂ rose
+from 0.38 to 78.2 Mt. The model assumes the effect changes in proportion to the world's SO₂ and turns
+the change into degrees with the transient climate response (TCR, 1.8 °C for 3.93 W/m², IPCC AR6):
+```
+aerosol warming = TCR / F2x × aerosol effect × (SO₂ of the countries − SO₂ of the countries in 2024) / (SO₂ 2019 − SO₂ 1750)
+```
+
+| 2050 | SO₂ of the world | aerosol warming added by 2050 | warming 2050 |
+|---|---|---|---|
+| 2023, CEDS (world) | 69.1 Mt | | |
+| 2025 (177 countries and rest) | 66.7 Mt | | |
+| trends | 63.3 Mt | +0.03 °C | 2.03 °C |
+| `so2_change = −0.05` (5 % less a year) | 25.2 Mt | +0.33 °C | 2.33 °C |
+| trends, aerosol effect −0.6 / −2.0 W/m² | 63.3 Mt | +0.02 / +0.05 °C | 2.01 / 2.05 °C |
+
+On the trends SO₂ first falls (China 10.8 Mt in 2023 → 0.7 Mt in 2050, the USA 1.5 → 0.07 Mt) and then
+rises again with India (9.9 → 10.3 Mt), Bangladesh, Vietnam and other growing economies. Cutting it by
+5 % a year everywhere warms the Earth by 0.3 °C more by 2050: as much as about 650 Gt more CO₂.
 
 ## Warming
 `models/co2_warming.toml` sums up the CO₂ of the whole world since the end of 2024 and turns it into
@@ -128,22 +171,25 @@ degrees with the TCRE (transient climate response to cumulative CO₂ emissions)
 the Earth by about 0.45 °C (IPCC AR6, likely 0.27–0.63 °C). The whole world is the 177 countries plus a
 constant amount for the fossil CO₂ they do not cover, mostly ships and planes on international routes
 (1.73 Gt a year, Global Carbon Budget 2015–2024), plus the land use of the countries and the rest (see
-"Land use"). Methane and nitrous oxide add their warming (see "Other gases"). The start is the human-induced
+"Land use"). Methane, nitrous oxide and F-gases add their warming (see "Other gases"), and so does less
+SO₂ (see "Aerosols"). The start is the human-induced
 warming of 2024, 1.36 °C (Forster et al. 2025), so the file only fits scenarios that start in 2025; the
 backtest does not include it.
 
-| 2050 | CO₂ 2025–2050, whole world | warming over 1850–1900 (of it methane and N₂O) |
+| 2050 | CO₂ 2025–2050, whole world | warming over 1850–1900 (of it other gases / aerosols) |
 |---|---|---|
-| trends of 2015–2024 | 1060 Gt | 1.97 °C (0.13) |
-| `intensity_extra = −0.03` | 772 Gt | 1.84 °C |
-| `growth_factor = 0` | 857 Gt | 1.88 °C |
-| births × 0.8 / × 1.2 | 1034 / 1085 Gt | 1.96 / 1.98 °C |
-| `land_use_change = −0.05` | 1007 Gt | 1.95 °C |
-| `land_use_change = −0.05` and `intensity_extra = −0.03` | 719 Gt | 1.82 °C |
-| `ch4_change = −0.03` | 1060 Gt | 1.77 °C (−0.07) |
-| trends, TCRE 0.27 / 0.63 °C per 1000 Gt | 1060 Gt | 1.73 / 2.22 °C (0.08 / 0.19) |
+| trends of 2015–2024 | 1060 Gt | 2.03 °C (0.16 / 0.03) |
+| `intensity_extra = −0.03` | 772 Gt | 1.90 °C |
+| `growth_factor = 0` | 857 Gt | 1.94 °C |
+| births × 0.8 / × 1.2 | 1034 / 1085 Gt | 2.02 / 2.05 °C |
+| `land_use_change = −0.05` | 1007 Gt | 2.01 °C |
+| `land_use_change = −0.05` and `intensity_extra = −0.03` | 719 Gt | 1.88 °C |
+| `ch4_change = −0.03` | 1060 Gt | 1.83 °C (−0.04 / 0.03) |
+| `so2_change = −0.05` | 1060 Gt | 2.33 °C (0.16 / 0.33) |
+| trends, TCRE 0.27 / 0.63 °C per 1000 Gt | 1060 Gt | 1.78 / 2.29 °C (0.10 / 0.23, aerosols 0.03) |
 
-Until 6 Dec 2026 the warming came from CO₂ alone, 1.84 °C in 2050 on the trends.
+Until 6 Dec 2026 the warming came from CO₂ alone, 1.84 °C in 2050 on the trends; with methane and
+nitrous oxide it was 1.97 °C, with F-gases and aerosols it is 2.03 °C.
 
 Fewer births change the warming to 2050 hardly at all: the children born until then emit little before
 2050, and most CO₂ comes from how much each person emits. Even a fast fall of CO₂ only slows the warming: it stops only when the world's CO₂ is near zero.
@@ -221,11 +267,11 @@ systemimundi --data data run --scenario scenarios/climate_energy.toml --set modu
 
 | 2050, 175 countries | CO₂ | energy | warming | CO₂ in the air |
 |---|---|---|---|---|
-| 2025 (first year) | 36.2 Gt | 616 EJ | 1.38 °C | 425 ppm |
-| trends of 2015–2024 | 31.3 Gt | 594 EJ | 1.97 °C | 467 ppm |
-| cleaner energy, `carbon_extra = −0.03` | 14.1 Gt | 594 EJ | 1.84 °C | 436 ppm |
-| more efficiency, `efficiency_extra = −0.02` | 18.4 Gt | 348 EJ | 1.88 °C | 445 ppm |
-| both | 8.3 Gt | 348 EJ | 1.79 °C | 423 ppm |
+| 2025 (first year) | 36.2 Gt | 616 EJ | 1.39 °C | 425 ppm |
+| trends of 2015–2024 | 31.3 Gt | 594 EJ | 2.03 °C | 467 ppm |
+| cleaner energy, `carbon_extra = −0.03` | 14.1 Gt | 594 EJ | 1.90 °C | 436 ppm |
+| more efficiency, `efficiency_extra = −0.02` | 18.4 Gt | 348 EJ | 1.94 °C | 445 ppm |
+| both | 8.3 Gt | 348 EJ | 1.85 °C | 423 ppm |
 
 On the trends the world uses about as much energy in 2050 as in 2025 (growth and efficiency cancel out),
 and CO₂ per unit of energy falls from 58.7 to 52.8 t per TJ. Germany: 54.2 → 45.9 t per TJ, 1.92 MJ per
@@ -249,8 +295,12 @@ energy?".
 - Territorial emissions: CO₂ emitted inside the country; emissions caused by imported goods count for
   the exporting country.
 - Land use per country goes on at the level of 2020–2024 (or by a fixed share); no link to the harvest,
-  to prices or to forest policy. Other greenhouse gases and aerosols (which cool) are left out. The start value of 2024 contains all of them;
-  after 2024 the warming comes from CO₂ alone.
+  to prices or to forest policy.
+- Other gases and aerosols: methane, nitrous oxide, F-gases and SO₂ go on their own trends, not with the
+  economy or energy of the country. Ozone stays as in 2024. The aerosol effect is assumed to follow the
+  world's SO₂; soot, nitrate and organic particles, where they are emitted and how clouds react are left
+  out. The TCR turns the change of the aerosol effect into degrees at once; the real answer takes a few
+  years to decades.
 - TCRE is a straight line: it holds for warming of up to about 2 °C and emissions that do not fall to zero;
   the slow answer of the deep ocean is not in it.
 - GDP per person goes on along a straight line, CO₂ per dollar by a fixed share: no crises, no policy

@@ -6,6 +6,6 @@ Source: Guetschow, J.; Busch, D.; Pflueger, M. (2024): The PRIMAP-hist national 
 time series v2.6 (1750-2023). zenodo. https://doi.org/10.5281/zenodo.13752654
 Licence: CC BY 4.0, as stated on the Zenodo record of v2.6.
 Updates of the data: https://zenodo.org/records/13752654 (newer versions may have another licence).
-The data was adapted (selection, conversion to tonnes and Bermuda written as 0, see pack.toml and
+The data was adapted (selection, conversion to tonnes, Bermuda and missing F-gases written as 0, see pack.toml and
 README.md).
 The authors of PRIMAP-hist do not endorse this project or its results.

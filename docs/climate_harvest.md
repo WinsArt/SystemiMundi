@@ -54,7 +54,8 @@ Both models must run for the same countries. The 158 countries are those of the 
 (`gcb_co2_2026`, 177) with cereal area and yield in every year 2015–2024. Left out are 19 small
 countries and territories (e.g. Singapore, Bahrain, Malta, Hong Kong); their CO₂ (0.145 Gt a year) is
 added to `other_fossil`, their land use (0.015 Gt) to `land_use_rest` and their methane and nitrous
-oxide to `ch4_rest` (8.52 Mt) and `n2o_rest` (0.287 Mt), so the world's emissions stay nearly the same. The warming in 2050 differs from
+oxide, F-gases and SO₂ to `ch4_rest` (8.52 Mt), `n2o_rest` (0.287 Mt), `fgases_rest` (0.040 Gt) and
+`so2_rest` (5.78 Mt), so the world's emissions stay nearly the same. The warming in 2050 differs from
 `climate_co2.toml` by less than 0.001 °C (test `climate_harvest.rs`). The cereals are learned from
 2015–2024 (in `food_cereals.toml` from 2014–2023), so the trends differ a little from the food pages.
 
@@ -62,14 +63,17 @@ oxide to `ch4_rest` (8.52 Mt) and `n2o_rest` (0.287 Mt), so the world's emission
 | 2050, 158 countries | cereals | less than the trend |
 |---|---|---|
 | trend of 2015–2024, no extra warming | 3.96 billion t | – |
-| warming 1.97 °C, losses per crop | 3.82 billion t | 3.5 % |
-| `heat_scale` 0.5 / 1.5 | 3.89 / 3.75 billion t | 1.8 % / 5.3 % |
+| warming 2.03 °C, losses per crop | 3.80 billion t | 3.9 % |
+| `heat_scale` 0.5 / 1.5 | 3.88 / 3.73 billion t | 1.9 % / 5.8 % |
+| `so2_change = −0.05` (cleaner air, 2.32 °C) | 3.74 billion t | 5.5 % |
 
 The loss is small against the growth of the trend (3.13 billion t in 2025), because the forecast only
-adds 0.61 °C by 2050 (0.13 °C of it from methane and nitrous oxide). It falls on every country by a share
-that depends on its crops; 138 million t are about what 370 million people eat as cereals in a year. With
+adds 0.67 °C by 2050 (0.16 °C of it from methane, nitrous oxide and F-gases, 0.03 °C from less SO₂). It
+falls on every country by a share that depends on its crops; 153 million t are about what 410 million
+people eat as cereals in a year. With
 CO₂ alone and one loss of 6 % for all (until 6 Dec 2026) it was 3.84 billion t; with one loss of 6 % for
-all and the other gases 3.81 billion t.
+all and methane and nitrous oxide 3.81 billion t; with losses per crop, methane and nitrous oxide
+3.82 billion t.
 
 ## Limits
 - Losses per crop are global means; hot countries lose more than cool ones (some cool ones gain), which

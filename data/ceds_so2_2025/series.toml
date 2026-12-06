@@ -1,0 +1,6 @@
+# Time series of this pack (docs/data.md).
+[so2]
+file = "so2.csv"
+column = "so2"
+unit = "tSO2/year"
+description = "Sulphur dioxide emissions from all human sources, tonnes of SO2 per year"

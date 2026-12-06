@@ -33,7 +33,20 @@ Model: [../climate_co2.md](../climate_co2.md), formulas: [../formulas/climate_co
 | nitrous oxide as warming-equivalent | GWP100 × amount | lives about 110 years, so it counts like CO₂ |
 | gases outside the 177 countries (`ch4_rest`, `n2o_rest`) | 7.55 Mt CH₄ and 0.269 Mt N₂O per year, constant | PRIMAP-hist v2.6: EARTH minus the 177 countries, mean 2019–2023 |
 | Bermuda | methane and nitrous oxide 0 | not in the source; written as 0 in the pack so every country of the set has a value |
-| other gases and aerosols after 2024 | unchanged in their effect | F-gases are about 2 % of greenhouse gases; less aerosol (cleaner air) would add warming, more would cool; not modelled yet |
+| F-gases per country (`co2_gases`) | HFCs, PFCs, SF₆, NF₃ as CO₂ equivalent with the GWP100 of IPCC AR6, PRIMAP-hist v2.6; the straight line through 2014–2023 like methane | counted like CO₂; the most used HFCs live 15 years or less, so a steady amount warms less than counted; the line does not know the Kigali Amendment |
+| `fgases_change` | 0 per year, range −0.2 to +0.05 | scenario choice, as `ch4_change` |
+| F-gases outside the 177 countries (`fgases_rest`) | 0.0326 Gt CO₂ equivalent per year, constant | PRIMAP-hist v2.6: EARTH minus the 177 countries, mean 2019–2023 |
+| small countries without F-gas data (44, e.g. Nauru) | F-gases 0 | not in the source; EARTH does not count them either; written as 0 in the pack |
+| SO₂ per country (`co2_aerosols`) | all human sources, CEDS v_2025_03_18 | CC BY 4.0; Kosovo (`srb (kosovo)`) as XKX; Andorra, Nauru, Tuvalu not in the source, written as 0 |
+| its path | falling in 2014–2023: by slope / mean of 2014–2023 per year (a share, never below 0); rising: by the slope per year (a straight line) | a share for a rise grows without limit (Bangladesh 13 % a year would be 25 times more by 2050); a straight line for a fall reaches 0 within a few years in China |
+| `so2_change` | 0 per year, range −0.2 to +0.05 | scenario choice: extra yearly change as a share, e.g. −0.05 for 5 % less a year |
+| SO₂ outside the 177 countries (`so2_rest`) | 5.55 Mt per year, constant | CEDS: world (with ships and planes, 2.59 Mt) minus the 177 countries in 2023; the last year, not a mean, because ships cut their SO₂ by three quarters in 2020 |
+| world SO₂ 1750 / 2019 (`so2_1750`, `so2_2019`) | 0.383 / 78.2 Mt | CEDS v_2025_03_18 |
+| aerosol effect 1750–2019 (`aerosol_erf`) | −1.3 W/m², range −2.0 to −0.6 | IPCC AR6 WG1 7.3.3, effective radiative forcing of all aerosols, very likely range |
+| aerosol effect follows the world's SO₂ | in proportion to SO₂ of the world minus that of 1750 | assumption: sulphate is the largest part of the aerosol effect; soot, nitrate, organic particles, where SO₂ is emitted and the answer of clouds (not a straight line) are left out |
+| transient climate response (`tcr`) | 1.8 K, range 1.4–2.2 | IPCC AR6 WG1 7.5.5, likely range; turns the change of the effect into degrees at once (the real answer takes years to decades) |
+| effect of doubled CO₂ (`f2x`) | 3.93 W/m², range 3.46–4.40 | IPCC AR6 WG1 7.3.2 |
+| ozone after 2024 | unchanged in its effect | not modelled yet |
 | CO₂ in the air 2024 (`ppm_start`) | 422.79 ppm | NOAA Global Monitoring Laboratory, global annual mean (co2_annmean_gl.txt, version 2026-11; uncertainty 0.09 ppm) |
 | CO₂ before industry (`ppm_preindustrial`) | 278 ppm, range 275–281 | Global Carbon Budget 2024 after Gulev et al. 2021: about 278 ppm in 1750 |
 | sink rate (`sink_rate`) | 0.022 per year, range 0.018–0.026 | calibrated: ocean 2.9 and land 3.2 GtC per year in 2014–2023 (Global Carbon Budget 2024, ± 0.4 and ± 0.9) divided by the CO₂ above 278 ppm, mean of NOAA 2014–2023 408.65 ppm = 130.65 ppm = 277.5 GtC; the range follows the uncertainty of the sinks |

@@ -50,9 +50,10 @@ The test recalculates the start values from the pack and every year with the sam
 
 Written to the world: `co2.land_use`.
 
-## Methane and nitrous oxide (`models/co2_gases.toml`)
+## Methane, nitrous oxide and F-gases (`models/co2_gases.toml`)
 Learned per country from the pack `primap_gases_2024`, the ten years up to `until = 2023` (the source
-ends there), with M = methane (tCH4/year) and N = nitrous oxide (tN2O/year):
+ends there), with M = methane (tCH4/year), N = nitrous oxide (tN2O/year) and F = F-gases (tCO2/year, CO₂
+equivalent):
 ```
 m0, dm = trend_end(M), slope(M)          the line through 2014–2023: value of 2023, change per year
 n0, dn = trend_end(N), slope(N)
@@ -60,28 +61,52 @@ Lm(2024) = m0 + dm · gases_gap,   Ln(2024) = n0 + dn · gases_gap        gases_
 tm(Y) = dm + ch4_change · Lm(Y−1)          tn(Y) = dn + n2o_change · Ln(Y−1)
 ch4(Y) = max(0, Lm(Y−1) + tm(Y))           n2o(Y) = max(0, Ln(Y−1) + tn(Y))
 Lm(Y) = max(0, Lm(Y−1) + tm(Y))            Ln(Y) = max(0, Ln(Y−1) + tn(Y))
-gases_we(Y) = gwp_ch4 · (gwp_star_flow · ch4(Y) + gwp_star_rise · (ch4(Y) − Lm(Y−1))) + gwp_n2o · n2o(Y)   tCO2/year
-G(Y) = total(gases_we)(Y) + gwp_ch4 · gwp_star_flow · ch4_rest + gwp_n2o · n2o_rest        tCO2/year
+fgases(Y): as n2o, with F, fgases_change and the stock Lf
+gases_we(Y) = gwp_ch4 · (gwp_star_flow · ch4(Y) + gwp_star_rise · (ch4(Y) − Lm(Y−1))) + gwp_n2o · n2o(Y) + fgases(Y)   tCO2/year
+G(Y) = total(gases_we)(Y) + gwp_ch4 · gwp_star_flow · ch4_rest + gwp_n2o · n2o_rest + fgases_rest   tCO2/year
 ```
 `ch4(Y) − Lm(Y−1)` is the change from the year before (ch4(Y−1) = Lm(Y−1)). GWP* after Smith, Cain and
 Allen 2021: E* = GWP100 · (4.53 · E(t) − 4.25 · E(t−20)) = GWP100 · (0.28 · E(t) + 4.25 · (E(t) − E(t−20)));
 for a straight line or a smooth path E(t) − E(t−20) = 20 years · yearly change, so `gwp_star_flow` = 0.28
 and `gwp_star_rise` = 85 years. A constant rest has no change. `gwp_ch4` = 27, `gwp_n2o` = 273 tCO2 per t,
-`ch4_rest` = 7.55 · 10⁶ t/year, `n2o_rest` = 2.69 · 10⁵ t/year
-([../assumptions/climate_co2.md](../assumptions/climate_co2.md)). The test recalculates `ch4`, `n2o` and
+`ch4_rest` = 7.55 · 10⁶ t/year, `n2o_rest` = 2.69 · 10⁵ t/year, `fgases_rest` = 3.26 · 10⁷ tCO2/year
+([../assumptions/climate_co2.md](../assumptions/climate_co2.md)). The test recalculates `ch4`, `n2o`, `fgases` and
 `gases_we` bit for bit from the pack (`climate_gases.rs`).
 
-Written to the world: `co2.ch4`, `co2.n2o`, `co2.gases_we`.
+Written to the world: `co2.ch4`, `co2.n2o`, `co2.fgases`, `co2.gases_we`.
+
+## Aerosols (`models/co2_aerosols.toml`)
+Learned per country from the pack `ceds_so2_2025` up to `until = 2023` (the source ends there), with
+S = sulphur dioxide (tSO2/year):
+```
+s_last, s_mean, ds = last(S), mean(S), slope(S)     2023; mean and slope of the line through 2014–2023
+r     = if(ds < 0, ds / s_mean, 0)                  fall per year as a share of the mean, 1/year
+u     = max(0, ds)                                   rise per year, tSO2/year/year
+s_start = max(0, s_last + (r · s_last + u) · so2_gap)        SO₂ of 2024, so2_gap = 1 year
+Ls(2024) = s_start
+ts(Y)  = (r + so2_change) · Ls(Y−1) + u
+so2(Y) = max(0, Ls(Y−1) + ts(Y))          Ls(Y) = max(0, Ls(Y−1) + ts(Y))
+so2_world(Y) = total(so2)(Y) + so2_rest
+aerosol_warming(Y) = tcr / f2x · aerosol_erf · (total(so2)(Y) − total(s_start)) / (so2_2019 − so2_1750)   K
+```
+A falling country falls by a share of its mean (exponentially, never below 0), a rising one by a fixed
+amount (a straight line). `tcr` = 1.8 K, `f2x` = 3.93 W/m², `aerosol_erf` = −1.3 W/m², `so2_2019` =
+7.82 · 10⁷ t/year, `so2_1750` = 3.83 · 10⁵ t/year, `so2_rest` = 5.55 · 10⁶ t/year
+([../assumptions/climate_co2.md](../assumptions/climate_co2.md)). The rest is constant, so it drops out of
+the difference. The test recalculates `so2`, `so2_world` and `aerosol_warming` bit for bit from the pack
+(`climate_aerosols.rs`).
+
+Written to the world: `co2.so2`, `co2.so2_world`, `co2.aerosol_warming`.
 
 ## Warming (`models/co2_warming.toml`)
 Only in the forecast from 2025. The same values in every country (sums over all of them):
 ```
 E(Y)        = total(co2)(Y) + other_fossil + total(land_use)(Y) + land_use_rest   CO₂ of the whole world, tCO2/year
 C(Y)        = C(Y−1) + E(Y),   C(2024) = emitted_start = 0   CO₂ emitted since the end of 2024, tCO2
-H(Y)        = H(Y−1) + G(Y),   H(2024) = emitted_start = 0   methane and N₂O since the end of 2024, CO₂-warming-equivalent, tCO2
+H(Y)        = H(Y−1) + G(Y),   H(2024) = emitted_start = 0   methane, N₂O and F-gases since the end of 2024, CO₂-warming-equivalent, tCO2
 world_co2(Y) = E(Y)
 gases_warming(Y) = tcre · (H(Y−1) + G(Y)) / t_per_gt                                  K
-warming(Y)  = warming_start + tcre · (C(Y−1) + E(Y)) / t_per_gt + gases_warming(Y)      K
+warming(Y)  = warming_start + tcre · (C(Y−1) + E(Y)) / t_per_gt + gases_warming(Y) + aerosol_warming(Y)   K
 ```
 `tcre` = 0.00045 K/GtCO2 (0.45 °C per 1000 Gt), `t_per_gt` = 10⁹, `warming_start` = 1.36 K,
 `other_fossil` = 1.73 Gt/year, `land_use_rest` = 0.033 Gt/year, `land_use` from the section above ([../assumptions/climate_co2.md](../assumptions/climate_co2.md)).

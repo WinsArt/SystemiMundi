@@ -54,8 +54,9 @@ CO₂-Düngung und Züchtung ausgeglichen, bis 1,5) stehen für die große Unsic
 Beide Modelle müssen für dieselben Länder rechnen. Die 158 Länder sind die der CO₂-Menge
 (`gcb_co2_2026`, 177) mit Getreidefläche und -ertrag in jedem Jahr 2015–2024. Es fehlen 19 kleine Länder
 und Gebiete (z. B. Singapur, Bahrain, Malta, Hongkong); ihr CO₂ (0,145 Gt pro Jahr) kommt zu
-`other_fossil`, ihre Landnutzung (0,015 Gt) zu `land_use_rest` und ihr Methan und Lachgas zu `ch4_rest`
-(8,52 Mt) und `n2o_rest` (0,287 Mt) hinzu, sodass der Ausstoß der Welt fast gleich bleibt. Die Erwärmung 2050 weicht von
+`other_fossil`, ihre Landnutzung (0,015 Gt) zu `land_use_rest` und ihr Methan, Lachgas, ihre F-Gase und
+ihr SO₂ zu `ch4_rest` (8,52 Mt), `n2o_rest` (0,287 Mt), `fgases_rest` (0,040 Gt) und `so2_rest` (5,78 Mt)
+hinzu, sodass der Ausstoß der Welt fast gleich bleibt. Die Erwärmung 2050 weicht von
 `climate_co2.toml` um weniger als 0,001 °C ab (Test `climate_harvest.rs`). Das Getreide ist aus 2015–2024
 gelernt (in `food_cereals.toml` aus 2014–2023), die Trends weichen also etwas von den Nahrungsseiten ab.
 
@@ -63,14 +64,16 @@ gelernt (in `food_cereals.toml` aus 2014–2023), die Trends weichen also etwas 
 | 2050, 158 Länder | Getreide | weniger als der Trend |
 |---|---|---|
 | Trend von 2015–2024, keine weitere Erwärmung | 3,96 Mrd. t | – |
-| Erwärmung 1,97 °C, Verluste je Fruchtart | 3,82 Mrd. t | 3,5 % |
-| `heat_scale` 0,5 / 1,5 | 3,89 / 3,75 Mrd. t | 1,8 % / 5,3 % |
+| Erwärmung 2,03 °C, Verluste je Fruchtart | 3,80 Mrd. t | 3,9 % |
+| `heat_scale` 0,5 / 1,5 | 3,88 / 3,73 Mrd. t | 1,9 % / 5,8 % |
+| `so2_change = −0.05` (sauberere Luft, 2,32 °C) | 3,74 Mrd. t | 5,5 % |
 
 Der Verlust ist klein gegen das Wachstum des Trends (3,13 Mrd. t im Jahr 2025), weil die Vorausschau bis
-2050 nur 0,61 °C hinzufügt (0,13 °C davon aus Methan und Lachgas). Er trifft jedes Land mit einem
-Anteil nach seinen Fruchtarten; 138 Mio. t sind etwa das Getreide, das 370 Millionen Menschen in einem
-Jahr essen. Mit CO₂ allein und einem Verlust von 6 % für alle (bis 6. Dez. 2026) waren es 3,84 Mrd. t, mit
-6 % für alle und den anderen Gasen 3,81 Mrd. t.
+2050 nur 0,67 °C hinzufügt (0,16 °C davon aus Methan, Lachgas und F-Gasen, 0,03 °C aus weniger SO₂). Er
+trifft jedes Land mit einem Anteil nach seinen Fruchtarten; 153 Mio. t sind etwa das Getreide, das
+410 Millionen Menschen in einem Jahr essen. Mit CO₂ allein und einem Verlust von 6 % für alle (bis 6. Dez. 2026) waren es 3,84 Mrd. t, mit
+6 % für alle und Methan und Lachgas 3,81 Mrd. t; mit Verlusten je Fruchtart, Methan und Lachgas
+3,82 Mrd. t.
 
 ## Grenzen
 - Die Verluste je Fruchtart sind Weltmittel; heiße Länder verlieren mehr als kühle (manche kühle

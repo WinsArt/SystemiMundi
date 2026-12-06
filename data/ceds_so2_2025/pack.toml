@@ -1,0 +1,10 @@
+id = "ceds_so2_2025"
+title = "Sulphur dioxide emissions by country, 1990-2023 (CEDS v_2025_03_18)"
+source = "https://doi.org/10.5281/zenodo.15059443 (Zenodo, CEDS_v_2025_03_18_aggregate.zip, file SO2_CEDS_estimates_by_country_v_2025_03_18.csv)"
+retrieved = "2026-12-06"
+license = "CC-BY-4.0"
+# Zenodo record 15059443: licence cc-by-4.0 (read 6 Dec 2026).
+commercial = true
+share_alike = false
+attribution = "Hoesly, R.; Smith, S. J.; Ahsan, H.; Prime, N.; O'Rourke, P.; Crippa, M.; Klimont, Z.; Guizzardi, D.; Feng, L.; Harkins, C.; McDonald, B.; Wang, S. (2025): CEDS v_2025_03_18 Aggregate Data. zenodo. https://doi.org/10.5281/zenodo.15059443 Licence: CC BY 4.0. Method: Hoesly, R. M. et al. (2018): Historical (1750-2014) anthropogenic emissions of reactive gases and aerosols from the Community Emissions Data System (CEDS), Geosci. Model Dev., 11, 369-408, https://doi.org/10.5194/gmd-11-369-2018"
+notes = "Sulphur dioxide (SO2) per country and year, all human sources. Converted from kilotonnes to tonnes per year (exact decimals). The row 'global' (international shipping and aviation) belongs to no country and is left out. 'srb (kosovo)' is written as XKX. Andorra, Nauru and Tuvalu are not in the source and are written as 0 in every year, so the climate region sets are complete. Built with tools/make_ceds_so2_pack.py."
