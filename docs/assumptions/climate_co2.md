@@ -28,7 +28,10 @@ Model: [../climate_co2.md](../climate_co2.md), formulas: [../formulas/climate_co
 | CO₂ in the air 2024 (`ppm_start`) | 422.79 ppm | NOAA Global Monitoring Laboratory, global annual mean (co2_annmean_gl.txt, version 2026-11; uncertainty 0.09 ppm) |
 | CO₂ before industry (`ppm_preindustrial`) | 278 ppm, range 275–281 | Global Carbon Budget 2024 after Gulev et al. 2021: about 278 ppm in 1750 |
 | sink rate (`sink_rate`) | 0.022 per year, range 0.018–0.026 | calibrated: ocean 2.9 and land 3.2 GtC per year in 2014–2023 (Global Carbon Budget 2024, ± 0.4 and ± 0.9) divided by the CO₂ above 278 ppm, mean of NOAA 2014–2023 408.65 ppm = 130.65 ppm = 277.5 GtC; the range follows the uncertainty of the sinks |
-| sinks grow with the CO₂ above 278 ppm | a straight line, no weakening with warming | the simplest stock model that lets the concentration fall when emissions fall; the real sinks weaken in the long run |
+| sinks grow with the CO₂ above 278 ppm | a straight line, one speed | the simplest stock model that lets the concentration fall when emissions fall; no slow deep ocean |
+| sinks weaken with warming (`sink_weakening`) | 0.14 per K above `warming_sinks`, range 0–0.25 | calibrated: climate change reduced the land sink by 0.87 ± 0.56 and the ocean sink by 0.17 ± 0.05 GtC per year in 2014–2023 (Global Carbon Budget 2024, Friedlingstein et al. 2025, ESSD 17), 1.04 of 6.1 GtC at 1.19 °C: 1.04 / 6.1 / 1.19 = 0.143; a straight line in the warming; 0 gives sinks that do not weaken |
+| warming of the calibration years (`warming_sinks`) | 1.19 K, range 1.0–1.4 | Forster et al. 2024, Indicators of Global Climate Change 2023, ESSD 16: human-induced warming 2014–2023 over 1850–1900 |
+| warming the sinks feel | that at the start of the year (from `co2_warming`) | the sinks of a year work during the year; the warming of its end is not known yet when the flow is calculated |
 | carbon per ppm (`gtc_per_ppm`) | 2.124 GtC | Global Carbon Budget 2024 after Ballantyne et al. 2012 |
 | CO₂ per carbon (`tco2_per_gtc`) | 3.664 · 10⁹ t CO₂ per Gt C | molar masses 44.01 / 12.011 |
 | energy (model with energy) | total (primary) energy consumption of the EIA, all sources | public domain, by country back to 1980; the usual alternative (Energy Institute) has terms not yet read |

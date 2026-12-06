@@ -173,21 +173,38 @@ birth_rate_factor = 0.8
 #[test]
 fn co2_in_the_air_follows_emissions_and_sinks_and_meets_the_measurement_of_2025() {
     // models/co2_air.toml recalculated by hand with the same operations and in the same order:
-    // the stock `air` changes by what is emitted minus what the sinks take up.
+    // the stock `air` changes by what is emitted minus what the sinks take up; the sinks weaken by
+    // 14 % of their strength per degree of warming above 1.19 K (the warming at the start of the year).
     let record = run("");
     let (pre, rate, gtc_per_ppm, t_per_gtc) = (278.0, 0.022, 2.124, 3.664e9);
+    let (weakening, warming_sinks, warming_start, tcre) = (0.14, 1.19, 1.36, 0.00045);
     let mut air = 422.79;
+    let mut emitted_since = 0.0;
     for f in &record.frames {
         let emitted = f.values["co2.world_co2"][0];
-        let change = emitted / (gtc_per_ppm * t_per_gtc) - rate * (air - pre);
-        let uptake = rate * (air - pre) * gtc_per_ppm * t_per_gtc;
+        let warming_at_start = warming_start + tcre * emitted_since / 1.0e9;
+        let strength = f64::max(0.0, 1.0 - weakening * (warming_at_start - warming_sinks));
+        let change = emitted / (gtc_per_ppm * t_per_gtc) - rate * strength * (air - pre);
+        let uptake = rate * strength * (air - pre) * gtc_per_ppm * t_per_gtc;
         let ppm = air + change * 1.0;
         let v = |id: &str| f.values[id][0];
+        assert_eq!(v("co2.sink_strength").to_bits(), strength.to_bits(), "{}", f.year);
         assert_eq!(v("co2.concentration").to_bits(), ppm.to_bits(), "{}", f.year);
         assert_eq!(v("co2.uptake").to_bits(), uptake.to_bits(), "{}", f.year);
         assert_eq!(v("co2.airborne_share").to_bits(), (1.0 - uptake / emitted).to_bits(), "{}", f.year);
         air += change;
+        emitted_since += emitted * 1.0;
     }
+    // Warmer means weaker sinks: below 1 from the start (2024 was warmer than 2014-2023) and falling.
+    let strength = |i: usize| record.frames[i].values["co2.sink_strength"][0];
+    assert!(strength(0) < 1.0 && strength(25) < strength(0), "{} {}", strength(0), strength(25));
+    // Sinks that do not weaken (sink_weakening 0, the first version of the file): less CO2 in the air.
+    let steady = run("[modules.stock_flow.co2.constants.sink_weakening]
+value = 0.0
+");
+    let ppm_2050 = |r: &Record| r.frames.last().unwrap().values["co2.concentration"][0];
+    assert!(ppm_2050(&steady) < ppm_2050(&record), "{} {}", ppm_2050(&steady), ppm_2050(&record));
+    assert!(steady.frames.iter().all(|f| f.values["co2.sink_strength"][0] == 1.0));
     // NOAA measured 425.63 ppm for 2025 (global annual mean, co2_annmean_gl.txt, version 2026-11),
     // a year the model has not learned from.
     let first = record.frames[0].values["co2.concentration"][0];

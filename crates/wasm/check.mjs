@@ -380,6 +380,7 @@ for (const sets of [
   ["modules.population_ages.birth_rate_factor=0.8", "modules.stock_flow.co2.constants.intensity_extra.value=-0.01"],
   ["modules.stock_flow.co2.constants.tcre.value=0.00063", "modules.stock_flow.co2.constants.land_use_change.value=-0.2"],
   ["modules.stock_flow.co2.constants.sink_rate.value=0.018", "modules.stock_flow.co2.constants.intensity_extra.value=-0.08"],
+  ["modules.stock_flow.co2.constants.sink_weakening.value=0.25", "modules.stock_flow.co2.constants.warming_sinks.value=1.0"],
 ]) {
   expectSameBoth(
     `co2 forecast ${sets.join(" ") || "(factors as learned)"}`,

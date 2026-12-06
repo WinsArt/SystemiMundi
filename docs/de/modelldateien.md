@@ -154,7 +154,7 @@ Die Modelldateien in `models/`:
 | `co2_kaya_energy` | CO₂ mit der Kaya-Identität mit Energie (Energie je Dollar, CO₂ je Energie); braucht `people` | `climate_energy`, `climate_energy_backtest` |
 | `co2_land_use` | CO₂ aus Landnutzungsänderung je Land (Mittel dreier Buchhaltungsmodelle, dann ein jährlicher Anteil) | `climate_co2`, `climate_energy`, `food_climate` |
 | `co2_warming` | Erwärmung aus dem aufsummierten CO₂ der Welt (TCRE); braucht `co2` und `co2_land_use`, Start 2025 | `climate_co2`, `climate_energy`, `food_climate` |
-| `co2_air` | CO₂ in der Luft als Bestand mit Senken in Ozean und Land; braucht `co2_warming` | `climate_co2`, `food_climate` |
+| `co2_air` | CO₂ in der Luft als Bestand mit Senken in Ozean und Land, die mit Erwärmung schwächer werden; braucht `co2_warming` | `climate_co2`, `food_climate` |
 
 Die Regeln, in dieser Reihenfolge:
 1. Die Dateien aus `include` werden in der Reihenfolge der Liste zusammengesetzt. Zwei Dateien dürfen
