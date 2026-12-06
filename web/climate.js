@@ -44,8 +44,9 @@ const CLIMATE_SETTINGS = [
   { key: "tcre", name: "climate_tcre", unit: "climate_tcre_unit", table: "modules.stock_flow.co2.constants.tcre", field: "value", value: 0.45, min: 0.27, max: 0.63, step: 0.01, scale: 1000 },
   // Share of the sinks' strength of 2014-2023 lost per degree of warming, in % (the file has a share per degree).
   { key: "sinks", name: "climate_sinks", unit: "climate_sinks_unit", table: "modules.stock_flow.co2.constants.sink_weakening", field: "value", value: 14, min: 0, max: 25, step: 1, scale: 100 },
-  // Cereal yield lost per degree of warming, in % (the file has a share). Only in the harvest scenario.
-  { key: "heat", name: "climate_heat", unit: "climate_heat_unit", table: "modules.stock_flow.cereals.constants.heat_loss", field: "value", value: 6, min: 0, max: 8, step: 0.5, scale: 100, harvestOnly: true },
+  // Share of the yield losses per degree (Zhao et al. 2017, per crop) that is not made up, in % (the file has
+  // a share). Only in the harvest scenario.
+  { key: "heat", name: "climate_heat", unit: "climate_heat_unit", table: "modules.stock_flow.cereals.constants.heat_scale", field: "value", value: 100, min: 0, max: 150, step: 10, scale: 100, harvestOnly: true },
 ];
 const climateValues = Object.fromEntries(CLIMATE_SETTINGS.map((s) => [s.key, s.value]));
 const climateControls = {};
@@ -382,6 +383,13 @@ function drawClimate() {
     loss: fmt((100 * (trend - withHeat)) / trend, 1),
     w: fmt(first(h, "warming", y1), 2),
   });
+  // The chosen country, if it is one of the countries with cereal data: its loss in the last year.
+  const harvestIds = h.record.variables.find((v) => v.id === "cereals.heat_factor")?.labels || [];
+  const hi = harvestIds.indexOf(id);
+  if (hi >= 0) {
+    const factor = h.record.frames.find((f) => f.year === y1).values["cereals.heat_factor"][hi];
+    harvest += " " + t("climate_harvest_country", { name: climate.names[id], y1, c: fmt(100 * (1 - factor), 1) });
+  }
   if (climate.harvestWhatif) {
     const b = climate.harvestBase;
     harvest += " " + t("climate_harvest_file", { p: fmt(sum(b, "production") / 1e9, 2) });

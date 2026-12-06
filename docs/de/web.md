@@ -338,12 +338,13 @@ Methans (`ch4_change`, −10 bis +5 % pro Jahr), ein weiterer
 Regler stellt die Erwärmung je 1000 Gt CO₂ ein (`tcre`, 0,27–0,63 °C, die Datei enthält Grad je Gt), ein weiterer, wie stark die Senken je Grad schwächer
 werden (`sink_weakening`, 0–25 %, die Datei enthält den Anteil). Danach die Ernte (`scenarios/food_climate.toml`,
 [klima_ernte.md](klima_ernte.md)): Getreide von 158 Ländern 2050 mit der Erwärmung und auf dem Trend; ein
-weiterer Regler stellt den Ertragsverlust je Grad ein (`heat_loss`, 0–8 %, die Datei enthält den Anteil)
+der Text nennt den Verlust des gewählten Landes; ein weiterer Regler stellt den Anteil der Verluste je Grad ein,
+der nicht ausgeglichen wird (`heat_scale`, 0–150 %, die Datei enthält den Anteil)
 und ändert nur diesen Lauf, die anderen Regler ändern beide Läufe. Die Expertenansicht zeigt beide Befehle.
 `check.mjs` vergleicht Terminal und Browser für die Werte der Datei, −3 % pro Jahr, halbes Wachstum ab
 2020, Geburten × 0,8 mit −1 % pro Jahr, die höchste TCRE mit einer Landnutzung, die um 20 % pro Jahr sinkt, eine Senkenrate von 0,018 mit −8 % pro Jahr die stärkste Schwächung der Senken ab 1,0 °C sowie Methan, das um 10 % pro Jahr fällt, mit Lachgas, das
 um 5 % steigt, und dem GWP von fossilem Methan; für die Ernte die
-Werte der Datei und den höchsten Verlust mit der höchsten TCRE.
+Werte der Datei und 150 % der Verluste mit 10 % Verlust bei Mais und der höchsten TCRE.
 
 Eine Auswahl über den Reglern wechselt zum Modell mit Energie (`scenarios/climate_energy.toml`,
 `models/co2_kaya_energy.toml`, „Mit Energie“ in [klima_co2.md](klima_co2.md)): 175 Länder, der Text zum Land

@@ -418,7 +418,7 @@ const climateHarvestFile = path.join(root, "scenarios/food_climate.toml");
 const climateHarvestText = readFileSync(climateHarvestFile, "utf8");
 for (const sets of [
   [],
-  ["modules.stock_flow.cereals.constants.heat_loss.value=0.08", "modules.stock_flow.co2.constants.tcre.value=0.00063"],
+  ["modules.stock_flow.cereals.constants.heat_scale.value=1.5", "modules.stock_flow.cereals.constants.maize_loss.value=0.1", "modules.stock_flow.co2.constants.tcre.value=0.00063"],
 ]) {
   expectSameBoth(
     `climate and harvest ${sets.join(" ") || "(file values)"}`,

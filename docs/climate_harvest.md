@@ -6,14 +6,15 @@ The third coupled model ([water_harvest.md](water_harvest.md) and [food_populati
 are the first two). It asks: **how much cereals does the warming of the CO₂ forecast cost by 2050?** In
 one scenario the CO₂ model ([climate_co2.md](climate_co2.md)) warms the Earth, and the cereal model
 ([food.md](food.md)) reads the warming of the same year: every degree above the warming of 2024 lowers
-the yield of every country by a share. One direction only: the harvest does not change the CO₂.
+the yield of every country by a share, which depends on its crops: maize loses most, rice least. One
+direction only: the harvest does not change the CO₂.
 
 - Scenario: `scenarios/food_climate.toml` (158 countries, 2025–2050). "What if" with
-  `--set modules.stock_flow.cereals.constants.heat_loss.value=0.03` and all factors of the CO₂ model
+  `--set modules.stock_flow.cereals.constants.heat_scale.value=0.5` and all factors of the CO₂ model
   and the population model.
-- Web page: section "Climate", the line "Harvest" and the slider "Cereal yield lost per degree of
-  warming" ([web.md](web.md)).
-- Data: `gcb_co2_2026`, `wdi_gdp_2026` and `fao_cereals_2025` (profile `open` only),
+- Web page: section "Climate", the line "Harvest" with the loss of the chosen country and the slider
+  "Share of the yield losses per degree not made up by adaptation" ([web.md](web.md)).
+- Data: `gcb_co2_2026`, `wdi_gdp_2026`, `fao_cereals_2025` and `fao_cereal_crops_2025` (profile `open` only),
   `un_wpp_2024_population`, `un_wpp_2024_ages`.
 - Formulas: [formulas/climate_harvest.md](formulas/climate_harvest.md). Assumptions:
   [assumptions/climate_harvest.md](assumptions/climate_harvest.md).
@@ -21,6 +22,32 @@ the yield of every country by a share. One direction only: the harvest does not 
 ```
 systemimundi --data data run --scenario scenarios/food_climate.toml
 ```
+
+## Losses per crop and country
+Zhao et al. 2017 (PNAS 114) put four kinds of studies together (global and local crop models,
+statistics, field warming): every degree of global warming lowers global yields of maize by 7.4 %, wheat
+by 6.0 % and rice by 3.2 %, without CO₂ fertilization, effective adaptation and breeding. The scenario
+weights these losses by the shares of the crops in every country's cereals (pack
+`fao_cereal_crops_2025`, FAOSTAT, mean of 2015–2024); other cereals (barley, sorghum, millet, oats …),
+for which the study gives no value, lose 6 % like wheat. Worldwide the cereals were 26 % wheat, 26 % rice
+and 39 % maize.
+
+| cereal yield lost per degree | countries |
+|---|---|
+| 3.2–3.8 % (mostly rice) | Malaysia, Korea, Bangladesh 3.5, Viet Nam 3.6, Thailand 3.8 |
+| 4.2–4.6 % | Indonesia 4.2, India 4.6 |
+| 5.5–6.3 % | Pakistan 5.5, China 5.7, Nigeria 5.7, Egypt 5.9, Germany 6.1, Russia 6.1, France 6.3 |
+| 6.6–7.2 % (mostly maize) | Ukraine 6.6, Argentina 6.9, Brazil 6.9, Mexico 7.0, USA 7.1, South Africa 7.2 |
+
+By 2050 (0.61 °C above 2024) this is 2.1 % for Bangladesh, 2.8 % for India, 3.5 % for China and 4.3 % for
+the USA.
+
+The study's values are global means per degree of *global* warming; the same crop in a hot country loses
+more than in a cool one, and the study's own country values are not freely available. So a country's
+temperature does not count yet, only its crops.
+
+A slider and the constant `heat_scale` (1 = the losses of the study, 0 = all made up by adaptation, CO₂
+fertilization and breeding, up to 1.5) stand for the large uncertainty.
 
 ## Countries
 Both models must run for the same countries. The 158 countries are those of the CO₂ set
@@ -35,19 +62,20 @@ oxide to `ch4_rest` (8.52 Mt) and `n2o_rest` (0.287 Mt), so the world's emission
 | 2050, 158 countries | cereals | less than the trend |
 |---|---|---|
 | trend of 2015–2024, no extra warming | 3.96 billion t | – |
-| warming 1.97 °C, loss 6 % per degree | 3.81 billion t | 3.7 % |
-| loss 3 % / 8 % per degree | 3.88 / 3.76 billion t | 1.8 % / 4.9 % |
+| warming 1.97 °C, losses per crop | 3.82 billion t | 3.5 % |
+| `heat_scale` 0.5 / 1.5 | 3.89 / 3.75 billion t | 1.8 % / 5.3 % |
 
 The loss is small against the growth of the trend (3.13 billion t in 2025), because the forecast only
-adds 0.61 °C by 2050 (0.13 °C of it from methane and nitrous oxide). It falls on every country by the
-same share; 145 million t are about what 390 million people eat as cereals in a year. With CO₂ alone
-(until 6 Dec 2026) it was 3.84 billion t.
+adds 0.61 °C by 2050 (0.13 °C of it from methane and nitrous oxide). It falls on every country by a share
+that depends on its crops; 138 million t are about what 370 million people eat as cereals in a year. With
+CO₂ alone and one loss of 6 % for all (until 6 Dec 2026) it was 3.84 billion t; with one loss of 6 % for
+all and the other gases 3.81 billion t.
 
 ## Limits
-- One share for all cereals and all countries; in reality maize loses more than rice, and hot countries
-  lose more than cool ones (some cool ones gain).
+- Losses per crop are global means; hot countries lose more than cool ones (some cool ones gain), which
+  the model does not know yet. Other cereals lose 6 %, an assumption.
 - No adaptation (other varieties, sowing dates, irrigation) and no CO₂ fertilization, which both make up
-  part of the loss; `heat_loss = 0` stands for "all made up".
+  part of the loss; `heat_scale = 0` stands for "all made up".
 - The yield trend of 2015–2024 already contains the warming of those years (about 0.25 °C a decade); only
   the warming above 2024 counts. Since the trend goes on, the effect of the past warming rate is in the
   trend, and the loss is partly counted twice; the error is small for 0.61 °C.

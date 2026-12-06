@@ -1,0 +1,18 @@
+# Time series of this pack (docs/data.md).
+[wheat_production]
+file = "crops.csv"
+column = "wheat"
+unit = "t/year"
+description = "Wheat production during the year (FAO item 15)"
+
+[rice_production]
+file = "crops.csv"
+column = "rice"
+unit = "t/year"
+description = "Rice production (paddy) during the year (FAO item 27)"
+
+[maize_production]
+file = "crops.csv"
+column = "maize"
+unit = "t/year"
+description = "Maize production during the year (FAO item 56)"

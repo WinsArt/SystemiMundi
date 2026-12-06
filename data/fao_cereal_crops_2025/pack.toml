@@ -1,0 +1,10 @@
+id = "fao_cereal_crops_2025"
+title = "Wheat, rice and maize: production by country, 1961-2024 (FAOSTAT)"
+source = "https://www.fao.org/faostat/en/#data/QCL (bulk file Production_Crops_Livestock_E_All_Data_(Normalized).zip, last update 31 Dec 2025)"
+retrieved = "2026-12-05"
+license = "CC-BY-4.0"
+# The same FAOSTAT file and terms as fao_cereals_2025: open profile only (owner's decision, 5 Dec 2026).
+commercial = false
+share_alike = false
+attribution = "FAO. 2025. FAOSTAT: Crops and livestock products. Accessed on 5 December 2026. https://www.fao.org/faostat/en/#data/QCL Licence: CC-BY-4.0."
+notes = "Items 15 'Wheat', 27 'Rice' (paddy) and 56 'Maize (corn)', element Production, tonnes; parts of 'Cereals; primary' of the pack fao_cereals_2025. Countries matched by M49 code as in fao_cereals_2025. Where a country has cereal production in a year but no row for a crop, the crop is not grown there and is written as 0 (7717 of 31659 values). Region set: that of fao_cereals_2025. Built with tools/make_fao_crops_pack.py."

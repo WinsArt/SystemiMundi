@@ -453,7 +453,7 @@ const I18N = {
     climate_methane: "Extra change of methane (cattle, rice, waste, coal, oil and gas)",
     climate_gases_text:
       "Methane and nitrous oxide since 2024 change the warming of {y1} by {g} °C (methane of these countries: {m0} million t in {y0}, {m1} million t in {y1}; other gases and aerosols as in 2024).",
-    climate_heat: "Cereal yield lost per degree of warming",
+    climate_heat: "Share of the yield losses per degree not made up by adaptation",
     climate_heat_unit: "%",
     climate_country:
       "{name}: {c0} million t CO₂ from fossil fuels and cement in {y0} ({p0} t per person), {c1} million t in {y1} ({p1} t per person). " +
@@ -473,8 +473,9 @@ const I18N = {
     climate_warming_file: "(Without your changes: {w} °C.)",
     climate_harvest:
       "Harvest: with {w} °C in {y1} the {n} countries with cereal data harvest {p} billion t of cereals instead of " +
-      "{t} billion t on the trends of 2015–2024 ({loss} % less; every degree above 2024 costs a share of the yield, " +
-      "without adaptation and without CO₂ helping plants grow).",
+      "{t} billion t on the trends of 2015–2024 ({loss} % less; every degree above 2024 costs maize 7.4 %, wheat 6.0 % " +
+      "and rice 3.2 % of the yield, weighted by each country's crops, without adaptation and without CO₂ helping plants grow).",
+    climate_harvest_country: "{name} harvests {c} % less cereals than on its trend in {y1}.",
     climate_harvest_file: "(Without your changes: {p} billion t.)",
     climate_chart_label: "CO₂ of {name} in {unit}, 1990 to 2050: Global Carbon Budget and the model",
     climate_unit_total: "million t CO₂ per year",

@@ -1,10 +1,11 @@
 # Climate and harvest coupled (docs/climate_harvest.md): the CO2 of the climate model warms the Earth,
-# and every degree above the warming of 2024 lowers the cereal yield of every country. One direction only:
+# and every degree above the warming of 2024 lowers the cereal yield of every country, by the losses of
+# wheat, rice and maize weighted by their shares in the country's cereals. One direction only:
 # the harvest does not change the CO2.
 #   systemimundi --data data run --scenario scenarios/food_climate.toml
-#   systemimundi --data data run --scenario scenarios/food_climate.toml --set modules.stock_flow.cereals.constants.heat_loss.value=0.03
+#   systemimundi --data data run --scenario scenarios/food_climate.toml --set modules.stock_flow.cereals.constants.heat_scale.value=0.5
 # CO2: as scenarios/climate_co2.toml. Cereals: as scenarios/food_cereals.toml, but learned from 2015-2024.
-# Packs: gcb_co2_2026, wdi_gdp_2026 and fao_cereals_2025 (profile `open` only), un_wpp_2024_population,
+# Packs: gcb_co2_2026, wdi_gdp_2026, fao_cereals_2025 and fao_cereal_crops_2025 (profile `open` only), un_wpp_2024_population,
 # un_wpp_2024_ages.
 format_version = 1
 name = "Climate and harvest: warming from CO2 lowers cereal yields (Global Carbon Budget, World Bank, FAOSTAT, UN WPP 2024)"
@@ -74,8 +75,19 @@ description = "Cereal harvest: yield on the trend of 2015-2024, lowered by the w
 # changed by the warming: `yield` below replaces the one of the model file.
 include = ["cereal_harvest"]
 
+# The shares of wheat, rice and maize in the cereals of every country, mean of 2015-2024 (FAOSTAT); the
+# rest are other cereals (barley, sorghum, millet, oats ...).
+[modules.stock_flow.cereals.learned]
+wheat_share = { pack = "fao_cereal_crops_2025", series = "wheat_production", per = { pack = "fao_cereals_2025", series = "cereal_production" }, unit = "1", method = "mean", years = 10, description = "Share of wheat in the cereal production, 2015-2024" }
+rice_share = { pack = "fao_cereal_crops_2025", series = "rice_production", per = { pack = "fao_cereals_2025", series = "cereal_production" }, unit = "1", method = "mean", years = 10, description = "Share of rice (paddy) in the cereal production, 2015-2024" }
+maize_share = { pack = "fao_cereal_crops_2025", series = "maize_production", per = { pack = "fao_cereals_2025", series = "cereal_production" }, unit = "1", method = "mean", years = 10, description = "Share of maize in the cereal production, 2015-2024" }
+
 [modules.stock_flow.cereals.constants]
-heat_loss = { value = 0.06, unit = "1/K", range = [0.0, 0.08], source = "Zhao et al. 2017, PNAS 114: each degree of global warming lowers global yields of wheat by 6.0 %, rice by 3.2 %, maize by 7.4 %, without CO2 fertilization, adaptation and genetic improvement; 0 = all of it made up (docs/assumptions/climate_harvest.md)", description = "Share of the cereal yield lost per degree of warming above the reference" }
+wheat_loss = { value = 0.06, unit = "1/K", range = [0.0, 0.1], source = "Zhao et al. 2017, PNAS 114: each degree of global warming lowers global wheat yields by 6.0 %, without CO2 fertilization, effective adaptation and genetic improvement (docs/assumptions/climate_harvest.md)", description = "Share of the wheat yield lost per degree of warming" }
+rice_loss = { value = 0.032, unit = "1/K", range = [0.0, 0.1], source = "Zhao et al. 2017, PNAS 114: rice 3.2 % per degree of global warming, as wheat_loss (docs/assumptions/climate_harvest.md)", description = "Share of the rice yield lost per degree of warming" }
+maize_loss = { value = 0.074, unit = "1/K", range = [0.0, 0.1], source = "Zhao et al. 2017, PNAS 114: maize 7.4 % per degree of global warming, as wheat_loss (docs/assumptions/climate_harvest.md)", description = "Share of the maize yield lost per degree of warming" }
+other_loss = { value = 0.06, unit = "1/K", range = [0.031, 0.074], source = "assumption: Zhao et al. 2017 give no value for barley, sorghum, millet and oats; the 6 % of wheat, the middle of the crops they give (soybean 3.1 to maize 7.4 %) (docs/assumptions/climate_harvest.md)", description = "Share of the yield of other cereals lost per degree of warming" }
+heat_scale = { value = 1.0, unit = "1", range = [0.0, 1.5], source = "scenario choice: 1 = the losses of Zhao et al. 2017 without adaptation; 0 = all of it made up by adaptation, CO2 fertilization and breeding (docs/assumptions/climate_harvest.md)", description = "Share of the losses per degree that is not made up" }
 warming_reference = { value = 1.36, unit = "K", range = [1.1, 1.7], source = "Forster et al. 2025: human-induced warming in 2024, the end of the calibration years (docs/assumptions/climate_harvest.md)", description = "Warming already contained in the yield trend of 2015-2024" }
 
 [modules.stock_flow.cereals.reads]
@@ -84,6 +96,7 @@ warming = { variable = "co2.warming", unit = "K" }  # warming of the same year (
 
 [modules.stock_flow.cereals.auxiliaries]
 yield_trend = { unit = "t/ha", formula = "max(0, yield_level + yield_change * dt)", write = true, description = "Cereal yield of the year on the trend of 2015-2024" }
-heat_factor = { unit = "1", formula = "max(0, 1 - heat_loss * max(0, warming - warming_reference))", write = true, description = "Yield relative to the trend: 1 - loss per degree x warming above 2024" }
+heat_loss = { unit = "1/K", formula = "wheat_share * wheat_loss + rice_share * rice_loss + maize_share * maize_loss + (1 - wheat_share - rice_share - maize_share) * other_loss", write = false, description = "Share of the cereal yield of the country lost per degree: the losses of its crops, weighted by their shares" }
+heat_factor = { unit = "1", formula = "max(0, 1 - heat_scale * heat_loss * max(0, warming - warming_reference))", write = true, description = "Yield relative to the trend: 1 - loss per degree x warming above 2024" }
 yield = { unit = "t/ha", formula = "yield_trend * heat_factor", write = true, description = "Cereal yield of the year with the warming" }
 production_trend = { unit = "t/year", formula = "area * yield_trend / dt", write = true, description = "Cereal production of the year on the trend (without extra warming)" }

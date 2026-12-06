@@ -41,8 +41,9 @@ Szenario sowie das Beispielszenario müssen dieselben Zahlen wie die Daten ergeb
 dem Paket von Hand nachgerechnet, bitgenau; mit zehnmal so viel Wasser ist die Ernte gleich dem Trend;
 eine unbekannte Gruppe ist ein Fehler, der die Gruppen nennt (`water_harvest.rs`,
 [wasser_ernte.md](wasser_ernte.md)). Klima und Ernte gekoppelt: Die 158 Länder sind genau die CO₂-Länder mit Getreidedaten in jedem
-Lernjahr; Hitzefaktor und Ertrag werden aus der Erwärmung desselben Jahres von Hand nachgerechnet,
-bitgenau; ohne Verlust je Grad ist die Ernte bitgleich zum Trend; die Erwärmung liegt innerhalb von
+Lernjahr; Hitzefaktor und Ertrag werden aus der Erwärmung desselben Jahres und den Anteilen von Weizen,
+Reis und Mais aus den Paketen von Hand nachgerechnet, bitgenau; jedes Land verliert zwischen dem Verlust von
+Reis und Mais, Bangladesch weniger als die USA; mit `heat_scale = 0` ist die Ernte bitgleich zum Trend; die Erwärmung liegt innerhalb von
 0,01 °C am Klimaszenario; zwei Modelle, die sich im selben Jahr gegenseitig lesen, werden abgelehnt
 (`climate_harvest.rs`, [klima_ernte.md](klima_ernte.md)). Bevölkerung und Nahrung gekoppelt: Mit allen Faktoren 1 ist Getreide
 je Person bitgleich zur Fortschreibung mit UN-Bevölkerung und wird aus dem Bevölkerungsmodell von Hand
