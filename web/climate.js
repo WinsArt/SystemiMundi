@@ -3,7 +3,9 @@
 // Display only; the engine runs scenarios/climate_co2.toml (CLIMATE_SCENARIO) with the model file
 // models/co2_kaya.toml: CO2 = people x GDP per person x CO2 per dollar of GDP (people of the engine's
 // age-group model, as the UN projection when all its factors are 1), and models/co2_warming.toml:
-// warming from the CO2 of the whole world summed up since the end of 2024.
+// warming from the CO2 of the whole world summed up since the end of 2024. With the model "with energy"
+// it runs scenarios/climate_energy.toml (CLIMATE_ENERGY_SCENARIO, models/co2_kaya_energy.toml) instead:
+// CO2 per dollar split into energy per dollar and CO2 per unit of energy.
 // The page scripts are plain scripts that share one global scope; web/build.mjs puts them into the
 // page in the order of index.html (core, water, place, harvest, population, map, food, balance, climate, main).
 // Types: web/types.d.ts, checked by `npm run typecheck` in web/ (docs/web.md).
@@ -16,14 +18,22 @@
 
 const CLIMATE_PACK = "gcb_co2_2026";
 const CLIMATE_MODEL = "co2";
-const CLIMATE_FILE = "scenarios/climate_co2.toml";
+// The two models the page can run: CO2 per dollar (three factors) or with energy (four factors).
+const CLIMATE_MODELS = {
+  kaya: { file: "scenarios/climate_co2.toml", scenario: () => CLIMATE_SCENARIO },
+  energy: { file: "scenarios/climate_energy.toml", scenario: () => CLIMATE_ENERGY_SCENARIO },
+};
 const CLIMATE_HARVEST_FILE = "scenarios/food_climate.toml";
 const CLIMATE_FIRST_OBSERVED = 1990;
 // The sliders: where the value sits in the scenario (table and field), its range and step. `scale` turns the slider value
 // into the value of the file (the extra change is shown in % per year, the file has a share per year).
+// `models`: only in these models (otherwise in both); `harvestOnly`: only in the harvest scenario.
 const CLIMATE_SETTINGS = [
   { key: "growth", name: "climate_growth", unit: "climate_growth_unit", table: "modules.stock_flow.co2.constants.growth_factor", field: "value", value: 1, min: 0, max: 2, step: 0.05, scale: 1 },
-  { key: "intensity", name: "climate_intensity", unit: "climate_intensity_unit", table: "modules.stock_flow.co2.constants.intensity_extra", field: "value", value: 0, min: -10, max: 5, step: 0.5, scale: 100 },
+  { key: "intensity", name: "climate_intensity", unit: "climate_intensity_unit", table: "modules.stock_flow.co2.constants.intensity_extra", field: "value", value: 0, min: -10, max: 5, step: 0.5, scale: 100, models: ["kaya"] },
+  // With energy: extra change of energy per dollar (efficiency) and of CO2 per energy (cleaner energy), % per year.
+  { key: "efficiency", name: "climate_efficiency", unit: "climate_intensity_unit", table: "modules.stock_flow.co2.constants.efficiency_extra", field: "value", value: 0, min: -10, max: 5, step: 0.5, scale: 100, models: ["energy"] },
+  { key: "carbon", name: "climate_carbon", unit: "climate_intensity_unit", table: "modules.stock_flow.co2.constants.carbon_extra", field: "value", value: 0, min: -20, max: 5, step: 0.5, scale: 100, models: ["energy"] },
   // Births of the engine's age-group model as a multiple of the UN projection (people of every country).
   { key: "births", name: "pop_factor_birth", unit: "pop_factor_unit", table: "modules.population_ages", field: "birth_rate_factor", value: 1, min: 0.5, max: 1.5, step: 0.05, scale: 1 },
   // Warming per 1000 Gt CO2 (TCRE) in degrees; the file has degrees per Gt. The IPCC's likely range.
@@ -34,29 +44,34 @@ const CLIMATE_SETTINGS = [
 const climateValues = Object.fromEntries(CLIMATE_SETTINGS.map((s) => [s.key, s.value]));
 const climateControls = {};
 let climatePending = false;
-/** @type {{ names: Record<string, string>, ids: string[], observed: Record<string, Record<number, number>>, people: Record<string, Record<number, number>>, base: RunReport, whatif: RunReport | null, harvestBase: RunReport, harvestWhatif: RunReport | null, warmingStart: number, ppmStart: number } | null} */
+/** @type {{ model: string, bases: Record<string, RunReport>, names: Record<string, string>, ids: string[], observed: Record<string, Record<number, number>>, people: Record<string, Record<number, number>>, base: RunReport, whatif: RunReport | null, harvestBase: RunReport, harvestWhatif: RunReport | null, warmingStart: number, ppmStart: number } | null} */
 let climate = null;
 
-// True when no slider of the run differs from the file (`harvest`: also the harvest-only sliders).
-const climateDefault = (harvest = false) =>
-  CLIMATE_SETTINGS.every((s) => (s.harvestOnly && !harvest) || climateValues[s.key] === s.value);
+// Does slider `s` belong to the run `target`: "harvest" (scenarios/food_climate.toml, three factors) or a
+// model key of CLIMATE_MODELS?
+const climateUses = (s, target) =>
+  target === "harvest"
+    ? s.harvestOnly || !s.models || s.models.includes("kaya")
+    : !s.harvestOnly && (!s.models || s.models.includes(target));
+// True when no slider of the run `target` differs from the file.
+const climateDefault = (target) => CLIMATE_SETTINGS.every((s) => !climateUses(s, target) || climateValues[s.key] === s.value);
 // The value of the file for a slider (e.g. -3 % per year -> -0.03).
 const climateFileValue = (s) => (s.scale === 1 ? climateValues[s.key] : climateValues[s.key] / s.scale);
 
 // Changed sliders as an override text, one table each (only values that differ from the file).
-// `harvest`: for scenarios/food_climate.toml, which also has the cereal model.
-function climateOverrides(harvest = false) {
+// `target`: "harvest" or a model key (climateUses).
+function climateOverrides(target) {
   let text = "";
   for (const s of CLIMATE_SETTINGS) {
-    if (s.harvestOnly && !harvest) continue;
+    if (!climateUses(s, target)) continue;
     if (climateValues[s.key] !== s.value) text += `[${s.table}]\n${s.field} = ${tomlNumber(climateFileValue(s))}\n`;
   }
   return text;
 }
 
 // The same as `--set` entries for the terminal.
-function climateSets(harvest = false) {
-  return CLIMATE_SETTINGS.filter((s) => climateValues[s.key] !== s.value && (harvest || !s.harvestOnly)).map(
+function climateSets(target) {
+  return CLIMATE_SETTINGS.filter((s) => climateValues[s.key] !== s.value && climateUses(s, target)).map(
     (s) => `${s.table}.${s.field}=${tomlNumber(climateFileValue(s))}`,
   );
 }
@@ -101,7 +116,20 @@ function loadClimate() {
     // Warming and CO2 in the air in 2024, as written in the model files (for the text only).
     const warmingStart = Number(/^warming_start = \{ value = ([0-9.]+)/m.exec(JSON.parse(MODELS).co2_warming)[1]);
     const ppmStart = Number(/^ppm_start = \{ value = ([0-9.]+)/m.exec(JSON.parse(MODELS).co2_air)[1]);
-    climate = { names, ids, observed, people, base, whatif: null, harvestBase, harvestWhatif: null, warmingStart, ppmStart };
+    climate = {
+      model: "kaya",
+      bases: { kaya: base },
+      names,
+      ids,
+      observed,
+      people,
+      base,
+      whatif: null,
+      harvestBase,
+      harvestWhatif: null,
+      warmingStart,
+      ppmStart,
+    };
   } catch (e) {
     lastError = e && e.message ? e.message : String(e);
     showError();
@@ -120,6 +148,12 @@ function loadClimate() {
   view.addEventListener("change", () => {
     remember("climate-view", view.value);
     drawClimate();
+  });
+  const modelSelect = $("climate-model");
+  modelSelect.value = recall("climate-model") === "energy" ? "energy" : "kaya";
+  modelSelect.addEventListener("change", () => {
+    remember("climate-model", modelSelect.value);
+    setClimateModel(modelSelect.value);
   });
   const box = $("climate-controls");
   for (const s of CLIMATE_SETTINGS) {
@@ -147,7 +181,34 @@ function loadClimate() {
     runClimate();
   });
   $("climate").hidden = false;
+  if (modelSelect.value === "kaya") showClimateControls();
+  else setClimateModel(modelSelect.value);
   drawClimate();
+}
+
+// Shows the sliders of the chosen model (and the harvest slider with the three-factor model only).
+function showClimateControls() {
+  for (const s of CLIMATE_SETTINGS) {
+    climateControls[s.key].div.hidden = s.harvestOnly ? climate.model !== "kaya" : !climateUses(s, climate.model);
+  }
+}
+
+// Switches between the three-factor model and the model with energy; the base run of a model is made
+// once, when it is first chosen.
+function setClimateModel(model) {
+  if (!climate) return;
+  climate.model = model;
+  try {
+    climate.bases[model] ||= JSON.parse(wasm_bindgen.run_loaded(CLIMATE_MODELS[model].scenario(), ""));
+  } catch (e) {
+    lastError = e && e.message ? e.message : String(e);
+    showError();
+    climate.model = "kaya";
+    /** @type {HTMLSelectElement} */ ($("climate-model")).value = "kaya";
+  }
+  climate.base = climate.bases[climate.model];
+  showClimateControls();
+  runClimate();
 }
 
 function scheduleClimate() {
@@ -162,10 +223,13 @@ function scheduleClimate() {
 function runClimate() {
   if (!climate) return;
   try {
-    climate.whatif = climateDefault() ? null : JSON.parse(wasm_bindgen.run_loaded(CLIMATE_SCENARIO, climateOverrides()));
-    climate.harvestWhatif = climateDefault(true)
-      ? null
-      : JSON.parse(wasm_bindgen.run_loaded(CLIMATE_HARVEST_SCENARIO, climateOverrides(true)));
+    const m = climate.model;
+    climate.whatif = climateDefault(m) ? null : JSON.parse(wasm_bindgen.run_loaded(CLIMATE_MODELS[m].scenario(), climateOverrides(m)));
+    // The harvest scenario has the three-factor model; it runs only when that model is shown.
+    climate.harvestWhatif =
+      m !== "kaya" || climateDefault("harvest")
+        ? null
+        : JSON.parse(wasm_bindgen.run_loaded(CLIMATE_HARVEST_SCENARIO, climateOverrides("harvest")));
   } catch (e) {
     lastError = e && e.message ? e.message : String(e);
     showError();
@@ -196,9 +260,15 @@ function drawClimate() {
   const at = (report, variable, year) => seriesOf(report, `${CLIMATE_MODEL}.${variable}`, id)[year];
   const mt = (x) => fmt(x / 1e6);
   const gt = (x) => fmt(x / 1e9, 1);
+  const energy = climate.model === "energy";
+  // The countries of the run (the model with energy has two fewer: no energy series).
+  const labels = run.record.variables.find((v) => v.id === `${CLIMATE_MODEL}.co2`).labels;
+  const inRun = labels.includes(id);
 
-  // Country: CO2 and the three Kaya factors in the first and last year.
-  $("climate-country-text").textContent = t("climate_country", {
+  // Country: CO2 and the Kaya factors in the first and last year.
+  let countryText = !inRun
+    ? t("climate_no_energy", { name })
+    : t("climate_country", {
     name,
     y0,
     y1,
@@ -211,12 +281,25 @@ function drawClimate() {
     i0: fmt(at(run, "intensity", y0) * 1e6),
     i1: fmt(at(run, "intensity", y1) * 1e6),
   });
+  if (inRun && energy) {
+    countryText +=
+      " " +
+      t("climate_country_energy", {
+        e0: fmt(at(run, "energy_per_person", y0)),
+        e1: fmt(at(run, "energy_per_person", y1)),
+        m0: fmt(at(run, "energy_intensity", y0), 2),
+        m1: fmt(at(run, "energy_intensity", y1), 2),
+        k0: fmt(at(run, "carbon_intensity", y0), 1),
+        k1: fmt(at(run, "carbon_intensity", y1), 1),
+      });
+  }
+  $("climate-country-text").textContent = countryText;
 
   // All countries: the model's sum (left to right in the order of the run) and the Budget's last year.
   const lastObserved = Math.max(...Object.keys(climate.observed[climate.ids[0]] || {}).map(Number));
-  const observedWorld = climate.ids.reduce((a, r) => a + (climate.observed[r]?.[lastObserved] || 0), 0);
+  const observedWorld = labels.reduce((a, r) => a + (climate.observed[r]?.[lastObserved] || 0), 0);
   let world = t("climate_world", {
-    n: climate.ids.length,
+    n: labels.length,
     y0,
     y1,
     w0: gt(climateWorld(run, y0)),
@@ -225,6 +308,11 @@ function drawClimate() {
     wo: gt(observedWorld),
   });
   if (climate.whatif) world += " " + t("climate_world_file", { y1, w: gt(climateWorld(base, y1)) });
+  if (energy) {
+    const energyWorld = (report, year) =>
+      report.record.frames.find((f) => f.year === year).values[`${CLIMATE_MODEL}.energy`].reduce((a, b) => a + b);
+    world += " " + t("climate_world_energy", { y0, y1, e0: fmt(energyWorld(run, y0)), e1: fmt(energyWorld(run, y1)) });
+  }
   $("climate-world").textContent = world;
 
   // Warming: the whole world (the same value in every country of the run).
@@ -255,7 +343,10 @@ function drawClimate() {
   if (climate.whatif) warming += " " + t("climate_warming_file", { w: fmt(first(base, "warming", y1), 2) });
   $("climate-warming").textContent = warming;
 
-  // Harvest: the cereal yield of 158 countries lowered by the warming (scenarios/food_climate.toml).
+  // Harvest: the cereal yield of 158 countries lowered by the warming (scenarios/food_climate.toml, with the
+  // three-factor model; hidden with the model with energy).
+  $("climate-harvest").hidden = energy;
+  $("climate-harvest-command").hidden = energy;
   const h = climate.harvestWhatif || climate.harvestBase;
   const sum = (report, variable) => {
     const values = report.record.frames.find((f) => f.year === y1).values[`cereals.${variable}`];
@@ -276,7 +367,7 @@ function drawClimate() {
   }
   $("climate-harvest").textContent = harvest;
   $("climate-harvest-command").textContent =
-    `systemimundi --data data run --scenario ${CLIMATE_HARVEST_FILE} --format csv` + climateSets(true).map((s) => ` --set ${s}`).join("");
+    `systemimundi --data data run --scenario ${CLIMATE_HARVEST_FILE} --format csv` + climateSets("harvest").map((s) => ` --set ${s}`).join("");
 
   // Chart 1990-2050: the Global Carbon Budget, the model with the scenario's values, with the sliders.
   const people = climate.people[id] || {};
@@ -287,6 +378,7 @@ function drawClimate() {
     else if (people[year]) obs[year] = v / people[year];
   }
   const model = (report) => {
+    if (!inRun) return {};
     const values = seriesOf(report, `${CLIMATE_MODEL}.${perPerson ? "co2_per_person" : "co2"}`, id);
     if (!perPerson) for (const year of Object.keys(values)) values[year] = values[year] / 1e6;
     return values;
@@ -345,7 +437,8 @@ function drawClimate() {
   $("climate-info").textContent = t("food_hint");
 
   $("climate-command").textContent =
-    `systemimundi --data data run --scenario ${CLIMATE_FILE} --format csv` + climateSets().map((s) => ` --set ${s}`).join("");
+    `systemimundi --data data run --scenario ${CLIMATE_MODELS[climate.model].file} --format csv` +
+    climateSets(climate.model).map((s) => ` --set ${s}`).join("");
   const sources = [...new Set(base.data.map((d) => `${d.attribution} (${d.license})`))];
   $("climate-source").textContent = t("food_source", { sources: sources.join(" ") });
 }
