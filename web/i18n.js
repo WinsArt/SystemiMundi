@@ -160,6 +160,10 @@ const I18N = {
     footer:
       "SystemiMundi – open simulation engine. Code: Apache-2.0, texts: CC BY 4.0. " +
       "This page loads nothing from the internet and stores only the view you choose. The link below leaves the page.",
+    data_notice:
+      "Data: this build contains only data packs whose published licence and terms gave the project no reason to " +
+      "leave them out of commercial use. That is no legal review. Whoever uses the data checks its terms for " +
+      "their own use and is responsible for that use (docs/data.md).",
     engine_error: "The engine reports an error: {message}",
     default_range_source: "Default {value} · range {min}–{max} · source: {source}",
     chart_label: "Satisfaction of the groups over {years} years (table below)",

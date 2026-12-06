@@ -17,6 +17,8 @@ declare const FOOD_FORECAST: string;
 declare const HARVEST_SCENARIO: string;
 declare const BALANCE_SCENARIO: string;
 declare const MARKET_SCENARIO: string;
+/** Licence profile of the build: "open" or "commercial" (web/build.mjs). */
+declare const PROFILE: string;
 /** All built-in data packs as JSON text: {pack id: {file name: text}}. */
 declare const PACKS: string;
 declare const WASM_BASE64: string;

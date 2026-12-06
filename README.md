@@ -47,4 +47,8 @@ Plan and milestones (German): [PLAN.md](PLAN.md).
 | Docs, teaching material, scenarios | CC BY 4.0 |
 | Data | own licence per data pack ([docs/data.md](docs/data.md)) |
 
+Data packs have their own licences and terms; `commercial = true` is no legal review. Whoever uses
+external data checks its terms for their own use and is responsible for that use
+([docs/data.md](docs/data.md#licence-profiles)).
+
 Licence of every file: [REUSE.toml](REUSE.toml). Contributing: [CONTRIBUTING.md](CONTRIBUTING.md).

@@ -60,6 +60,9 @@ function start() {
     a.click();
   });
 
+  // The commercial build says what its data may be used for (docs/data.md, licence profiles).
+  $("data-notice").hidden = PROFILE !== "commercial";
+
   render();
   loadHarvest();
   buildPlaces();

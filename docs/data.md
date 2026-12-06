@@ -45,6 +45,13 @@ Every run has a profile:
 
 The profile is set in the scenario (`profile = "commercial"`, default `open`).
 
+**Note on data, above all for the `commercial` profile.** `commercial = true` only means that the
+project, reading a pack's licence and terms as published, found no reason to leave the pack out of
+commercial use. It is no legal review and no promise that a use is allowed. Whoever uses SystemiMundi
+with external data – the packs of this repository or their own – checks the licence and terms of each
+source for their own use and is responsible for that use. The terms of a source can change after a pack
+was built (`retrieved` in `pack.toml` says when they were read).
+
 Rules:
 1. In the `commercial` profile the engine refuses NC packs with an error instead of silently skipping them.
 2. Every module names an **alternative** without NC for the data it needs, or it does not run in the
@@ -59,7 +66,8 @@ Rules:
 Rules 1 and 3 are implemented (4 Dec 2026): the engine refuses NC packs in the `commercial` profile, and
 the JSON output of a run lists every pack used under `data` with licence and attribution. Rule 5 is
 implemented for the web page (5 Dec 2026): `node web/build.mjs --profile commercial` leaves out every pack
-with `commercial = false`, and CI builds that page. Rule 2 applies once modules use data; rule 4 comes with
+with `commercial = false`, and CI builds that page; its footer and `systemimundi data --profile
+commercial` show the note on data above. Rule 2 applies once modules use data; rule 4 comes with
 calibration.
 
 ## Using data packs
@@ -83,7 +91,7 @@ calibration.
 | `fao_cereals_2025` | cereals (item 1717, grain harvested dry) by country 1961–2024: `cereal_area` (ha), `cereal_yield` (t/ha), `cereal_production` (t/year), one file `cereals.csv`; region set of the 141 countries with complete series 1961–2023 (FAOSTAT, `tools/make_fao_packs.py`, [food.md](food.md)) | CC BY 4.0 with the FAO Statistical Database Terms of Use | `open` only (owner's decision, 5 Dec 2026) |
 | `fao_land_use_2026` | cropland and land area equipped for irrigation by country 1961–2024: `cropland`, `irrigation_equipped` (ha), one file `land.csv`; region set of the 136 cereal countries with both areas in 2014–2023 (FAOSTAT Land Use, `tools/make_fao_land_pack.py`, [water_harvest.md](water_harvest.md)) | CC BY 4.0 with the FAO Statistical Database Terms of Use | `open` only (as `fao_cereals_2025`) |
 | `fao_food_balances_2026` | cereal food balance by country 2010–2024 (`production`, `imports`, `exports`, `stock_variation`, `domestic_supply`, `food`, `feed`, `seed`, `losses`, `processing`, `other_uses`, `tourist_consumption`, `residuals` in t/year) and food supply per person (`food_per_person` kg/people/year, `food_kcal` and `all_food_kcal` kcal/people/day), one file `cereals_balance.csv`; region set of the 132 cereal countries with a complete balance 2014–2023 (FAOSTAT Food Balances, `tools/make_fao_fbs_pack.py`, [food_balance.md](food_balance.md)) | CC BY 4.0 with the FAO Statistical Database Terms of Use | `open` only (as `fao_cereals_2025`) |
-| `wdi_water_sectors_2026` | water withdrawal by sector (agriculture, industry, municipal), water stress (SDG 6.4.2) and employment by sector, by country 2000–2022, all in `%`, one file `sectors.csv`; region set of the 166 countries with values in 2022 (World Bank WDI from FAO AQUASTAT and ILO, `tools/make_wdi_water_pack.py`, [water_sectors.md](water_sectors.md)) | CC BY 4.0 (World Bank; source of the water values FAO AQUASTAT) | `open` only (terms read 6 Dec 2026, see below; owner decides) |
+| `wdi_water_sectors_2026` | water withdrawal by sector (agriculture, industry, municipal), water stress (SDG 6.4.2) and employment by sector, by country 2000–2022, all in `%`, one file `sectors.csv`; region set of the 166 countries with values in 2022 (World Bank WDI from FAO AQUASTAT and ILO, `tools/make_wdi_water_pack.py`, [water_sectors.md](water_sectors.md)) | CC BY 4.0 (World Bank; source of the water values FAO AQUASTAT) | `open` only (terms read 6 Dec 2026, see below; owner's decision of 6 Dec 2026: for now) |
 
 The two UN packs are built with `tools/make_wpp_packs.py` from the UN files named there (with their
 checksums); the downloads themselves are not kept. Example: `scenarios/population_un_wpp.toml`.
@@ -134,7 +142,7 @@ were read.
   them `CC BY-4.0` with no third-party exception, also the ones whose source is FAO AQUASTAT
   (`ER.H2O.FWAG.ZS`, `ER.H2O.FWST.ZS`, ...) and the ILO ones (`SL.AGR.EMPL.ZS`, ...). Whether FAO's
   additional terms still apply to AQUASTAT values passed on by the World Bank is not said anywhere.
-  Until the owner decides otherwise the pack stays in profile `open` only.
+  The pack stays in profile `open` only for now (owner's decision of 6 Dec 2026), like the FAO packs.
 
 ## Preferred sources
 CC0, CC BY, ODbL before NC. Candidates: UN WPP (CC BY 3.0 IGO), World Bank (CC BY 4.0), Our World in
