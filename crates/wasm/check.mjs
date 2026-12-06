@@ -351,6 +351,22 @@ for (const sets of [
   );
 }
 
+// Food balance with a world market (docs/food_market.md): sums over all countries with total(...).
+const marketFile = path.join(root, "scenarios/food_market.toml");
+const marketText = readFileSync(marketFile, "utf8");
+for (const sets of [
+  [],
+  ["modules.stock_flow.cereals.constants.harvest_factor.value=0.9", "modules.stock_flow.cereals.constants.rest_of_world_factor.value=0"],
+  ["modules.population_ages.birth_rate_factor=1.2", "modules.stock_flow.cereals.constants.need.value=1800"],
+]) {
+  expectSameBoth(
+    `food market ${sets.join(" ") || "(factors 1)"}`,
+    cliOutput(["--data", path.join(root, "data"), "run", "--scenario", marketFile, "--format", "json", ...setArgs(sets)]),
+    () => wasm.run_with_data(marketText, overridesToml(sets), packs),
+    () => wasm.run_loaded(marketText, overridesToml(sets)),
+  );
+}
+
 // Water with real data (docs/water_sectors.md): the values of a country, and the water model run with
 // them as the web page does it (mean, spread, groups and the table `sectors` as `--set` entries).
 for (const region of ["EGY", "DEU", "IND", "SAU"]) {

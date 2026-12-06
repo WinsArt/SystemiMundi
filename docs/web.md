@@ -284,7 +284,10 @@ a line "with your changes" and the text gives the numbers of the file for compar
 countries and people are below the need in 2024 and 2050 (the page adds the people of these countries,
 left to right) and their names, then the limits ([food_balance.md](food_balance.md)). The expert view
 shows the command; `check.mjs` compares terminal and browser for the file's values, for no trade with
-births × 1.2, and for a need of 2500 kcal.
+births × 1.2, and for a need of 2500 kcal. "Trade:" switches to the world market
+(`scenarios/food_market.toml`, [food_market.md](food_market.md)): its sliders are the harvest everywhere
+(0.5–1.5 × trend), the supply of the countries outside the set (0–2 ×), births and the need, and the
+text adds the share of all import wishes the market meets; `check.mjs` compares three settings of it.
 
 Later addition (decided 4 Dec 2026): loading one's own data pack folder on the page, e.g. for data we
 may not ship.

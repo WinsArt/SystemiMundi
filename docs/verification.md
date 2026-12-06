@@ -43,7 +43,11 @@ every country has fewer people and at least as much per person (`food_population
 bit-identical to the population-coupled forecast for each of the 132 countries; food per person and
 the share of the need are recalculated by hand, bit for bit; supply, food and feed are never below 0
 and food plus feed never above the supply; without cereal trade every net importer has less food energy
-and every exporter at least as much (`food_balance.rs`, [food_balance.md](food_balance.md)).
+and every exporter at least as much (`food_balance.rs`, [food_balance.md](food_balance.md)). World market: the harvest is bit-identical to the
+food balance; in every year no country imports and exports at once, nobody trades more than offered
+or asked, and every importer gets the same share of its wish; with the scenario's values every wish is
+met exactly, with a tenth less harvest everywhere it is not and nobody has more food energy
+(`food_market.rs`, [food_market.md](food_market.md)). `total(...)` is checked by hand in `formula.rs`.
 
 ## Independent checks (`modules/water_allocation/tests/verification.rs`)
 

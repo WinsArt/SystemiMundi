@@ -61,6 +61,10 @@ if(un_previous > 0, total / un_previous, 1)
 - `+ - * /` with the usual precedence and brackets, a minus sign in front of a value.
 - Functions: `min(a, b)`, `max(a, b)`, `if(condition, a, b)` with `<  <=  >  >=  ==  !=`,
   `exp(x)`, `ln(x)`. In `if` only the chosen side is calculated.
+- `total(name)`: the sum of `name` over all regions of the scenario, the same value for every region
+  (one name inside, no formula; a value that is the same for all regions counts once per region). It
+  lets countries share something, e.g. a world market ([food_market.md](food_market.md)). The name
+  must be calculated before, like any other name it uses.
 - `dt` is the time step, 1 year.
 - **Numbers: only 0 and 1.** Every other number is a constant with unit, range and source, so no
   model number hides in a formula.
@@ -125,7 +129,8 @@ byte-identical results.
 - The time step is one year; no smaller steps.
 - A model lives in the scenario file; a model shared by several scenarios is copied. Separate model
   files that scenarios include may follow.
-- A model with one value for the world cannot read per-region variables (no sums over regions yet).
+- A model with one value for the world cannot read per-region variables; a per-region model can sum
+  its own elements over the regions with `total(...)`.
 - All models of a scenario run as one module: if one model reads a variable of another module for
   the current year, all models run after that module.
 - No delays, tables (lookup curves) or random numbers yet; these come when a model needs them, with

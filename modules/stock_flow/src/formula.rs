@@ -10,14 +10,17 @@
 //!
 //! - `+ - * /` with the usual precedence, brackets, a minus sign in front of a value.
 //! - Functions: `min(a, b)`, `max(a, b)`, `if(condition, a, b)`, `exp(x)`, `ln(x)`.
+//! - `total(name)`: the sum of `name` over all regions of the scenario, the same value for every
+//!   region (a world market needs the sum of all countries). Only a name, no formula, inside.
 //! - Conditions (only inside `if`): `<`, `<=`, `>`, `>=`, `==`, `!=`.
 //! - Numbers: only `0` and `1`. Every other number is a constant of the model with unit, range and
 //!   source, so no model number hides in a formula.
 //!
 //! Calculation is exactly defined (docs/determinism.md): left to right as written, no fused
-//! operations, `min`/`max` as in JavaScript (NaN wins), `exp`/`ln` from `libm`.
+//! operations, `min`/`max` as in JavaScript (NaN wins), `exp`/`ln` from `libm`, `total` with
+//! `num::sum` (left to right in the order of the regions).
 
-use systemimundi_core::num::{js_max, js_min};
+use systemimundi_core::num::{js_max, js_min, sum};
 
 use crate::dims::Dim;
 
@@ -38,6 +41,8 @@ pub enum Expr {
     If(Box<Condition>, Box<Expr>, Box<Expr>),
     Exp(Box<Expr>),
     Ln(Box<Expr>),
+    /// `total(name)`: the sum over all regions of a name (and, once resolved, its slot).
+    Total(String, usize),
 }
 
 /// `left <op> right`, only inside `if`.
@@ -223,6 +228,10 @@ impl Parser {
                     }
                     "exp" => Expr::Exp(self.sum()?.into()),
                     "ln" => Expr::Ln(self.sum()?.into()),
+                    "total" => match (self.next(), self.peek()) {
+                        (Some(Token::Name(inner)), Some(Token::Symbol(')'))) => Expr::Total(inner, 0),
+                        _ => return Err("total(...) takes one name, e.g. total(surplus)".into()),
+                    },
                     "if" => {
                         let left = self.sum()?;
                         let op = match self.next() {
@@ -236,7 +245,7 @@ impl Parser {
                         let b = self.sum()?;
                         Expr::If(Condition { left, op, right }.into(), a.into(), b.into())
                     }
-                    other => return Err(format!("unknown function '{other}' (known: min, max, if, exp, ln)")),
+                    other => return Err(format!("unknown function '{other}' (known: min, max, if, exp, ln, total)")),
                 };
                 self.expect(')')?;
                 Ok(expr)
@@ -254,7 +263,7 @@ impl Expr {
     pub fn names(&self) -> Vec<String> {
         let mut out = Vec::new();
         self.visit(&mut |e| {
-            if let Expr::Name(n, _) = e {
+            if let Expr::Name(n, _) | Expr::Total(n, _) = e {
                 out.push(n.clone());
             }
         });
@@ -264,7 +273,7 @@ impl Expr {
     fn visit(&self, f: &mut impl FnMut(&Expr)) {
         f(self);
         match self {
-            Expr::Zero | Expr::One | Expr::Name(..) => {}
+            Expr::Zero | Expr::One | Expr::Name(..) | Expr::Total(..) => {}
             Expr::Neg(a) | Expr::Exp(a) | Expr::Ln(a) => a.visit(f),
             Expr::Add(a, b)
             | Expr::Sub(a, b)
@@ -288,7 +297,7 @@ impl Expr {
     pub fn resolve(&mut self, slot_of: &impl Fn(&str) -> Option<usize>) -> Result<(), String> {
         match self {
             Expr::Zero | Expr::One => Ok(()),
-            Expr::Name(name, slot) => {
+            Expr::Name(name, slot) | Expr::Total(name, slot) => {
                 *slot = slot_of(name).ok_or_else(|| format!("'{name}' is not a name of this model"))?;
                 Ok(())
             }
@@ -349,7 +358,7 @@ impl Expr {
         Ok(match self {
             Expr::Zero => Unit::Any,
             Expr::One => Unit::Is(Dim::none()),
-            Expr::Name(name, _) => Unit::Is(unit_of(name)),
+            Expr::Name(name, _) | Expr::Total(name, _) => Unit::Is(unit_of(name)),
             Expr::Neg(a) => a.unit_inner(unit_of)?,
             Expr::Add(a, b) => same(a.unit_inner(unit_of)?, b.unit_inner(unit_of)?, "'+'")?,
             Expr::Sub(a, b) => same(a.unit_inner(unit_of)?, b.unit_inner(unit_of)?, "'-'")?,
@@ -376,9 +385,9 @@ impl Expr {
 // ---- Calculation -----------------------------------------------------------------------------
 
 impl Expr {
-    /// The value for region index `i`. `slots[s]` holds the values of slot `s`: one per region, or a
-    /// single value that applies to every region.
-    pub fn eval(&self, slots: &[Vec<f64>], i: usize) -> f64 {
+    /// The value for region index `i` of `n` regions. `slots[s]` holds the values of slot `s`: one per
+    /// region, or a single value that applies to every region.
+    pub fn eval(&self, slots: &[Vec<f64>], i: usize, n: usize) -> f64 {
         match self {
             Expr::Zero => 0.0,
             Expr::One => 1.0,
@@ -386,17 +395,23 @@ impl Expr {
                 let v = &slots[*s];
                 if v.len() == 1 { v[0] } else { v[i] }
             }
-            Expr::Neg(a) => -a.eval(slots, i),
-            Expr::Add(a, b) => a.eval(slots, i) + b.eval(slots, i),
-            Expr::Sub(a, b) => a.eval(slots, i) - b.eval(slots, i),
-            Expr::Mul(a, b) => a.eval(slots, i) * b.eval(slots, i),
-            Expr::Div(a, b) => a.eval(slots, i) / b.eval(slots, i),
-            Expr::Min(a, b) => js_min(a.eval(slots, i), b.eval(slots, i)),
-            Expr::Max(a, b) => js_max(a.eval(slots, i), b.eval(slots, i)),
-            Expr::Exp(a) => libm::exp(a.eval(slots, i)),
-            Expr::Ln(a) => libm::log(a.eval(slots, i)),
+            Expr::Total(_, s) => {
+                // A single value applies to every region, so it counts n times.
+                let v = &slots[*s];
+                let all: Vec<f64> = (0..n).map(|k| if v.len() == 1 { v[0] } else { v[k] }).collect();
+                sum(&all)
+            }
+            Expr::Neg(a) => -a.eval(slots, i, n),
+            Expr::Add(a, b) => a.eval(slots, i, n) + b.eval(slots, i, n),
+            Expr::Sub(a, b) => a.eval(slots, i, n) - b.eval(slots, i, n),
+            Expr::Mul(a, b) => a.eval(slots, i, n) * b.eval(slots, i, n),
+            Expr::Div(a, b) => a.eval(slots, i, n) / b.eval(slots, i, n),
+            Expr::Min(a, b) => js_min(a.eval(slots, i, n), b.eval(slots, i, n)),
+            Expr::Max(a, b) => js_max(a.eval(slots, i, n), b.eval(slots, i, n)),
+            Expr::Exp(a) => libm::exp(a.eval(slots, i, n)),
+            Expr::Ln(a) => libm::log(a.eval(slots, i, n)),
             Expr::If(c, a, b) => {
-                let (l, r) = (c.left.eval(slots, i), c.right.eval(slots, i));
+                let (l, r) = (c.left.eval(slots, i, n), c.right.eval(slots, i, n));
                 let holds = match c.op {
                     Compare::Less => l < r,
                     Compare::LessOrEqual => l <= r,
@@ -406,7 +421,7 @@ impl Expr {
                     Compare::NotEqual => l != r,
                 };
                 // Only the chosen side is calculated, so `if(x > 0, y / x, 0)` never divides by 0.
-                if holds { a.eval(slots, i) } else { b.eval(slots, i) }
+                if holds { a.eval(slots, i, n) } else { b.eval(slots, i, n) }
             }
         }
     }
@@ -420,7 +435,23 @@ mod tests {
     fn calc(text: &str) -> f64 {
         let mut e = parse(text).unwrap();
         e.resolve(&|n: &str| ["a", "b", "c"].iter().position(|x| *x == n)).unwrap();
-        e.eval(&[vec![6.0], vec![3.0], vec![-1.0]], 0)
+        e.eval(&[vec![6.0], vec![3.0], vec![-1.0]], 0, 1)
+    }
+
+    #[test]
+    fn total_sums_over_the_regions() {
+        let mut e = parse("a / total(a)").unwrap();
+        e.resolve(&|n: &str| ["a", "b"].iter().position(|x| *x == n)).unwrap();
+        let slots = [vec![1.0, 2.0, 5.0], vec![4.0]];
+        let shares: Vec<f64> = (0..3).map(|i| e.eval(&slots, i, 3)).collect();
+        assert_eq!(shares, vec![1.0 / 8.0, 2.0 / 8.0, 5.0 / 8.0]);
+        // A single value counts once for every region; with one region the total is the value itself.
+        let mut w = parse("total(b)").unwrap();
+        w.resolve(&|n: &str| ["a", "b"].iter().position(|x| *x == n)).unwrap();
+        assert_eq!(w.eval(&slots, 0, 3), 12.0);
+        assert_eq!(w.eval(&slots, 0, 1), 4.0);
+        // Only a name inside.
+        assert!(parse("total(a + b)").unwrap_err().contains("one name"));
     }
 
     #[test]

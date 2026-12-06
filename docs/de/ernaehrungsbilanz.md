@@ -91,7 +91,7 @@ Vom verfügbaren Getreide der 132 Länder sind 47 % Nahrung und 34 % Futter (202
   2050 6 Länder und 0,3 Mrd. Menschen weniger unter dem Bedarf.
 
 ## Grenzen
-- **Handel ist festgehalten, nicht modelliert.** Die Nettoeinfuhr bleibt beim Mittel von 2014–2023:
+- **Handel ist festgehalten, nicht modelliert** (ein Weltmarkt: [weltmarkt.md](weltmarkt.md)). Die Nettoeinfuhr bleibt beim Mittel von 2014–2023:
   Ein Land, das mehr braucht, kauft nicht mehr, und Preise spielen keine Rolle. `trade_factor` ändert
   alle Länder zugleich.
 - **Anteile fest.** Futter, Saatgut, Verluste und andere Verwendung bleiben derselbe Anteil am

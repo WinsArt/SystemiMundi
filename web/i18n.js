@@ -378,6 +378,18 @@ const I18N = {
       "and sells, what goes to animals, seed and losses, and what is left as food. Food energy from cereals plus all " +
       "other foods, per person and day, is compared with what a person needs. Trade and the shares of each use stay " +
       "as in 2014–2023; the sliders ask “what if”.",
+    balance_mode: "Trade:",
+    balance_mode_fixed: "as in 2014–2023",
+    balance_mode_market: "world market",
+    hint_balance_mode:
+      "“As in 2014–2023”: every country buys and sells as much as then. “World market”: every country wants as much " +
+      "cereals per person as then; what its harvest does not cover it buys from the countries that have more, and " +
+      "when there is not enough for all, every importer gets the same share (no prices, no money).",
+    balance_harvest: "Harvest everywhere",
+    balance_harvest_unit: "× trend",
+    balance_rest: "Supply of the other countries (e.g. Russia, Ukraine)",
+    balance_model_market: "Model (world market)",
+    balance_market: "The world market meets {m0} % of all import wishes in {y0} and {m1} % in {y1}.",
     balance_trade: "Cereal trade (imports minus exports)",
     balance_trade_unit: "× 2014–2023",
     balance_need: "Food energy a person needs",

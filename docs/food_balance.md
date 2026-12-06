@@ -88,7 +88,7 @@ Of the cereals available in the 132 countries, 47 % are food and 34 % feed (2024
   fewer and 0.3 billion people fewer would be below the need in 2050.
 
 ## Limits
-- **Trade is fixed, not modelled.** Net imports stay at their mean of 2014–2023: a country that needs
+- **Trade is fixed, not modelled** (a world market: [food_market.md](food_market.md)). Net imports stay at their mean of 2014–2023: a country that needs
   more does not buy more, and prices play no part. `trade_factor` changes all countries at once.
 - **Shares fixed.** Feed, seed, losses and other uses stay the same share of the supply; more meat
   (more feed) or less waste is not in the model.

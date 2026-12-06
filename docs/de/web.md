@@ -305,7 +305,10 @@ nennt zum Vergleich die Zahlen der Datei. Darunter: wie viele Länder und Mensch
 Bedarf liegen (die Menschen dieser Länder addiert die Seite, von links nach rechts) und ihre Namen, dann
 die Grenzen ([ernaehrungsbilanz.md](ernaehrungsbilanz.md)). Die Expertenansicht zeigt den Befehl;
 `check.mjs` vergleicht Terminal und Browser für die Werte der Datei, für keinen Handel mit Geburten × 1,2
-und für einen Bedarf von 2500 kcal.
+und für einen Bedarf von 2500 kcal. „Trade:“ schaltet auf den Weltmarkt um (`scenarios/food_market.toml`,
+[weltmarkt.md](weltmarkt.md)): Seine Regler sind die Ernte überall (0,5–1,5 × Trend), die Lieferung der
+Länder außerhalb des Sets (0–2 ×), Geburten und Bedarf, und der Text nennt zusätzlich den Anteil aller
+Einfuhrwünsche, den der Markt erfüllt; `check.mjs` vergleicht drei Einstellungen davon.
 
 Spätere Ergänzung (entschieden 4. Dez. 2026): eigene Datenpaket-Ordner auf der Seite laden, z. B. für
 Daten, die wir nicht mitliefern dürfen.

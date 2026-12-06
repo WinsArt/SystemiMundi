@@ -48,7 +48,12 @@ Ernährungsbilanz: Ernte, Menschen und Getreide je Person sind für jedes der 13
 Fortschreibung mit dem Bevölkerungsmodell; Nahrung je Person und Anteil am Bedarf werden von Hand
 nachgerechnet, bitgenau; Verfügbares, Nahrung und Futter sind nie unter 0, Nahrung und Futter zusammen
 nie über dem Verfügbaren; ohne Getreidehandel hat jedes Einfuhrland weniger Nahrungsenergie und jedes
-Ausfuhrland mindestens so viel (`food_balance.rs`, [ernaehrungsbilanz.md](ernaehrungsbilanz.md)).
+Ausfuhrland mindestens so viel (`food_balance.rs`, [ernaehrungsbilanz.md](ernaehrungsbilanz.md)). Weltmarkt: Die Ernte ist bitgleich zur
+Ernährungsbilanz; in jedem Jahr führt kein Land zugleich ein und aus, niemand handelt mehr als angeboten
+oder nachgefragt, und jedes Einfuhrland bekommt denselben Anteil seines Wunsches; mit den Werten des
+Szenarios wird jeder Wunsch genau erfüllt, mit einem Zehntel weniger Ernte überall nicht, und niemand hat
+mehr Nahrungsenergie (`food_market.rs`, [weltmarkt.md](weltmarkt.md)). `total(...)` wird in `formula.rs`
+von Hand nachgerechnet.
 
 ## Unabhängige Prüfungen (`modules/water_allocation/tests/verification.rs`)
 

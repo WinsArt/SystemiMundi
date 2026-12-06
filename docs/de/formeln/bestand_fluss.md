@@ -25,6 +25,7 @@ Weil `dt` genau 1 ist, ist `F·dt` bitgleich `F`; die Bilanz
 
 ## Rechnen
 Von links nach rechts wie geschrieben, `+ - * /` nach IEEE 754 (keine zusammengefassten Operationen),
-`min`/`max` wie in JavaScript (NaN gewinnt), `exp`/`ln` aus `libm`, Vergleiche nach IEEE 754 (NaN
+`min`/`max` wie in JavaScript (NaN gewinnt), `exp`/`ln` aus `libm`, `total(x)` als `num::sum` von `x`
+über die Regionen in der Reihenfolge des Regionen-Sets (von links nach rechts), Vergleiche nach IEEE 754 (NaN
 ist nie größer oder kleiner). Ein Ergebnis, das keine endliche Zahl ist, beendet den Lauf mit einem
 Fehler ([../determinismus.md](../determinismus.md)).
