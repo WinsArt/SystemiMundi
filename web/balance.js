@@ -1,0 +1,255 @@
+// SystemiMundi web page: food balance: is there enough to eat? (docs/food_balance.md)
+//
+// Display only; the engine runs scenarios/food_balance.toml (BALANCE_SCENARIO).
+// The page scripts are plain scripts that share one global scope; web/build.mjs puts them into the
+// page in the order of index.html (core, water, place, harvest, population, map, food, balance, main).
+// Types: web/types.d.ts, checked by `npm run typecheck` in web/ (docs/web.md).
+"use strict";
+
+// The engine runs the scenario once with its own values (balance.base) and again whenever a slider
+// differs from them (balance.whatif). The page draws FAO's food energy of 2010-2024 from the pack and
+// the model's values of 2024-2050. Without the FAO pack (commercial build) the section stays hidden.
+
+const BALANCE_PACK = "fao_food_balances_2026";
+const BALANCE_MODEL = "cereals";
+// The sliders: where the value sits in the scenario, its range and step. Defaults are those of the file.
+const BALANCE_SETTINGS = [
+  { key: "trade", name: "balance_trade", unit: "balance_trade_unit", table: "modules.stock_flow.cereals.constants.trade_factor", field: "value", value: 1, min: 0, max: 2, step: 0.05 },
+  { key: "births", name: "pop_factor_birth", unit: "pop_factor_unit", table: "modules.population_ages", field: "birth_rate_factor", value: 1, min: 0.5, max: 1.5, step: 0.05 },
+  { key: "need", name: "balance_need", unit: "balance_kcal_unit", table: "modules.stock_flow.cereals.constants.need", field: "value", value: 2100, min: 1800, max: 2500, step: 50 },
+];
+const balanceValues = Object.fromEntries(BALANCE_SETTINGS.map((s) => [s.key, s.value]));
+const balanceControls = {};
+let balancePending = false;
+/** @type {{ names: Record<string, string>, ids: string[], observed: Record<string, Record<number, number>>, base: RunReport, whatif: RunReport | null } | null} */
+let balance = null;
+
+const balanceDefault = () => BALANCE_SETTINGS.every((s) => balanceValues[s.key] === s.value);
+
+// Changed sliders as an override text, one table each (only values that differ from the file).
+function balanceOverrides() {
+  let text = "";
+  for (const s of BALANCE_SETTINGS) {
+    if (balanceValues[s.key] !== s.value) text += `[${s.table}]\n${s.field} = ${tomlNumber(balanceValues[s.key])}\n`;
+  }
+  return text;
+}
+
+// The same as `--set` entries for the terminal.
+function balanceSets() {
+  return BALANCE_SETTINGS.filter((s) => balanceValues[s.key] !== s.value).map(
+    (s) => `${s.table}.${s.field}=${tomlNumber(balanceValues[s.key])}`,
+  );
+}
+
+function loadBalance() {
+  let table, regions;
+  try {
+    regions = JSON.parse(wasm_bindgen.data_table_loaded(BALANCE_PACK, "regions.csv"));
+    table = JSON.parse(wasm_bindgen.data_table_loaded(BALANCE_PACK, "cereals_balance.csv"));
+  } catch (_) {
+    return; // pack not built in (commercial build): no section
+  }
+  try {
+    /** @type {Record<string, string>} */
+    const names = {};
+    for (const row of regions.rows) names[row[regions.header.indexOf("id")]] = row[regions.header.indexOf("name")];
+    /** @type {Record<string, Record<number, number>>} */
+    const observed = {};
+    const [ci, yi, ki] = ["region", "year", "all_food_kcal"].map((c) => table.header.indexOf(c));
+    for (const row of table.rows) {
+      if (!(row[ci] in names) || row[ki] === "") continue;
+      (observed[row[ci]] ||= {})[Number(row[yi])] = Number(row[ki]);
+    }
+    const base = JSON.parse(wasm_bindgen.run_loaded(BALANCE_SCENARIO, ""));
+    const ids = Object.keys(names).sort((a, b) => names[a].localeCompare(names[b], t("locale")));
+    balance = { names, ids, observed, base, whatif: null };
+  } catch (e) {
+    lastError = e && e.message ? e.message : String(e);
+    showError();
+    return;
+  }
+  const select = $("balance-country");
+  select.innerHTML = balance.ids.map((id) => `<option value="${id}">${escapeHtml(balance.names[id])}</option>`).join("");
+  const saved = recall("balance-country");
+  select.value = saved && balance.ids.includes(saved) ? saved : "EGY";
+  select.addEventListener("change", () => {
+    remember("balance-country", select.value);
+    drawBalance();
+  });
+  const box = $("balance-controls");
+  for (const s of BALANCE_SETTINGS) {
+    balanceControls[s.key] = sliderControl(box, {
+      id: "balance_" + s.key,
+      name: t(s.name),
+      unit: t(s.unit),
+      min: s.min,
+      max: s.max,
+      step: s.step,
+      value: s.value,
+      meta: null,
+      onChange: (v) => {
+        if (!Number.isFinite(v) || v < s.min || v > s.max) return balanceControls[s.key].set(balanceValues[s.key]);
+        balanceValues[s.key] = v;
+        scheduleBalance();
+      },
+    });
+  }
+  $("balance-reset").addEventListener("click", () => {
+    for (const s of BALANCE_SETTINGS) {
+      balanceValues[s.key] = s.value;
+      balanceControls[s.key].set(s.value);
+    }
+    runBalance();
+  });
+  $("balance").hidden = false;
+  drawBalance();
+}
+
+function scheduleBalance() {
+  if (balancePending) return;
+  balancePending = true;
+  requestAnimationFrame(() => {
+    balancePending = false;
+    runBalance();
+  });
+}
+
+function runBalance() {
+  if (!balance) return;
+  try {
+    balance.whatif = balanceDefault() ? null : JSON.parse(wasm_bindgen.run_loaded(BALANCE_SCENARIO, balanceOverrides()));
+  } catch (e) {
+    lastError = e && e.message ? e.message : String(e);
+    showError();
+    balance.whatif = null;
+  }
+  drawBalance();
+}
+
+// Countries below the need in `year` and the people living there.
+/**
+ * @param {RunReport} report
+ * @param {number} year
+ * @returns {{ ids: string[], people: number, all: number }}
+ */
+function balanceBelow(report, year) {
+  const f = report.record.frames.find((x) => x.year === year);
+  const labels = report.record.variables.find((v) => v.id === `${BALANCE_MODEL}.need_covered`).labels;
+  const covered = f.values[`${BALANCE_MODEL}.need_covered`];
+  const people = f.values["population_ages.total"];
+  const ids = labels.filter((_, i) => covered[i] < 1);
+  return {
+    ids,
+    people: labels.reduce((a, _, i) => a + (covered[i] < 1 ? people[i] : 0), 0),
+    all: people.reduce((a, b) => a + b),
+  };
+}
+
+function drawBalance() {
+  if (!balance) return;
+  const id = $("balance-country").value;
+  const name = balance.names[id];
+  const base = balance.base;
+  const run = balance.whatif || base;
+  const years = base.record.frames.map((f) => f.year);
+  const [y0, y1] = [years[0], years[years.length - 1]];
+  const kcal = (report) => seriesOf(report, `${BALANCE_MODEL}.kcal`, id);
+  const at = (report, variable, year) => seriesOf(report, `${BALANCE_MODEL}.${variable}`, id)[year];
+  const billions = (x) => fmt(x / 1e9, 2);
+
+  // Country: food energy, cereals as food and trade in the first and last year.
+  const imports = at(run, "net_imports", y0) / at(run, "supply", y0);
+  $("balance-country-text").textContent = t("balance_country", {
+    name,
+    y0,
+    y1,
+    k0: fmt(at(run, "kcal", y0)),
+    k1: fmt(at(run, "kcal", y1)),
+    c1: fmt(at(run, "cereal_kcal", y1)),
+    covered: fmt(at(run, "need_covered", y1) * 100),
+    trade: imports === 0 ? t("balance_no_trade") : t(imports > 0 ? "balance_imports" : "balance_exports", { share: fmt(Math.abs(imports) * 100) }),
+  });
+
+  // All countries: below the need now and in the last year.
+  const [b0, b1] = [balanceBelow(run, y0), balanceBelow(run, y1)];
+  let world = t("balance_world", {
+    n: balance.ids.length,
+    y0,
+    y1,
+    c0: b0.ids.length,
+    p0: billions(b0.people),
+    c1: b1.ids.length,
+    p1: billions(b1.people),
+  });
+  if (balance.whatif) {
+    const bb = balanceBelow(base, y1);
+    world += " " + t("balance_world_file", { c: bb.ids.length, p: billions(bb.people) });
+  }
+  $("balance-world").textContent = world;
+  $("balance-below").textContent = b1.ids.length
+    ? t("balance_below_list", { y1, list: b1.ids.map((x) => balance.names[x]).sort((a, c) => a.localeCompare(c, t("locale"))).join(", ") })
+    : t("balance_below_none", { y1 });
+
+  // Chart 2010-2050: FAO, the model with the scenario's values, the model with the sliders, the need.
+  const obs = balance.observed[id] || {};
+  const lines = [
+    { key: "balance_observed", color: "var(--g1)", values: obs },
+    { key: "balance_model", color: "var(--g3)", dash: balance.whatif ? "6 4" : "", values: kcal(base) },
+  ];
+  if (balance.whatif) lines.push({ key: "balance_whatif", color: "var(--g2)", dash: "", values: kcal(balance.whatif) });
+  const need = balanceValues.need;
+  const firstYear = Math.min(...Object.keys(obs).map(Number), y0);
+  const max = Math.max(need, ...lines.flatMap((l) => Object.values(l.values)));
+  const step = niceStep(max / 4);
+  const top_ = Math.ceil(max / step) * step;
+  const W = 640, H = 240, left = 46, right = 10, top = 22, bottom = 26;
+  const x = (year) => left + ((year - firstYear) * (W - left - right)) / (y1 - firstYear);
+  const y = (v) => top + (1 - v / top_) * (H - top - bottom);
+  let svg = `<svg viewBox="0 0 ${W} ${H}" role="img" aria-label="${escapeHtml(t("balance_chart_label", { name }))}">`;
+  for (let v = 0; v <= top_ + 1e-9; v += step) {
+    svg += `<line x1="${left}" x2="${W - right}" y1="${y(v)}" y2="${y(v)}" stroke="var(--line)"/>`;
+    svg += `<text x="${left - 6}" y="${y(v) + 4}" text-anchor="end">${fmt(v)}</text>`;
+  }
+  svg += `<line x1="${left}" x2="${W - right}" y1="${y(need)}" y2="${y(need)}" stroke="var(--bad)" stroke-width="1.6" stroke-dasharray="2 3"/>`;
+  svg += `<text x="${left + 4}" y="${y(need) - 5}">${escapeHtml(t("balance_need_line", { need: fmt(need) }))}</text>`;
+  for (const l of lines) {
+    const pts = Object.keys(l.values)
+      .map(Number)
+      .sort((a, c) => a - c)
+      .map((year) => `${x(year).toFixed(1)},${y(l.values[year]).toFixed(1)}`)
+      .join(" ");
+    svg += `<polyline fill="none" stroke="${l.color}" stroke-width="2.4"${l.dash ? ` stroke-dasharray="${l.dash}"` : ""} points="${pts}"/>`;
+  }
+  svg += `<text x="${left}" y="${H - 8}">${firstYear}</text>`;
+  svg += `<text x="${x(y0)}" y="${H - 8}" text-anchor="middle">${y0}</text>`;
+  svg += `<text x="${W - right}" y="${H - 8}" text-anchor="end">${y1}</text>`;
+  svg += `<text x="${left}" y="${top - 8}">${escapeHtml(t("balance_kcal_unit"))}</text>`;
+  svg += `<line id="balance-cursor" y1="${top}" y2="${H - bottom}" stroke="var(--fg)" opacity="0"/></svg>`;
+  $("balance-chart").innerHTML = svg;
+  $("balance-legend").innerHTML = lines
+    .map((l) => `<span><i style="${l.dash ? `border-top:2px dashed ${l.color};height:0` : `background:${l.color}`}"></i>${escapeHtml(t(l.key))}</span>`)
+    .join("");
+
+  const el = $("balance-chart").firstChild;
+  const showYear = (e) => {
+    const box = el.getBoundingClientRect();
+    const px = ((e.clientX - box.left) / box.width) * W;
+    const year = Math.max(firstYear, Math.min(y1, Math.round(firstYear + ((px - left) / (W - left - right)) * (y1 - firstYear))));
+    const c = el.querySelector("#balance-cursor");
+    c.setAttribute("x1", x(year));
+    c.setAttribute("x2", x(year));
+    c.setAttribute("opacity", 0.5);
+    const parts = lines.filter((l) => year in l.values).map((l) => `${t(l.key)} ${fmt(l.values[year])} kcal`);
+    $("balance-info").textContent = t("food_info", { year, parts: parts.join(" · ") });
+  };
+  el.addEventListener("pointermove", showYear);
+  el.addEventListener("pointerdown", showYear);
+  $("balance-info").textContent = t("food_hint");
+
+  $("balance-command").textContent =
+    "systemimundi --data data run --scenario scenarios/food_balance.toml --format csv" +
+    balanceSets().map((s) => ` --set ${s}`).join("");
+  const sources = [...new Set(base.data.map((d) => `${d.attribution} (${d.license})`))];
+  $("balance-source").textContent = t("food_source", { sources: sources.join(" ") });
+}

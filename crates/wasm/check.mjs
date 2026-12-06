@@ -338,7 +338,11 @@ for (const sets of [[], ["modules.population_ages.birth_rate_factor=0.8", "modul
 // Food balance: supply, use and food energy per person (docs/food_balance.md), also without trade.
 const balanceFile = path.join(root, "scenarios/food_balance.toml");
 const balanceText = readFileSync(balanceFile, "utf8");
-for (const sets of [[], ["modules.stock_flow.cereals.constants.trade_factor.value=0", "modules.population_ages.birth_rate_factor=1.2"]]) {
+for (const sets of [
+  [],
+  ["modules.stock_flow.cereals.constants.trade_factor.value=0", "modules.population_ages.birth_rate_factor=1.2"],
+  ["modules.stock_flow.cereals.constants.need.value=2500"],
+]) {
   expectSameBoth(
     `food balance ${sets.join(" ") || "(factors 1)"}`,
     cliOutput(["--data", path.join(root, "data"), "run", "--scenario", balanceFile, "--format", "json", ...setArgs(sets)]),

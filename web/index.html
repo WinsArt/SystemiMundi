@@ -315,6 +315,31 @@
     </div>
     <p id="food-source" class="hint"></p>
   </section>
+
+  <!-- Food balance: is there enough to eat? (docs/food_balance.md). Hidden when the pack is not built in
+       (commercial build: the FAO packs are for profile `open` only). -->
+  <section aria-labelledby="h-balance" id="balance" hidden>
+    <h2 id="h-balance" data-i18n="h_balance"></h2>
+    <p class="hint" data-i18n="hint_balance"></p>
+    <div class="row">
+      <label for="balance-country" data-i18n="pop_country"></label>
+      <select id="balance-country"></select>
+    </div>
+    <div id="balance-controls"></div>
+    <button type="button" id="balance-reset" data-i18n="balance_reset"></button>
+    <p id="balance-country-text" aria-live="polite"></p>
+    <div id="balance-legend" class="legend"></div>
+    <div id="balance-chart"></div>
+    <p id="balance-info" class="hint" aria-live="polite"></p>
+    <p id="balance-world" aria-live="polite"></p>
+    <p id="balance-below" class="hint"></p>
+    <p class="hint" data-i18n="balance_limits"></p>
+    <div class="expert-only">
+      <p class="hint" data-i18n="pop_command"></p>
+      <pre id="balance-command" class="command"></pre>
+    </div>
+    <p id="balance-source" class="hint"></p>
+  </section>
 </main>
 
 <footer class="wrap">
@@ -332,6 +357,7 @@
 <script src="population.js"></script>
 <script src="map.js"></script>
 <script src="food.js"></script>
+<script src="balance.js"></script>
 <script src="main.js"></script>
 </body>
 </html>

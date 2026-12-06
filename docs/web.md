@@ -97,6 +97,7 @@ stick.
 | `web/population.js` | population: countries, age groups, backtest, history |
 | `web/map.js` | world map |
 | `web/food.js` | food: cereals and the model editor |
+| `web/balance.js` | food balance: is there enough to eat? |
 | `web/main.js` | `start()`: starts the engine and wires the buttons (runs last) |
 | `web/types.d.ts` | types of the engine JSON and of the build's globals (only for the type check) |
 | `web/build.mjs` | builds the engine and joins everything into one file |
@@ -104,7 +105,7 @@ stick.
 The page scripts compute nothing themselves. They are plain scripts that share one global scope, not
 ES modules with `import`: a page opened from `file://` cannot load modules from other files. The
 build puts each one into the page as its own inline `<script>`, in the order of `index.html`
-(core, water, place, harvest, population, map, food, main); a new script needs a line in both places.
+(core, water, place, harvest, population, map, food, balance, main); a new script needs a line in both places.
 
 **Type check:** the scripts carry JSDoc comments (`@param`, `@type`, ...) that TypeScript checks
 without turning anything into TypeScript and without changing the page. It finds, for example, a
@@ -270,6 +271,20 @@ people share the harvest?" has the three factors of the population model (births
 the engine runs the coupled scenario again with them (about 40 ms) and the page compares people and
 cereals per person in 2050 with the UN projection ([food_population.md](food_population.md)). The
 expert view shows the commands; `check.mjs` compares terminal and browser for these settings.
+
+### Is there enough to eat? (real data)
+Only in the build with profile `open` (packs `fao_cereals_2025` and `fao_food_balances_2026`; without
+them the section stays hidden). The page runs `scenarios/food_balance.toml` (about 40 ms) and shows,
+for the chosen country, the food energy per person and day of all foods in 2024 and 2050, the part
+from cereals, the share of the need and the cereals it buys or sells abroad. The chart has FAO's food
+energy 2010–2024 from the pack, the model 2024–2050 and the need as a dotted line. Three sliders change
+the scenario: cereal trade (`trade_factor`, 0–2), births (`birth_rate_factor` of the population model,
+0.5–1.5) and the need (1800–2500 kcal); with a change the engine runs the scenario again, the chart adds
+a line "with your changes" and the text gives the numbers of the file for comparison. Below: how many
+countries and people are below the need in 2024 and 2050 (the page adds the people of these countries,
+left to right) and their names, then the limits ([food_balance.md](food_balance.md)). The expert view
+shows the command; `check.mjs` compares terminal and browser for the file's values, for no trade with
+births × 1.2, and for a need of 2500 kcal.
 
 Later addition (decided 4 Dec 2026): loading one's own data pack folder on the page, e.g. for data we
 may not ship.

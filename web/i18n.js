@@ -372,6 +372,39 @@ const I18N = {
     food_model_error: "Not run: {message} The results above are from the last model that ran.",
     food_edited_note: "Your changed model:",
     food_source: "Data: {sources}",
+    h_balance: "Is there enough to eat? (real data)",
+    hint_balance:
+      "The harvest of the food section, put into each country's food balance (FAO food balance sheets): what it buys " +
+      "and sells, what goes to animals, seed and losses, and what is left as food. Food energy from cereals plus all " +
+      "other foods, per person and day, is compared with what a person needs. Trade and the shares of each use stay " +
+      "as in 2014–2023; the sliders ask “what if”.",
+    balance_trade: "Cereal trade (imports minus exports)",
+    balance_trade_unit: "× 2014–2023",
+    balance_need: "Food energy a person needs",
+    balance_reset: "Back to the values of the scenario file",
+    balance_kcal_unit: "kcal per person and day",
+    balance_country:
+      "{name}: {k0} kcal per person and day in {y0}, {k1} in {y1} ({c1} of them from cereals); that is {covered} % of " +
+      "the need. {trade}",
+    balance_no_trade: "No cereal trade.",
+    balance_imports: "Net imports: {share} % of the cereals it uses come from abroad.",
+    balance_exports: "Net exports: it sells abroad {share} % as much as it uses itself.",
+    balance_world:
+      "Of the {n} countries, {c0} with {p0} billion people are below the need in {y0}, {c1} with {p1} billion people " +
+      "in {y1}.",
+    balance_world_file: "(Without your changes: {c} countries with {p} billion people.)",
+    balance_below_list: "Below the need in {y1}: {list}.",
+    balance_below_none: "No country is below the need in {y1}.",
+    balance_chart_label: "Food energy per person and day in {name}, 2010 to 2050: FAO data and the model, with the need",
+    balance_observed: "FAO (what was available)",
+    balance_model: "Model (trade and uses as in 2014–2023)",
+    balance_whatif: "Model with your changes",
+    balance_need_line: "need {need}",
+    balance_limits:
+      "The mean of a country, not of each person: not everyone in a country below the need is hungry, and many " +
+      "people are hungry in countries above it. Food supply is what is on sale, including what households throw " +
+      "away. Trade does not react to need or prices; other foods stay per person as in 2014–2023. 132 countries " +
+      "with a complete FAO balance (docs/food_balance.md).",
     // Group names come from the scenario file (English); a translation table would go here.
     group: {},
     param: {

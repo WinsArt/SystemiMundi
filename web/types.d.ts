@@ -15,6 +15,7 @@ declare const POPULATION_BACKTEST: string;
 declare const FOOD_BACKTEST: string;
 declare const FOOD_FORECAST: string;
 declare const HARVEST_SCENARIO: string;
+declare const BALANCE_SCENARIO: string;
 /** All built-in data packs as JSON text: {pack id: {file name: text}}. */
 declare const PACKS: string;
 declare const WASM_BASE64: string;

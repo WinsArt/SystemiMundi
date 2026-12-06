@@ -12,6 +12,8 @@ Nahrungsenergie je Person gibt es, und reicht sie?**
 - Szenario: `scenarios/food_balance.toml` (132 Länder, 2024–2050). „Was wäre wenn“ mit
   `--set modules.stock_flow.cereals.constants.trade_factor.value=0` (kein Getreidehandel) oder den
   Faktoren des Bevölkerungsmodells (`--set modules.population_ages.birth_rate_factor=0.8`).
+- Webseite: Abschnitt „Is there enough to eat?“ mit Reglern für Handel, Geburten und Bedarf
+  ([web.md](web.md)).
 - Daten: `fao_food_balances_2026` (FAOSTAT-Ernährungsbilanzen 2010–2024, neu), `fao_cereals_2025`,
   `un_wpp_2024_population`, `un_wpp_2024_ages`. FAOSTAT: nur Profil `open` ([daten.md](daten.md)).
 - Formeln: [formeln/ernaehrungsbilanz.md](formeln/ernaehrungsbilanz.md). Annahmen:

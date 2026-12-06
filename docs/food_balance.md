@@ -11,6 +11,8 @@ of 2014–2023 and asks: **how much food energy per person is there, and is it e
 - Scenario: `scenarios/food_balance.toml` (132 countries, 2024–2050). "What if" with
   `--set modules.stock_flow.cereals.constants.trade_factor.value=0` (no cereal trade) or the factors
   of the population model (`--set modules.population_ages.birth_rate_factor=0.8`).
+- Web page: section "Is there enough to eat?" with sliders for trade, births and the need
+  ([web.md](web.md)).
 - Data: `fao_food_balances_2026` (FAOSTAT Food Balances 2010–2024, new), `fao_cereals_2025`,
   `un_wpp_2024_population`, `un_wpp_2024_ages`. FAOSTAT: profile `open` only ([data.md](data.md)).
 - Formulas: [formulas/food_balance.md](formulas/food_balance.md). Assumptions:
