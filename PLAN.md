@@ -58,6 +58,32 @@ Datenkandidaten (Lizenz vor Nutzung prüfen, keine NC-Lizenzen): UN World Popula
 Weltbank, FAOSTAT/AQUASTAT, Our World in Data, Global Carbon Project, Penn World Table.
 Vorbild für gekoppelte Weltmodelle: World3.
 
+## Weitere Themen (Wunsch des Inhabers, 6. Dez. 2026)
+Noch nicht im Modell. Jedes Thema bekommt eigene Datenpakete (Lizenz vorher prüfen, keine NC-Daten im
+Profil `commercial`) und koppelt nur über Variablen im `World`. Umstrittene Verbindungen nur als wählbare
+Sichtweise (stark / schwach / kein Effekt).
+
+| Thema | Wichtigste Verbindungen | Datenkandidaten |
+|---|---|---|
+| Bildung (als Nächstes) | Schuljahre der Frauen → Geburten → Bevölkerung → Nahrung, Wasser, CO₂; Bildung → Produktivität, Gesundheit | Wittgenstein Centre (Bildung je Alter, Vorausschau), Barro-Lee, UNESCO UIS, Weltbank WDI |
+| Tierproduktion und Fleischkonsum | Einkommen → Fleisch, Milch, Eier je Person; Futter → Getreide (Konkurrenz mit Nahrung); Wasser für Futter und Tränke; Weide und Futterfläche → Rodung, CO₂; Methan (Rinder), Lachgas (Dünger, Gülle); Massentierhaltung → Antibiotikaresistenzen, Zoonosen (nur als Sichtweise) | FAOSTAT (Tierbestände, Produktion, Ernährungsbilanzen), PRIMAP-hist (Methan nach Sektor) |
+| Wirtschaft | BIP aus Arbeit, Kapital, Produktivität statt Trendlinie; Rückwirkung von Klima, Ernte, Bildung | Penn World Table, Weltbank WDI |
+| Forschung und Technik | Forschungsausgaben und Bildung → Effizienzraten (Wasser sparen, Energie je Dollar, Ertragsfortschritt) statt fester Raten; Ausbreitung zwischen Ländern | Weltbank WDI/UNESCO (Forschungsausgaben), WIPO (Patente) |
+| Gesundheit | Lebenserwartung, Kindersterblichkeit ← Einkommen, Bildung, Wasser und Hygiene, Hitze; Seuchen → Sterblichkeit | WHO, UN WPP, JMP (Wasser und Hygiene) |
+| Armut und Ungleichheit | wer sich Nahrung leisten kann (mit Preisen im Weltmarkt) | Weltbank PIP |
+| Konflikte und Kriege (M7) | Ursachen nur als Sichtweise (Dürre, Nahrungspreise, junge Bevölkerung ohne Arbeit, schwache Institutionen); Folgen: Ernte, Flucht, BIP, Wasserversorgung | UCDP (Uppsala Conflict Data Program), ACLED-Bedingungen prüfen |
+| Migration und Flucht | ← Konflikt, Dürre, Einkommensgefälle; → Bevölkerung anderer Länder | UN DESA, UNHCR |
+| Verstädterung | Haushaltswasser, Energie, Ackerland | UN World Urbanization Prospects |
+| Meeresspiegel | Küstenbevölkerung und Ackerland (z. B. Bangladesch, Nildelta) | IPCC AR6 |
+| Wälder und Artenvielfalt | Landnutzung ↔ CO₂, Ackerflächen | FAO Forest Resources Assessment |
+| Fischerei und Aquakultur | Eiweiß neben Getreide und Fleisch | FAOSTAT Fishery |
+| Staatsfinanzen und Schulden | können Länder Anpassung bezahlen | IWF, Weltbank |
+| Regierungsführung | Konfliktrisiko, Umsetzung von Politik (nur als Sichtweise) | V-Dem (Lizenz prüfen) |
+| Naturkatastrophen | Überschwemmungen, Stürme → Ernte, BIP | EM-DAT (meist nur nichtkommerziell: höchstens Profil `open`) |
+
+Vorgeschlagene Reihenfolge: Bildung → Tierproduktion → Wirtschaft → Forschung und Technik → Gesundheit,
+Armut → Konflikte und Migration (M7). Aus der Nahrung offen: Getreidelager als Puffer, Klima im Weltmarkt.
+
 Schule: DSGVO (kein Tracking, keine externen Schriften/CDNs), offline nutzbar, barrierearm,
 Material für Lehrkräfte, gestuft für Sek I und Sek II.
 
