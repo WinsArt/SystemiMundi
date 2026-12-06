@@ -452,8 +452,11 @@ const I18N = {
     climate_world_land: "Land use of these countries: {l0} billion t CO₂ in {y0}, {l1} billion t in {y1}.",
     climate_methane: "Extra change of methane (cattle, rice, waste, coal, oil and gas)",
     climate_gases_text:
-      "Methane and nitrous oxide since 2024 change the warming of {y1} by {g} °C (methane of these countries: {m0} million t in {y0}, {m1} million t in {y1}; other gases and aerosols as in 2024).",
-    climate_heat: "Cereal yield lost per degree of warming",
+      "Methane, nitrous oxide and F-gases since 2024 change the warming of {y1} by {g} °C (methane of these countries: {m0} million t in {y0}, {m1} million t in {y1}).",
+    climate_so2: "Extra change of SO₂ (coal, oil, smelters; cleaner air means more warming)",
+    climate_aerosols_text:
+      "Aerosols: SO₂ forms particles that reflect sunlight and cool. The world emits {s0} million t SO₂ in {y0} and {s1} million t in {y1}; the change since 2024 changes the warming of {y1} by {a} °C (ozone as in 2024).",
+    climate_heat: "Share of the yield losses per degree not made up by adaptation",
     climate_heat_unit: "%",
     climate_country:
       "{name}: {c0} million t CO₂ from fossil fuels and cement in {y0} ({p0} t per person), {c1} million t in {y1} ({p1} t per person). " +
@@ -473,9 +476,23 @@ const I18N = {
     climate_warming_file: "(Without your changes: {w} °C.)",
     climate_harvest:
       "Harvest: with {w} °C in {y1} the {n} countries with cereal data harvest {p} billion t of cereals instead of " +
-      "{t} billion t on the trends of 2015–2024 ({loss} % less; every degree above 2024 costs a share of the yield, " +
-      "without adaptation and without CO₂ helping plants grow).",
+      "{t} billion t on the trends of 2015–2024 ({loss} % less; every degree above 2024 costs maize 7.4 %, wheat 6.0 % " +
+      "and rice 3.2 % of the yield, weighted by each country's crops, without adaptation and without CO₂ helping plants grow).",
+    climate_harvest_country: "{name} harvests {c} % less cereals than on its trend in {y1}.",
     climate_harvest_file: "(Without your changes: {p} billion t.)",
+    climate_water:
+      "Water: with {w} °C in {y1}, {less} of the {n} countries with water data have less renewable water than in 2024 (more rain or less, and more evaporation); {o0} withdraw more than their renewable water in {y0} (water stress above 100 %), {o1} in {y1}, with the withdrawal of 2022.",
+    climate_water_country: "{name}: renewable water {c} % in {y1}, water stress {s0} % → {s1} %.",
+    climate_water_file: "(Without your changes: {o1} countries above 100 %.)",
+    climate_full:
+      "Harvest with water and droughts ({n} countries with water and irrigation data): {p} billion t of cereals in {y1}, {loss} % below the trend; the heat alone costs {heat} %, more frequent drought years {drought} %, irrigation water that the renewable water no longer covers {irrigation} % ({short} countries lack it).",
+    climate_full_country: "{name}: heat {heat} %, droughts {drought} %, irrigation water {irrigation} %.",
+    climate_full_file: "(Without your changes: {p} billion t.)",
+    climate_drought:
+      "Droughts: in {y1}, {more} of the {n} countries have a drought year more often than in {y0} (drought index SPEI-12 of the climate models at −1 or below); in {d0} countries more than one year in three is a drought year in {y0}, in {d1} in {y1}.",
+    climate_drought_country: "{name}: chance of a drought year {p0} % in {y0} → {p1} % in {y1}.",
+    climate_runoff: "How strongly runoff follows rain (runoff change per rain change)",
+    climate_runoff_unit: "×",
     climate_chart_label: "CO₂ of {name} in {unit}, 1990 to 2050: Global Carbon Budget and the model",
     climate_unit_total: "million t CO₂ per year",
     climate_unit_person: "t CO₂ per person and year",

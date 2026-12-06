@@ -2,15 +2,24 @@ id,name
 AFG,Afghanistan
 AGO,Angola
 ALB,Albania
+AND,Andorra
+ARE,United Arab Emirates
 ARG,Argentina
+ARM,Armenia
+ATG,Antigua and Barbuda
 AUS,Australia
 AUT,Austria
+AZE,Azerbaijan
 BDI,Burundi
+BEL,Belgium
 BEN,Benin
 BFA,Burkina Faso
 BGD,Bangladesh
 BGR,Bulgaria
+BHR,Bahrain
 BHS,Bahamas
+BIH,Bosnia and Herzegovina
+BLR,Belarus
 BLZ,Belize
 BOL,Bolivia (Plurinational State of)
 BRA,Brazil
@@ -33,28 +42,39 @@ CPV,Cabo Verde
 CRI,Costa Rica
 CUB,Cuba
 CYP,Cyprus
+CZE,Czechia
 DEU,Germany
+DJI,Djibouti
 DMA,Dominica
 DNK,Denmark
 DOM,Dominican Republic
 DZA,Algeria
 ECU,Ecuador
 EGY,Egypt
+ERI,Eritrea
 ESP,Spain
+EST,Estonia
+ETH,Ethiopia
 FIN,Finland
 FJI,Fiji
 FRA,France
 GAB,Gabon
 GBR,United Kingdom
+GEO,Georgia
 GHA,Ghana
 GIN,Guinea
+GLP,Guadeloupe
 GMB,Gambia
 GNB,Guinea-Bissau
 GRC,Greece
 GRD,Grenada
 GTM,Guatemala
+GUF,French Guiana
+GUM,Guam
 GUY,Guyana
+HKG,"China, Hong Kong SAR"
 HND,Honduras
+HRV,Croatia
 HTI,Haiti
 HUN,Hungary
 IDN,Indonesia
@@ -66,26 +86,40 @@ ITA,Italy
 JAM,Jamaica
 JOR,Jordan
 JPN,Japan
+KAZ,Kazakhstan
 KEN,Kenya
+KGZ,Kyrgyzstan
 KHM,Cambodia
+KNA,Saint Kitts and Nevis
 KOR,Republic of Korea
+KWT,Kuwait
 LAO,Lao People's Democratic Republic
 LBN,Lebanon
 LBR,Liberia
 LBY,Libya
+LCA,Saint Lucia
 LKA,Sri Lanka
 LSO,Lesotho
+LTU,Lithuania
+LVA,Latvia
 MAR,Morocco
+MDA,Republic of Moldova
 MDG,Madagascar
 MEX,Mexico
+MKD,North Macedonia
 MLI,Mali
+MLT,Malta
 MMR,Myanmar
+MNE,Montenegro
 MNG,Mongolia
+MNP,Northern Mariana Islands
 MOZ,Mozambique
 MRT,Mauritania
+MTQ,Martinique
 MUS,Mauritius
 MWI,Malawi
 MYS,Malaysia
+MYT,Mayotte
 NAM,Namibia
 NCL,New Caledonia
 NER,Niger
@@ -104,21 +138,34 @@ PRI,Puerto Rico
 PRK,Dem. People's Republic of Korea
 PRT,Portugal
 PRY,Paraguay
+PSE,State of Palestine
+PYF,French Polynesia
+QAT,Qatar
+REU,Réunion
 ROU,Romania
+RUS,Russian Federation
 RWA,Rwanda
 SAU,Saudi Arabia
+SDN,Sudan
 SEN,Senegal
 SLE,Sierra Leone
 SLV,El Salvador
 SOM,Somalia
+SRB,Serbia
+SSD,South Sudan
 STP,Sao Tome and Principe
 SUR,Suriname
+SVK,Slovakia
+SVN,Slovenia
 SWE,Sweden
 SWZ,Eswatini
+SYC,Seychelles
 SYR,Syrian Arab Republic
 TCD,Chad
 TGO,Togo
 THA,Thailand
+TJK,Tajikistan
+TKM,Turkmenistan
 TLS,Timor-Leste
 TTO,Trinidad and Tobago
 TUN,Tunisia
@@ -126,11 +173,15 @@ TUR,Türkiye
 TWN,"China, Taiwan Province of China"
 TZA,United Republic of Tanzania
 UGA,Uganda
+UKR,Ukraine
 URY,Uruguay
 USA,United States of America
+UZB,Uzbekistan
 VCT,Saint Vincent and the Grenadines
 VEN,Venezuela (Bolivarian Republic of)
+VIR,United States Virgin Islands
 VNM,Viet Nam
+WLF,Wallis and Futuna Islands
 YEM,Yemen
 ZAF,South Africa
 ZMB,Zambia

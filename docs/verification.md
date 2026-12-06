@@ -37,10 +37,21 @@ water factor, the yield and the irrigated share are recalculated by hand from th
 and the pack, bit for bit; with ten times the water the harvest equals the trend; an unknown group is
 an error that names the groups (`water_harvest.rs`, [water_harvest.md](water_harvest.md)). Climate and
 harvest coupled: the 158 countries are exactly the CO₂ countries with cereal data in every calibration year;
-the heat factor and the yield are recalculated by hand from the warming of the same year, bit for bit;
-without a loss per degree the harvest equals the trend bit for bit; the warming is within 0.01 °C of the
+the heat factor and the yield are recalculated by hand from the warming of the same year and the shares of
+wheat, rice and maize from the packs, bit for bit; every country loses between the rice and the maize loss,
+Bangladesh less than the USA; with `heat_scale = 0` the harvest equals the trend bit for bit; the warming is within 0.01 °C of the
 climate scenario; two models that read each other in the same year are refused (`climate_harvest.rs`,
-[climate_harvest.md](climate_harvest.md)). Population
+[climate_harvest.md](climate_harvest.md)). Climate and water coupled: the 152 countries are exactly the CO₂
+countries with water and CMIP6 data; the water factor and the water stress are recalculated by hand from the
+warming of the same year and the packs, bit for bit; Spain and Morocco get drier, India wetter; with no
+sensitivity the water stress equals the data bit for bit; the mean drought index and the chance of a
+drought year are recalculated bit for bit, most countries get drought years more often, a threshold of −2
+lowers every chance and leaves the water unchanged; the warming is within 0.01 °C of the climate
+scenario (`climate_water.rs`, [climate_water.md](climate_water.md)). Climate, water and harvest coupled:
+the 140 countries are those of the harvest and water scenarios with irrigation data in every year
+2014–2024; the irrigation supply, the irrigation, drought and heat factors and the yield are recalculated
+bit for bit from the values of the same year; without water and drought losses the yield is trend × heat
+bit for bit (`climate_water_harvest.rs`, [climate_water_harvest.md](climate_water_harvest.md)). Population
 and food coupled: with all factors 1 cereals per person equal the UN-based forecast bit for bit and are
 recalculated by hand from the population model; with fewer births the harvest stays bit-identical and
 every country has fewer people and at least as much per person (`food_population.rs`,
@@ -58,7 +69,7 @@ bit for bit, for all 177 countries and years; a faster fall of CO₂ per dollar 
 CO₂; both backtests (from 2000 and 2010) are closer than the naive forecast for the world and the
 median country; a learned value divided by a series in the wrong unit is refused; the world's CO₂ and the warming are
 recalculated by hand from the countries' CO₂, bit for bit; with the engine's age-group model (all factors
-1) CO₂ and warming are bit-identical to a run with the UN series, and fewer births give less; CO₂ in the air, the strength of the sinks (weaker with warming), uptake and airborne share are recalculated bit for bit, sinks that do not weaken leave less CO₂ in the air, methane and nitrous oxide of 177 countries are recalculated bit for bit from the pack (lines learned up to 2023 with `until`; a later `until` still ends at the year before the first), their CO₂-warming-equivalent (GWP*) adds to the warming bit for bit and leaves the CO₂ in the air unchanged, less methane lowers the warming (`climate_gases.rs`), 2025 is within 1 ppm of NOAA's
+1) CO₂ and warming are bit-identical to a run with the UN series, and fewer births give less; CO₂ in the air, the strength of the sinks (weaker with warming), uptake and airborne share are recalculated bit for bit, sinks that do not weaken leave less CO₂ in the air, methane, nitrous oxide and F-gases of 177 countries are recalculated bit for bit from the pack (lines learned up to 2023 with `until`; a later `until` still ends at the year before the first), their CO₂-warming-equivalent (GWP*) adds to the warming bit for bit and leaves the CO₂ in the air unchanged, less methane lowers the warming (`climate_gases.rs`), SO₂ of 177 countries (a fall by a share of the mean, a rise by an amount) and the aerosol warming are recalculated bit for bit from the pack with and without an extra change, SO₂ never gets below 0, countries without data stay 0, cleaner air warms and leaves the CO₂ in the air unchanged (`climate_aerosols.rs`), 2025 is within 1 ppm of NOAA's
 measurement, the share falls with falling emissions and the concentration peaks before 2050 when CO₂ falls
 fast (`climate_co2.rs`). With energy: GDP, CO₂ per person, CO₂ per dollar and energy per person are recalculated from the
 written values bit for bit for 175 countries; cleaner energy leaves the energy bit-identical and lowers CO₂

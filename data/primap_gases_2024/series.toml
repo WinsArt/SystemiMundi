@@ -10,3 +10,9 @@ file = "gases.csv"
 column = "n2o"
 unit = "tN2O/year"
 description = "Nitrous oxide emissions without land use, land-use change and forestry, tonnes of N2O per year"
+
+[fgases]
+file = "gases.csv"
+column = "fgases"
+unit = "tCO2/year"
+description = "F-gases (HFCs, PFCs, SF6, NF3) without land use, tonnes of CO2 equivalent per year with the GWP100 of IPCC AR6"

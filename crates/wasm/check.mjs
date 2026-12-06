@@ -382,6 +382,7 @@ for (const sets of [
   ["modules.stock_flow.co2.constants.sink_rate.value=0.018", "modules.stock_flow.co2.constants.intensity_extra.value=-0.08"],
   ["modules.stock_flow.co2.constants.sink_weakening.value=0.25", "modules.stock_flow.co2.constants.warming_sinks.value=1.0"],
   ["modules.stock_flow.co2.constants.ch4_change.value=-0.1", "modules.stock_flow.co2.constants.n2o_change.value=0.05", "modules.stock_flow.co2.constants.gwp_ch4.value=29.8"],
+  ["modules.stock_flow.co2.constants.so2_change.value=-0.08", "modules.stock_flow.co2.constants.aerosol_erf.value=-2.0", "modules.stock_flow.co2.constants.fgases_change.value=-0.05"],
 ]) {
   expectSameBoth(
     `co2 forecast ${sets.join(" ") || "(factors as learned)"}`,
@@ -418,13 +419,43 @@ const climateHarvestFile = path.join(root, "scenarios/food_climate.toml");
 const climateHarvestText = readFileSync(climateHarvestFile, "utf8");
 for (const sets of [
   [],
-  ["modules.stock_flow.cereals.constants.heat_loss.value=0.08", "modules.stock_flow.co2.constants.tcre.value=0.00063"],
+  ["modules.stock_flow.cereals.constants.heat_scale.value=1.5", "modules.stock_flow.cereals.constants.maize_loss.value=0.1", "modules.stock_flow.co2.constants.tcre.value=0.00063"],
 ]) {
   expectSameBoth(
     `climate and harvest ${sets.join(" ") || "(file values)"}`,
     cliOutput([...folders, "run", "--scenario", climateHarvestFile, "--format", "json", ...setArgs(sets)]),
     () => wasm.run_with_data(climateHarvestText, overridesToml(sets), packs),
     () => wasm.run_loaded(climateHarvestText, overridesToml(sets)),
+  );
+}
+// Climate and water coupled (docs/climate_water.md): warming changes the renewable water, the water stress
+// and the chance of a drought year.
+const climateWaterFile = path.join(root, "scenarios/water_climate.toml");
+const climateWaterText = readFileSync(climateWaterFile, "utf8");
+for (const sets of [
+  [],
+  ["modules.stock_flow.freshwater.constants.runoff_elasticity.value=3", "modules.stock_flow.freshwater.constants.runoff_heat.value=-0.06", "modules.stock_flow.co2.constants.so2_change.value=-0.1"],
+  ["modules.stock_flow.freshwater.constants.drought_threshold.value=-1.5", "modules.stock_flow.freshwater.constants.spei_spread.value=1.2"],
+]) {
+  expectSameBoth(
+    `climate and water ${sets.join(" ") || "(file values)"}`,
+    cliOutput([...folders, "run", "--scenario", climateWaterFile, "--format", "json", ...setArgs(sets)]),
+    () => wasm.run_with_data(climateWaterText, overridesToml(sets), packs),
+    () => wasm.run_loaded(climateWaterText, overridesToml(sets)),
+  );
+}
+// Climate, water and harvest coupled (docs/climate_water_harvest.md): heat, missing irrigation water and droughts.
+const climateFullFile = path.join(root, "scenarios/food_water_climate.toml");
+const climateFullText = readFileSync(climateFullFile, "utf8");
+for (const sets of [
+  [],
+  ["modules.stock_flow.cereals.constants.ky.value=1.25", "modules.stock_flow.cereals.constants.drought_loss.value=0.15", "modules.stock_flow.freshwater.constants.runoff_elasticity.value=3", "modules.stock_flow.co2.constants.so2_change.value=-0.1"],
+]) {
+  expectSameBoth(
+    `climate, water and harvest ${sets.join(" ") || "(file values)"}`,
+    cliOutput([...folders, "run", "--scenario", climateFullFile, "--format", "json", ...setArgs(sets)]),
+    () => wasm.run_with_data(climateFullText, overridesToml(sets), packs),
+    () => wasm.run_loaded(climateFullText, overridesToml(sets)),
   );
 }
 const co2BacktestFile = path.join(root, "scenarios/climate_co2_backtest.toml");

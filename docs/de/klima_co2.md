@@ -14,16 +14,18 @@ CO₂ = Menschen × BIP je Person × CO₂ je Dollar BIP
 Mehr Menschen und mehr Wohlstand erhöhen den Ausstoß; eine sauberere Wirtschaft (weniger CO₂ je Dollar)
 senkt ihn. Mit Energie (EIA-Daten) hat die Identität vier Faktoren, siehe „Mit Energie“ unten.
 
-- Modell: `models/co2_kaya.toml`; Landnutzung je Land: `models/co2_land_use.toml`, Methan und Lachgas
-  je Land: `models/co2_gases.toml`, Erwärmung aus dem aufsummierten CO₂: `models/co2_warming.toml`, CO₂ in
-  der Luft: `models/co2_air.toml` (nur Vorausschau, siehe „Landnutzung“, „Andere Gase“, „Erwärmung“ und
-  „CO₂ in der Luft“ unten). Szenarien: `scenarios/climate_co2.toml` (2025–2050) und
+- Modell: `models/co2_kaya.toml`; Landnutzung je Land: `models/co2_land_use.toml`, Methan, Lachgas und
+  F-Gase je Land: `models/co2_gases.toml`, Schwefeldioxid (Aerosole) je Land: `models/co2_aerosols.toml`,
+  Erwärmung aus dem aufsummierten CO₂: `models/co2_warming.toml`, CO₂ in der Luft: `models/co2_air.toml`
+  (nur Vorausschau, siehe „Landnutzung“, „Andere Gase“, „Aerosole“, „Erwärmung“ und „CO₂ in der Luft“
+  unten). Szenarien: `scenarios/climate_co2.toml` (2025–2050) und
   `scenarios/climate_co2_backtest.toml` (Rückwärtstest ab 2000, oder ab 2010 mit
   `--set start_year=2010 --set years=15`).
 - Daten: `gcb_co2_2026` (Global Carbon Budget 2026, CO₂ aus fossilen Brennstoffen und Zement, CC BY 4.0),
   `wdi_gdp_2026` (Weltbank, BIP in konstanten internationalen Dollar von 2021, CC BY 4.0; vorerst nur
   Profil `open`), `gcb_land_use_2026` (Global Carbon Budget 2026, Landnutzungsänderung, CC BY 4.0),
-  `primap_gases_2024` (PRIMAP-hist v2.6, Methan und Lachgas, CC BY 4.0) und
+  `primap_gases_2024` (PRIMAP-hist v2.6, Methan, Lachgas und F-Gase, CC BY 4.0), `ceds_so2_2025`
+  (CEDS v_2025_03_18, Schwefeldioxid, CC BY 4.0) und
   `un_wpp_2024_population` ([daten.md](daten.md)). 177 Länder mit CO₂ und BIP in
   jedem Jahr 1990–2024.
 - Neu in Modelldateien: Ein gelernter Wert kann aus einer Zeitreihe geteilt durch eine andere gelernt
@@ -93,15 +95,16 @@ Bis zum 6. Dez. 2026 war Landnutzung eine feste Menge für die Welt, 4,1 Gt pro 
 beginnt das Modell bei 4,45 Gt, nahe am alten Wert, und die Erwärmung 2050 stieg von 1,83 auf 1,84 °C.
 
 ## Andere Gase
-`models/co2_gases.toml`: Methan (CH₄, vor allem aus Rinderhaltung, Reis, Abfall, Kohle, Öl und Gas) und
-Lachgas (N₂O, vor allem aus gedüngten Böden und Gülle) je Land (Paket `primap_gases_2024`, PRIMAP-hist
-v2.6, Landessummen ohne Landnutzung). Jedes Land setzt die Gerade durch seinen Ausstoß von 2014–2023 fort,
+`models/co2_gases.toml`: Methan (CH₄, vor allem aus Rinderhaltung, Reis, Abfall, Kohle, Öl und Gas),
+Lachgas (N₂O, vor allem aus gedüngten Böden und Gülle) und F-Gase (HFKW, FKW, SF₆ und NF₃ aus Kühlung,
+Dämmschäumen und elektrischen Anlagen) je Land (Paket `primap_gases_2024`, PRIMAP-hist v2.6, Landessummen
+ohne Landnutzung). Jedes Land setzt die Gerade durch seinen Ausstoß von 2014–2023 fort,
 wie beim BIP je Person; die Quelle endet 2023, daher wird die Gerade bis 2023 gelernt (`until = 2023`) und
 ein Jahr bis 2024 weitergeführt. Ein Regler fügt eine jährliche Änderung um einen Anteil hinzu
-(`ch4_change`, `n2o_change`). Gase außerhalb der 177 Länder sind fest (`ch4_rest` 7,55 Mt, `n2o_rest`
-0,27 Mt pro Jahr).
+(`ch4_change`, `n2o_change`, `fgases_change`). Gase außerhalb der 177 Länder sind fest (`ch4_rest`
+7,55 Mt, `n2o_rest` 0,27 Mt, `fgases_rest` 0,033 Gt CO₂-Äquivalent pro Jahr).
 
-Beide Gase wärmen anders als CO₂. Methan bleibt etwa 12 Jahre in der Luft: Eine gleichbleibende Menge
+Methan und Lachgas wärmen anders als CO₂. Methan bleibt etwa 12 Jahre in der Luft: Eine gleichbleibende Menge
 hält die von ihr verursachte Erwärmung fast gleich, eine steigende wärmt schnell, eine fallende kühlt.
 GWP* (Smith, Cain und Allen 2021) macht daraus CO₂-erwärmungsgleichen Ausstoß, den die TCRE wie CO₂
 aufsummieren kann:
@@ -109,16 +112,18 @@ aufsummieren kann:
 Methan: GWP100 × (0,28 × E + 85 Jahre × jährliche Änderung von E)        Lachgas: GWP100 × E
 ```
 mit GWP100 = 27 für Methan und 273 für Lachgas (IPCC AR6). Lachgas bleibt etwa 110 Jahre, zählt also wie
-CO₂. Das Ergebnis geht in die Erwärmung (`gases_warming`), nicht in das CO₂ in der Luft. Andere Gase
-(F-Gase, Ozon) und Aerosole (vor allem aus Kohle und Öl, sie kühlen) bleiben wie 2024.
+CO₂. Die F-Gase kommen als CO₂-Äquivalent mit ihrem GWP100 (IPCC AR6) und zählen ebenfalls wie CO₂. Das
+Ergebnis geht in die Erwärmung (`gases_warming`), nicht in das CO₂ in der Luft. Ozon bleibt wie 2024;
+Aerosole: siehe „Aerosole“.
 
-| | Methan | Lachgas | CO₂-erwärmungsgleich | Erwärmung bis 2050 |
-|---|---|---|---|---|
-| 2023, PRIMAP-hist (Welt) | 317 Mt | 10,5 Mt | | |
-| 2025 (177 Länder) | 316 Mt | 10,3 Mt | 10,7 Gt | |
-| 2050 auf den Trends | 378 Mt | 12,0 Mt | 11,9 Gt | 0,13 °C |
-| `ch4_change = −0.03` (3 % weniger Methan pro Jahr) | 189 Mt | 12,0 Mt | −2,0 Gt | −0,07 °C |
-| `n2o_change = −0.03` | 378 Mt | 5,9 Mt | 10,2 Gt | 0,12 °C |
+| | Methan | Lachgas | F-Gase (CO₂-Äq.) | CO₂-erwärmungsgleich | Erwärmung bis 2050 |
+|---|---|---|---|---|---|
+| 2023, PRIMAP-hist (Welt) | 317 Mt | 10,5 Mt | 1,55 Gt | | |
+| 2025 (177 Länder) | 316 Mt | 10,3 Mt | 1,60 Gt | 12,3 Gt | |
+| 2050 auf den Trends | 378 Mt | 12,0 Mt | 2,98 Gt | 14,9 Gt | 0,16 °C |
+| `ch4_change = −0.03` (3 % weniger Methan pro Jahr) | 189 Mt | 12,0 Mt | 2,98 Gt | 0,9 Gt | −0,04 °C |
+| `n2o_change = −0.03` | 378 Mt | 5,9 Mt | 2,98 Gt | 13,2 Gt | 0,15 °C |
+| `fgases_change = −0.05` | 378 Mt | 12,0 Mt | 1,24 Gt | 13,2 Gt | 0,15 °C |
 
 Methan steigt auf dem Trend um 2,5 Mt pro Jahr, mehr als die Hälfte davon in China (70 → 103 Mt), dann
 Mexiko und Pakistan; es fällt in den USA, Kanada und Nigeria. Sechs Länder erreichen auf ihrer Geraden vor
@@ -126,29 +131,72 @@ Mexiko und Pakistan; es fällt in den USA, Kanada und Nigeria. Sechs Länder err
 (etwa die Globale Methan-Zusage, 30 % weniger bis 2030) senkt die Erwärmung 2050 um 0,2 °C, so viel wie
 etwa 450 Gt weniger CO₂.
 
+F-Gase verdoppeln sich auf dem Trend bis 2050 fast (1,60 → 2,98 Gt CO₂-Äquivalent): Die Gerade von
+2014–2023 weiß nichts vom Kigali-Abkommen, das bis Ende der 2040er 80–85 % weniger HFKW verlangt. Ihre
+Erwärmung ist klein: 0,03 °C bis 2050. Sie wie CO₂ zu zählen ist grob: Die meistgenutzten HFKW bleiben
+15 Jahre oder weniger, daher wärmt wie bei Methan eine gleichbleibende Menge weniger als so gerechnet, und
+eine fallende kühlt.
+
+## Aerosole
+`models/co2_aerosols.toml`: Schwefeldioxid (SO₂, vor allem aus Kohle und Öl und aus Hütten) je Land (Paket
+`ceds_so2_2025`, CEDS v_2025_03_18). In der Luft bildet SO₂ winzige Sulfatteilchen, die Sonnenlicht
+zurückwerfen und Wolken heller machen: Sie kühlen. Sie bleiben nur Tage bis Wochen, daher wärmt weniger SO₂
+innerhalb weniger Jahre: Sauberere Luft deckt einen Teil der Erwärmung durch die Treibhausgase auf.
+
+Jedes Land macht ab 2023 weiter (gelernt bis 2023, `until = 2023`): Ein Land, dessen SO₂ 2014–2023 fiel,
+fällt weiter jedes Jahr um denselben Anteil seines Mittels (Steigung / Mittel, höchstens 38 % pro Jahr,
+Malta), kommt also nie unter 0; ein Land, dessen SO₂ stieg, steigt weiter jedes Jahr um dieselbe Menge
+(eine Gerade, kein Anteil: Ein Anstieg um einen Anteil würde ohne Grenze wachsen). Ein Regler fügt eine
+jährliche Änderung um einen Anteil hinzu (`so2_change`). Schiffe, Flugzeuge und Länder außerhalb der 177
+sind fest (`so2_rest` 5,55 Mt pro Jahr, davon 2,59 Mt Schiffe und Flugzeuge, nach den neuen Grenzen für
+Schwefel im Schiffstreibstoff von 2020).
+
+Die Erwärmung: Alle Aerosole (auch Ruß, Nitrat und organische Teilchen) änderten die Energiebilanz der Erde
+von 1750 bis 2019 um −1,3 W/m² (IPCC AR6, sehr wahrscheinlich −2,0 bis −0,6), während das SO₂ der Welt von
+0,38 auf 78,2 Mt stieg. Das Modell nimmt an, dass sich die Wirkung im Verhältnis zum SO₂ der Welt ändert,
+und rechnet die Änderung mit der vorübergehenden Klimaantwort (TCR, 1,8 °C für 3,93 W/m², IPCC AR6) in Grad
+um:
+```
+Aerosol-Erwärmung = TCR / F2x × Aerosolwirkung × (SO₂ der Länder − SO₂ der Länder 2024) / (SO₂ 2019 − SO₂ 1750)
+```
+
+| 2050 | SO₂ der Welt | Aerosol-Erwärmung bis 2050 | Erwärmung 2050 |
+|---|---|---|---|
+| 2023, CEDS (Welt) | 69,1 Mt | | |
+| 2025 (177 Länder und Rest) | 66,7 Mt | | |
+| Trends | 63,3 Mt | +0,03 °C | 2,03 °C |
+| `so2_change = −0.05` (5 % weniger pro Jahr) | 25,2 Mt | +0,33 °C | 2,33 °C |
+| Trends, Aerosolwirkung −0,6 / −2,0 W/m² | 63,3 Mt | +0,02 / +0,05 °C | 2,01 / 2,05 °C |
+
+Auf den Trends fällt SO₂ zuerst (China 10,8 Mt 2023 → 0,7 Mt 2050, die USA 1,5 → 0,07 Mt) und steigt dann
+wieder mit Indien (9,9 → 10,3 Mt), Bangladesch, Vietnam und anderen wachsenden Wirtschaften. 5 % weniger
+pro Jahr überall wärmt die Erde bis 2050 um 0,3 °C mehr: so viel wie etwa 650 Gt mehr CO₂.
+
 ## Erwärmung
 `models/co2_warming.toml` summiert das CO₂ der ganzen Welt seit Ende 2024 auf und rechnet es mit der TCRE
 (Erwärmung je aufsummierter CO₂-Menge) in Grad um: Je 1000 Gt CO₂ erwärmt sich die Erde um etwa 0,45 °C
 (IPCC AR6, wahrscheinlich 0,27–0,63 °C). Die ganze Welt sind die 177 Länder plus eine feste Menge für das,
 was sie nicht abdecken: fossiles CO₂ außerhalb der Ländermenge, vor allem Schiffe und Flugzeuge auf
 internationalen Strecken (1,73 Gt pro Jahr, Global Carbon Budget 2015–2024), dazu die Landnutzung der
-Länder und der Rest (siehe „Landnutzung“). Methan und Lachgas fügen ihre Erwärmung hinzu (siehe „Andere
-Gase“). Der Start ist die menschengemachte Erwärmung 2024, 1,36 °C
+Länder und der Rest (siehe „Landnutzung“). Methan, Lachgas und F-Gase fügen ihre Erwärmung hinzu (siehe
+„Andere Gase“), ebenso weniger SO₂ (siehe „Aerosole“). Der Start ist die menschengemachte Erwärmung 2024, 1,36 °C
 (Forster u. a. 2025); die Datei passt deshalb nur zu Szenarien, die 2025 beginnen, der Rückwärtstest
 bindet sie nicht ein.
 
-| 2050 | CO₂ 2025–2050, ganze Welt | Erwärmung gegenüber 1850–1900 (davon Methan und N₂O) |
+| 2050 | CO₂ 2025–2050, ganze Welt | Erwärmung gegenüber 1850–1900 (davon andere Gase / Aerosole) |
 |---|---|---|
-| Trends von 2015–2024 | 1060 Gt | 1,97 °C (0,13) |
-| `intensity_extra = −0.03` | 772 Gt | 1,84 °C |
-| `growth_factor = 0` | 857 Gt | 1,88 °C |
-| Geburten × 0,8 / × 1,2 | 1034 / 1085 Gt | 1,96 / 1,98 °C |
-| `land_use_change = −0.05` | 1007 Gt | 1,95 °C |
-| `land_use_change = −0.05` und `intensity_extra = −0.03` | 719 Gt | 1,82 °C |
-| `ch4_change = −0.03` | 1060 Gt | 1,77 °C (−0,07) |
-| Trends, TCRE 0,27 / 0,63 °C je 1000 Gt | 1060 Gt | 1,73 / 2,22 °C (0,08 / 0,19) |
+| Trends von 2015–2024 | 1060 Gt | 2,03 °C (0,16 / 0,03) |
+| `intensity_extra = −0.03` | 772 Gt | 1,90 °C |
+| `growth_factor = 0` | 857 Gt | 1,94 °C |
+| Geburten × 0,8 / × 1,2 | 1034 / 1085 Gt | 2,02 / 2,05 °C |
+| `land_use_change = −0.05` | 1007 Gt | 2,01 °C |
+| `land_use_change = −0.05` und `intensity_extra = −0.03` | 719 Gt | 1,88 °C |
+| `ch4_change = −0.03` | 1060 Gt | 1,83 °C (−0,04 / 0,03) |
+| `so2_change = −0.05` | 1060 Gt | 2,33 °C (0,16 / 0,33) |
+| Trends, TCRE 0,27 / 0,63 °C je 1000 Gt | 1060 Gt | 1,78 / 2,29 °C (0,10 / 0,23, Aerosole 0,03) |
 
-Bis zum 6. Dez. 2026 kam die Erwärmung allein aus CO₂, 1,84 °C im Jahr 2050 auf den Trends.
+Bis zum 6. Dez. 2026 kam die Erwärmung allein aus CO₂, 1,84 °C im Jahr 2050 auf den Trends; mit Methan und
+Lachgas waren es 1,97 °C, mit F-Gasen und Aerosolen sind es 2,03 °C.
 
 Weniger Geburten ändern die Erwärmung bis 2050 kaum: Die bis dahin geborenen Kinder stoßen vor 2050 wenig
 aus, und das meiste CO₂ hängt davon ab, wie viel jede Person ausstößt. Auch ein schneller Rückgang des CO₂ bremst die Erwärmung nur: Sie hört erst auf, wenn das CO₂ der Welt
@@ -228,11 +276,11 @@ systemimundi --data data run --scenario scenarios/climate_energy.toml --set modu
 
 | 2050, 175 Länder | CO₂ | Energie | Erwärmung | CO₂ in der Luft |
 |---|---|---|---|---|
-| 2025 (erstes Jahr) | 36,2 Gt | 616 EJ | 1,38 °C | 425 ppm |
-| Trends von 2015–2024 | 31,3 Gt | 594 EJ | 1,97 °C | 467 ppm |
-| sauberere Energie, `carbon_extra = −0.03` | 14,1 Gt | 594 EJ | 1,84 °C | 436 ppm |
-| mehr Effizienz, `efficiency_extra = −0.02` | 18,4 Gt | 348 EJ | 1,88 °C | 445 ppm |
-| beides | 8,3 Gt | 348 EJ | 1,79 °C | 423 ppm |
+| 2025 (erstes Jahr) | 36,2 Gt | 616 EJ | 1,39 °C | 425 ppm |
+| Trends von 2015–2024 | 31,3 Gt | 594 EJ | 2,03 °C | 467 ppm |
+| sauberere Energie, `carbon_extra = −0.03` | 14,1 Gt | 594 EJ | 1,90 °C | 436 ppm |
+| mehr Effizienz, `efficiency_extra = −0.02` | 18,4 Gt | 348 EJ | 1,94 °C | 445 ppm |
+| beides | 8,3 Gt | 348 EJ | 1,85 °C | 423 ppm |
 
 Auf den Trends braucht die Welt 2050 etwa so viel Energie wie 2025 (Wachstum und Effizienz heben sich auf),
 und CO₂ je Energieeinheit sinkt von 58,7 auf 52,8 t je TJ. Deutschland: 54,2 → 45,9 t je TJ, 1,92 MJ je
@@ -256,9 +304,12 @@ sauberere Energie?“.
 - Territoriale Emissionen: CO₂, das im Land ausgestoßen wird; Emissionen für eingeführte Waren zählen
   beim ausführenden Land.
 - Landnutzung je Land geht auf dem Stand von 2020–2024 weiter (oder um einen festen Anteil); keine
-  Verbindung zur Ernte, zu Preisen oder zur Waldpolitik. Andere Treibhausgase und Aerosole (die kühlen)
-  fehlen. Der Startwert von 2024 enthält sie alle; nach
-  2024 kommt die Erwärmung allein aus CO₂.
+  Verbindung zur Ernte, zu Preisen oder zur Waldpolitik.
+- Andere Gase und Aerosole: Methan, Lachgas, F-Gase und SO₂ gehen auf ihren eigenen Trends weiter, nicht
+  mit Wirtschaft oder Energie des Landes. Ozon bleibt wie 2024. Die Aerosolwirkung folgt nach der Annahme
+  dem SO₂ der Welt; Ruß, Nitrat und organische Teilchen, wo sie ausgestoßen werden und wie Wolken darauf
+  reagieren, fehlen. Die TCR rechnet die Änderung der Aerosolwirkung sofort in Grad um; die wirkliche
+  Antwort braucht einige Jahre bis Jahrzehnte.
 - Die TCRE ist eine Gerade: Sie gilt bis etwa 2 °C Erwärmung und solange die Emissionen nicht auf null
   fallen; die langsame Antwort des tiefen Ozeans ist nicht darin.
 - BIP je Person geht auf einer Geraden weiter, CO₂ je Dollar um einen festen Anteil: keine Krisen,

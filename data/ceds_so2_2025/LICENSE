@@ -1,0 +1,12 @@
+SPDX-License-Identifier: CC-BY-4.0
+Creative Commons Attribution 4.0 International: https://creativecommons.org/licenses/by/4.0/legalcode
+Full text: LICENSES/CC-BY-4.0.txt in the repository root.
+
+Source: Hoesly, R.; Smith, S. J.; Ahsan, H.; Prime, N.; O'Rourke, P.; Crippa, M.; Klimont, Z.;
+Guizzardi, D.; Feng, L.; Harkins, C.; McDonald, B.; Wang, S. (2025): CEDS v_2025_03_18 Aggregate Data.
+zenodo. https://doi.org/10.5281/zenodo.15059443
+Licence: CC BY 4.0, as stated on the Zenodo record.
+Updates of the data: https://github.com/JGCRI/CEDS (newer releases on Zenodo).
+The data was adapted (selection, conversion to tonnes, Kosovo renamed, Andorra, Nauru and Tuvalu written
+as 0, see pack.toml and README.md).
+The authors of CEDS do not endorse this project or its results.

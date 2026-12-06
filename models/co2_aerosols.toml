@@ -1,0 +1,43 @@
+# Sulphur dioxide (SO2) per country and the warming when it changes (docs/climate_co2.md, "Aerosols",
+# docs/formulas/climate_co2.md). SO2 forms tiny sulphate particles in the air that reflect sunlight and
+# make clouds brighter: they cool. They stay only days to weeks in the air, so less SO2 warms within a few
+# years. Data: CEDS v_2025_03_18 (pack ceds_so2_2025), learned up to 2023 (`until`).
+# Every country carries on from 2023: a country whose SO2 fell in 2014-2023 keeps falling by the same
+# share of its mean per year (it never gets below 0), a country whose SO2 rose keeps rising by the same
+# amount per year; a slider adds a yearly change by a share. Ships, planes and countries outside the set
+# stay as in 2023.
+# The effect of aerosols on the warming (all aerosols, not only sulphate) is assumed to change in
+# proportion to the world's SO2: AR6 gives -1.3 W/m2 for 1750-2019, so every tonne less SO2 since 2024
+# gives back a share of it, and the transient climate response (TCR) turns that into degrees.
+# co2_warming adds `aerosol_warming`. Scenarios that start in 2025 include it before co2_warming:
+#   include = ["co2_kaya", "co2_land_use", "co2_gases", "co2_aerosols", "co2_warming", "co2_air"]
+per_region = true
+
+[learned]
+so2_last = { pack = "ceds_so2_2025", series = "so2", unit = "tSO2/year", method = "last", until = 2023, description = "SO2 of the country in 2023" }
+so2_mean = { pack = "ceds_so2_2025", series = "so2", unit = "tSO2/year", method = "mean", years = 10, until = 2023, description = "Mean SO2 of the country in 2014-2023" }
+so2_slope = { pack = "ceds_so2_2025", series = "so2", unit = "tSO2/year/year", method = "slope", years = 10, until = 2023, description = "Yearly change of SO2 on the straight line through 2014-2023" }
+
+[constants]
+so2_gap = { value = 1.0, unit = "year", range = [1.0, 1.0], source = "definition: CEDS v_2025_03_18 ends in 2023, the year before the first simulated year is 2024", description = "Years from the last year of the source to the year before the first simulated year" }
+so2_change = { value = 0.0, unit = "1/year", range = [-0.2, 0.05], source = "scenario choice: 0 = SO2 as in 2014-2023; e.g. -0.05 for 5 % less a year (cleaner air, less coal)", description = "Extra yearly change of SO2 of every country, as a share" }
+so2_rest = { value = 5550000.0, unit = "tSO2/year", range = [2500000.0, 8000000.0], source = "CEDS v_2025_03_18: world (with international shipping and aviation) minus the 177 countries of the set in 2023 = 5.55 Mt, of it 2.59 Mt ships and planes (tools/make_ceds_so2_pack.py; docs/assumptions/climate_co2.md)", description = "SO2 outside the region set per year, constant" }
+so2_1750 = { value = 383000.0, unit = "tSO2/year", range = [383000.0, 383000.0], source = "CEDS v_2025_03_18: world in 1750 = 0.383 Mt (tools/make_ceds_so2_pack.py)", description = "SO2 of the world in 1750, the start of the aerosol effect" }
+so2_2019 = { value = 78200000.0, unit = "tSO2/year", range = [78200000.0, 78200000.0], source = "CEDS v_2025_03_18: world in 2019 = 78.2 Mt (tools/make_ceds_so2_pack.py)", description = "SO2 of the world in 2019, the year of the aerosol effect below" }
+aerosol_erf = { value = -1.3, unit = "W/m2", range = [-2.0, -0.6], source = "IPCC AR6 WG1 7.3.3: effective radiative forcing of aerosols 1750-2019, -1.3 [-2.0 to -0.6] W/m2 (docs/assumptions/climate_co2.md)", description = "Effect of all aerosols on the energy balance of the Earth, 1750 to 2019" }
+tcr = { value = 1.8, unit = "K", range = [1.4, 2.2], source = "IPCC AR6 WG1 7.5.5: transient climate response 1.8 K, likely range 1.4-2.2 (docs/assumptions/climate_co2.md)", description = "Warming at the time CO2 has doubled when it rises by 1 % a year (transient climate response, TCR)" }
+f2x = { value = 3.93, unit = "W/m2", range = [3.46, 4.40], source = "IPCC AR6 WG1 7.3.2: effective radiative forcing of doubled CO2 3.93 +- 0.47 W/m2 (docs/assumptions/climate_co2.md)", description = "Effect of doubled CO2 on the energy balance of the Earth" }
+
+[flows]
+so2_trend = { unit = "tSO2/year/year", formula = "(so2_rate + so2_change) * so2_level + so2_rise", write = false, description = "Change of SO2 during the year" }
+
+[stocks]
+so2_level = { unit = "tSO2/year", initial = "max(0, so2_last + (if(so2_slope < 0, so2_slope / so2_mean, 0) * so2_last + max(0, so2_slope)) * so2_gap)", change = "so2_trend", nonnegative = true, write = false, description = "SO2 at the end of the year" }
+
+[auxiliaries]
+so2_rate = { unit = "1/year", formula = "if(so2_slope < 0, so2_slope / so2_mean, 0)", write = false, description = "Yearly fall of SO2 as a share, for a country whose SO2 fell in 2014-2023 (0 otherwise)" }
+so2_rise = { unit = "tSO2/year/year", formula = "max(0, so2_slope)", write = false, description = "Yearly rise of SO2, for a country whose SO2 rose in 2014-2023 (0 otherwise)" }
+so2_start = { unit = "tSO2/year", formula = "max(0, so2_last + (so2_rate * so2_last + so2_rise) * so2_gap)", write = false, description = "SO2 of the country in 2024 (the same as the start of so2_level)" }
+so2 = { unit = "tSO2/year", formula = "max(0, so2_level + so2_trend * dt)", write = true, description = "SO2 of the country in the year" }
+so2_world = { unit = "tSO2/year", formula = "total(so2) + so2_rest", write = true, description = "SO2 of the whole world in the year (the same for every country)" }
+aerosol_warming = { unit = "K", formula = "tcr / f2x * aerosol_erf * (total(so2) - total(so2_start)) / (so2_2019 - so2_1750)", write = true, description = "Warming added by less SO2 since 2024 (negative when there is more; the same for every country)" }

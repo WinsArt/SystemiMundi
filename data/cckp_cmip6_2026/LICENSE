@@ -1,0 +1,11 @@
+SPDX-License-Identifier: CC-BY-4.0
+Creative Commons Attribution 4.0 International: https://creativecommons.org/licenses/by/4.0/legalcode
+Full text: LICENSES/CC-BY-4.0.txt in the repository root.
+
+Source: The World Bank: Climate Change Knowledge Portal (https://climateknowledgeportal.worldbank.org),
+CMIP6 country climatologies (0.25 degree grid, ensemble median of the CMIP6 models of the World Climate
+Research Programme), retrieved 6 December 2026.
+Terms: World Bank Terms of Use for Datasets, https://www.worldbank.org/en/about/legal/terms-of-use-for-datasets
+(CC BY 4.0 with an added clause on mediation and arbitration of disputes).
+The data was adapted (selection of countries; change per degree of global warming computed, see
+pack.toml and README.md). The World Bank does not endorse this project or its results.

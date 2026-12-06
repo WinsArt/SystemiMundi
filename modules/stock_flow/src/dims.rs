@@ -6,7 +6,8 @@
 //!
 //! Grammar: the first part before any `/` is the numerator, every part after a `/` divides.
 //! Each part is one or more symbols joined by `*`, e.g. `people*year/km3`. A symbol is made of
-//! letters, digits and `_` (e.g. `km3`, `per1000`, `USD2017PPP`).
+//! letters, digits and `_` (e.g. `km3`, `per1000`, `USD2017PPP`), or `%` alone (percent, as published,
+//! e.g. by the World Bank; a symbol of its own, never converted to a share).
 
 use std::collections::BTreeMap;
 use std::fmt;
@@ -42,9 +43,10 @@ impl Dim {
                 if i == 0 && symbol == "1" && !part.contains('*') {
                     continue; // `1/year`
                 }
-                let valid = !symbol.is_empty()
-                    && symbol.chars().all(|c| c.is_ascii_alphanumeric() || c == '_')
-                    && symbol.chars().next().is_some_and(|c| c.is_ascii_alphabetic());
+                let valid = symbol == "%"
+                    || (!symbol.is_empty()
+                        && symbol.chars().all(|c| c.is_ascii_alphanumeric() || c == '_')
+                        && symbol.chars().next().is_some_and(|c| c.is_ascii_alphabetic()));
                 if !valid {
                     return Err(format!(
                         "unit '{text}': '{symbol}' is not a unit symbol (write units like t/year, people, 1/year, t*km)"
@@ -127,7 +129,11 @@ mod tests {
         assert_eq!(Dim::parse("1/year").unwrap().to_string(), "1/year");
         assert_eq!(Dim::parse("km * km").unwrap().to_string(), "km*km");
         assert_eq!(Dim::parse("USD2017PPP/year").unwrap().to_string(), "USD2017PPP/year");
-        for bad in ["", "%", "t//year", "2t", "t/ year/", "m^2"] {
+        // Percent is a symbol of its own: % / % is no unit, % is not 1.
+        assert_eq!(Dim::parse("%").unwrap().to_string(), "%");
+        assert!(Dim::parse("%").unwrap().divided_by(&Dim::parse("%").unwrap()).is_none());
+        assert_ne!(Dim::parse("%").unwrap(), Dim::none());
+        for bad in ["", "%%", "t%", "t//year", "2t", "t/ year/", "m^2"] {
             assert!(Dim::parse(bad).is_err(), "{bad}");
         }
     }

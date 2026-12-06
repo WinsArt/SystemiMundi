@@ -19,6 +19,8 @@ declare const BALANCE_SCENARIO: string;
 declare const MARKET_SCENARIO: string;
 declare const CLIMATE_SCENARIO: string;
 declare const CLIMATE_HARVEST_SCENARIO: string;
+declare const CLIMATE_WATER_SCENARIO: string;
+declare const CLIMATE_FULL_SCENARIO: string;
 declare const CLIMATE_ENERGY_SCENARIO: string;
 /** Licence profile of the build: "open" or "commercial" (web/build.mjs). */
 declare const PROFILE: string;

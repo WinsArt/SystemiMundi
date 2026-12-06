@@ -1,13 +1,14 @@
-# Methane and nitrous oxide per country, and their warming (docs/climate_co2.md, "Other gases",
+# Methane, nitrous oxide and F-gases per country, and their warming (docs/climate_co2.md, "Other gases",
 # docs/formulas/climate_co2.md). Every country carries on the straight line of its emissions of
 # 2014-2023 (PRIMAP-hist v2.6, pack primap_gases_2024); a slider adds a yearly change by a share.
 # The warming is written as CO2-warming-equivalent emissions (GWP*, Smith et al. 2021): methane lives
 # about 12 years, so a steady amount of methane warms little more, while a rising amount warms much;
-# nitrous oxide lives about 110 years and counts like CO2 with its GWP100. co2_warming adds them to the
-# warming, not to the CO2 in the air. Other gases (F-gases, ozone) and aerosols stay as in 2024.
+# nitrous oxide lives about 110 years and counts like CO2 with its GWP100, and so do the F-gases (the source
+# gives them as CO2 equivalent with the GWP100 of IPCC AR6). co2_warming adds them to the warming, not to
+# the CO2 in the air. Ozone stays as in 2024; aerosols: co2_aerosols.
 # The source ends in 2023, so the learned values end there (`until`) and the line is carried one year
 # on to 2024. Scenarios that start in 2025 include it before co2_warming:
-#   include = ["co2_kaya", "co2_land_use", "co2_gases", "co2_warming", "co2_air"]
+#   include = ["co2_kaya", "co2_land_use", "co2_gases", "co2_aerosols", "co2_warming", "co2_air"]
 per_region = true
 
 [learned]
@@ -15,30 +16,37 @@ ch4_end = { pack = "primap_gases_2024", series = "ch4", unit = "tCH4/year", meth
 ch4_slope = { pack = "primap_gases_2024", series = "ch4", unit = "tCH4/year/year", method = "slope", years = 10, until = 2023, description = "Yearly change of methane on that line" }
 n2o_end = { pack = "primap_gases_2024", series = "n2o", unit = "tN2O/year", method = "trend_end", years = 10, until = 2023, description = "Nitrous oxide of the country in 2023 on the straight line through 2014-2023" }
 n2o_slope = { pack = "primap_gases_2024", series = "n2o", unit = "tN2O/year/year", method = "slope", years = 10, until = 2023, description = "Yearly change of nitrous oxide on that line" }
+fgases_end = { pack = "primap_gases_2024", series = "fgases", unit = "tCO2/year", method = "trend_end", years = 10, until = 2023, description = "F-gases of the country in 2023 on the straight line through 2014-2023, as CO2 equivalent (GWP100)" }
+fgases_slope = { pack = "primap_gases_2024", series = "fgases", unit = "tCO2/year/year", method = "slope", years = 10, until = 2023, description = "Yearly change of F-gases on that line" }
 
 [constants]
 gases_gap = { value = 1.0, unit = "year", range = [1.0, 1.0], source = "definition: PRIMAP-hist v2.6 ends in 2023, the year before the first simulated year is 2024", description = "Years from the last year of the source to the year before the first simulated year" }
 ch4_change = { value = 0.0, unit = "1/year", range = [-0.2, 0.05], source = "scenario choice: 0 = methane on the trend of 2014-2023; e.g. -0.03 for 3 % less a year (the Global Methane Pledge asks for 30 % less in 2030 than in 2020)", description = "Extra yearly change of methane of every country, as a share" }
 n2o_change = { value = 0.0, unit = "1/year", range = [-0.2, 0.05], source = "scenario choice: 0 = nitrous oxide on the trend of 2014-2023", description = "Extra yearly change of nitrous oxide of every country, as a share" }
+fgases_change = { value = 0.0, unit = "1/year", range = [-0.2, 0.05], source = "scenario choice: 0 = F-gases on the trend of 2014-2023; the Kigali Amendment (2016) asks for 80-85 % less HFCs by the late 2040s", description = "Extra yearly change of F-gases of every country, as a share" }
 gwp_ch4 = { value = 27.0, unit = "tCO2/tCH4", range = [27.0, 29.8], source = "IPCC AR6 WG1 Table 7.15: GWP100 of methane 27.0 (non-fossil) and 29.8 (fossil); about two thirds of human methane come from farming and waste (docs/assumptions/climate_co2.md)", description = "Global warming potential of methane over 100 years (GWP100)" }
 gwp_n2o = { value = 273.0, unit = "tCO2/tN2O", range = [155.0, 391.0], source = "IPCC AR6 WG1 Table 7.15: GWP100 of nitrous oxide 273 +- 118 (docs/assumptions/climate_co2.md)", description = "Global warming potential of nitrous oxide over 100 years (GWP100)" }
 gwp_star_flow = { value = 0.28, unit = "1", range = [0.28, 0.28], source = "Smith, Cain, Allen 2021, npj Clim. Atmos. Sci. 4, 19: E* = GWP100 (4.53 E(t) - 4.25 E(t-20)) = GWP100 (0.28 E(t) + 4.25 (E(t) - E(t-20))); 4.53 - 4.25 = 0.28 (docs/assumptions/climate_co2.md)", description = "GWP*: share of a steady methane amount that counts as CO2-warming-equivalent" }
 gwp_star_rise = { value = 85.0, unit = "year", range = [85.0, 85.0], source = "Smith, Cain, Allen 2021 (as gwp_star_flow): 4.25 (E(t) - E(t-20)) = 4.25 * 20 years * yearly change = 85 years * yearly change, for emissions on a straight line or a smooth path (docs/assumptions/climate_co2.md)", description = "GWP*: years a yearly change of methane counts as CO2-warming-equivalent" }
 ch4_rest = { value = 7550000.0, unit = "tCH4/year", range = [5000000.0, 10000000.0], source = "PRIMAP-hist v2.6: EARTH minus the 177 countries of the set, mean 2019-2023 = 7.55 Mt (tools/make_primap_gases_pack.py; docs/assumptions/climate_co2.md)", description = "Methane outside the region set per year, constant" }
 n2o_rest = { value = 269000.0, unit = "tN2O/year", range = [200000.0, 350000.0], source = "PRIMAP-hist v2.6: EARTH minus the 177 countries of the set, mean 2019-2023 = 0.269 Mt (tools/make_primap_gases_pack.py; docs/assumptions/climate_co2.md)", description = "Nitrous oxide outside the region set per year, constant" }
+fgases_rest = { value = 32600000.0, unit = "tCO2/year", range = [20000000.0, 50000000.0], source = "PRIMAP-hist v2.6: EARTH minus the 177 countries of the set, mean 2019-2023 = 32.6 Mt CO2 equivalent (tools/make_primap_gases_pack.py; docs/assumptions/climate_co2.md)", description = "F-gases outside the region set per year as CO2 equivalent, constant" }
 
 [flows]
 ch4_trend = { unit = "tCH4/year/year", formula = "ch4_slope + ch4_change * ch4_level", write = false, description = "Change of methane during the year" }
 n2o_trend = { unit = "tN2O/year/year", formula = "n2o_slope + n2o_change * n2o_level", write = false, description = "Change of nitrous oxide during the year" }
+fgases_trend = { unit = "tCO2/year/year", formula = "fgases_slope + fgases_change * fgases_level", write = false, description = "Change of F-gases during the year" }
 
-gases_world = { unit = "tCO2/year", formula = "total(gases_we) + gwp_ch4 * gwp_star_flow * ch4_rest + gwp_n2o * n2o_rest", write = false, description = "Methane and nitrous oxide of the whole world as CO2-warming-equivalent emissions" }
+gases_world = { unit = "tCO2/year", formula = "total(gases_we) + gwp_ch4 * gwp_star_flow * ch4_rest + gwp_n2o * n2o_rest + fgases_rest", write = false, description = "Methane, nitrous oxide and F-gases of the whole world as CO2-warming-equivalent emissions" }
 
 [stocks]
 ch4_level = { unit = "tCH4/year", initial = "ch4_end + ch4_slope * gases_gap", change = "ch4_trend", nonnegative = true, write = false, description = "Methane at the end of the year" }
 n2o_level = { unit = "tN2O/year", initial = "n2o_end + n2o_slope * gases_gap", change = "n2o_trend", nonnegative = true, write = false, description = "Nitrous oxide at the end of the year" }
+fgases_level = { unit = "tCO2/year", initial = "fgases_end + fgases_slope * gases_gap", change = "fgases_trend", nonnegative = true, write = false, description = "F-gases at the end of the year" }
 
 [auxiliaries]
 ch4 = { unit = "tCH4/year", formula = "max(0, ch4_level + ch4_trend * dt)", write = true, description = "Methane of the country in the year, without land use" }
 n2o = { unit = "tN2O/year", formula = "max(0, n2o_level + n2o_trend * dt)", write = true, description = "Nitrous oxide of the country in the year, without land use" }
+fgases = { unit = "tCO2/year", formula = "max(0, fgases_level + fgases_trend * dt)", write = true, description = "F-gases of the country in the year as CO2 equivalent (GWP100)" }
 ch4_rise = { unit = "tCH4/year/year", formula = "(ch4 - ch4_level) / dt", write = false, description = "Change of methane from the year before" }
-gases_we = { unit = "tCO2/year", formula = "gwp_ch4 * (gwp_star_flow * ch4 + gwp_star_rise * ch4_rise) + gwp_n2o * n2o", write = true, description = "Methane and nitrous oxide of the country as CO2-warming-equivalent emissions (GWP*)" }
+gases_we = { unit = "tCO2/year", formula = "gwp_ch4 * (gwp_star_flow * ch4 + gwp_star_rise * ch4_rise) + gwp_n2o * n2o + fgases", write = true, description = "Methane, nitrous oxide and F-gases of the country as CO2-warming-equivalent emissions (GWP* for methane)" }

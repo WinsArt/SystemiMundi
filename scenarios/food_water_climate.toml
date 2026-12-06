@@ -1,0 +1,129 @@
+# Climate, water and harvest coupled (docs/climate_water_harvest.md): the CO2 of the climate model warms the Earth;
+# the warming changes the renewable water and the chance of drought years of every country
+# (models/water_climate.toml), and the cereal yield of every country falls with the heat, with irrigation
+# water that no longer suffices and with more frequent drought years. One direction only: the harvest
+# does not change the water or the CO2.
+#   systemimundi --data data run --scenario scenarios/food_water_climate.toml
+#   systemimundi --data data run --scenario scenarios/food_water_climate.toml --set modules.stock_flow.cereals.constants.drought_loss.value=0.05
+# CO2: as scenarios/climate_co2.toml. Water: as scenarios/water_climate.toml. Cereals: as
+# scenarios/food_climate.toml (learned from 2015-2024).
+# Packs: gcb_co2_2026, gcb_land_use_2026, primap_gases_2024, ceds_so2_2025, un_wpp_2024_population,
+# un_wpp_2024_ages; wdi_gdp_2026, wdi_water_sectors_2026, cckp_cmip6_2026, fao_cereals_2025,
+# fao_cereal_crops_2025 and fao_land_use_2026 (profile `open` only).
+format_version = 1
+name = "Climate, water and harvest: heat, water shortage and droughts lower cereal yields (Global Carbon Budget, World Bank, CMIP6, FAOSTAT, UN WPP 2024)"
+description = "140 countries 2025-2050: CO2 with the Kaya identity, warming, renewable water and drought chance of every country, cereal yields on their trends lowered by heat, missing irrigation water and more drought years."
+seed = 1
+years = 26
+start_year = 2025
+
+# The 140 countries of scenarios/food_climate.toml (CO2 and cereal data) that are also in
+# scenarios/water_climate.toml (water data) and have cropland and irrigated land in every year 2014-2024
+# (pack fao_land_use_2026). Left out of the 177 countries of gcb_co2_2026: 37 (small countries and
+# territories, and e.g. Ireland, Iceland, Israel, Ukraine, Papua New Guinea); their emissions are in the
+# rests below. Checked by modules/stock_flow/tests/climate_water_harvest.rs.
+[regions]
+ids = ["AGO", "ALB", "ARE", "ARG", "ARM", "AUS", "AUT", "AZE", "BDI", "BEL", "BEN", "BFA", "BGD",
+  "BGR", "BLR", "BLZ", "BOL", "BRA", "BTN", "BWA", "CAF", "CAN", "CHE", "CHL", "CHN", "CIV", "CMR",
+  "COD", "COG", "COL", "COM", "CPV", "CRI", "CZE", "DEU", "DNK", "DOM", "DZA", "ECU", "EGY", "ESP",
+  "EST", "ETH", "FIN", "FJI", "FRA", "GAB", "GBR", "GEO", "GHA", "GIN", "GMB", "GNB", "GRC", "GTM",
+  "GUY", "HND", "HRV", "HTI", "HUN", "IDN", "IND", "IRN", "IRQ", "ITA", "JAM", "JOR", "JPN", "KAZ",
+  "KEN", "KGZ", "KHM", "KOR", "KWT", "LAO", "LBN", "LBR", "LBY", "LKA", "LSO", "LVA", "MAR", "MDA",
+  "MDG", "MEX", "MLI", "MMR", "MNG", "MOZ", "MRT", "MUS", "MWI", "MYS", "NER", "NGA", "NLD", "NOR",
+  "NPL", "NZL", "OMN", "PAK", "PAN", "PER", "PHL", "POL", "PRT", "PRY", "QAT", "ROU", "RUS", "RWA",
+  "SAU", "SDN", "SEN", "SLE", "SLV", "STP", "SUR", "SVK", "SVN", "SWE", "SWZ", "TCD", "TGO", "THA",
+  "TJK", "TKM", "TTO", "TUN", "TUR", "TZA", "UGA", "URY", "USA", "UZB", "VCT", "VNM", "ZAF", "ZMB",
+  "ZWE"]
+
+# People: the engine's own age-group model (with all factors 1 the UN projection).
+[modules.population_ages]
+age_pack = "un_wpp_2024_ages"
+pack = "un_wpp_2024_population"
+birth_rate_factor = 1.0
+death_rate_factor = 1.0
+migration_factor = 1.0
+
+[modules.stock_flow.co2]
+description = "CO2 per country with the Kaya identity, the warming and the CO2 in the air from it."
+include = ["co2_kaya", "co2_land_use", "co2_gases", "co2_aerosols", "co2_warming", "co2_air"]
+
+[modules.stock_flow.co2.reads]
+people = { variable = "population_ages.total", unit = "people" }
+
+# Emissions outside these 140 countries: as in the model files (outside the 177 countries) plus the 37
+# countries left out here (docs/assumptions/climate_water_harvest.md).
+[modules.stock_flow.co2.constants.other_fossil]
+value = 2250000000.0
+range = [1950000000.0, 2550000000.0]
+source = "Global Carbon Budget 2026 v0.1: world minus the 177 countries of gcb_co2_2026 (1.725 Gt) plus the 37 of them not in this scenario (0.524 Gt), means 2015-2024 (docs/assumptions/climate_water_harvest.md)"
+
+[modules.stock_flow.co2.constants.land_use_rest]
+value = 80000000.0
+source = "Global Carbon Budget 2026 v0.1, national land-use file: Global minus the 140 countries of this scenario, mean of the three models 2020-2024 = 0.080 GtCO2 (tools/make_gcb_land_use_pack.py with this file as region set; docs/assumptions/climate_water_harvest.md)"
+
+[modules.stock_flow.co2.constants.ch4_rest]
+value = 13200000.0
+source = "PRIMAP-hist v2.6: EARTH minus the 140 countries of this scenario, mean 2019-2023 = 13.2 Mt CH4 (tools/make_primap_gases_pack.py with this file as region set; docs/assumptions/climate_water_harvest.md)"
+
+[modules.stock_flow.co2.constants.n2o_rest]
+value = 480000.0
+source = "PRIMAP-hist v2.6: EARTH minus the 140 countries of this scenario, mean 2019-2023 = 0.480 Mt N2O (same tool; docs/assumptions/climate_water_harvest.md)"
+
+[modules.stock_flow.co2.constants.fgases_rest]
+value = 54600000.0
+source = "PRIMAP-hist v2.6: EARTH minus the 140 countries of this scenario, mean 2019-2023 = 54.6 Mt CO2 equivalent of F-gases (same tool; docs/assumptions/climate_water_harvest.md)"
+
+[modules.stock_flow.co2.constants.so2_rest]
+value = 6440000.0
+source = "CEDS v_2025_03_18: world minus the 140 countries of this scenario in 2023 = 6.44 Mt SO2 (tools/make_ceds_so2_pack.py with this file as region set; docs/assumptions/climate_water_harvest.md)"
+
+[modules.stock_flow.freshwater]
+description = "Renewable water, water stress and chance of drought years of every country, changed by the warming of the year."
+include = ["water_climate"]
+
+[modules.stock_flow.freshwater.reads]
+warming = { variable = "co2.warming", unit = "K" }  # warming of the same year (the CO2 model runs first)
+
+[modules.stock_flow.cereals]
+description = "Cereal harvest: yield on the trend of 2015-2024, lowered by heat, missing irrigation water and more drought years."
+# The harvest model of models/cereal_harvest.toml, with the yield of the year changed: `yield` below
+# replaces the one of the model file.
+include = ["cereal_harvest"]
+
+# Shares of wheat, rice and maize in the cereals (as scenarios/food_climate.toml), the share of cropland
+# equipped for irrigation, and the water stress the yield trend was reached with.
+[modules.stock_flow.cereals.learned]
+wheat_share = { pack = "fao_cereal_crops_2025", series = "wheat_production", per = { pack = "fao_cereals_2025", series = "cereal_production" }, unit = "1", method = "mean", years = 10, description = "Share of wheat in the cereal production, 2015-2024" }
+rice_share = { pack = "fao_cereal_crops_2025", series = "rice_production", per = { pack = "fao_cereals_2025", series = "cereal_production" }, unit = "1", method = "mean", years = 10, description = "Share of rice (paddy) in the cereal production, 2015-2024" }
+maize_share = { pack = "fao_cereal_crops_2025", series = "maize_production", per = { pack = "fao_cereals_2025", series = "cereal_production" }, unit = "1", method = "mean", years = 10, description = "Share of maize in the cereal production, 2015-2024" }
+cropland = { pack = "fao_land_use_2026", series = "cropland", unit = "ha", method = "last", description = "Cropland in 2024" }
+equipped = { pack = "fao_land_use_2026", series = "irrigation_equipped", unit = "ha", method = "last", description = "Land equipped for irrigation in 2024" }
+stress_start = { pack = "wdi_water_sectors_2026", series = "water_stress", unit = "%", method = "last", until = 2022, description = "Water stress of the country in 2022, with which the yield trend was reached" }
+
+[modules.stock_flow.cereals.constants]
+wheat_loss = { value = 0.06, unit = "1/K", range = [0.0, 0.1], source = "Zhao et al. 2017, PNAS 114: each degree of global warming lowers global wheat yields by 6.0 %, without CO2 fertilization, effective adaptation and genetic improvement (docs/assumptions/climate_harvest.md)", description = "Share of the wheat yield lost per degree of warming" }
+rice_loss = { value = 0.032, unit = "1/K", range = [0.0, 0.1], source = "Zhao et al. 2017, PNAS 114: rice 3.2 % per degree of global warming, as wheat_loss (docs/assumptions/climate_harvest.md)", description = "Share of the rice yield lost per degree of warming" }
+maize_loss = { value = 0.074, unit = "1/K", range = [0.0, 0.1], source = "Zhao et al. 2017, PNAS 114: maize 7.4 % per degree of global warming, as wheat_loss (docs/assumptions/climate_harvest.md)", description = "Share of the maize yield lost per degree of warming" }
+other_loss = { value = 0.06, unit = "1/K", range = [0.031, 0.074], source = "assumption: Zhao et al. 2017 give no value for barley, sorghum, millet and oats; the 6 % of wheat, the middle of the crops they give (soybean 3.1 to maize 7.4 %) (docs/assumptions/climate_harvest.md)", description = "Share of the yield of other cereals lost per degree of warming" }
+heat_scale = { value = 1.0, unit = "1", range = [0.0, 1.5], source = "scenario choice: 1 = the losses of Zhao et al. 2017 without adaptation; 0 = all of it made up by adaptation, CO2 fertilization and breeding (docs/assumptions/climate_harvest.md)", description = "Share of the losses per degree that is not made up" }
+warming_reference = { value = 1.36, unit = "K", range = [1.1, 1.7], source = "Forster et al. 2025: human-induced warming in 2024, the end of the calibration years (docs/assumptions/climate_harvest.md)", description = "Warming already contained in the yield trend of 2015-2024" }
+ky = { value = 1.0, unit = "1", range = [0.9, 1.25], source = "Doorenbos and Kassam (1979), FAO Irrigation and Drainage Paper 33: yield response factor of cereals over the season (wheat 1.0-1.15, maize 1.25, sorghum 0.9); docs/assumptions/water_harvest.md", description = "Yield response factor: relative yield loss per relative water deficit" }
+full_use = { value = 100.0, unit = "%", range = [100.0, 100.0], source = "definition of SDG 6.4.2: at a water stress of 100 % the withdrawal equals the renewable water after environmental flows (docs/assumptions/climate_water_harvest.md)", description = "Water stress at which the renewable water just covers the withdrawal" }
+drought_loss = { value = 0.10, unit = "1", range = [0.05, 0.15], source = "Lesk et al. 2016, Nature 529, 84-87: droughts of 1964-2007 lowered the national cereal production of the countries hit by 10.1 % on average (yield 5.1 %, area 4.1 %); docs/assumptions/climate_water_harvest.md", description = "Share of the cereal harvest lost in a drought year" }
+
+[modules.stock_flow.cereals.reads]
+people = { variable = "population_ages.total", unit = "people" }
+warming = { variable = "co2.warming", unit = "K" }  # warming of the same year (the CO2 model runs first)
+water_stress = { variable = "freshwater.water_stress", unit = "%" }  # of the same year (the water model runs before)
+drought_change = { variable = "freshwater.drought_change", unit = "1" }
+
+[modules.stock_flow.cereals.auxiliaries]
+yield_trend = { unit = "t/ha", formula = "max(0, yield_level + yield_change * dt)", write = true, description = "Cereal yield of the year on the trend of 2015-2024" }
+heat_loss = { unit = "1/K", formula = "wheat_share * wheat_loss + rice_share * rice_loss + maize_share * maize_loss + (1 - wheat_share - rice_share - maize_share) * other_loss", write = false, description = "Share of the cereal yield of the country lost per degree: the losses of its crops, weighted by their shares" }
+heat_factor = { unit = "1", formula = "max(0, 1 - heat_scale * heat_loss * max(0, warming - warming_reference))", write = true, description = "Yield relative to the trend from the heat: 1 - loss per degree x warming above 2024" }
+irrigated = { unit = "1", formula = "min(1, equipped / cropland)", write = true, description = "Share of cropland equipped for irrigation (at most 1), standing for the share of cereals that depends on irrigation water" }
+irrigation_supply = { unit = "1", formula = "min(1, min(1, full_use / water_stress) / min(1, full_use / stress_start))", write = true, description = "Share of the irrigation water of 2022 that the renewable water of the year still covers" }
+irrigation_factor = { unit = "1", formula = "max(0, 1 - ky * irrigated * (1 - irrigation_supply))", write = true, description = "Yield relative to the trend from the irrigation water: 1 - ky x irrigated share x water deficit" }
+drought_factor = { unit = "1", formula = "max(0, 1 - drought_loss * drought_change)", write = true, description = "Harvest relative to the trend from the drought years: 1 - loss in a drought year x change of the chance of a drought year since 2024" }
+yield = { unit = "t/ha", formula = "yield_trend * heat_factor * irrigation_factor * drought_factor", write = true, description = "Cereal yield of the year with heat, water and droughts" }
+production_trend = { unit = "t/year", formula = "area * yield_trend / dt", write = true, description = "Cereal production of the year on the trend (without extra warming)" }

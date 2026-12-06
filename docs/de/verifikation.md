@@ -41,10 +41,21 @@ Szenario sowie das Beispielszenario müssen dieselben Zahlen wie die Daten ergeb
 dem Paket von Hand nachgerechnet, bitgenau; mit zehnmal so viel Wasser ist die Ernte gleich dem Trend;
 eine unbekannte Gruppe ist ein Fehler, der die Gruppen nennt (`water_harvest.rs`,
 [wasser_ernte.md](wasser_ernte.md)). Klima und Ernte gekoppelt: Die 158 Länder sind genau die CO₂-Länder mit Getreidedaten in jedem
-Lernjahr; Hitzefaktor und Ertrag werden aus der Erwärmung desselben Jahres von Hand nachgerechnet,
-bitgenau; ohne Verlust je Grad ist die Ernte bitgleich zum Trend; die Erwärmung liegt innerhalb von
+Lernjahr; Hitzefaktor und Ertrag werden aus der Erwärmung desselben Jahres und den Anteilen von Weizen,
+Reis und Mais aus den Paketen von Hand nachgerechnet, bitgenau; jedes Land verliert zwischen dem Verlust von
+Reis und Mais, Bangladesch weniger als die USA; mit `heat_scale = 0` ist die Ernte bitgleich zum Trend; die Erwärmung liegt innerhalb von
 0,01 °C am Klimaszenario; zwei Modelle, die sich im selben Jahr gegenseitig lesen, werden abgelehnt
-(`climate_harvest.rs`, [klima_ernte.md](klima_ernte.md)). Bevölkerung und Nahrung gekoppelt: Mit allen Faktoren 1 ist Getreide
+(`climate_harvest.rs`, [klima_ernte.md](klima_ernte.md)). Klima und Wasser gekoppelt: Die 152 Länder sind genau
+die CO₂-Länder mit Wasser- und CMIP6-Daten; Wasserfaktor und Wasserstress werden aus der Erwärmung desselben
+Jahres und den Paketen von Hand nachgerechnet, bitgenau; Spanien und Marokko werden trockener, Indien
+feuchter; ohne Empfindlichkeit ist der Wasserstress bitgleich zu den Daten; der mittlere Dürreindex und die
+Wahrscheinlichkeit eines Dürrejahres werden bitgenau nachgerechnet, die meisten Länder bekommen häufiger
+Dürrejahre, eine Schwelle von −2 senkt jede Wahrscheinlichkeit und lässt das Wasser gleich; die Erwärmung liegt weniger als
+0,01 °C am Klimaszenario (`climate_water.rs`, [klima_wasser.md](klima_wasser.md)). Klima, Wasser und Ernte
+gekoppelt: Die 140 Länder sind die der Ernte- und Wasserszenarien mit Bewässerungsdaten in jedem Jahr
+2014–2024; Bewässerungsdeckung, Bewässerungs-, Dürre- und Hitzefaktor und der Ertrag werden bitgenau aus den
+Werten desselben Jahres nachgerechnet; ohne Wasser- und Dürreverluste ist der Ertrag bitgleich Trend × Hitze
+(`climate_water_harvest.rs`, [klima_wasser_ernte.md](klima_wasser_ernte.md)). Bevölkerung und Nahrung gekoppelt: Mit allen Faktoren 1 ist Getreide
 je Person bitgleich zur Fortschreibung mit UN-Bevölkerung und wird aus dem Bevölkerungsmodell von Hand
 nachgerechnet; mit weniger Geburten bleibt die Ernte bitgleich, und jedes Land hat weniger Menschen und
 mindestens so viel je Person (`food_population.rs`, [nahrung_bevoelkerung.md](nahrung_bevoelkerung.md)).
@@ -63,7 +74,7 @@ des CO₂ je Dollar und kein Wachstum ergeben weniger CO₂; beide Rückwärtste
 für die Welt und das mittlere Land näher als die naive Vorhersage; ein gelernter Wert, geteilt durch eine
 Reihe in der falschen Einheit, wird abgelehnt; CO₂ der Welt und Erwärmung werden aus dem CO₂ der Länder
 von Hand nachgerechnet, bitgenau; mit dem Altersgruppen-Modell der Engine (alle Faktoren 1) sind CO₂ und
-Erwärmung bitgleich zu einem Lauf mit der UN-Reihe, weniger Geburten ergeben weniger; CO₂ in der Luft, die Stärke der Senken (schwächer mit Erwärmung), Aufnahme und Anteil in der Luft werden bitgenau nachgerechnet, Senken, die nicht schwächer werden, lassen weniger CO₂ in der Luft, Methan und Lachgas von 177 Ländern werden bitgenau aus dem Paket nachgerechnet (Geraden gelernt bis 2023 mit `until`; ein späteres `until` endet trotzdem im Jahr vor dem ersten), ihr CO₂-erwärmungsgleicher Ausstoß (GWP*) kommt bitgenau zur Erwärmung hinzu und lässt das CO₂ in der Luft unverändert, weniger Methan senkt die Erwärmung (`climate_gases.rs`),
+Erwärmung bitgleich zu einem Lauf mit der UN-Reihe, weniger Geburten ergeben weniger; CO₂ in der Luft, die Stärke der Senken (schwächer mit Erwärmung), Aufnahme und Anteil in der Luft werden bitgenau nachgerechnet, Senken, die nicht schwächer werden, lassen weniger CO₂ in der Luft, Methan, Lachgas und F-Gase von 177 Ländern werden bitgenau aus dem Paket nachgerechnet (Geraden gelernt bis 2023 mit `until`; ein späteres `until` endet trotzdem im Jahr vor dem ersten), ihr CO₂-erwärmungsgleicher Ausstoß (GWP*) kommt bitgenau zur Erwärmung hinzu und lässt das CO₂ in der Luft unverändert, weniger Methan senkt die Erwärmung (`climate_gases.rs`), SO₂ von 177 Ländern (ein Rückgang um einen Anteil des Mittels, ein Anstieg um eine Menge) und die Aerosol-Erwärmung werden mit und ohne zusätzliche Änderung bitgenau aus dem Paket nachgerechnet, SO₂ kommt nie unter 0, Länder ohne Daten bleiben 0, sauberere Luft wärmt und lässt das CO₂ in der Luft unverändert (`climate_aerosols.rs`),
 2025 liegt weniger als 1 ppm neben der Messung der NOAA, der Anteil sinkt mit sinkenden Emissionen, und die
 Konzentration erreicht vor 2050 ihren Höchststand, wenn CO₂ schnell sinkt (`climate_co2.rs`). Mit Energie: BIP, CO₂ je Person,
 CO₂ je Dollar und Energie je Person werden aus den geschriebenen Werten bitgenau nachgerechnet, für 175

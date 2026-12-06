@@ -330,20 +330,35 @@ zum Vergleich die Weltsumme der Datei. Die Weltsumme ist die Summe der 177 Länd
 ([klima_co2.md](klima_co2.md)). Darunter die Erwärmung der Welt (`models/co2_warming.toml`): das CO₂ der
 ganzen Welt 2025 und 2050, die Summe, die Erwärmung gegenüber 1850–1900 und das CO₂ in der Luft (ppm,
 `models/co2_air.toml`) im Jahr 2050 und der Anteil des CO₂ des Jahres, der in der Luft bleibt (oder, wenn es
-fällt, sein höchstes Jahr), den Teil der Erwärmung aus Methan und Lachgas mit dem Methan der Welt 2025 und
-2050 (`models/co2_gases.toml`) und wie viel schwächer die Senken durch die Erwärmung sind. Der Text zum Land nennt zusätzlich seine Landnutzung (Rodung minus Nachwachsen,
+fällt, sein höchstes Jahr), den Teil der Erwärmung aus Methan, Lachgas und F-Gasen mit dem Methan der Welt 2025
+und 2050 (`models/co2_gases.toml`), das SO₂ der Welt 2025 und 2050 und die Erwärmung aus seiner Änderung
+(`models/co2_aerosols.toml`) und wie viel schwächer die Senken durch die Erwärmung sind. Der Text zum Land nennt zusätzlich seine Landnutzung (Rodung minus Nachwachsen,
 `models/co2_land_use.toml`) 2025 und 2050, der Text zur Welt die aller Länder; ein Regler stellt ihre
 zusätzliche Änderung ein (`land_use_change`, −20 bis +5 % pro Jahr), einer die zusätzliche Änderung des
-Methans (`ch4_change`, −10 bis +5 % pro Jahr), ein weiterer
+Methans (`ch4_change`, −10 bis +5 % pro Jahr), einer die zusätzliche Änderung des SO₂ (`so2_change`, −20
+bis +5 % pro Jahr; weniger SO₂ wärmt), ein weiterer
 Regler stellt die Erwärmung je 1000 Gt CO₂ ein (`tcre`, 0,27–0,63 °C, die Datei enthält Grad je Gt), ein weiterer, wie stark die Senken je Grad schwächer
 werden (`sink_weakening`, 0–25 %, die Datei enthält den Anteil). Danach die Ernte (`scenarios/food_climate.toml`,
 [klima_ernte.md](klima_ernte.md)): Getreide von 158 Ländern 2050 mit der Erwärmung und auf dem Trend; ein
-weiterer Regler stellt den Ertragsverlust je Grad ein (`heat_loss`, 0–8 %, die Datei enthält den Anteil)
-und ändert nur diesen Lauf, die anderen Regler ändern beide Läufe. Die Expertenansicht zeigt beide Befehle.
+der Text nennt den Verlust des gewählten Landes; ein weiterer Regler stellt den Anteil der Verluste je Grad ein,
+der nicht ausgeglichen wird (`heat_scale`, 0–150 %, die Datei enthält den Anteil)
+und ändert nur diesen Lauf, die anderen Regler ändern beide Läufe. Danach das Wasser
+(`scenarios/water_climate.toml`, [klima_wasser.md](klima_wasser.md)): wie viele von 152 Ländern 2050 weniger
+erneuerbares Wasser haben und wie viele 2025 und 2050 mehr entnehmen als ihr erneuerbares Wasser, dazu wie
+viele häufiger Dürrejahre haben und wie viele mehr als eines von drei Jahren; für das gewählte Land seine
+Wasseränderung, sein Wasserstress und seine Wahrscheinlichkeit eines Dürrejahres; ein weiterer Regler stellt ein, wie stark der
+Abfluss dem Regen folgt (`runoff_elasticity`, 1–3), und ändert nur diesen Lauf. Danach die Ernte mit Wasser und Dürren
+(`scenarios/food_water_climate.toml`, [klima_wasser_ernte.md](klima_wasser_ernte.md)): Getreide von 140
+Ländern 2050 unter dem Trend, und wie viel davon Hitze, Dürrejahre und fehlendes Bewässerungswasser je für
+sich kosten (wie viele Länder zu wenig Bewässerungswasser haben); für das gewählte Land seine drei Verluste;
+die Regler der Zeilen „Harvest“ und „Water“ ändern sie mit. Die Expertenansicht zeigt die Befehle.
 `check.mjs` vergleicht Terminal und Browser für die Werte der Datei, −3 % pro Jahr, halbes Wachstum ab
 2020, Geburten × 0,8 mit −1 % pro Jahr, die höchste TCRE mit einer Landnutzung, die um 20 % pro Jahr sinkt, eine Senkenrate von 0,018 mit −8 % pro Jahr die stärkste Schwächung der Senken ab 1,0 °C sowie Methan, das um 10 % pro Jahr fällt, mit Lachgas, das
-um 5 % steigt, und dem GWP von fossilem Methan; für die Ernte die
-Werte der Datei und den höchsten Verlust mit der höchsten TCRE.
+um 5 % steigt, und dem GWP von fossilem Methan sowie SO₂, das um 8 % pro Jahr fällt, mit der stärksten
+Aerosolwirkung und F-Gasen, die um 5 % pro Jahr fallen; für die Ernte die
+Werte der Datei und 150 % der Verluste mit 10 % Verlust bei Mais und der höchsten TCRE; für das Wasser die
+Werte der Datei, die stärksten Abfluss-Empfindlichkeiten mit SO₂, das um 10 % pro Jahr fällt, und schwere Dürren (Schwelle −1,5) mit einer Streuung von 1,2; für die Ernte mit Wasser und Dürren die
+Werte der Datei und ky 1,25 mit 15 % Dürreverlust, Abfluss-Elastizität 3 und SO₂, das um 10 % pro Jahr fällt.
 
 Eine Auswahl über den Reglern wechselt zum Modell mit Energie (`scenarios/climate_energy.toml`,
 `models/co2_kaya_energy.toml`, „Mit Energie“ in [klima_co2.md](klima_co2.md)): 175 Länder, der Text zum Land
