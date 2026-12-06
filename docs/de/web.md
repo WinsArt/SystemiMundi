@@ -347,13 +347,18 @@ und ändert nur diesen Lauf, die anderen Regler ändern beide Läufe. Danach das
 erneuerbares Wasser haben und wie viele 2025 und 2050 mehr entnehmen als ihr erneuerbares Wasser, dazu wie
 viele häufiger Dürrejahre haben und wie viele mehr als eines von drei Jahren; für das gewählte Land seine
 Wasseränderung, sein Wasserstress und seine Wahrscheinlichkeit eines Dürrejahres; ein weiterer Regler stellt ein, wie stark der
-Abfluss dem Regen folgt (`runoff_elasticity`, 1–3), und ändert nur diesen Lauf. Die Expertenansicht zeigt beide Befehle.
+Abfluss dem Regen folgt (`runoff_elasticity`, 1–3), und ändert nur diesen Lauf. Danach die Ernte mit Wasser und Dürren
+(`scenarios/food_water_climate.toml`, [klima_wasser_ernte.md](klima_wasser_ernte.md)): Getreide von 140
+Ländern 2050 unter dem Trend, und wie viel davon Hitze, Dürrejahre und fehlendes Bewässerungswasser je für
+sich kosten (wie viele Länder zu wenig Bewässerungswasser haben); für das gewählte Land seine drei Verluste;
+die Regler der Zeilen „Harvest“ und „Water“ ändern sie mit. Die Expertenansicht zeigt die Befehle.
 `check.mjs` vergleicht Terminal und Browser für die Werte der Datei, −3 % pro Jahr, halbes Wachstum ab
 2020, Geburten × 0,8 mit −1 % pro Jahr, die höchste TCRE mit einer Landnutzung, die um 20 % pro Jahr sinkt, eine Senkenrate von 0,018 mit −8 % pro Jahr die stärkste Schwächung der Senken ab 1,0 °C sowie Methan, das um 10 % pro Jahr fällt, mit Lachgas, das
 um 5 % steigt, und dem GWP von fossilem Methan sowie SO₂, das um 8 % pro Jahr fällt, mit der stärksten
 Aerosolwirkung und F-Gasen, die um 5 % pro Jahr fallen; für die Ernte die
 Werte der Datei und 150 % der Verluste mit 10 % Verlust bei Mais und der höchsten TCRE; für das Wasser die
-Werte der Datei, die stärksten Abfluss-Empfindlichkeiten mit SO₂, das um 10 % pro Jahr fällt, und schwere Dürren (Schwelle −1,5) mit einer Streuung von 1,2.
+Werte der Datei, die stärksten Abfluss-Empfindlichkeiten mit SO₂, das um 10 % pro Jahr fällt, und schwere Dürren (Schwelle −1,5) mit einer Streuung von 1,2; für die Ernte mit Wasser und Dürren die
+Werte der Datei und ky 1,25 mit 15 % Dürreverlust, Abfluss-Elastizität 3 und SO₂, das um 10 % pro Jahr fällt.
 
 Eine Auswahl über den Reglern wechselt zum Modell mit Energie (`scenarios/climate_energy.toml`,
 `models/co2_kaya_energy.toml`, „Mit Energie“ in [klima_co2.md](klima_co2.md)): 175 Länder, der Text zum Land

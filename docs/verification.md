@@ -47,7 +47,11 @@ warming of the same year and the packs, bit for bit; Spain and Morocco get drier
 sensitivity the water stress equals the data bit for bit; the mean drought index and the chance of a
 drought year are recalculated bit for bit, most countries get drought years more often, a threshold of −2
 lowers every chance and leaves the water unchanged; the warming is within 0.01 °C of the climate
-scenario (`climate_water.rs`, [climate_water.md](climate_water.md)). Population
+scenario (`climate_water.rs`, [climate_water.md](climate_water.md)). Climate, water and harvest coupled:
+the 140 countries are those of the harvest and water scenarios with irrigation data in every year
+2014–2024; the irrigation supply, the irrigation, drought and heat factors and the yield are recalculated
+bit for bit from the values of the same year; without water and drought losses the yield is trend × heat
+bit for bit (`climate_water_harvest.rs`, [climate_water_harvest.md](climate_water_harvest.md)). Population
 and food coupled: with all factors 1 cereals per person equal the UN-based forecast bit for bit and are
 recalculated by hand from the population model; with fewer births the harvest stays bit-identical and
 every country has fewer people and at least as much per person (`food_population.rs`,

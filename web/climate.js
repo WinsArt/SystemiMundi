@@ -25,6 +25,7 @@ const CLIMATE_MODELS = {
 };
 const CLIMATE_HARVEST_FILE = "scenarios/food_climate.toml";
 const CLIMATE_WATER_FILE = "scenarios/water_climate.toml";
+const CLIMATE_FULL_FILE = "scenarios/food_water_climate.toml";
 const CLIMATE_FIRST_OBSERVED = 1990;
 // The sliders: where the value sits in the scenario (table and field), its range and step. `scale` turns the slider value
 // into the value of the file (the extra change is shown in % per year, the file has a share per year).
@@ -59,13 +60,16 @@ const CLIMATE_SETTINGS = [
 const climateValues = Object.fromEntries(CLIMATE_SETTINGS.map((s) => [s.key, s.value]));
 const climateControls = {};
 let climatePending = false;
-/** @type {{ model: string, bases: Record<string, RunReport>, names: Record<string, string>, ids: string[], observed: Record<string, Record<number, number>>, people: Record<string, Record<number, number>>, base: RunReport, whatif: RunReport | null, harvestBase: RunReport, harvestWhatif: RunReport | null, waterBase: RunReport, waterWhatif: RunReport | null, warmingStart: number, ppmStart: number } | null} */
+/** @type {{ model: string, bases: Record<string, RunReport>, names: Record<string, string>, ids: string[], observed: Record<string, Record<number, number>>, people: Record<string, Record<number, number>>, base: RunReport, whatif: RunReport | null, harvestBase: RunReport, harvestWhatif: RunReport | null, waterBase: RunReport, waterWhatif: RunReport | null, fullBase: RunReport, fullWhatif: RunReport | null, warmingStart: number, ppmStart: number } | null} */
 let climate = null;
 
 // Does slider `s` belong to the run `target`: "harvest" (scenarios/food_climate.toml, three factors),
-// "water" (scenarios/water_climate.toml, three factors) or a model key of CLIMATE_MODELS?
+// "water" (scenarios/water_climate.toml, three factors), "full" (scenarios/food_water_climate.toml: the sliders of
+// both) or a model key of CLIMATE_MODELS?
 const climateUses = (s, target) =>
-  target === "harvest"
+  target === "full"
+    ? climateUses(s, "harvest") || climateUses(s, "water")
+    : target === "harvest"
     ? s.harvestOnly || (!s.waterOnly && (!s.models || s.models.includes("kaya")))
     : target === "water"
       ? s.waterOnly || (!s.harvestOnly && (!s.models || s.models.includes("kaya")))
@@ -130,6 +134,7 @@ function loadClimate() {
     const base = JSON.parse(wasm_bindgen.run_loaded(CLIMATE_SCENARIO, ""));
     const harvestBase = JSON.parse(wasm_bindgen.run_loaded(CLIMATE_HARVEST_SCENARIO, ""));
     const waterBase = JSON.parse(wasm_bindgen.run_loaded(CLIMATE_WATER_SCENARIO, ""));
+    const fullBase = JSON.parse(wasm_bindgen.run_loaded(CLIMATE_FULL_SCENARIO, ""));
     const ids = Object.keys(names).sort((a, b) => names[a].localeCompare(names[b], t("locale")));
     // Warming and CO2 in the air in 2024, as written in the model files (for the text only).
     const warmingStart = Number(/^warming_start = \{ value = ([0-9.]+)/m.exec(JSON.parse(MODELS).co2_warming)[1]);
@@ -147,6 +152,8 @@ function loadClimate() {
       harvestWhatif: null,
       waterBase,
       waterWhatif: null,
+      fullBase,
+      fullWhatif: null,
       warmingStart,
       ppmStart,
     };
@@ -255,12 +262,18 @@ function runClimate() {
       m !== "kaya" || climateDefault("water")
         ? null
         : JSON.parse(wasm_bindgen.run_loaded(CLIMATE_WATER_SCENARIO, climateOverrides("water")));
+    // Harvest with water and droughts: three-factor model too.
+    climate.fullWhatif =
+      m !== "kaya" || climateDefault("full")
+        ? null
+        : JSON.parse(wasm_bindgen.run_loaded(CLIMATE_FULL_SCENARIO, climateOverrides("full")));
   } catch (e) {
     lastError = e && e.message ? e.message : String(e);
     showError();
     climate.whatif = null;
     climate.harvestWhatif = null;
     climate.waterWhatif = null;
+    climate.fullWhatif = null;
   }
   drawClimate();
 }
@@ -477,6 +490,49 @@ function drawClimate() {
     });
   if (wi >= 0) water += " " + t("climate_drought_country", { name: climate.names[id], y0, y1, p0: fmt(100 * d0[wi]), p1: fmt(100 * d1[wi]) });
   $("climate-water").textContent = water;
+
+  // Harvest with water and droughts: 140 countries (scenarios/food_water_climate.toml); the world loss split
+  // into its three causes, each alone on the trend (hidden with the model with energy).
+  $("climate-full").hidden = energy;
+  $("climate-full-command").hidden = energy;
+  const fr = climate.fullWhatif || climate.fullBase;
+  const ff = fr.record.frames.find((f) => f.year === y1).values;
+  const fsum = (/** @type {number[]} */ v) => v.reduce((a, b) => a + b, 0);
+  const fTrend = fsum(ff["cereals.production_trend"]);
+  const fAll = fsum(ff["cereals.production"]);
+  // The world harvest with one factor only, as a change against the trend in %.
+  const alone = (/** @type {string} */ factor) =>
+    (100 * (fsum(ff["cereals.production_trend"].map((p, i) => p * ff[`cereals.${factor}`][i])) - fTrend)) / fTrend;
+  const signed = (/** @type {number} */ x) => (x > 0 ? "+" : x < 0 ? "−" : "") + fmt(Math.abs(x), 1);
+  let full = t("climate_full", {
+    y1,
+    n: ff["cereals.production"].length,
+    p: fmt(fAll / 1e9, 2),
+    loss: fmt((100 * (fTrend - fAll)) / fTrend, 1),
+    heat: fmt(-alone("heat_factor"), 1),
+    drought: fmt(-alone("drought_factor"), 1),
+    irrigation: fmt(-alone("irrigation_factor"), 2),
+    short: ff["cereals.irrigation_factor"].filter((x) => x < 1).length,
+  });
+  const fullIds = fr.record.variables.find((v) => v.id === "cereals.yield")?.labels || [];
+  const fi = fullIds.indexOf(id);
+  if (fi >= 0) {
+    full +=
+      " " +
+      t("climate_full_country", {
+        name: climate.names[id],
+        heat: signed(-100 * (1 - ff["cereals.heat_factor"][fi])),
+        drought: signed(-100 * (1 - ff["cereals.drought_factor"][fi])),
+        irrigation: signed(-100 * (1 - ff["cereals.irrigation_factor"][fi])),
+      });
+  }
+  if (climate.fullWhatif) {
+    const fb = climate.fullBase.record.frames.find((f) => f.year === y1).values;
+    full += " " + t("climate_full_file", { p: fmt(fsum(fb["cereals.production"]) / 1e9, 2) });
+  }
+  $("climate-full").textContent = full;
+  $("climate-full-command").textContent =
+    `systemimundi --data data run --scenario ${CLIMATE_FULL_FILE} --format csv` + climateSets("full").map((s) => ` --set ${s}`).join("");
   $("climate-water-command").textContent =
     `systemimundi --data data run --scenario ${CLIMATE_WATER_FILE} --format csv` + climateSets("water").map((s) => ` --set ${s}`).join("");
 

@@ -484,6 +484,10 @@ const I18N = {
       "Water: with {w} °C in {y1}, {less} of the {n} countries with water data have less renewable water than in 2024 (more rain or less, and more evaporation); {o0} withdraw more than their renewable water in {y0} (water stress above 100 %), {o1} in {y1}, with the withdrawal of 2022.",
     climate_water_country: "{name}: renewable water {c} % in {y1}, water stress {s0} % → {s1} %.",
     climate_water_file: "(Without your changes: {o1} countries above 100 %.)",
+    climate_full:
+      "Harvest with water and droughts ({n} countries with water and irrigation data): {p} billion t of cereals in {y1}, {loss} % below the trend; the heat alone costs {heat} %, more frequent drought years {drought} %, irrigation water that the renewable water no longer covers {irrigation} % ({short} countries lack it).",
+    climate_full_country: "{name}: heat {heat} %, droughts {drought} %, irrigation water {irrigation} %.",
+    climate_full_file: "(Without your changes: {p} billion t.)",
     climate_drought:
       "Droughts: in {y1}, {more} of the {n} countries have a drought year more often than in {y0} (drought index SPEI-12 of the climate models at −1 or below); in {d0} countries more than one year in three is a drought year in {y0}, in {d1} in {y1}.",
     climate_drought_country: "{name}: chance of a drought year {p0} % in {y0} → {p1} % in {y1}.",

@@ -38,3 +38,5 @@ water_factor = { unit = "1", formula = "max(0, 1 + water_per_k * (warming - wate
 water_stress = { unit = "%", formula = "stress / water_factor", write = true, description = "Water stress of the year: the withdrawal of 2022 as a share of the renewable water of the year after environmental flows" }
 spei_mean = { unit = "1", formula = "spei_start + spei_per_k * (warming - spei_warming_ref)", write = true, description = "Mean drought index SPEI-12 of the year: below 0 drier than the reference" }
 drought_chance = { unit = "1", formula = "1 / (1 + exp(probit_slope * (spei_mean - drought_threshold) / spei_spread))", write = true, description = "Chance that a year is a drought year (SPEI-12 at or below the threshold)" }
+spei_mean_start = { unit = "1", formula = "spei_start + spei_per_k * (water_warming_start - spei_warming_ref)", write = false, description = "Mean drought index SPEI-12 at the warming of 2024" }
+drought_change = { unit = "1", formula = "drought_chance - 1 / (1 + exp(probit_slope * (spei_mean_start - drought_threshold) / spei_spread))", write = true, description = "Chance of a drought year minus that at the warming of 2024" }

@@ -444,6 +444,20 @@ for (const sets of [
     () => wasm.run_loaded(climateWaterText, overridesToml(sets)),
   );
 }
+// Climate, water and harvest coupled (docs/climate_water_harvest.md): heat, missing irrigation water and droughts.
+const climateFullFile = path.join(root, "scenarios/food_water_climate.toml");
+const climateFullText = readFileSync(climateFullFile, "utf8");
+for (const sets of [
+  [],
+  ["modules.stock_flow.cereals.constants.ky.value=1.25", "modules.stock_flow.cereals.constants.drought_loss.value=0.15", "modules.stock_flow.freshwater.constants.runoff_elasticity.value=3", "modules.stock_flow.co2.constants.so2_change.value=-0.1"],
+]) {
+  expectSameBoth(
+    `climate, water and harvest ${sets.join(" ") || "(file values)"}`,
+    cliOutput([...folders, "run", "--scenario", climateFullFile, "--format", "json", ...setArgs(sets)]),
+    () => wasm.run_with_data(climateFullText, overridesToml(sets), packs),
+    () => wasm.run_loaded(climateFullText, overridesToml(sets)),
+  );
+}
 const co2BacktestFile = path.join(root, "scenarios/climate_co2_backtest.toml");
 const co2BacktestText = readFileSync(co2BacktestFile, "utf8");
 for (const sets of [[], ["start_year=2010", "years=15"]]) {

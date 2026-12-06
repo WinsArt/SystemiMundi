@@ -118,6 +118,10 @@ fn the_chance_of_a_drought_year_follows_the_mean_drought_index() {
             // Share of a normal distribution (spread 1) at or below -1, as a logistic curve.
             let chance = 1.0 / (1.0 + libm::exp(1.702 * (mean - -1.0) / 1.0));
             assert_eq!(f.values["freshwater.drought_chance"][i].to_bits(), chance.to_bits(), "{r} {}", f.year);
+            // Change against the chance at the warming of 2024 (1.36 K).
+            let mean_start = start.get(r, 2014).unwrap() + per_k.get(r, 2014).unwrap() * (1.36 - 0.85);
+            let change = chance - 1.0 / (1.0 + libm::exp(1.702 * (mean_start - -1.0) / 1.0));
+            assert_eq!(f.values["freshwater.drought_change"][i].to_bits(), change.to_bits(), "{r} {}", f.year);
         }
     }
     // Morocco and Spain get more drought years, India about as many; most countries get more.

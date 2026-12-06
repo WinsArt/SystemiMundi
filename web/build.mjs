@@ -60,6 +60,9 @@ const climateScenario = read(root, "scenarios", "climate_co2.toml");
 const climateHarvestScenario = read(root, "scenarios", "food_climate.toml");
 // Climate and water: the warming changes the renewable water and the water stress (docs/climate_water.md).
 const climateWaterScenario = read(root, "scenarios", "water_climate.toml");
+// Climate, water and harvest: heat, missing irrigation water and droughts lower the cereal yield
+// (docs/climate_water_harvest.md).
+const climateFullScenario = read(root, "scenarios", "food_water_climate.toml");
 // Climate with energy: CO2 per dollar split into energy per dollar and CO2 per energy (docs/climate_co2.md).
 const climateEnergyScenario = read(root, "scenarios", "climate_energy.toml");
 // All packs of data/, read like the command line reads them. Only packs whose licence allows
@@ -95,6 +98,7 @@ const data =
   `const CLIMATE_SCENARIO = ${JSON.stringify(climateScenario)};\n` +
   `const CLIMATE_HARVEST_SCENARIO = ${JSON.stringify(climateHarvestScenario)};\n` +
   `const CLIMATE_WATER_SCENARIO = ${JSON.stringify(climateWaterScenario)};\n` +
+  `const CLIMATE_FULL_SCENARIO = ${JSON.stringify(climateFullScenario)};\n` +
   `const CLIMATE_ENERGY_SCENARIO = ${JSON.stringify(climateEnergyScenario)};\n` +
   `const PROFILE = ${JSON.stringify(profile)};\n` +
   `const PACKS =${JSON.stringify(packs)};\n` +

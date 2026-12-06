@@ -13,22 +13,21 @@
 #   tools/make_fao_packs.py); regions and historical units match no country and are left out;
 # - areas converted from 1000 ha to ha (multiplied by 1000, exact decimals);
 # - every year that FAO has a value for is kept (an empty value means no value);
-# - regions.csv lists the countries of the cereal pack's region set (data/fao_cereals_2025) that have
-#   both areas in every year 2014-2023 and a cropland above 0 in each of them: the years the cereal
-#   models learn from.
+# - regions.csv lists the countries of data/countries/regions.csv that have both areas in every year
+#   2014-2024 and a cropland above 0 in each of them: the years the cereal models learn from (2014-2023
+#   for the water and harvest scenario, 2015-2024 for the climate scenarios). Until 6 Dec 2026 only the
+#   countries of the cereal pack's region set (data/fao_cereals_2025) with 2014-2023 were listed.
 import csv, io, os, sys, zipfile
 from decimal import Decimal
 
 zip_path, out = sys.argv[1], sys.argv[2]
 PACK = 'fao_land_use_2026'
-FIRST_NEEDED, LAST_NEEDED = 2014, 2023
+FIRST_NEEDED, LAST_NEEDED = 2014, 2024
 
 countries = {}
 with open(os.path.join(out, 'countries', 'regions.csv'), encoding='utf-8', newline='') as f:
     for r in csv.DictReader(f):
         countries[r['m49'].zfill(3)] = (r['id'], r['name'])
-with open(os.path.join(out, 'fao_cereals_2025', 'regions.csv'), encoding='utf-8', newline='') as f:
-    cereal_regions = [r['id'] for r in csv.DictReader(f)]
 
 
 def text(value):
@@ -54,7 +53,7 @@ with z.open('Inputs_LandUse_E_All_Data_(Normalized).csv') as f:
 isos = sorted({iso for iso, _ in values})
 years = sorted({y for _, y in values})
 complete = [
-    iso for iso in cereal_regions
+    iso for iso in isos
     if all(
         len(values.get((iso, y), {})) == 2 and Decimal(values[(iso, y)]['cropland']) > 0
         for y in range(FIRST_NEEDED, LAST_NEEDED + 1)
@@ -78,6 +77,6 @@ with open(os.path.join(d, 'land.csv'), 'w', encoding='utf-8', newline='') as f:
             if v:
                 w.writerow([iso, y, v.get('cropland', ''), v.get('irrigation_equipped', '')])
                 rows += 1
-left_out = [iso for iso in cereal_regions if iso not in complete]
-print(f'{len(isos)} countries with data, {len(complete)} of {len(cereal_regions)} cereal countries complete '
+left_out = [iso for iso in isos if iso not in complete]
+print(f'{len(isos)} countries with data, {len(complete)} complete '
       f'{FIRST_NEEDED}-{LAST_NEEDED} (left out: {" ".join(left_out)}), {rows} rows, years {years[0]}-{years[-1]}')

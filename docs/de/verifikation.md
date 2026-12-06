@@ -51,7 +51,11 @@ Jahres und den Paketen von Hand nachgerechnet, bitgenau; Spanien und Marokko wer
 feuchter; ohne Empfindlichkeit ist der Wasserstress bitgleich zu den Daten; der mittlere Dürreindex und die
 Wahrscheinlichkeit eines Dürrejahres werden bitgenau nachgerechnet, die meisten Länder bekommen häufiger
 Dürrejahre, eine Schwelle von −2 senkt jede Wahrscheinlichkeit und lässt das Wasser gleich; die Erwärmung liegt weniger als
-0,01 °C am Klimaszenario (`climate_water.rs`, [klima_wasser.md](klima_wasser.md)). Bevölkerung und Nahrung gekoppelt: Mit allen Faktoren 1 ist Getreide
+0,01 °C am Klimaszenario (`climate_water.rs`, [klima_wasser.md](klima_wasser.md)). Klima, Wasser und Ernte
+gekoppelt: Die 140 Länder sind die der Ernte- und Wasserszenarien mit Bewässerungsdaten in jedem Jahr
+2014–2024; Bewässerungsdeckung, Bewässerungs-, Dürre- und Hitzefaktor und der Ertrag werden bitgenau aus den
+Werten desselben Jahres nachgerechnet; ohne Wasser- und Dürreverluste ist der Ertrag bitgleich Trend × Hitze
+(`climate_water_harvest.rs`, [klima_wasser_ernte.md](klima_wasser_ernte.md)). Bevölkerung und Nahrung gekoppelt: Mit allen Faktoren 1 ist Getreide
 je Person bitgleich zur Fortschreibung mit UN-Bevölkerung und wird aus dem Bevölkerungsmodell von Hand
 nachgerechnet; mit weniger Geburten bleibt die Ernte bitgleich, und jedes Land hat weniger Menschen und
 mindestens so viel je Person (`food_population.rs`, [nahrung_bevoelkerung.md](nahrung_bevoelkerung.md)).
