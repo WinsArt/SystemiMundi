@@ -65,7 +65,10 @@ if(un_previous > 0, total / un_previous, 1)
 ```
 - `+ - * /` mit üblichem Vorrang und Klammern, ein Minuszeichen vor einem Wert.
 - Funktionen: `min(a, b)`, `max(a, b)`, `if(bedingung, a, b)` mit `<  <=  >  >=  ==  !=`,
-  `exp(x)`, `ln(x)`. Bei `if` wird nur die gewählte Seite gerechnet.
+  `exp(x)`, `ln(x)`, `normal(x)` (der Anteil einer Standardnormalverteilung unter `x`, 0 bis 1;
+  gerechnet als `erfc(-x / √2) / 2` mit `libm`, z. B. der Anteil der Menschen unter einer
+  Einkommensgrenze, [armut.md](armut.md)). `exp`, `ln` und `normal` brauchen einen Wert ohne Einheit.
+  Bei `if` wird nur die gewählte Seite gerechnet.
 - `total(name)`: die Summe von `name` über alle Regionen des Szenarios, für jede Region derselbe Wert
   (innen genau ein Name, keine Formel; ein Wert, der für alle Regionen gleich ist, zählt einmal je
   Region). Damit können Länder etwas teilen, z. B. einen Weltmarkt ([weltmarkt.md](weltmarkt.md)). Der
@@ -161,6 +164,7 @@ Die Modelldateien in `models/`:
 | `livestock_meat` | Fleisch je Person mit dem Einkommen und das Futter dafür ([tierhaltung.md](tierhaltung.md)); braucht `people` | `food_livestock` |
 | `economy_growth` | BIP aus Kapital, Arbeitskräften von 15–64 Jahren, Fähigkeiten und Produktivität (Solow, Penn World Table; [wirtschaft.md](wirtschaft.md)); braucht `people`, `young`, `older` | `economy_growth`, `economy_backtest`, `economy_research` |
 | `health_mortality` | Kindersterblichkeit und Lebenserwartung mit Einkommen und einfacher Sanitärversorgung ([gesundheit.md](gesundheit.md)); braucht `gdp_per_person` und `births` | `health_economy` |
+| `poverty_income` | log-normale Einkommen, extreme Armut und ob gesunde Ernährung bezahlbar ist ([armut.md](armut.md)); braucht `gdp_per_person` und `people` | `poverty_economy` |
 | `research_productivity` | zusätzliches Produktivitätswachstum aus zusätzlicher FuE, im Land und über Spillover ([forschung.md](forschung.md)); braucht `economy_growth` im selben Modell und das `tfp_growth` des Szenarios | `economy_research` |
 
 Die Regeln, in dieser Reihenfolge:

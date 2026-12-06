@@ -40,7 +40,7 @@ use formula::Expr;
 pub const MODULE_ID: &str = "stock_flow";
 
 /// Names that formulas use for functions or the time step; no element may be called this way.
-const RESERVED: &[&str] = &["dt", "min", "max", "if", "exp", "ln"];
+const RESERVED: &[&str] = &["dt", "min", "max", "if", "exp", "ln", "normal"];
 
 // ---- The file format -------------------------------------------------------------------------
 

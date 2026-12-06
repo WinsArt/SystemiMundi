@@ -1,0 +1,60 @@
+# Time series of this pack (docs/data.md). One value per country and year where published.
+[mean_income]
+file = "poverty.csv"
+column = "mean_income"
+unit = "USD2021PPP/people/day"
+description = "Mean income or consumption per person per day, 2021 PPP dollars (PIP lineup estimate)"
+
+[median_income]
+file = "poverty.csv"
+column = "median_income"
+unit = "USD2021PPP/people/day"
+description = "Median income or consumption per person per day, 2021 PPP dollars (PIP lineup estimate)"
+
+[poverty_3]
+file = "poverty.csv"
+column = "poverty_3"
+unit = "%"
+description = "People living on less than $3.00 a day (2021 PPP), % of the population (PIP)"
+
+[poverty_8_3]
+file = "poverty.csv"
+column = "poverty_8_3"
+unit = "%"
+description = "People living on less than $8.30 a day (2021 PPP), % of the population (PIP)"
+
+[consumption]
+file = "poverty.csv"
+column = "consumption"
+unit = "1"
+description = "1 if the survey behind the estimate measures consumption, 0 if it measures income (PIP welfare type)"
+
+[income_spread]
+file = "poverty.csv"
+column = "income_spread"
+unit = "1"
+description = "Spread of a log-normal distribution with the published mean and median: sqrt(2 ln(mean / median))"
+
+[healthy_diet_cost]
+file = "poverty.csv"
+column = "healthy_diet_cost"
+unit = "USD2021PPP/people/day"
+description = "Cost of a healthy diet per person per day, PPP dollars (Food Prices for Nutrition 5.0)"
+
+[healthy_diet_unaffordable]
+file = "poverty.csv"
+column = "healthy_diet_unaffordable"
+unit = "%"
+description = "People who cannot afford a healthy diet, % of the population (Food Prices for Nutrition 5.0)"
+
+[food_line]
+file = "poverty.csv"
+column = "food_line"
+unit = "USD2021PPP/people/day"
+description = "Income per person per day below which a healthy diet is not affordable, from the log-normal distribution of 2021 and the published share of 2021 (year 2023 only; tools/make_wb_pip_pack.py)"
+
+[poverty_line_fit]
+file = "poverty.csv"
+column = "poverty_line_fit"
+unit = "USD2021PPP/people/day"
+description = "Line at which the log-normal distribution of 2023 gives the published share below $3.00 a day of 2023 (year 2023 only; tools/make_wb_pip_pack.py)"

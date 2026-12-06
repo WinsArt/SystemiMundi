@@ -189,6 +189,7 @@ Mixed-up units are a classic source of silent errors. Proposal: **checked, never
   | `1/year` | share per year (growth or depreciation rate) |
   | `year` | years (e.g. capital per GDP, life expectancy) |
   | `per1000births` | deaths per 1000 live births (under-five mortality) |
+  | `USD2021PPP/people/day` | 2021 international dollars per person per day (household income or consumption, World Bank PIP) |
   | `USD2021` | constant 2021 US dollars at national prices (e.g. capital stock) |
   | `USD2021/year` | constant 2021 US dollars at national prices per year (e.g. GDP for growth rates) |
   | `points` | score 0–100 (teaching models) |

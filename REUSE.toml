@@ -154,6 +154,13 @@ precedence = "aggregate"
 SPDX-FileCopyrightText = "2026 The World Bank (World Development Indicators; UN IGME, UN WPP, WHO/UNICEF JMP), adapted by SystemiMundi contributors"
 SPDX-License-Identifier = "CC-BY-4.0"
 
+# Adapted from the World Bank Poverty and Inequality Platform and Food Prices for Nutrition (data/wb_pip_2026/README.md, tools/make_wb_pip_pack.py).
+[[annotations]]
+path = ["data/wb_pip_2026/**"]
+precedence = "aggregate"
+SPDX-FileCopyrightText = "2026 The World Bank (Poverty and Inequality Platform; Food Prices for Nutrition), adapted by SystemiMundi contributors"
+SPDX-License-Identifier = "CC-BY-4.0"
+
 # Adapted from the World Bank World Development Indicators (data/wdi_research_2026/README.md, tools/make_wdi_research_pack.py).
 [[annotations]]
 path = ["data/wdi_research_2026/**"]

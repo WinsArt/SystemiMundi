@@ -69,6 +69,10 @@ pub const UNITS: &[Unit] = &[
         meaning: "constant 2021 US dollars at national prices (a stock, e.g. capital; Penn World Table)",
     },
     Unit {
+        id: "USD2021PPP/people/day",
+        meaning: "constant 2021 international dollars per person per day (household income or consumption; World Bank PIP)",
+    },
+    Unit {
         id: "USD2021/year",
         meaning: "constant 2021 US dollars at national prices per year (e.g. GDP for growth rates; Penn World Table)",
     },

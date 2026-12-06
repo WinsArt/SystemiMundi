@@ -352,6 +352,23 @@ const I18N = {
     health_world:
       "The {n} countries: {deaths} million children die before the age of five in {first}–{year} ({diff} million " +
       "against the file values).",
+    h_poverty: "What if? Poverty and a healthy diet",
+    hint_poverty:
+      "How many people live on less than $3.00 a day (the World Bank's line for extreme poverty), and how many " +
+      "cannot afford a healthy diet? Incomes in every country are spread like in 2023 (World Bank PIP) and grow " +
+      "with the growth model above. The first slider makes incomes more equal (below 1) or less equal at the same " +
+      "average, the second changes the price of healthy food against incomes, the third the growth of productivity.",
+    poverty_spread: "Spread of incomes",
+    poverty_spread_unit: "× 2023",
+    poverty_food: "Price of a healthy diet",
+    poverty_food_unit: "× 2021",
+    poverty_country:
+      "{name}: {pFrom} % of the people live on less than $3.00 a day in {first}, {pTo} % in {year}; {dFrom} % → " +
+      "{dTo} % cannot afford a healthy diet; average income {iFrom} → {iTo} dollars a day; Gini index {gFrom} → {gTo}.",
+    poverty_none: "{name}: no World Bank income data for 2021 and 2023, no data on a healthy diet, or not in the growth model.",
+    poverty_world:
+      "The {n} countries in {year}: {poor} million people below $3.00 a day ({pDiff} million against the file " +
+      "values), {diet} million cannot afford a healthy diet ({dDiff} million).",
     h_education: "What if? Schooling of young women",
     hint_education:
       "Women with more schooling have fewer children. The UN projection already expects schooling to keep " +

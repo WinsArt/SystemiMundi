@@ -26,6 +26,7 @@ declare const EDUCATION_SCENARIO: string;
 declare const LIVESTOCK_SCENARIO: string;
 declare const ECONOMY_SCENARIO: string;
 declare const HEALTH_SCENARIO: string;
+declare const POVERTY_SCENARIO: string;
 /** Licence profile of the build: "open" or "commercial" (web/build.mjs). */
 declare const PROFILE: string;
 /** All built-in data packs as JSON text: {pack id: {file name: text}}. */

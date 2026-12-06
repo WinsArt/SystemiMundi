@@ -66,7 +66,10 @@ if(un_previous > 0, total / un_previous, 1)
 ```
 - `+ - * /` with the usual precedence and brackets, a minus sign in front of a value.
 - Functions: `min(a, b)`, `max(a, b)`, `if(condition, a, b)` with `<  <=  >  >=  ==  !=`,
-  `exp(x)`, `ln(x)`. In `if` only the chosen side is calculated.
+  `exp(x)`, `ln(x)`, `normal(x)` (the share of a standard normal distribution below `x`, 0 to 1;
+  calculated as `erfc(-x / √2) / 2` with `libm`, e.g. the share of people below an income line,
+  [poverty.md](poverty.md)). `exp`, `ln` and `normal` need a value without unit. In `if` only the
+  chosen side is calculated.
 - `total(name)`: the sum of `name` over all regions of the scenario, the same value for every region
   (one name inside, no formula; a value that is the same for all regions counts once per region). It
   lets countries share something, e.g. a world market ([food_market.md](food_market.md)). The name
@@ -157,6 +160,7 @@ The model files in `models/`:
 | `livestock_meat` | meat per person with the income and the feed it needs ([livestock.md](livestock.md)); needs `people` | `food_livestock` |
 | `economy_growth` | GDP from capital, workers aged 15–64, skills and productivity (Solow, Penn World Table; [economy.md](economy.md)); needs `people`, `young`, `older` | `economy_growth`, `economy_backtest`, `economy_research` |
 | `health_mortality` | under-five mortality and life expectancy with income and basic sanitation ([health.md](health.md)); needs `gdp_per_person` and `births` | `health_economy` |
+| `poverty_income` | log-normal incomes, extreme poverty and the affordability of a healthy diet ([poverty.md](poverty.md)); needs `gdp_per_person` and `people` | `poverty_economy` |
 | `research_productivity` | extra growth of productivity from extra R&D, at home and through spillovers ([research.md](research.md)); needs `economy_growth` in the same model and the scenario's `tfp_growth` | `economy_research` |
 
 The rules, in this order:

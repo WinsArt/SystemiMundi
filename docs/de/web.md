@@ -275,6 +275,15 @@ Kindersterblichkeit, Lebenserwartung und Sanitärversorgung 2024 und 2050; eine 
 vor ihrem fünften Geburtstag sterben, und den Unterschied zu den Werten der Datei. Die Expertenansicht zeigt den
 Terminal-Befehl.
 
+**What if? Poverty and a healthy diet.** Nur im Bau mit Profil `open` (Pakete `wdi_gdp_2026`, `wb_pip_2026`).
+Drei Schieberegler rechnen `scenarios/poverty_economy.toml` ([armut.md](armut.md)) von 2024 bis 2050 für 122
+Länder: die Streuung der Einkommen (0,7–1,3 × die von 2023, gleicher Mittelwert), den Preis einer gesunden
+Ernährung (0,5–2 × der von 2021) und ein zusätzliches Wachstum der Produktivität (−2 bis +2 % im Jahr). Eine
+Zeile nennt für das gewählte Land den Anteil unter 3,00 Dollar am Tag, den Anteil ohne bezahlbare gesunde
+Ernährung, das mittlere Einkommen und den Gini-Index 2024 und 2050; eine zweite die Menschen aller 122 Länder
+unter 3,00 Dollar am Tag und ohne bezahlbare gesunde Ernährung 2050 und den Unterschied zu den Werten der
+Datei. Die Expertenansicht zeigt den Terminal-Befehl.
+
 ### Whose water? Echte Länder im Wassermodell
 Nur im Bau mit Profil `open` (Paket `wdi_water_sectors_2026`; [wasser_sektoren.md](wasser_sektoren.md)).
 Über den Regeln wählt eine Liste zwischen dem erfundenen Beispiel und 166 Ländern. Für ein Land liest die
