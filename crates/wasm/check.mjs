@@ -388,6 +388,20 @@ for (const sets of [
     () => wasm.run_loaded(co2Text, overridesToml(sets)),
   );
 }
+// Climate and harvest coupled (docs/climate_harvest.md): warming lowers the cereal yield.
+const climateHarvestFile = path.join(root, "scenarios/food_climate.toml");
+const climateHarvestText = readFileSync(climateHarvestFile, "utf8");
+for (const sets of [
+  [],
+  ["modules.stock_flow.cereals.constants.heat_loss.value=0.08", "modules.stock_flow.co2.constants.tcre.value=0.00063"],
+]) {
+  expectSameBoth(
+    `climate and harvest ${sets.join(" ") || "(file values)"}`,
+    cliOutput([...folders, "run", "--scenario", climateHarvestFile, "--format", "json", ...setArgs(sets)]),
+    () => wasm.run_with_data(climateHarvestText, overridesToml(sets), packs),
+    () => wasm.run_loaded(climateHarvestText, overridesToml(sets)),
+  );
+}
 const co2BacktestFile = path.join(root, "scenarios/climate_co2_backtest.toml");
 const co2BacktestText = readFileSync(co2BacktestFile, "utf8");
 for (const sets of [[], ["start_year=2010", "years=15"]]) {

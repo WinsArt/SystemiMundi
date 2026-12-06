@@ -846,8 +846,37 @@ pub struct StockFlow {
 impl StockFlow {
     pub fn new(specs: BTreeMap<String, ModelSpec>) -> Result<Self, EngineError> {
         let models = specs.into_iter().map(|(name, spec)| Model::new(&name, spec)).collect::<Result<_, _>>()?;
-        Ok(StockFlow { models })
+        Ok(StockFlow { models: run_order(models)? })
     }
+}
+
+/// Puts the models in the order they run each year. A model that reads a variable of this year written
+/// by another model of this module runs after it (e.g. `cereals` reads `co2.warming`, so `co2` runs
+/// first). Otherwise the models keep their alphabetical order. Reads of the year before set no order.
+fn run_order(mut waiting: Vec<Model>) -> Result<Vec<Model>, EngineError> {
+    let mut ordered: Vec<Model> = Vec::new();
+    while !waiting.is_empty() {
+        // The first waiting model that reads nothing this year from another waiting model.
+        let ready = waiting.iter().position(|m| {
+            !m.reads.iter().any(|r| {
+                !r.previous
+                    && waiting
+                        .iter()
+                        .any(|other| other.name != m.name && other.writes.iter().any(|(_, id)| *id == r.variable))
+            })
+        });
+        match ready {
+            Some(i) => ordered.push(waiting.remove(i)),
+            None => {
+                let names: Vec<&str> = waiting.iter().map(|m| m.name.as_str()).collect();
+                return Err(EngineError::Scenario(format!(
+                    "module 'stock_flow': the models {names:?} read each other's values of the same year; \
+                     read one of them from the year before (year = \"previous\")"
+                )));
+            }
+        }
+    }
+    Ok(ordered)
 }
 
 impl Module for StockFlow {

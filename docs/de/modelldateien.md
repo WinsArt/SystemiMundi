@@ -42,6 +42,12 @@ Für jede Region (Formeln: [formeln/bestand_fluss.md](formeln/bestand_fluss.md))
    `dt` = 1 Jahr. Mit `nonnegative = true` wird ein Ergebnis unter 0 auf 0 gesetzt und in der
    Zusammenfassung gezählt (`clamped_region_years`).
 
+Mehrere Modelle in einem Szenario (`[modules.stock_flow.co2]`, `[modules.stock_flow.cereals]`) werden
+jedes Jahr nacheinander berechnet. Ein Modell, das eine Variable dieses Jahres eines anderen Modells
+liest, läuft nach ihm (`cereals` liest `co2.warming`, also kommt `co2` zuerst, [klima_ernte.md](klima_ernte.md));
+sonst gilt die alphabetische Reihenfolge. Zwei Modelle, die gegenseitig Werte desselben Jahres lesen, sind
+ein Fehler: Eines muss das Vorjahr lesen (`year = "previous"`).
+
 Vor dem ersten Jahr bekommt jeder Bestand seinen Wert `initial`: eine Formel aus Konstanten, Daten
 (des Jahres vor dem ersten), gelernten Werten und gelesenen Variablen des laufenden Jahres. Bestände
 und Flüsse werden in die Welt geschrieben und stehen in den Ergebnissen (Flüsse sind vor dem ersten

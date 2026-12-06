@@ -1,0 +1,73 @@
+# Climate and harvest coupled (docs/climate_harvest.md): the CO2 of the climate model warms the Earth,
+# and every degree above the warming of 2024 lowers the cereal yield of every country. One direction only:
+# the harvest does not change the CO2.
+#   systemimundi --data data run --scenario scenarios/food_climate.toml
+#   systemimundi --data data run --scenario scenarios/food_climate.toml --set modules.stock_flow.cereals.constants.heat_loss.value=0.03
+# CO2: as scenarios/climate_co2.toml. Cereals: as scenarios/food_cereals.toml, but learned from 2015-2024.
+# Packs: gcb_co2_2026, wdi_gdp_2026 and fao_cereals_2025 (profile `open` only), un_wpp_2024_population,
+# un_wpp_2024_ages.
+format_version = 1
+name = "Climate and harvest: warming from CO2 lowers cereal yields (Global Carbon Budget, World Bank, FAOSTAT, UN WPP 2024)"
+description = "158 countries 2025-2050: CO2 with the Kaya identity, warming from the summed-up CO2, cereal yields on their trends minus a share per degree of extra warming."
+seed = 1
+years = 26
+start_year = 2025
+
+# The 158 countries of the region set gcb_co2_2026 with cereal area and yield in every year 2015-2024
+# (pack fao_cereals_2025). Left out: 19 small countries and territories (e.g. Singapore, Bahrain, Malta);
+# their CO2 is in other_fossil below. Checked by modules/stock_flow/tests/climate_harvest.rs.
+[regions]
+ids = ["AGO", "ALB", "ARE", "ARG", "ARM", "ATG", "AUS", "AUT", "AZE", "BDI", "BEL", "BEN", "BFA",
+  "BGD", "BGR", "BHS", "BIH", "BLR", "BLZ", "BOL", "BRA", "BRN", "BTN", "BWA", "CAF", "CAN", "CHE",
+  "CHL", "CHN", "CIV", "CMR", "COD", "COG", "COL", "COM", "CPV", "CRI", "CYP", "CZE", "DEU", "DMA",
+  "DNK", "DOM", "DZA", "ECU", "EGY", "ESP", "EST", "ETH", "FIN", "FJI", "FRA", "GAB", "GBR", "GEO",
+  "GHA", "GIN", "GMB", "GNB", "GRC", "GRD", "GTM", "GUY", "HND", "HRV", "HTI", "HUN", "IDN", "IND",
+  "IRL", "IRN", "IRQ", "ISL", "ISR", "ITA", "JAM", "JOR", "JPN", "KAZ", "KEN", "KGZ", "KHM", "KOR",
+  "KWT", "LAO", "LBN", "LBR", "LBY", "LKA", "LSO", "LTU", "LUX", "LVA", "MAR", "MDA", "MDG", "MDV",
+  "MEX", "MKD", "MLI", "MMR", "MNG", "MOZ", "MRT", "MUS", "MWI", "MYS", "NER", "NGA", "NLD", "NOR",
+  "NPL", "NZL", "OMN", "PAK", "PAN", "PER", "PHL", "PNG", "POL", "PRT", "PRY", "QAT", "ROU", "RUS",
+  "RWA", "SAU", "SDN", "SEN", "SLB", "SLE", "SLV", "STP", "SUR", "SVK", "SVN", "SWE", "SWZ", "TCD",
+  "TGO", "THA", "TJK", "TKM", "TTO", "TUN", "TUR", "TZA", "UGA", "UKR", "URY", "USA", "UZB", "VCT",
+  "VNM", "VUT", "ZAF", "ZMB", "ZWE"]
+
+# People: the engine's own age-group model (with all factors 1 the UN projection).
+[modules.population_ages]
+age_pack = "un_wpp_2024_ages"
+pack = "un_wpp_2024_population"
+birth_rate_factor = 1.0
+death_rate_factor = 1.0
+migration_factor = 1.0
+
+[modules.stock_flow.co2]
+description = "CO2 per country with the Kaya identity, the warming and the CO2 in the air from it."
+include = ["co2_kaya", "co2_warming", "co2_air"]
+
+[modules.stock_flow.co2.reads]
+people = { variable = "population_ages.total", unit = "people" }
+
+# Fossil CO2 outside these 158 countries: as in models/co2_warming.toml (outside the 177 countries,
+# 1.725 Gt) plus the 19 countries left out here (0.145 Gt), means of 2015-2024, Global Carbon Budget 2026.
+[modules.stock_flow.co2.constants.other_fossil]
+value = 1870000000.0
+range = [1600000000.0, 2100000000.0]
+source = "Global Carbon Budget 2026 v0.1: world minus the 177 countries of gcb_co2_2026 (1.725 Gt) plus the 19 of them not in this scenario (0.145 Gt), means 2015-2024 (docs/assumptions/climate_harvest.md)"
+
+[modules.stock_flow.cereals]
+description = "Cereal harvest: yield on the trend of 2015-2024, lowered by the warming above that of 2024."
+# The harvest model of models/cereal_harvest.toml (docs/model_files.md), with the yield of the year
+# changed by the warming: `yield` below replaces the one of the model file.
+include = ["cereal_harvest"]
+
+[modules.stock_flow.cereals.constants]
+heat_loss = { value = 0.06, unit = "1/K", range = [0.0, 0.08], source = "Zhao et al. 2017, PNAS 114: each degree of global warming lowers global yields of wheat by 6.0 %, rice by 3.2 %, maize by 7.4 %, without CO2 fertilization, adaptation and genetic improvement; 0 = all of it made up (docs/assumptions/climate_harvest.md)", description = "Share of the cereal yield lost per degree of warming above the reference" }
+warming_reference = { value = 1.36, unit = "K", range = [1.1, 1.7], source = "Forster et al. 2025: human-induced warming in 2024, the end of the calibration years (docs/assumptions/climate_harvest.md)", description = "Warming already contained in the yield trend of 2015-2024" }
+
+[modules.stock_flow.cereals.reads]
+people = { variable = "population_ages.total", unit = "people" }
+warming = { variable = "co2.warming", unit = "K" }  # warming of the same year (the CO2 model runs first)
+
+[modules.stock_flow.cereals.auxiliaries]
+yield_trend = { unit = "t/ha", formula = "max(0, yield_level + yield_change * dt)", write = true, description = "Cereal yield of the year on the trend of 2015-2024" }
+heat_factor = { unit = "1", formula = "max(0, 1 - heat_loss * max(0, warming - warming_reference))", write = true, description = "Yield relative to the trend: 1 - loss per degree x warming above 2024" }
+yield = { unit = "t/ha", formula = "yield_trend * heat_factor", write = true, description = "Cereal yield of the year with the warming" }
+production_trend = { unit = "t/year", formula = "area * yield_trend / dt", write = true, description = "Cereal production of the year on the trend (without extra warming)" }
