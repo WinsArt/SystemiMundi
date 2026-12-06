@@ -258,13 +258,14 @@ Land den Anteil der Frauen von 20–39 Jahren mit höherer Sekundarbildung 2050 
 Expertenansicht zeigt den Terminal-Befehl; die Quellenzeile nennt das Wittgenstein Centre.
 
 **What if? Economy: capital, workers, skills, productivity.** Nur im Bau mit Profil `open` (Paket
-`wdi_gdp_2026`). Drei Schieberegler rechnen `scenarios/economy_growth.toml` ([wirtschaft.md](wirtschaft.md))
-von 2024 bis 2050 für die 140 Länder der Penn World Table: die Investitionen (0,5–1,5 × die von 2014–2023),
-ein zusätzliches Wachstum der Produktivität (−2 bis +2 % im Jahr) und das Wachstum der Fähigkeiten (0–2 × das
-von 2014–2023). Eine Zeile nennt für das gewählte Land das BIP je Person 2024 und 2050 mit seinem Wachstum je
-Jahr, zum Vergleich die Gerade von 2014–2023 und wie sich Kapital, Arbeitskräfte, Fähigkeiten und
-Produktivität gegenüber 2023 geändert haben; eine zweite Zeile das BIP der 140 Länder. Die Expertenansicht
-zeigt den Terminal-Befehl; die Quellenzeile nennt die Penn World Table.
+`wdi_gdp_2026`, `wdi_research_2026`). Vier Schieberegler rechnen `scenarios/economy_research.toml`
+([wirtschaft.md](wirtschaft.md), [forschung.md](forschung.md)) von 2024 bis 2050 für die 140 Länder der Penn
+World Table: die Investitionen (0,5–1,5 × die von 2014–2023), ein zusätzliches Wachstum der Produktivität (−2
+bis +2 % im Jahr), das Wachstum der Fähigkeiten (0–2 × das von 2014–2023) und die Ausgaben für Forschung und
+Entwicklung (0–2 × die von 2014–2023; bei 1 die Zahlen von `economy_growth.toml`). Eine Zeile nennt für das gewählte Land das BIP je Person 2024 und 2050 mit seinem Wachstum je
+Jahr, zum Vergleich die Gerade von 2014–2023, wie sich Kapital, Arbeitskräfte, Fähigkeiten und
+Produktivität gegenüber 2023 geändert haben, und den FuE-Anteil; eine zweite Zeile das BIP der 140 Länder. Die Expertenansicht
+zeigt den Terminal-Befehl; die Quellenzeile nennt die Penn World Table und die Weltbank.
 
 ### Whose water? Echte Länder im Wassermodell
 Nur im Bau mit Profil `open` (Paket `wdi_water_sectors_2026`; [wasser_sektoren.md](wasser_sektoren.md)).

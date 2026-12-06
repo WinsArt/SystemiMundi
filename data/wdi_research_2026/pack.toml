@@ -1,0 +1,12 @@
+id = "wdi_research_2026"
+title = "Research and development expenditure by country, % of GDP, 1996-2024, with a reference share per country (World Bank WDI, UNESCO UIS)"
+source = "https://data.worldbank.org/indicator/GB.XPD.RSDV.GD.ZS (World Development Indicators; CSV download from api.worldbank.org)"
+retrieved = "2026-12-06"
+license = "CC-BY-4.0"
+# World Bank metadata of GB.XPD.RSDV.GD.ZS (read 6 Dec 2026): License_Type CC BY-4.0. Source: UNESCO
+# Institute for Statistics. Like the other WDI packs: open profile only for now, until the owner decides
+# otherwise.
+commercial = false
+share_alike = false
+attribution = "World Bank, World Development Indicators, Research and development expenditure (% of GDP) (GB.XPD.RSDV.GD.ZS), retrieved 6 December 2026, CC BY 4.0; source: UNESCO Institute for Statistics. Adapted: a reference share per country computed."
+notes = "research.csv: the published R&D expenditure in % of GDP (rd_share, years 1996-2024, only where published) and, in the year 2023 only, a reference share per country to start from (rd_reference, a share, not %): the mean of 2014-2023, else the latest value of 1996-2013, else the median of the countries in the same quarter of GDP per person 2023; rd_reference_rule gives the rule (1, 2, 3). Countries matched by ISO alpha-3 code; aggregates left out. Built with tools/make_wdi_research_pack.py."

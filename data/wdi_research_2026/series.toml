@@ -1,0 +1,18 @@
+# Time series of this pack (docs/data.md).
+[rd_share]
+file = "research.csv"
+column = "rd_share"
+unit = "%"
+description = "Gross domestic expenditure on research and development (business, government, higher education, private non-profit), % of GDP, as published; years with a value only"
+
+[rd_reference]
+file = "research.csv"
+column = "rd_reference"
+unit = "1"
+description = "R&D expenditure per GDP to start from (share; only in 2023): mean of 2014-2023, else the latest value of 1996-2013, else the median of the countries in the same quarter of GDP per person"
+
+[rd_reference_rule]
+file = "research.csv"
+column = "rd_reference_rule"
+unit = "1"
+description = "Rule of rd_reference: 1 = mean of 2014-2023, 2 = latest value of 1996-2013, 3 = median of the countries in the same quarter of GDP per person (only in 2023)"

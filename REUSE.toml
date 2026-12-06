@@ -147,6 +147,13 @@ precedence = "aggregate"
 SPDX-FileCopyrightText = "2024 Samir KC, Moradhvaj, Michaela Potancokova, Shonel Adhikari, Dilek Yildiz, Marija Mamolo, Tomas Sobotka, Krystof Zeman, Guy Abel, Wolfgang Lutz, Anne Goujon (Wittgenstein Centre), adapted by SystemiMundi contributors"
 SPDX-License-Identifier = "CC-BY-4.0"
 
+# Adapted from the World Bank World Development Indicators (data/wdi_research_2026/README.md, tools/make_wdi_research_pack.py).
+[[annotations]]
+path = ["data/wdi_research_2026/**"]
+precedence = "aggregate"
+SPDX-FileCopyrightText = "2026 The World Bank (World Development Indicators; UNESCO Institute for Statistics), adapted by SystemiMundi contributors"
+SPDX-License-Identifier = "CC-BY-4.0"
+
 # Adapted from the Penn World Table 11.0 (data/pwt_11_0/LICENSE, tools/make_pwt_pack.py).
 [[annotations]]
 path = ["data/pwt_11_0/**"]

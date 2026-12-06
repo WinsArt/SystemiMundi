@@ -1,0 +1,30 @@
+# Research and productivity (docs/research.md, docs/formulas/research.md): more spending on research and
+# development (R&D) makes productivity grow faster, in the country that spends and, through spillovers
+# (ideas, trade, imitation), in all others. Included together with economy_growth:
+#   [modules.stock_flow.economy]
+#   include = ["economy_growth", "research_productivity"]
+# and the scenario adds `research_gain` to the growth of productivity of economy_growth:
+#   tfp_growth = max(tfp_low, min(tfp_high, tfp_growth_mean)) + tfp_extra + research_gain
+# The rate-of-return form of the R&D production function (Griliches; Hall, Mairesse and Mohnen 2010):
+#   extra productivity growth = rate of return x extra R&D per GDP.
+# Productivity of economy_growth already contains the effect of the R&D of 2014-2023; only a change of R&D
+# against that share counts (`rd_factor` 1 = no change, the results of economy_growth bit for bit).
+per_region = true
+
+[learned]
+rd_reference = { pack = "wdi_research_2026", series = "rd_reference", unit = "1", method = "last", years = 1, description = "R&D expenditure per GDP to start from (mean of 2014-2023, or older, or the median of similar countries)" }
+
+[constants]
+rd_factor = { value = 1.0, unit = "1", range = [0.0, 3.0], source = "scenario choice; 1 = the country spends the same share of its GDP on R&D as in 2014-2023, 2 = twice as much (docs/assumptions/research.md)", description = "R&D per GDP as a multiple of 2014-2023" }
+rd_return = { value = 0.25, unit = "1/year", range = [0.1, 0.5], source = "private rate of return to R&D, 'more likely to be in the 20% to 30% range' (Hall, Mairesse and Mohnen 2010, Measuring the returns to R&D, Handbook of the Economics of Innovation, NBER WP 15622, section 4.1) (docs/assumptions/research.md)", description = "Extra growth of productivity in the country per extra R&D spending per GDP" }
+spill_return = { value = 0.3, unit = "1/year", range = [0.0, 0.6], source = "social minus private rate of return: median social rate of return about 56 % against a median private rate of about 25 % in Mansfield et al. (1977), as summarised by Hall, Mairesse and Mohnen 2010, section 5; social returns 'almost always estimated to be substantially greater than the private returns' (same, conclusion); spread over all countries by their GDP (docs/assumptions/research.md)", description = "Extra growth of productivity everywhere per extra R&D spending of the world per GDP of the world" }
+
+[auxiliaries]
+rd_share = { unit = "1", formula = "rd_factor * rd_reference", write = true, description = "R&D expenditure per GDP of the year" }
+rd_extra = { unit = "USD2021PPP/year", formula = "(rd_factor - 1) * rd_reference * gdp_start * output_level", write = false, description = "R&D spending above that of 2014-2023, at the GDP of the year before" }
+world_rd_extra = { unit = "USD2021PPP/year", formula = "total(rd_extra)", write = false, description = "Extra R&D spending of all countries of the scenario" }
+gdp_before = { unit = "USD2021PPP/year", formula = "gdp_start * output_level", write = false, description = "GDP of the year before" }
+world_gdp_before = { unit = "USD2021PPP/year", formula = "total(gdp_before)", write = false, description = "GDP of all countries of the scenario in the year before" }
+own_gain = { unit = "1/year", formula = "rd_return * (rd_factor - 1) * rd_reference", write = false, description = "Extra growth of productivity from the country's own extra R&D" }
+spill_gain = { unit = "1/year", formula = "spill_return * world_rd_extra / world_gdp_before", write = false, description = "Extra growth of productivity from the extra R&D of all countries (spillovers)" }
+research_gain = { unit = "1/year", formula = "own_gain + spill_gain", write = false, description = "Extra growth of productivity from research" }

@@ -491,6 +491,21 @@ for (const sets of [
     () => wasm.run_loaded(economyText, overridesToml(sets)),
   );
 }
+// Research and productivity (docs/research.md): extra R&D raises productivity at home and elsewhere.
+const researchFile = path.join(root, "scenarios/economy_research.toml");
+const researchText = readFileSync(researchFile, "utf8");
+for (const sets of [
+  [],
+  ["modules.stock_flow.economy.constants.rd_factor.value=1.5"],
+  ["modules.stock_flow.economy.constants.rd_factor.value=0.5", "modules.stock_flow.economy.constants.spill_return.value=0", "modules.stock_flow.economy.constants.investment_factor.value=1.1"],
+]) {
+  expectSameBoth(
+    `research ${sets.join(" ") || "(file values)"}`,
+    cliOutput([...folders, "run", "--scenario", researchFile, "--format", "json", ...setArgs(sets)]),
+    () => wasm.run_with_data(researchText, overridesToml(sets), packs),
+    () => wasm.run_loaded(researchText, overridesToml(sets)),
+  );
+}
 const economyBacktestFile = path.join(root, "scenarios/economy_backtest.toml");
 const economyBacktestText = readFileSync(economyBacktestFile, "utf8");
 expectSameBoth(

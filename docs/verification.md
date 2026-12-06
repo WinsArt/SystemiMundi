@@ -67,7 +67,10 @@ productivity, skills, workers, the GDP index, GDP and GDP per person are recalcu
 and the population model; more investment or productivity gives more GDP, no growth of skills less; the
 backtest reads no economic data after 2013 (bit for bit equal without those rows), beats the naive forecast and
 misses the world GDP of 2023 by −1.2 %, less than the straight line (−3.6 %) (`economy.rs`,
-[economy.md](economy.md)). Population
+[economy.md](economy.md)). Research: with the R&D of 2014–2023 every value equals the growth model bit for bit;
+the R&D share and the productivity are recalculated bit for bit with 1.5 × the R&D; if only the USA doubles its
+R&D every other country gains less than the USA, and nothing without spillovers (`research.rs`,
+[research.md](research.md)). Population
 and food coupled: with all factors 1 cereals per person equal the UN-based forecast bit for bit and are
 recalculated by hand from the population model; with fewer births the harvest stays bit-identical and
 every country has fewer people and at least as much per person (`food_population.rs`,
