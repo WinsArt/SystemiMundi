@@ -1,0 +1,6 @@
+# Time series of this pack (docs/data.md).
+[energy]
+file = "energy.csv"
+column = "energy"
+unit = "EJ/year"
+description = "Total energy consumption (primary energy, all sources), exajoules per year"

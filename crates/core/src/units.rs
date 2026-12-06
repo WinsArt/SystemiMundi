@@ -54,6 +54,9 @@ pub const UNITS: &[Unit] = &[
         id: "tCO2/USD2021PPP",
         meaning: "tonnes of CO2 per constant 2021 international dollar (carbon intensity of the economy)",
     },
+    Unit { id: "MJ/USD2021PPP", meaning: "megajoules per constant 2021 international dollar (energy intensity)" },
+    Unit { id: "tCO2/TJ", meaning: "tonnes of CO2 per terajoule of energy (carbon intensity of energy)" },
+    Unit { id: "GJ/people/year", meaning: "gigajoules per person per year (energy per person)" },
 ];
 
 /// Ok if `unit` is in the list, otherwise an error that names `what` (e.g. the variable).

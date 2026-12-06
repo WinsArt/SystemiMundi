@@ -26,3 +26,8 @@ Modell: [../klima_co2.md](../klima_co2.md), Formeln: [../formeln/klima_co2.md](.
 | Senken wachsen mit dem CO₂ über 278 ppm | eine Gerade, keine Schwächung durch Erwärmung | das einfachste Bestandsmodell, bei dem die Konzentration fallen kann, wenn die Emissionen fallen; die wirklichen Senken werden auf lange Sicht schwächer |
 | Kohlenstoff je ppm (`gtc_per_ppm`) | 2,124 GtC | Global Carbon Budget 2024 nach Ballantyne u. a. 2012 |
 | CO₂ je Kohlenstoff (`tco2_per_gtc`) | 3,664 · 10⁹ t CO₂ je Gt C | Molmassen 44,01 / 12,011 |
+| Energie (Modell mit Energie) | gesamter Energieverbrauch (Primärenergie) der EIA, alle Quellen | gemeinfrei, je Land zurück bis 1980; die übliche Alternative (Energy Institute) hat noch ungelesene Bedingungen |
+| Energie je Dollar, CO₂ je Energie | ändern sich jedes Jahr um denselben Anteil wie am Ende der Lernjahre; ein steigender Anteil wird nicht fortgeschrieben | wie CO₂ je Dollar; beide sind in den meisten Ländern gesunken |
+| `efficiency_extra` | 0 pro Jahr, Bereich −0,1 bis +0,05 | Szenariowahl: zusätzliche jährliche Änderung der Energie je Dollar, z. B. −0,02 für mehr Effizienz |
+| `carbon_extra` | 0 pro Jahr, Bereich −0,2 bis +0,05 | Szenariowahl: zusätzliche jährliche Änderung des CO₂ je Energie, z. B. −0,03 für sauberere Energie |
+| Länder (Modell mit Energie) | 175: die 177 mit Energie über 0 in jedem Jahr 2000–2024 | Andorra und Tuvalu haben keine Energiereihe; ihr CO₂ (0,0005 Gt) bleibt in `other_fossil` |

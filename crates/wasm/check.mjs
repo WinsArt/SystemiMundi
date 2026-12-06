@@ -388,6 +388,29 @@ for (const sets of [
     () => wasm.run_loaded(co2Text, overridesToml(sets)),
   );
 }
+// CO2 with the Kaya identity including energy (docs/climate_co2.md, "With energy"): forecast and backtest.
+const energyFile = path.join(root, "scenarios/climate_energy.toml");
+const energyText = readFileSync(energyFile, "utf8");
+for (const sets of [
+  [],
+  ["modules.stock_flow.co2.constants.carbon_extra.value=-0.03", "modules.stock_flow.co2.constants.efficiency_extra.value=-0.02"],
+]) {
+  expectSameBoth(
+    `co2 with energy ${sets.join(" ") || "(factors as learned)"}`,
+    cliOutput([...folders, "run", "--scenario", energyFile, "--format", "json", ...setArgs(sets)]),
+    () => wasm.run_with_data(energyText, overridesToml(sets), packs),
+    () => wasm.run_loaded(energyText, overridesToml(sets)),
+  );
+}
+const energyBacktestFile = path.join(root, "scenarios/climate_energy_backtest.toml");
+const energyBacktestText = readFileSync(energyBacktestFile, "utf8");
+expectSameBoth(
+  "co2 with energy backtest",
+  cliOutput([...folders, "backtest", "--scenario", energyBacktestFile, "--format", "json"]),
+  () => wasm.backtest(energyBacktestText, "", packs),
+  () => wasm.backtest_loaded(energyBacktestText, ""),
+);
+
 // Climate and harvest coupled (docs/climate_harvest.md): warming lowers the cereal yield.
 const climateHarvestFile = path.join(root, "scenarios/food_climate.toml");
 const climateHarvestText = readFileSync(climateHarvestFile, "utf8");

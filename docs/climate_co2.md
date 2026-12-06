@@ -11,8 +11,7 @@ The Kaya identity splits a country's CO₂ into three factors:
 CO₂ = people × GDP per person × CO₂ per dollar of GDP
 ```
 More people and more prosperity raise emissions; a cleaner economy (less CO₂ per dollar) lowers them.
-Energy (energy per dollar, CO₂ per unit of energy) is the next step: the usual energy data (Energy
-Institute) has terms that are not checked yet.
+With energy (EIA data) the identity has four factors, see "With energy" below.
 
 - Model: `models/co2_kaya.toml`; warming from the summed-up CO₂: `models/co2_warming.toml`, CO₂ in the
   air: `models/co2_air.toml` (forecast only, see "Warming" and "CO₂ in the air" below). Scenarios: `scenarios/climate_co2.toml` (2025–2050) and
@@ -117,12 +116,59 @@ From 2000 the model misses China's boom after 2001 and the 1990s are disturbed b
 Soviet Union; from 2010 the world total stays within 10 %. Single countries are far off (small
 economies with oil, gas or one large plant). A projection, not a prediction.
 
+## With energy
+`models/co2_kaya_energy.toml` splits CO₂ per dollar into two factors:
+```
+CO₂ = people × GDP per person × energy per dollar × CO₂ per unit of energy
+```
+Energy per dollar falls with efficiency (better machines, more services, less heavy industry); CO₂ per
+unit of energy falls with cleaner energy (wind, sun, water, nuclear instead of coal, oil and gas). Each
+changes by the same share every year as in 2015–2024, as CO₂ per dollar in the three-factor model;
+`efficiency_extra` and `carbon_extra` add an extra change. Energy: total (primary) energy consumption of
+the EIA (pack `eia_energy_2026`, public domain, [data.md](data.md)); 175 countries (without Andorra and
+Tuvalu, which have no energy series).
+
+- Scenarios: `scenarios/climate_energy.toml` (2025–2050, with warming and CO₂ in the air) and
+  `scenarios/climate_energy_backtest.toml` (backtest from 2010; the energy series of the successor states
+  of the Soviet Union start in 1992).
+- Written besides the variables of `co2_kaya`: `co2.energy` (EJ/year), `co2.energy_intensity` (MJ per
+  dollar), `co2.carbon_intensity` (t CO₂ per TJ), `co2.energy_per_person` (GJ).
+
+```
+systemimundi --data data run --scenario scenarios/climate_energy.toml --set modules.stock_flow.co2.constants.carbon_extra.value=-0.03
+```
+
+| 2050, 175 countries | CO₂ | energy | warming | CO₂ in the air |
+|---|---|---|---|---|
+| 2025 (first year) | 36.2 Gt | 616 EJ | 1.38 °C | 425 ppm |
+| trends of 2015–2024 | 31.3 Gt | 594 EJ | 1.83 °C | 462 ppm |
+| cleaner energy, `carbon_extra = −0.03` | 14.1 Gt | 594 EJ | 1.70 °C | 432 ppm |
+| more efficiency, `efficiency_extra = −0.02` | 18.4 Gt | 348 EJ | 1.74 °C | 440 ppm |
+| both | 8.3 Gt | 348 EJ | 1.65 °C | 419 ppm |
+
+On the trends the world uses about as much energy in 2050 as in 2025 (growth and efficiency cancel out),
+and CO₂ per unit of energy falls from 58.7 to 52.8 t per TJ. Germany: 54.2 → 45.9 t per TJ, 1.92 MJ per
+dollar.
+
+Backtest from 2010 (learned 2000–2009) for the same 175 countries, compared with the Global Carbon Budget:
+
+| model | world 2024 | naive | median country (naive) |
+|---|---|---|---|
+| three factors (`co2_kaya`) | +4.5 % | −19 % | 31 % (36 %) |
+| with energy (`co2_kaya_energy`) | +1.3 % | −19 % | 37 % (36 %) |
+
+With energy the world total is closer, but single countries are further off: two shares carried on
+instead of one add up their errors. So the three-factor model stays the main forecast
+(`climate_co2.toml`, the web page), and the model with energy answers the question "efficiency or cleaner
+energy?".
+
 ## Limits
-- No energy yet: the model cannot say whether CO₂ falls through less energy or cleaner energy.
+- The three-factor model cannot say whether CO₂ falls through less energy or cleaner energy; the model
+  with energy can, but its countries are further off in the backtest.
 - Territorial emissions: CO₂ emitted inside the country; emissions caused by imported goods count for
   the exporting country.
-- Land use is a constant amount for the whole world, not per country; other greenhouse gases, aerosols
-  (which cool) and the concentration in the air are left out. The start value of 2024 contains all of them;
+- Land use is a constant amount for the whole world, not per country; other greenhouse gases and aerosols
+  (which cool) are left out. The start value of 2024 contains all of them;
   after 2024 the warming comes from CO₂ alone.
 - TCRE is a straight line: it holds for warming of up to about 2 °C and emissions that do not fall to zero;
   the slow answer of the deep ocean is not in it.

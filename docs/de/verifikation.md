@@ -65,7 +65,10 @@ Reihe in der falschen Einheit, wird abgelehnt; CO₂ der Welt und Erwärmung wer
 von Hand nachgerechnet, bitgenau; mit dem Altersgruppen-Modell der Engine (alle Faktoren 1) sind CO₂ und
 Erwärmung bitgleich zu einem Lauf mit der UN-Reihe, weniger Geburten ergeben weniger; CO₂ in der Luft, Aufnahme und Anteil in der Luft werden bitgenau nachgerechnet,
 2025 liegt weniger als 1 ppm neben der Messung der NOAA, der Anteil sinkt mit sinkenden Emissionen, und die
-Konzentration erreicht vor 2050 ihren Höchststand, wenn CO₂ schnell sinkt (`climate_co2.rs`,
+Konzentration erreicht vor 2050 ihren Höchststand, wenn CO₂ schnell sinkt (`climate_co2.rs`). Mit Energie: BIP, CO₂ je Person,
+CO₂ je Dollar und Energie je Person werden aus den geschriebenen Werten bitgenau nachgerechnet, für 175
+Länder; sauberere Energie lässt die Energie bitgleich und senkt CO₂ in jedem Land, mehr Effizienz senkt
+beides; der Rückwärtstest ab 2010 liegt für die Welt näher als die naive Vorhersage (`climate_energy.rs`,
 [klima_co2.md](klima_co2.md)).
 
 ## Unabhängige Prüfungen (`modules/water_allocation/tests/verification.rs`)

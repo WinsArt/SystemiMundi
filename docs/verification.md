@@ -60,7 +60,10 @@ median country; a learned value divided by a series in the wrong unit is refused
 recalculated by hand from the countries' CO₂, bit for bit; with the engine's age-group model (all factors
 1) CO₂ and warming are bit-identical to a run with the UN series, and fewer births give less; CO₂ in the air, uptake and airborne share are recalculated bit for bit, 2025 is within 1 ppm of NOAA's
 measurement, the share falls with falling emissions and the concentration peaks before 2050 when CO₂ falls
-fast (`climate_co2.rs`,
+fast (`climate_co2.rs`). With energy: GDP, CO₂ per person, CO₂ per dollar and energy per person are recalculated from the
+written values bit for bit for 175 countries; cleaner energy leaves the energy bit-identical and lowers CO₂
+in every country, more efficiency lowers both; the backtest from 2010 is closer than the naive forecast for
+the world (`climate_energy.rs`,
 [climate_co2.md](climate_co2.md)).
 
 ## Independent checks (`modules/water_allocation/tests/verification.rs`)

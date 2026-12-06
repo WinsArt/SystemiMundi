@@ -1,0 +1,10 @@
+SPDX-License-Identifier: LicenseRef-EIA-PublicDomain
+Terms of use (copied from the publisher): LICENSES/LicenseRef-EIA-PublicDomain.txt in the repository root.
+
+Source: U.S. Energy Information Administration (EIA), International data, bulk file INTL.zip,
+https://www.eia.gov/opendata/bulk/INTL.zip (retrieved 6 December 2026; series last updated 25 March 2026).
+Publisher's terms of use: https://www.eia.gov/about/copyrights_reuse.php
+Every series used carries copyright "None" and source "EIA, U.S. Energy Information Administration".
+
+The data was adapted (selection, conversion from terajoules to exajoules, see pack.toml and README.md).
+The EIA does not endorse this project or its results.

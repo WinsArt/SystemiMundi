@@ -1,0 +1,11 @@
+id = "eia_energy_2026"
+title = "Total energy consumption by country, 1980-2024 (U.S. Energy Information Administration)"
+source = "https://www.eia.gov/opendata/bulk/INTL.zip (EIA International data, series INTL.44-2-<country>-TJ.A, Total energy consumption, terajoules)"
+retrieved = "2026-12-06"
+license = "LicenseRef-EIA-PublicDomain"
+# EIA: U.S. government publications are in the public domain; use and distribution allowed, an
+# acknowledgment with the publication date is asked for (read 6 Dec 2026, LICENSES/LicenseRef-EIA-PublicDomain.txt).
+commercial = true
+share_alike = false
+attribution = "Source: U.S. Energy Information Administration (Mar 2026), International Energy Statistics, Total energy consumption (bulk file INTL.zip, https://www.eia.gov/opendata/bulk/INTL.zip)."
+notes = "Total (primary) energy consumption of all energy sources, converted from terajoules to exajoules (divided by 1 000 000, exact decimals). EIA country codes (ISO 3166 alpha-3) matched to data/countries; aggregates and former states left out. The region set (regions.csv) lists the countries of the region set gcb_co2_2026 with energy above 0 in every year 2000-2024: 175 (without Andorra and Tuvalu). Built with tools/make_eia_energy_pack.py."

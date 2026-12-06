@@ -12,8 +12,7 @@ Die Kaya-Identität zerlegt das CO₂ eines Landes in drei Faktoren:
 CO₂ = Menschen × BIP je Person × CO₂ je Dollar BIP
 ```
 Mehr Menschen und mehr Wohlstand erhöhen den Ausstoß; eine sauberere Wirtschaft (weniger CO₂ je Dollar)
-senkt ihn. Energie (Energie je Dollar, CO₂ je Energieeinheit) ist der nächste Schritt: Die üblichen
-Energiedaten (Energy Institute) haben Bedingungen, die noch nicht geprüft sind.
+senkt ihn. Mit Energie (EIA-Daten) hat die Identität vier Faktoren, siehe „Mit Energie“ unten.
 
 - Modell: `models/co2_kaya.toml`; Erwärmung aus dem aufsummierten CO₂: `models/co2_warming.toml`, CO₂ in
   der Luft: `models/co2_air.toml` (nur Vorausschau, siehe „Erwärmung“ und „CO₂ in der Luft“ unten). Szenarien: `scenarios/climate_co2.toml` (2025–2050) und
@@ -122,13 +121,59 @@ Ab 2000 verpasst das Modell Chinas Aufschwung nach 2001, und die 1990er sind vom
 gestört; ab 2010 bleibt die Welt innerhalb von 10 %. Einzelne Länder liegen weit daneben (kleine
 Wirtschaften mit Öl, Gas oder einem großen Werk). Eine Fortschreibung, keine Vorhersage.
 
+## Mit Energie
+`models/co2_kaya_energy.toml` zerlegt CO₂ je Dollar in zwei Faktoren:
+```
+CO₂ = Menschen × BIP je Person × Energie je Dollar × CO₂ je Energieeinheit
+```
+Energie je Dollar sinkt mit Effizienz (bessere Maschinen, mehr Dienstleistungen, weniger Schwerindustrie);
+CO₂ je Energieeinheit sinkt mit saubererer Energie (Wind, Sonne, Wasser, Kernkraft statt Kohle, Öl und
+Gas). Beide ändern sich jedes Jahr um denselben Anteil wie 2015–2024, wie CO₂ je Dollar im Modell mit drei
+Faktoren; `efficiency_extra` und `carbon_extra` fügen eine zusätzliche Änderung hinzu. Energie: gesamter
+Energieverbrauch (Primärenergie) der EIA (Paket `eia_energy_2026`, gemeinfrei, [daten.md](daten.md));
+175 Länder (ohne Andorra und Tuvalu, die keine Energiereihe haben).
+
+- Szenarien: `scenarios/climate_energy.toml` (2025–2050, mit Erwärmung und CO₂ in der Luft) und
+  `scenarios/climate_energy_backtest.toml` (Rückwärtstest ab 2010; die Energiereihen der Nachfolgestaaten
+  der Sowjetunion beginnen 1992).
+- Geschrieben neben den Variablen von `co2_kaya`: `co2.energy` (EJ/Jahr), `co2.energy_intensity` (MJ je
+  Dollar), `co2.carbon_intensity` (t CO₂ je TJ), `co2.energy_per_person` (GJ).
+
+```
+systemimundi --data data run --scenario scenarios/climate_energy.toml --set modules.stock_flow.co2.constants.carbon_extra.value=-0.03
+```
+
+| 2050, 175 Länder | CO₂ | Energie | Erwärmung | CO₂ in der Luft |
+|---|---|---|---|---|
+| 2025 (erstes Jahr) | 36,2 Gt | 616 EJ | 1,38 °C | 425 ppm |
+| Trends von 2015–2024 | 31,3 Gt | 594 EJ | 1,83 °C | 462 ppm |
+| sauberere Energie, `carbon_extra = −0.03` | 14,1 Gt | 594 EJ | 1,70 °C | 432 ppm |
+| mehr Effizienz, `efficiency_extra = −0.02` | 18,4 Gt | 348 EJ | 1,74 °C | 440 ppm |
+| beides | 8,3 Gt | 348 EJ | 1,65 °C | 419 ppm |
+
+Auf den Trends braucht die Welt 2050 etwa so viel Energie wie 2025 (Wachstum und Effizienz heben sich auf),
+und CO₂ je Energieeinheit sinkt von 58,7 auf 52,8 t je TJ. Deutschland: 54,2 → 45,9 t je TJ, 1,92 MJ je
+Dollar.
+
+Rückwärtstest ab 2010 (gelernt 2000–2009) für dieselben 175 Länder, verglichen mit dem Global Carbon Budget:
+
+| Modell | Welt 2024 | naiv | mittleres Land (naiv) |
+|---|---|---|---|
+| drei Faktoren (`co2_kaya`) | +4,5 % | −19 % | 31 % (36 %) |
+| mit Energie (`co2_kaya_energy`) | +1,3 % | −19 % | 37 % (36 %) |
+
+Mit Energie liegt die Welt näher, aber einzelne Länder liegen weiter daneben: Zwei fortgeschriebene Anteile
+statt einem addieren ihre Fehler. Deshalb bleibt das Modell mit drei Faktoren die Hauptvorausschau
+(`climate_co2.toml`, die Webseite), und das Modell mit Energie beantwortet die Frage „Effizienz oder
+sauberere Energie?“.
+
 ## Grenzen
-- Noch keine Energie: Das Modell kann nicht sagen, ob CO₂ durch weniger Energie oder sauberere Energie
-  sinkt.
+- Das Modell mit drei Faktoren kann nicht sagen, ob CO₂ durch weniger Energie oder sauberere Energie
+  sinkt; das Modell mit Energie kann es, aber seine Länder liegen im Rückwärtstest weiter daneben.
 - Territoriale Emissionen: CO₂, das im Land ausgestoßen wird; Emissionen für eingeführte Waren zählen
   beim ausführenden Land.
-- Landnutzung ist eine feste Menge für die ganze Welt, nicht je Land; andere Treibhausgase, Aerosole
-  (die kühlen) und die Konzentration in der Luft fehlen. Der Startwert von 2024 enthält sie alle; nach
+- Landnutzung ist eine feste Menge für die ganze Welt, nicht je Land; andere Treibhausgase und Aerosole
+  (die kühlen) fehlen. Der Startwert von 2024 enthält sie alle; nach
   2024 kommt die Erwärmung allein aus CO₂.
 - Die TCRE ist eine Gerade: Sie gilt bis etwa 2 °C Erwärmung und solange die Emissionen nicht auf null
   fallen; die langsame Antwort des tiefen Ozeans ist nicht darin.

@@ -151,6 +151,7 @@ Die Modelldateien in `models/`:
 | `cereal_trade_fixed` | Nettoeinfuhr wie 2014–2023 mal `trade_factor`, Angebot | `food_balance` |
 | `cereal_world_market` | der Weltmarkt aus [weltmarkt.md](weltmarkt.md), Angebot | `food_market` |
 | `co2_kaya` | CO₂ mit der Kaya-Identität ([klima_co2.md](klima_co2.md)); braucht `people` | `climate_co2`, `climate_co2_backtest` |
+| `co2_kaya_energy` | CO₂ mit der Kaya-Identität mit Energie (Energie je Dollar, CO₂ je Energie); braucht `people` | `climate_energy`, `climate_energy_backtest` |
 | `co2_warming` | Erwärmung aus dem aufsummierten CO₂ der Welt (TCRE); braucht `co2`, Start 2025 | `climate_co2` |
 | `co2_air` | CO₂ in der Luft als Bestand mit Senken in Ozean und Land; braucht `co2_warming` | `climate_co2`, `food_climate` |
 
