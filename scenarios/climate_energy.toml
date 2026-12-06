@@ -1,0 +1,39 @@
+# CO2 by country to 2050 with the Kaya identity including energy (docs/climate_co2.md, "With energy"):
+# CO2 = people x GDP per person x energy per dollar x CO2 per unit of energy, each going on as in
+# 2015-2024; warming and CO2 in the air as in scenarios/climate_co2.toml. Ask "what if" with more
+# efficiency or cleaner energy:
+#   systemimundi --data data run --scenario scenarios/climate_energy.toml --set modules.stock_flow.co2.constants.carbon_extra.value=-0.03
+#   systemimundi --data data run --scenario scenarios/climate_energy.toml --set modules.stock_flow.co2.constants.efficiency_extra.value=-0.02
+# Data: packs eia_energy_2026 (public domain), gcb_co2_2026 (CC BY 4.0), wdi_gdp_2026 (profile `open`
+# only for now), un_wpp_2024_population, un_wpp_2024_ages.
+format_version = 1
+name = "CO2 by country to 2050: Kaya identity with energy (EIA, Global Carbon Budget 2026, World Bank WDI, UN WPP 2024)"
+description = "CO2 from fossil fuels and cement of 175 countries 2025-2050: people x GDP per person x energy per dollar x CO2 per energy, trends of 2015-2024 carried on; warming and CO2 in the air."
+seed = 1
+years = 26
+start_year = 2025
+
+[regions]
+set = "eia_energy_2026"
+
+# People: the engine's own age-group model (docs/formulas/population_ages.md). With all factors 1 it gives exactly
+# the UN projection (medium variant), so CO2 is the same as with the UN series; change a factor to ask
+# "what if", e.g. --set modules.population_ages.birth_rate_factor=0.8
+[modules.population_ages]
+age_pack = "un_wpp_2024_ages"
+pack = "un_wpp_2024_population"
+birth_rate_factor = 1.0
+death_rate_factor = 1.0
+migration_factor = 1.0
+
+[modules.stock_flow.co2]
+description = "CO2 per country with the Kaya identity including energy, the warming and the CO2 in the air from it."
+# The model: models/co2_kaya_energy.toml, warming from the summed-up CO2: models/co2_warming.toml, CO2 in the
+# air: models/co2_air.toml (docs/model_files.md).
+include = ["co2_kaya_energy", "co2_warming", "co2_air"]
+# The region set has 175 countries, two fewer than gcb_co2_2026 (Andorra and Tuvalu have no energy series).
+# Their CO2 (0.0005 Gt a year) is within the rounding of other_fossil (1.73 Gt), so it stays as it is.
+
+# The population of the age-group model of the same year (it runs first).
+[modules.stock_flow.co2.reads]
+people = { variable = "population_ages.total", unit = "people" }

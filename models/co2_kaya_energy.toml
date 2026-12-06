@@ -1,0 +1,49 @@
+# CO2 of a country with the Kaya identity including energy (docs/climate_co2.md,
+# docs/formulas/climate_co2.md): CO2 = people x GDP per person x energy per dollar x CO2 per unit of energy.
+# GDP per person goes on along the straight line of the calibration years (a falling line is not carried
+# on); energy per dollar (efficiency) and CO2 per energy (cleaner energy) each change by the same share
+# every year as in the calibration years (a rising share is not carried on). Scenarios include it with
+#   [modules.stock_flow.co2]
+#   include = ["co2_kaya_energy"]
+# and give `people` themselves. It writes the same variables as co2_kaya and the energy besides.
+per_region = true
+
+# Learned from the ten years before the first simulated year only.
+[learned]
+gdp_pp_start = { pack = "wdi_gdp_2026", series = "gdp", per = { pack = "un_wpp_2024_population", series = "population" }, unit = "USD2021PPP/people/year", method = "trend_end", years = 10, description = "GDP per person on the trend line of the calibration years, in their last year" }
+gdp_pp_gain = { pack = "wdi_gdp_2026", series = "gdp", per = { pack = "un_wpp_2024_population", series = "population" }, unit = "USD2021PPP/people/year/year", method = "slope", years = 10, description = "Change of GDP per person per year: slope of the trend line of the calibration years" }
+energy_int_start = { pack = "eia_energy_2026", series = "energy", per = { pack = "wdi_gdp_2026", series = "gdp" }, unit = "EJ/USD2021PPP", method = "trend_end", years = 10, description = "Energy per dollar of GDP on the trend line of the calibration years, in their last year" }
+energy_int_gain = { pack = "eia_energy_2026", series = "energy", per = { pack = "wdi_gdp_2026", series = "gdp" }, unit = "EJ/USD2021PPP/year", method = "slope", years = 10, description = "Change of energy per dollar per year: slope of the trend line of the calibration years" }
+carbon_int_start = { pack = "gcb_co2_2026", series = "co2", per = { pack = "eia_energy_2026", series = "energy" }, unit = "tCO2/EJ", method = "trend_end", years = 10, description = "CO2 per unit of energy on the trend line of the calibration years, in their last year" }
+carbon_int_gain = { pack = "gcb_co2_2026", series = "co2", per = { pack = "eia_energy_2026", series = "energy" }, unit = "tCO2/EJ/year", method = "slope", years = 10, description = "Change of CO2 per unit of energy per year: slope of the trend line of the calibration years" }
+
+[constants]
+growth_factor = { value = 1.0, unit = "1", range = [0.0, 2.0], source = "scenario choice; 1 = GDP per person grows as in the calibration years (docs/assumptions/climate_co2.md)", description = "Growth of GDP per person as a multiple of the calibration years" }
+efficiency_extra = { value = 0.0, unit = "1/year", range = [-0.1, 0.05], source = "scenario choice; 0 = energy per dollar falls as in the calibration years (docs/assumptions/climate_co2.md)", description = "Extra yearly change of energy per dollar of GDP, e.g. -0.02 for 2 % a year more efficiency than in the calibration years" }
+carbon_extra = { value = 0.0, unit = "1/year", range = [-0.2, 0.05], source = "scenario choice; 0 = CO2 per unit of energy falls as in the calibration years (docs/assumptions/climate_co2.md)", description = "Extra yearly change of CO2 per unit of energy, e.g. -0.03 for 3 % a year cleaner energy than in the calibration years" }
+mj_per_ej = { value = 1000000000000.0, unit = "MJ/EJ", range = [1000000000000.0, 1000000000000.0], source = "definition: 1 EJ = 10^12 MJ", description = "Megajoules per exajoule" }
+tj_per_ej = { value = 1000000.0, unit = "TJ/EJ", range = [1000000.0, 1000000.0], source = "definition: 1 EJ = 10^6 TJ", description = "Terajoules per exajoule" }
+gj_per_ej = { value = 1000000000.0, unit = "GJ/EJ", range = [1000000000.0, 1000000000.0], source = "definition: 1 EJ = 10^9 GJ", description = "Gigajoules per exajoule" }
+
+[flows]
+gdp_pp_change = { unit = "USD2021PPP/people/year/year", formula = "growth_factor * max(0, gdp_pp_gain)", write = false, description = "Change of GDP per person during the year; a falling trend is not carried on" }
+energy_int_change = { unit = "EJ/USD2021PPP/year", formula = "(min(0, energy_int_gain / energy_int_start) + efficiency_extra) * energy_int_level", write = false, description = "Change of energy per dollar during the year: the yearly share of the calibration years (a rising share is not carried on) plus the extra change" }
+carbon_int_change = { unit = "tCO2/EJ/year", formula = "(min(0, carbon_int_gain / carbon_int_start) + carbon_extra) * carbon_int_level", write = false, description = "Change of CO2 per unit of energy during the year: the yearly share of the calibration years (a rising share is not carried on) plus the extra change" }
+
+[stocks]
+gdp_pp_level = { unit = "USD2021PPP/people/year", initial = "gdp_pp_start", change = "gdp_pp_change", nonnegative = true, write = false, description = "GDP per person at the end of the year" }
+energy_int_level = { unit = "EJ/USD2021PPP", initial = "energy_int_start", change = "energy_int_change", nonnegative = true, write = false, description = "Energy per dollar of GDP at the end of the year" }
+carbon_int_level = { unit = "tCO2/EJ", initial = "carbon_int_start", change = "carbon_int_change", nonnegative = true, write = false, description = "CO2 per unit of energy at the end of the year" }
+
+[auxiliaries]
+gdp_per_person = { unit = "USD2021PPP/people/year", formula = "gdp_pp_level + gdp_pp_change * dt", write = true, description = "GDP per person of the year" }
+energy_per_dollar = { unit = "EJ/USD2021PPP", formula = "energy_int_level + energy_int_change * dt", write = false, description = "Energy per dollar of GDP of the year" }
+co2_per_energy = { unit = "tCO2/EJ", formula = "carbon_int_level + carbon_int_change * dt", write = false, description = "CO2 per unit of energy of the year" }
+gdp = { unit = "USD2021PPP/year", formula = "gdp_per_person * people", write = true, description = "GDP of the year" }
+energy = { unit = "EJ/year", formula = "gdp * energy_per_dollar", write = true, description = "Energy used in the year (primary energy)" }
+co2 = { unit = "tCO2/year", formula = "energy * co2_per_energy", write = true, description = "CO2 from fossil fuels and cement of the year: people x GDP per person x energy per dollar x CO2 per energy" }
+co2_per_person = { unit = "tCO2/people/year", formula = "co2 / people", write = true, description = "CO2 per person of the year" }
+intensity = { unit = "tCO2/USD2021PPP", formula = "co2 / gdp", write = true, description = "CO2 per dollar of GDP of the year (carbon intensity of the economy)" }
+energy_intensity = { unit = "MJ/USD2021PPP", formula = "energy_per_dollar * mj_per_ej", write = true, description = "Energy per dollar of GDP of the year, in megajoules (energy intensity)" }
+carbon_intensity = { unit = "tCO2/TJ", formula = "co2_per_energy / tj_per_ej", write = true, description = "CO2 per terajoule of energy of the year (carbon intensity of energy)" }
+energy_per_person = { unit = "GJ/people/year", formula = "energy * gj_per_ej / people", write = true, description = "Energy per person of the year, in gigajoules" }

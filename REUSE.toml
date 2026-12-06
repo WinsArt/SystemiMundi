@@ -89,6 +89,14 @@ precedence = "aggregate"
 SPDX-FileCopyrightText = "2025 Global Carbon Project, adapted by SystemiMundi contributors"
 SPDX-License-Identifier = "CC-BY-4.0"
 
+# Adapted from EIA International data (data/eia_energy_2026/README.md, tools/make_eia_energy_pack.py);
+# U.S. government publication in the public domain, terms copied in LICENSES/.
+[[annotations]]
+path = ["data/eia_energy_2026/**"]
+precedence = "aggregate"
+SPDX-FileCopyrightText = "U.S. Energy Information Administration (public domain), adapted by SystemiMundi contributors"
+SPDX-License-Identifier = "LicenseRef-EIA-PublicDomain"
+
 # Adapted from the World Bank World Development Indicators (data/wdi_gdp_2026/README.md, tools/make_co2_gdp_packs.py).
 [[annotations]]
 path = ["data/wdi_gdp_2026/**"]

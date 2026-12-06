@@ -66,3 +66,25 @@ Die Senken nehmen CO₂ aus der Luft vom Jahresanfang auf. Der Test rechnet alle
 vergleicht 2025 mit der Messung der NOAA (`climate_co2.rs`).
 
 In die Welt geschrieben: `co2.concentration`, `co2.uptake`, `co2.airborne_share`.
+
+## Mit Energie (`models/co2_kaya_energy.toml`)
+Gelernt wie oben, mit E = Energie (`eia_energy_2026`, EJ/Jahr):
+```
+e0, de = trend_end(E / BIP), slope(E / BIP)          Energie je Dollar, EJ/USD2021PPP
+c0, dc = trend_end(CO₂ / E), slope(CO₂ / E)           CO₂ je Energie, tCO2/EJ
+```
+Bestände `G` (BIP je Person) wie oben, `Ei(S−1) = e0`, `Ci(S−1) = c0`:
+```
+ΔEi(Y) = (min(0, de / e0) + efficiency_extra) · Ei(Y−1)
+ΔCi(Y) = (min(0, dc / c0) + carbon_extra) · Ci(Y−1)
+energy_per_dollar(Y) = Ei(Y−1) + ΔEi(Y),   co2_per_energy(Y) = Ci(Y−1) + ΔCi(Y)
+gdp(Y)    = gdp_per_person(Y) · N(Y)
+energy(Y) = gdp(Y) · energy_per_dollar(Y)                    EJ/year
+co2(Y)    = energy(Y) · co2_per_energy(Y)                    tCO2/year
+intensity(Y) = co2(Y) / gdp(Y),   co2_per_person(Y) = co2(Y) / N(Y)
+energy_intensity(Y)  = energy_per_dollar(Y) · 10¹²           MJ/USD2021PPP
+carbon_intensity(Y)  = co2_per_energy(Y) / 10⁶               tCO2/TJ
+energy_per_person(Y) = energy(Y) · 10⁹ / N(Y)                GJ/people/year
+```
+`efficiency_extra` = 0 und `carbon_extra` = 0 pro Jahr. Der Test rechnet BIP, CO₂ je Person, CO₂ je Dollar
+und Energie je Person aus den geschriebenen Werten bitgenau nach (`climate_energy.rs`).

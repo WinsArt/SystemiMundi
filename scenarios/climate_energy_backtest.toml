@@ -1,0 +1,28 @@
+# CO2 with the Kaya identity including energy (docs/climate_co2.md, "With energy"): how much CO2 would
+# every country emit from 2010 to 2024, if the model knew only the ten years 2000-2009 and the real
+# population? (The energy series of the successor states of the Soviet Union start in 1992, so the
+# backtest starts in 2010.)
+#   systemimundi --data data backtest --scenario scenarios/climate_energy_backtest.toml
+# Data: packs eia_energy_2026, gcb_co2_2026, wdi_gdp_2026 (profile `open` only for now), un_wpp_2024_population.
+format_version = 1
+name = "CO2 with energy: backtest from 2010 (EIA, Global Carbon Budget 2026, World Bank WDI)"
+description = "CO2 from fossil fuels and cement of 175 countries 2010-2024 with the energy split, learned from 2000-2009 only, compared with the Global Carbon Budget."
+seed = 1
+years = 15
+start_year = 2010
+
+[regions]
+set = "eia_energy_2026"
+
+# Compared after the run with what the Global Carbon Budget recorded (docs/backtest.md).
+[backtest]
+variable = "co2.co2"
+pack = "gcb_co2_2026"
+series = "co2"
+
+[modules.stock_flow.co2]
+description = "CO2 per country with the Kaya identity including energy."
+include = ["co2_kaya_energy"]
+
+[modules.stock_flow.co2.data]
+people = { pack = "un_wpp_2024_population", series = "population", unit = "people" }

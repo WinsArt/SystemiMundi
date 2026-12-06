@@ -26,3 +26,8 @@ Model: [../climate_co2.md](../climate_co2.md), formulas: [../formulas/climate_co
 | sinks grow with the CO₂ above 278 ppm | a straight line, no weakening with warming | the simplest stock model that lets the concentration fall when emissions fall; the real sinks weaken in the long run |
 | carbon per ppm (`gtc_per_ppm`) | 2.124 GtC | Global Carbon Budget 2024 after Ballantyne et al. 2012 |
 | CO₂ per carbon (`tco2_per_gtc`) | 3.664 · 10⁹ t CO₂ per Gt C | molar masses 44.01 / 12.011 |
+| energy (model with energy) | total (primary) energy consumption of the EIA, all sources | public domain, by country back to 1980; the usual alternative (Energy Institute) has terms not yet read |
+| energy per dollar, CO₂ per energy | each changes by the same share every year as at the end of the calibration years; a rising share is not carried on | as CO₂ per dollar; both have fallen in most countries |
+| `efficiency_extra` | 0 per year, range −0.1 to +0.05 | scenario choice: extra yearly change of energy per dollar, e.g. −0.02 for more efficiency |
+| `carbon_extra` | 0 per year, range −0.2 to +0.05 | scenario choice: extra yearly change of CO₂ per energy, e.g. −0.03 for cleaner energy |
+| countries (model with energy) | 175: the 177 with energy above 0 in every year 2000–2024 | Andorra and Tuvalu have no energy series; their CO₂ (0.0005 Gt) stays in `other_fossil` |
