@@ -1,0 +1,12 @@
+# Time series of this pack (docs/data.md). Both series have one value per country, written for 2014.
+[pr_per_k]
+file = "pattern.csv"
+column = "pr_per_k"
+unit = "1/K"
+description = "Change of the country's precipitation per degree of global warming, as a share of 1995-2014 (CMIP6, SSP2-4.5, 2040-2059)"
+
+[tas_per_k]
+file = "pattern.csv"
+column = "tas_per_k"
+unit = "1"
+description = "Warming of the country per degree of global warming (CMIP6, SSP2-4.5, 2040-2059 against 1995-2014)"

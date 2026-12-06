@@ -319,12 +319,16 @@ less SO₂ warms), another the warming per 1000 Gt CO₂
 [climate_harvest.md](climate_harvest.md)): cereals of 158 countries in 2050 with the warming and on the
 trend; the text adds the loss of the chosen country; one more slider sets the share of the losses per degree that is
 not made up (`heat_scale`, 0–150 %, the file holds the share) and
-changes only this run, the other sliders change both runs. The expert view shows both commands. `check.mjs` compares terminal and browser for the
+changes only this run, the other sliders change both runs. Then the water (`scenarios/water_climate.toml`,
+[climate_water.md](climate_water.md)): how many of 152 countries have less renewable water in 2050 and how
+many withdraw more than their renewable water in 2025 and 2050; for the chosen country its change of water
+and its water stress; one more slider sets how strongly runoff follows rain (`runoff_elasticity`, 1–3) and
+changes only this run. The expert view shows both commands. `check.mjs` compares terminal and browser for the
 file's values, −3 % a year, half the growth from 2020, births × 0.8 with −1 % a year, the highest
 TCRE with land use falling by 20 % a year, a sink rate of 0.018 with −8 % a year, the strongest weakening of the sinks from 1.0 °C, and methane falling by 10 % a year with nitrous oxide
 rising by 5 % and the fossil GWP of methane, and SO₂ falling by 8 % a year with the strongest aerosol effect
 and F-gases falling by 5 % a year; for the harvest the file's values and 150 % of the losses with a maize loss of 10 % and the highest
-TCRE.
+TCRE; for the water the file's values and the strongest runoff sensitivities with SO₂ falling by 10 % a year.
 
 A choice above the sliders switches to the model with energy (`scenarios/climate_energy.toml`,
 `models/co2_kaya_energy.toml`, "With energy" in [climate_co2.md](climate_co2.md)): 175 countries, the

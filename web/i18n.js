@@ -480,6 +480,12 @@ const I18N = {
       "and rice 3.2 % of the yield, weighted by each country's crops, without adaptation and without CO₂ helping plants grow).",
     climate_harvest_country: "{name} harvests {c} % less cereals than on its trend in {y1}.",
     climate_harvest_file: "(Without your changes: {p} billion t.)",
+    climate_water:
+      "Water: with {w} °C in {y1}, {less} of the {n} countries with water data have less renewable water than in 2024 (more rain or less, and more evaporation); {o0} withdraw more than their renewable water in {y0} (water stress above 100 %), {o1} in {y1}, with the withdrawal of 2022.",
+    climate_water_country: "{name}: renewable water {c} % in {y1}, water stress {s0} % → {s1} %.",
+    climate_water_file: "(Without your changes: {o1} countries above 100 %.)",
+    climate_runoff: "How strongly runoff follows rain (runoff change per rain change)",
+    climate_runoff_unit: "×",
     climate_chart_label: "CO₂ of {name} in {unit}, 1990 to 2050: Global Carbon Budget and the model",
     climate_unit_total: "million t CO₂ per year",
     climate_unit_person: "t CO₂ per person and year",

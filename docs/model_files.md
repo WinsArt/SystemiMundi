@@ -85,7 +85,8 @@ formula and refuses the model if it does not fit:
 - `exp` and `ln` need a value without unit;
 - a formula must give the unit of its element; the flows of a stock in `t` must be in `t/year`.
 
-Units are never converted: `t` and `kg` are different symbols. Everything written to the world
+Units are never converted: `t` and `kg` are different symbols. `%` is a symbol of its own, for shares
+as published (e.g. the water stress of the World Bank): `%` is not `1`, and `% / %` is `1`. Everything written to the world
 (stocks, flows, auxiliaries with `write = true`) must use a unit from the engine's list
 ([coupling.md](coupling.md)); internal auxiliaries and constants may use any unit written this way.
 

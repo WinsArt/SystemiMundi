@@ -132,3 +132,10 @@ path = ["data/ceds_so2_2025/**"]
 precedence = "aggregate"
 SPDX-FileCopyrightText = "2025 Rachel Hoesly, Steven J. Smith and the CEDS authors, adapted by SystemiMundi contributors"
 SPDX-License-Identifier = "CC-BY-4.0"
+
+# Adapted from the World Bank Climate Change Knowledge Portal (data/cckp_cmip6_2026/README.md, tools/make_cckp_pack.py).
+[[annotations]]
+path = ["data/cckp_cmip6_2026/**"]
+precedence = "aggregate"
+SPDX-FileCopyrightText = "2026 The World Bank (Climate Change Knowledge Portal; CMIP6 models), adapted by SystemiMundi contributors"
+SPDX-License-Identifier = "CC-BY-4.0"

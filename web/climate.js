@@ -24,10 +24,12 @@ const CLIMATE_MODELS = {
   energy: { file: "scenarios/climate_energy.toml", scenario: () => CLIMATE_ENERGY_SCENARIO },
 };
 const CLIMATE_HARVEST_FILE = "scenarios/food_climate.toml";
+const CLIMATE_WATER_FILE = "scenarios/water_climate.toml";
 const CLIMATE_FIRST_OBSERVED = 1990;
 // The sliders: where the value sits in the scenario (table and field), its range and step. `scale` turns the slider value
 // into the value of the file (the extra change is shown in % per year, the file has a share per year).
-// `models`: only in these models (otherwise in both); `harvestOnly`: only in the harvest scenario.
+// `models`: only in these models (otherwise in both); `harvestOnly`: only in the harvest scenario; `waterOnly`:
+// only in the water scenario.
 const CLIMATE_SETTINGS = [
   { key: "growth", name: "climate_growth", unit: "climate_growth_unit", table: "modules.stock_flow.co2.constants.growth_factor", field: "value", value: 1, min: 0, max: 2, step: 0.05, scale: 1 },
   { key: "intensity", name: "climate_intensity", unit: "climate_intensity_unit", table: "modules.stock_flow.co2.constants.intensity_extra", field: "value", value: 0, min: -10, max: 5, step: 0.5, scale: 100, models: ["kaya"] },
@@ -50,19 +52,24 @@ const CLIMATE_SETTINGS = [
   // Share of the yield losses per degree (Zhao et al. 2017, per crop) that is not made up, in % (the file has
   // a share). Only in the harvest scenario.
   { key: "heat", name: "climate_heat", unit: "climate_heat_unit", table: "modules.stock_flow.cereals.constants.heat_scale", field: "value", value: 100, min: 0, max: 150, step: 10, scale: 100, harvestOnly: true },
+  // How strongly the runoff follows the precipitation (runoff change / precipitation change, 1-3). Only in the
+  // water scenario.
+  { key: "runoff", name: "climate_runoff", unit: "climate_runoff_unit", table: "modules.stock_flow.freshwater.constants.runoff_elasticity", field: "value", value: 2, min: 1, max: 3, step: 0.1, scale: 1, waterOnly: true },
 ];
 const climateValues = Object.fromEntries(CLIMATE_SETTINGS.map((s) => [s.key, s.value]));
 const climateControls = {};
 let climatePending = false;
-/** @type {{ model: string, bases: Record<string, RunReport>, names: Record<string, string>, ids: string[], observed: Record<string, Record<number, number>>, people: Record<string, Record<number, number>>, base: RunReport, whatif: RunReport | null, harvestBase: RunReport, harvestWhatif: RunReport | null, warmingStart: number, ppmStart: number } | null} */
+/** @type {{ model: string, bases: Record<string, RunReport>, names: Record<string, string>, ids: string[], observed: Record<string, Record<number, number>>, people: Record<string, Record<number, number>>, base: RunReport, whatif: RunReport | null, harvestBase: RunReport, harvestWhatif: RunReport | null, waterBase: RunReport, waterWhatif: RunReport | null, warmingStart: number, ppmStart: number } | null} */
 let climate = null;
 
-// Does slider `s` belong to the run `target`: "harvest" (scenarios/food_climate.toml, three factors) or a
-// model key of CLIMATE_MODELS?
+// Does slider `s` belong to the run `target`: "harvest" (scenarios/food_climate.toml, three factors),
+// "water" (scenarios/water_climate.toml, three factors) or a model key of CLIMATE_MODELS?
 const climateUses = (s, target) =>
   target === "harvest"
-    ? s.harvestOnly || !s.models || s.models.includes("kaya")
-    : !s.harvestOnly && (!s.models || s.models.includes(target));
+    ? s.harvestOnly || (!s.waterOnly && (!s.models || s.models.includes("kaya")))
+    : target === "water"
+      ? s.waterOnly || (!s.harvestOnly && (!s.models || s.models.includes("kaya")))
+      : !s.harvestOnly && !s.waterOnly && (!s.models || s.models.includes(target));
 // True when no slider of the run `target` differs from the file.
 const climateDefault = (target) => CLIMATE_SETTINGS.every((s) => !climateUses(s, target) || climateValues[s.key] === s.value);
 // The value of the file for a slider (e.g. -3 % per year -> -0.03).
@@ -122,6 +129,7 @@ function loadClimate() {
     const people = climateTable("un_wpp_2024_population", "population.csv", "value", names);
     const base = JSON.parse(wasm_bindgen.run_loaded(CLIMATE_SCENARIO, ""));
     const harvestBase = JSON.parse(wasm_bindgen.run_loaded(CLIMATE_HARVEST_SCENARIO, ""));
+    const waterBase = JSON.parse(wasm_bindgen.run_loaded(CLIMATE_WATER_SCENARIO, ""));
     const ids = Object.keys(names).sort((a, b) => names[a].localeCompare(names[b], t("locale")));
     // Warming and CO2 in the air in 2024, as written in the model files (for the text only).
     const warmingStart = Number(/^warming_start = \{ value = ([0-9.]+)/m.exec(JSON.parse(MODELS).co2_warming)[1]);
@@ -137,6 +145,8 @@ function loadClimate() {
       whatif: null,
       harvestBase,
       harvestWhatif: null,
+      waterBase,
+      waterWhatif: null,
       warmingStart,
       ppmStart,
     };
@@ -199,7 +209,7 @@ function loadClimate() {
 // Shows the sliders of the chosen model (and the harvest slider with the three-factor model only).
 function showClimateControls() {
   for (const s of CLIMATE_SETTINGS) {
-    climateControls[s.key].div.hidden = s.harvestOnly ? climate.model !== "kaya" : !climateUses(s, climate.model);
+    climateControls[s.key].div.hidden = s.harvestOnly || s.waterOnly ? climate.model !== "kaya" : !climateUses(s, climate.model);
   }
 }
 
@@ -240,11 +250,17 @@ function runClimate() {
       m !== "kaya" || climateDefault("harvest")
         ? null
         : JSON.parse(wasm_bindgen.run_loaded(CLIMATE_HARVEST_SCENARIO, climateOverrides("harvest")));
+    // The water scenario has the three-factor model too.
+    climate.waterWhatif =
+      m !== "kaya" || climateDefault("water")
+        ? null
+        : JSON.parse(wasm_bindgen.run_loaded(CLIMATE_WATER_SCENARIO, climateOverrides("water")));
   } catch (e) {
     lastError = e && e.message ? e.message : String(e);
     showError();
     climate.whatif = null;
     climate.harvestWhatif = null;
+    climate.waterWhatif = null;
   }
   drawClimate();
 }
@@ -405,6 +421,50 @@ function drawClimate() {
   $("climate-harvest").textContent = harvest;
   $("climate-harvest-command").textContent =
     `systemimundi --data data run --scenario ${CLIMATE_HARVEST_FILE} --format csv` + climateSets("harvest").map((s) => ` --set ${s}`).join("");
+
+  // Water: the renewable water and the water stress of 152 countries changed by the warming
+  // (scenarios/water_climate.toml, with the three-factor model; hidden with the model with energy).
+  $("climate-water").hidden = energy;
+  $("climate-water-command").hidden = energy;
+  const wr = climate.waterWhatif || climate.waterBase;
+  /**
+   * Values of the water model of all countries in `year`.
+   * @param {RunReport} report
+   * @param {string} variable
+   * @param {number} year
+   * @returns {number[]}
+   */
+  const waterAt = (report, variable, year) => report.record.frames.find((f) => f.year === year).values[`freshwater.${variable}`];
+  const over = (report, year) => waterAt(report, "water_stress", year).filter((s) => s > 100).length;
+  const factors = waterAt(wr, "water_factor", y1);
+  let water = t("climate_water", {
+    y1,
+    y0,
+    n: factors.length,
+    w: fmt(first(wr, "warming", y1), 2),
+    less: factors.filter((f) => f < 1).length,
+    o0: over(wr, y0),
+    o1: over(wr, y1),
+  });
+  // The chosen country, if it is one of the countries with water data.
+  const waterIds = wr.record.variables.find((v) => v.id === "freshwater.water_factor")?.labels || [];
+  const wi = waterIds.indexOf(id);
+  if (wi >= 0) {
+    const change = 100 * (factors[wi] - 1);
+    water +=
+      " " +
+      t("climate_water_country", {
+        name: climate.names[id],
+        y1,
+        c: (change >= 0 ? "+" : "") + fmt(change, 1),
+        s0: fmt(waterAt(wr, "water_stress", y0)[wi]),
+        s1: fmt(waterAt(wr, "water_stress", y1)[wi]),
+      });
+  }
+  if (climate.waterWhatif) water += " " + t("climate_water_file", { o1: over(climate.waterBase, y1) });
+  $("climate-water").textContent = water;
+  $("climate-water-command").textContent =
+    `systemimundi --data data run --scenario ${CLIMATE_WATER_FILE} --format csv` + climateSets("water").map((s) => ` --set ${s}`).join("");
 
   // Chart 1990-2050: the Global Carbon Budget, the model with the scenario's values, with the sliders.
   const people = climate.people[id] || {};

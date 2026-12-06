@@ -39,6 +39,7 @@ pub const UNITS: &[Unit] = &[
     Unit { id: "GtCO2/year", meaning: "gigatonnes of CO2 per year (emissions)" },
     Unit { id: "ppm", meaning: "parts per million (concentration in the air)" },
     Unit { id: "K", meaning: "kelvin, used for temperature differences" },
+    Unit { id: "1/K", meaning: "share per kelvin of warming (e.g. change of precipitation per degree)" },
     Unit { id: "USD2017PPP/year", meaning: "constant 2017 international dollars per year (purchasing power parity)" },
     Unit { id: "tCO2/year", meaning: "tonnes of CO2 per year (emissions of a country)" },
     Unit { id: "tCO2/people/year", meaning: "tonnes of CO2 per person per year" },

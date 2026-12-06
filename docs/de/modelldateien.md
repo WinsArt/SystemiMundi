@@ -87,7 +87,8 @@ lehnt das Modell ab, wenn sie nicht passt:
 - eine Formel muss die Einheit ihres Elements ergeben; die Flüsse eines Bestands in `t` müssen in
   `t/year` sein.
 
-Einheiten werden nie umgerechnet: `t` und `kg` sind verschiedene Zeichen. Alles, was in die Welt
+Einheiten werden nie umgerechnet: `t` und `kg` sind verschiedene Zeichen. `%` ist ein eigenes Zeichen für
+Anteile wie veröffentlicht (z. B. der Wasserstress der Weltbank): `%` ist nicht `1`, und `% / %` ist `1`. Alles, was in die Welt
 geschrieben wird (Bestände, Flüsse, Hilfsgrößen mit `write = true`), braucht eine Einheit aus der
 Liste der Engine ([kopplung.md](kopplung.md)); interne Hilfsgrößen und Konstanten dürfen jede so
 geschriebene Einheit haben.

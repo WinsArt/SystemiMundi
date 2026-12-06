@@ -41,7 +41,11 @@ the heat factor and the yield are recalculated by hand from the warming of the s
 wheat, rice and maize from the packs, bit for bit; every country loses between the rice and the maize loss,
 Bangladesh less than the USA; with `heat_scale = 0` the harvest equals the trend bit for bit; the warming is within 0.01 °C of the
 climate scenario; two models that read each other in the same year are refused (`climate_harvest.rs`,
-[climate_harvest.md](climate_harvest.md)). Population
+[climate_harvest.md](climate_harvest.md)). Climate and water coupled: the 152 countries are exactly the CO₂
+countries with water and CMIP6 data; the water factor and the water stress are recalculated by hand from the
+warming of the same year and the packs, bit for bit; Spain and Morocco get drier, India wetter; with no
+sensitivity the water stress equals the data bit for bit; the warming is within 0.01 °C of the climate
+scenario (`climate_water.rs`, [climate_water.md](climate_water.md)). Population
 and food coupled: with all factors 1 cereals per person equal the UN-based forecast bit for bit and are
 recalculated by hand from the population model; with fewer births the harvest stays bit-identical and
 every country has fewer people and at least as much per person (`food_population.rs`,

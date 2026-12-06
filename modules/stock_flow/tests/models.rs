@@ -211,7 +211,7 @@ fn mistakes_in_model_files_are_explained() {
         ("[modules.stock_flow.m.constants]\na = { value = 1.0, unit = \"t\", source = \" \" }\n".into(), "source"),
         ("[modules.stock_flow.m.constants]\na = { per_region = { AAA = 1.0 }, unit = \"t\", source = \"x\" }\n".into(), "per_region = true"),
         ("[modules.stock_flow.m.constants]\ndt = { value = 1.0, unit = \"t\", source = \"x\" }\n".into(), "not a valid name"),
-        ("[modules.stock_flow.m.constants]\na = { value = 1.0, unit = \"%\", source = \"x\" }\n".into(), "not a unit symbol"),
+        ("[modules.stock_flow.m.constants]\na = { value = 1.0, unit = \"t%\", source = \"x\" }\n".into(), "not a unit symbol"),
         ("[modules.stock_flow.m.constants]\na = { value = 1.0, unit = \"t\", source = \"x\", range = [2.0, 1.0] }\n".into(), "range"),
         ("[modules.stock_flow.m.constants]\na = { value = 1.0, unit = \"t\", sorce = \"x\" }\n".into(), "sorce"),
         ("[modules.stock_flow.m.reads]\np = { variable = \"population.total\", unit = \"people\", year = \"next\" }\n".into(), "previous"),

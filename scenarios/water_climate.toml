@@ -1,0 +1,81 @@
+# Climate and water coupled (docs/climate_water.md): the CO2 of the climate model warms the Earth, and
+# every degree changes the renewable water of every country, through its precipitation (CMIP6 pattern per
+# degree, World Bank CCKP) and the higher evaporation of a warmer country; with the withdrawal of 2022 the
+# water stress follows. One direction only: the water does not change the CO2.
+#   systemimundi --data data run --scenario scenarios/water_climate.toml
+#   systemimundi --data data run --scenario scenarios/water_climate.toml --set modules.stock_flow.freshwater.constants.runoff_elasticity.value=3
+# CO2: as scenarios/climate_co2.toml. Water stress: World Bank WDI (FAO AQUASTAT) of 2022.
+# Packs: gcb_co2_2026, gcb_land_use_2026, primap_gases_2024, ceds_so2_2025, un_wpp_2024_population,
+# un_wpp_2024_ages; wdi_gdp_2026, wdi_water_sectors_2026 and cckp_cmip6_2026 (profile `open` only).
+format_version = 1
+name = "Climate and water: warming changes the renewable water of every country (Global Carbon Budget, World Bank, CMIP6, UN WPP 2024)"
+description = "152 countries 2025-2050: CO2 with the Kaya identity, warming from CO2, other gases and aerosols, renewable water changed by the precipitation and evaporation of every degree, water stress with the withdrawal of 2022."
+seed = 1
+years = 26
+start_year = 2025
+
+# The 152 countries of the region set gcb_co2_2026 that are in the water region set wdi_water_sectors_2026
+# (withdrawal shares and water stress of 2022). Left out: 25 small countries and a few larger ones without
+# water data (e.g. Israel, Ukraine, Lithuania); their emissions are in the rests below. Checked by
+# modules/stock_flow/tests/climate_water.rs.
+[regions]
+ids = ["AGO", "ALB", "ARE", "ARG", "ARM", "AUS", "AUT", "AZE", "BDI", "BEL", "BEN", "BFA", "BGD", "BGR",
+  "BHR", "BLR", "BLZ", "BOL", "BRA", "BRB", "BTN", "BWA", "CAF", "CAN", "CHE", "CHL", "CHN", "CIV",
+  "CMR", "COD", "COG", "COL", "COM", "CPV", "CRI", "CZE", "DEU", "DNK", "DOM", "DZA", "ECU", "EGY",
+  "ESP", "EST", "ETH", "FIN", "FJI", "FRA", "GAB", "GBR", "GEO", "GHA", "GIN", "GMB", "GNB", "GNQ",
+  "GRC", "GTM", "GUY", "HND", "HRV", "HTI", "HUN", "IDN", "IND", "IRL", "IRN", "IRQ", "ISL", "ITA",
+  "JAM", "JOR", "JPN", "KAZ", "KEN", "KGZ", "KHM", "KOR", "KWT", "LAO", "LBN", "LBR", "LBY", "LCA",
+  "LKA", "LSO", "LUX", "LVA", "MAR", "MDA", "MDG", "MDV", "MEX", "MLI", "MLT", "MMR", "MNG", "MOZ",
+  "MRT", "MUS", "MWI", "MYS", "NER", "NGA", "NIC", "NLD", "NOR", "NPL", "NZL", "OMN", "PAK", "PAN",
+  "PER", "PHL", "PNG", "POL", "PRT", "PRY", "QAT", "ROU", "RUS", "RWA", "SAU", "SDN", "SEN", "SGP",
+  "SLE", "SLV", "STP", "SUR", "SVK", "SVN", "SWE", "SWZ", "TCD", "TGO", "THA", "TJK", "TKM", "TTO",
+  "TUN", "TUR", "TZA", "UGA", "URY", "USA", "UZB", "VCT", "VNM", "ZAF", "ZMB", "ZWE"]
+
+# People: the engine's own age-group model (with all factors 1 the UN projection).
+[modules.population_ages]
+age_pack = "un_wpp_2024_ages"
+pack = "un_wpp_2024_population"
+birth_rate_factor = 1.0
+death_rate_factor = 1.0
+migration_factor = 1.0
+
+[modules.stock_flow.co2]
+description = "CO2 per country with the Kaya identity, the warming and the CO2 in the air from it."
+include = ["co2_kaya", "co2_land_use", "co2_gases", "co2_aerosols", "co2_warming", "co2_air"]
+
+[modules.stock_flow.co2.reads]
+people = { variable = "population_ages.total", unit = "people" }
+
+# Emissions outside these 152 countries: as in the model files (outside the 177 countries) plus the 25
+# countries left out here; same methods and years as in the model files (docs/assumptions/climate_water.md).
+[modules.stock_flow.co2.constants.other_fossil]
+value = 2090000000.0
+range = [1800000000.0, 2400000000.0]
+source = "Global Carbon Budget 2026 v0.1: world minus the 177 countries of gcb_co2_2026 (1.725 Gt) plus the 25 of them not in this scenario (0.363 Gt), means 2015-2024 (docs/assumptions/climate_water.md)"
+
+[modules.stock_flow.co2.constants.land_use_rest]
+value = 32000000.0
+source = "Global Carbon Budget 2026 v0.1, national land-use file: outside the 177 countries (0.033 Gt) plus the 25 not in this scenario (-0.001 Gt), mean of the three models 2020-2024 (docs/assumptions/climate_water.md)"
+
+[modules.stock_flow.co2.constants.ch4_rest]
+value = 11600000.0
+source = "PRIMAP-hist v2.6: EARTH minus the 152 countries of this scenario, mean 2019-2023 = 11.6 Mt CH4 (tools/make_primap_gases_pack.py with this file as region set; docs/assumptions/climate_water.md)"
+
+[modules.stock_flow.co2.constants.n2o_rest]
+value = 439000.0
+source = "PRIMAP-hist v2.6: EARTH minus the 152 countries of this scenario, mean 2019-2023 = 0.439 Mt N2O (same tool; docs/assumptions/climate_water.md)"
+
+[modules.stock_flow.co2.constants.fgases_rest]
+value = 47000000.0
+source = "PRIMAP-hist v2.6: EARTH minus the 152 countries of this scenario, mean 2019-2023 = 47.0 Mt CO2 equivalent of F-gases (same tool; docs/assumptions/climate_water.md)"
+
+[modules.stock_flow.co2.constants.so2_rest]
+value = 6250000.0
+source = "CEDS v_2025_03_18: world minus the 152 countries of this scenario in 2023 = 6.25 Mt SO2 (tools/make_ceds_so2_pack.py with this file as region set; docs/assumptions/climate_water.md)"
+
+[modules.stock_flow.freshwater]
+description = "Renewable water and water stress of every country, changed by the warming of the year."
+include = ["water_climate"]
+
+[modules.stock_flow.freshwater.reads]
+warming = { variable = "co2.warming", unit = "K" }  # warming of the same year (the CO2 model runs first)
