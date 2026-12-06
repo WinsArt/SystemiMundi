@@ -243,6 +243,15 @@ function drawClimate() {
     yp: y0 - 1,
     pp: fmt(climate.ppmStart, 1),
   });
+  // Share of the year's CO2 that stays in the air; below 0 the air loses CO2.
+  const share = first(run, "airborne_share", y1);
+  const ppm = run.record.frames.map((f) => f.values[`${CLIMATE_MODEL}.concentration`][0]);
+  const peak = Math.max(...ppm);
+  warming +=
+    " " +
+    (share >= 0
+      ? t("climate_air_share", { y0, y1, share: fmt(100 * share), share0: fmt(100 * first(run, "airborne_share", y0)) })
+      : t("climate_air_falls", { y1, peak: fmt(peak), yk: years[ppm.indexOf(peak)] }));
   if (climate.whatif) warming += " " + t("climate_warming_file", { w: fmt(first(base, "warming", y1), 2) });
   $("climate-warming").textContent = warming;
 

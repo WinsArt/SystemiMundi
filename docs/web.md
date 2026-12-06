@@ -306,13 +306,14 @@ births of the engine's population model (`modules.population_ages.birth_rate_fac
 engine runs again, the chart adds a line "with your changes" and the text gives the world total of the
 file for comparison. The world total is the sum of the 177 countries ([climate_co2.md](climate_co2.md)).
 Below it, the warming of the world (`models/co2_warming.toml`): the CO₂ of the whole world in 2025 and
-2050, the sum, the warming over 1850–1900 and the CO₂ in the air (ppm, `models/co2_air.toml`) in 2050; a fourth slider sets the warming per 1000 Gt CO₂
+2050, the sum, the warming over 1850–1900, the CO₂ in the air (ppm, `models/co2_air.toml`) in 2050 and the share of the
+year's CO₂ that stays in the air (or, when it falls, its highest year); a fourth slider sets the warming per 1000 Gt CO₂
 (`tcre`, 0.27–0.63 °C, the file holds degrees per Gt). Then the harvest (`scenarios/food_climate.toml`,
 [climate_harvest.md](climate_harvest.md)): cereals of 158 countries in 2050 with the warming and on the
 trend; a fifth slider sets the yield lost per degree (`heat_loss`, 0–8 %, the file holds the share) and
 changes only this run, the other sliders change both runs. The expert view shows both commands. `check.mjs` compares terminal and browser for the
 file's values, −3 % a year, half the growth from 2020, births × 0.8 with −1 % a year, the highest
-TCRE with the lowest land use, and an airborne fraction of 0.4; for the harvest the file's values and the highest loss with the highest
+TCRE with the lowest land use, and a sink rate of 0.018 with −8 % a year; for the harvest the file's values and the highest loss with the highest
 TCRE.
 
 ## Publishing (GitHub Pages)

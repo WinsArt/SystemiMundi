@@ -3,7 +3,7 @@
 //! are closer than the naive forecast, the "what if" factors work, learned values divided by a second
 //! series (`per`) check their unit, the warming of models/co2_warming.toml follows the summed-up CO2, and
 //! the people of the engine's age-group model give the same CO2 as the UN series (all factors 1), and
-//! the CO2 in the air of models/co2_air.toml follows the summed-up CO2 and meets the measurement of 2025.
+//! the CO2 in the air of models/co2_air.toml follows emissions and sinks and meets the measurement of 2025.
 
 use std::path::Path;
 
@@ -170,23 +170,36 @@ birth_rate_factor = 0.8
 }
 
 #[test]
-fn co2_in_the_air_follows_the_summed_up_co2_and_meets_the_measurement_of_2025() {
-    // models/co2_air.toml recalculated by hand with the same operations and in the same order.
+fn co2_in_the_air_follows_emissions_and_sinks_and_meets_the_measurement_of_2025() {
+    // models/co2_air.toml recalculated by hand with the same operations and in the same order:
+    // the stock `air` changes by what is emitted minus what the sinks take up.
     let record = run("");
-    let (start, fraction, per_ppm) = (422.79, 0.48, 2.124 * 3.664e9);
-    let mut since = 0.0;
+    let (pre, rate, gtc_per_ppm, t_per_gtc) = (278.0, 0.022, 2.124, 3.664e9);
+    let mut air = 422.79;
     for f in &record.frames {
         let emitted = f.values["co2.world_co2"][0];
-        let ppm = start + fraction * (since + emitted * 1.0) / per_ppm;
-        for c in &f.values["co2.concentration"] {
-            assert_eq!(c.to_bits(), ppm.to_bits(), "{}", f.year);
-        }
-        since += emitted;
+        let change = emitted / (gtc_per_ppm * t_per_gtc) - rate * (air - pre);
+        let uptake = rate * (air - pre) * gtc_per_ppm * t_per_gtc;
+        let ppm = air + change * 1.0;
+        let v = |id: &str| f.values[id][0];
+        assert_eq!(v("co2.concentration").to_bits(), ppm.to_bits(), "{}", f.year);
+        assert_eq!(v("co2.uptake").to_bits(), uptake.to_bits(), "{}", f.year);
+        assert_eq!(v("co2.airborne_share").to_bits(), (1.0 - uptake / emitted).to_bits(), "{}", f.year);
+        air += change;
     }
     // NOAA measured 425.63 ppm for 2025 (global annual mean, co2_annmean_gl.txt, version 2026-11),
     // a year the model has not learned from.
     let first = record.frames[0].values["co2.concentration"][0];
     assert!((first - 425.63).abs() < 1.0, "{first}");
     let last = record.frames.last().unwrap().values["co2.concentration"][0];
-    assert!((470.0..510.0).contains(&last), "{last}");
+    assert!((450.0..480.0).contains(&last), "{last}");
+    // With falling emissions and growing sinks, a smaller share stays in the air.
+    let share = |i: usize| record.frames[i].values["co2.airborne_share"][0];
+    assert!((0.3..0.5).contains(&share(0)) && share(25) < share(0), "{} {}", share(0), share(25));
+    // CO2 that falls fast: the concentration stops rising before 2050.
+    let fast = run("[modules.stock_flow.co2.constants.intensity_extra]
+value = -0.08
+");
+    let ppm = |i: usize| fast.frames[i].values["co2.concentration"][0];
+    assert!(ppm(25) < ppm(20), "{} {}", ppm(20), ppm(25));
 }

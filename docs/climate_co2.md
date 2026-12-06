@@ -83,21 +83,27 @@ Fewer births change the warming to 2050 hardly at all: the children born until t
 2050, and most CO₂ comes from how much each person emits. Even a fast fall of CO₂ only slows the warming: it stops only when the world's CO₂ is near zero.
 
 ## CO₂ in the air
-`models/co2_air.toml`: of the CO₂ emitted since the end of 2024, a fixed share stays in the air (the
-airborne fraction, 48 % in 2014–2023 after the Global Carbon Budget 2024); ocean, plants and soils take up
-the rest. 2.124 Gt of carbon (7.78 Gt CO₂) raise the concentration by 1 ppm. Start: 422.79 ppm, NOAA's
-global mean of 2024.
+`models/co2_air.toml`: the CO₂ in the air is a stock. Every year the CO₂ emitted goes in, and the ocean,
+plants and soils take up a fixed share of the CO₂ above the pre-industrial 278 ppm (the sink rate,
+0.022 per year). The rate is calibrated: in 2014–2023 the sinks took up 2.9 + 3.2 GtC a year (Global Carbon
+Budget 2024) while the air held 130.7 ppm (277.5 GtC) above 278 ppm (NOAA). 2.124 Gt of carbon (7.78 Gt
+CO₂) make 1 ppm. Start: 422.79 ppm, NOAA's global mean of 2024.
 
-| | CO₂ in the air |
-|---|---|
-| NOAA, measured 2024 / 2025 | 422.8 / 425.6 ppm |
-| model 2025 (not learned from) | 425.4 ppm |
-| model 2050, trends | 488 ppm |
-| 2050 with `intensity_extra = −0.03` | 470 ppm |
-| 2050 with airborne fraction 0.40 / 0.55 | 477 / 497 ppm |
+| | CO₂ in the air | share of the year's CO₂ that stays in the air |
+|---|---|---|
+| NOAA, measured 2024 / 2025 | 422.8 / 425.6 ppm | 2014–2023: 48 % (Global Carbon Budget) |
+| model 2025 (not learned from) | 425.0 ppm | 41 % |
+| model 2050, trends | 462 ppm | 17 % |
+| 2050 with `intensity_extra = −0.03` | 432 ppm (highest: 437 ppm in 2039) | below 0: the air loses CO₂ |
+| 2050 with sink rate 0.018 / 0.026 | 476 / 449 ppm | 27 % / 9 % |
 
-Before industry the air held about 280 ppm. A fixed share is a first step: in reality the ocean and the land
-take up less when they warm and when emissions fall the share changes; a carbon cycle with stocks is open.
+The sinks grow with the CO₂ in the air, so when emissions fall the concentration rises more slowly and
+then falls. The warming does not fall with it: it follows the summed-up emissions (TCRE). With a fixed
+share of 48 % staying in the air (the first version of this file) 2050 would be at 488 ppm.
+
+Limits: the sinks do not weaken when the ocean warms and soils dry, and a pulse of CO₂ is not taken up
+in several speeds (fast surface ocean, slow deep ocean). Both make the real sinks smaller in the long
+run, so the model's concentration is rather too low; 2025 is 0.6 ppm below the measurement.
 
 ## Backtest
 Learned from ten years, run with the real population, compared with the Global Carbon Budget:
