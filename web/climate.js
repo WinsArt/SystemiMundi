@@ -1,7 +1,8 @@
 // SystemiMundi web page: climate: how much CO2 does every country emit? (docs/climate_co2.md)
 //
 // Display only; the engine runs scenarios/climate_co2.toml (CLIMATE_SCENARIO) with the model file
-// models/co2_kaya.toml: CO2 = people x GDP per person x CO2 per dollar of GDP, and models/co2_warming.toml:
+// models/co2_kaya.toml: CO2 = people x GDP per person x CO2 per dollar of GDP (people of the engine's
+// age-group model, as the UN projection when all its factors are 1), and models/co2_warming.toml:
 // warming from the CO2 of the whole world summed up since the end of 2024.
 // The page scripts are plain scripts that share one global scope; web/build.mjs puts them into the
 // page in the order of index.html (core, water, place, harvest, population, map, food, balance, climate, main).
@@ -17,13 +18,15 @@ const CLIMATE_PACK = "gcb_co2_2026";
 const CLIMATE_MODEL = "co2";
 const CLIMATE_FILE = "scenarios/climate_co2.toml";
 const CLIMATE_FIRST_OBSERVED = 1990;
-// The sliders: where the value sits in the scenario, its range and step. `scale` turns the slider value
+// The sliders: where the value sits in the scenario (table and field), its range and step. `scale` turns the slider value
 // into the value of the file (the extra change is shown in % per year, the file has a share per year).
 const CLIMATE_SETTINGS = [
-  { key: "growth", name: "climate_growth", unit: "climate_growth_unit", table: "modules.stock_flow.co2.constants.growth_factor", value: 1, min: 0, max: 2, step: 0.05, scale: 1 },
-  { key: "intensity", name: "climate_intensity", unit: "climate_intensity_unit", table: "modules.stock_flow.co2.constants.intensity_extra", value: 0, min: -10, max: 5, step: 0.5, scale: 100 },
+  { key: "growth", name: "climate_growth", unit: "climate_growth_unit", table: "modules.stock_flow.co2.constants.growth_factor", field: "value", value: 1, min: 0, max: 2, step: 0.05, scale: 1 },
+  { key: "intensity", name: "climate_intensity", unit: "climate_intensity_unit", table: "modules.stock_flow.co2.constants.intensity_extra", field: "value", value: 0, min: -10, max: 5, step: 0.5, scale: 100 },
+  // Births of the engine's age-group model as a multiple of the UN projection (people of every country).
+  { key: "births", name: "pop_factor_birth", unit: "pop_factor_unit", table: "modules.population_ages", field: "birth_rate_factor", value: 1, min: 0.5, max: 1.5, step: 0.05, scale: 1 },
   // Warming per 1000 Gt CO2 (TCRE) in degrees; the file has degrees per Gt. The IPCC's likely range.
-  { key: "tcre", name: "climate_tcre", unit: "climate_tcre_unit", table: "modules.stock_flow.co2.constants.tcre", value: 0.45, min: 0.27, max: 0.63, step: 0.01, scale: 1000 },
+  { key: "tcre", name: "climate_tcre", unit: "climate_tcre_unit", table: "modules.stock_flow.co2.constants.tcre", field: "value", value: 0.45, min: 0.27, max: 0.63, step: 0.01, scale: 1000 },
 ];
 const climateValues = Object.fromEntries(CLIMATE_SETTINGS.map((s) => [s.key, s.value]));
 const climateControls = {};
@@ -39,7 +42,7 @@ const climateFileValue = (s) => (s.scale === 1 ? climateValues[s.key] : climateV
 function climateOverrides() {
   let text = "";
   for (const s of CLIMATE_SETTINGS) {
-    if (climateValues[s.key] !== s.value) text += `[${s.table}]\nvalue = ${tomlNumber(climateFileValue(s))}\n`;
+    if (climateValues[s.key] !== s.value) text += `[${s.table}]\n${s.field} = ${tomlNumber(climateFileValue(s))}\n`;
   }
   return text;
 }
@@ -47,7 +50,7 @@ function climateOverrides() {
 // The same as `--set` entries for the terminal.
 function climateSets() {
   return CLIMATE_SETTINGS.filter((s) => climateValues[s.key] !== s.value).map(
-    (s) => `${s.table}.value=${tomlNumber(climateFileValue(s))}`,
+    (s) => `${s.table}.${s.field}=${tomlNumber(climateFileValue(s))}`,
   );
 }
 

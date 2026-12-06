@@ -425,7 +425,8 @@ const I18N = {
     hint_climate:
       "The Kaya identity: CO₂ = people × GDP per person × CO₂ per dollar of GDP. More people and more prosperity " +
       "raise emissions, a cleaner economy lowers them. The model carries each factor on as in 2015–2024: GDP per " +
-      "person on a straight line, CO₂ per dollar falling by the same share every year; the sliders ask “what if”.",
+      "person on a straight line, CO₂ per dollar falling by the same share every year; the people come from the " +
+      "engine's own population model (with births × 1 the UN projection). The sliders ask “what if”.",
     climate_view: "Show:",
     climate_view_total: "CO₂ of the country",
     climate_view_person: "CO₂ per person",

@@ -320,16 +320,18 @@ Nur im Bau mit Profil `open` (Paket `wdi_gdp_2026`; ohne es bleibt der Abschnitt
 rechnet `scenarios/climate_co2.toml` mit der Modelldatei `models/co2_kaya.toml` und zeigt für das gewählte
 Land CO₂ 2025 und 2050, CO₂ je Person, BIP je Person und CO₂ je Dollar (in Gramm). Das Diagramm zeigt das
 CO₂ des Global Carbon Budget 1990–2025 aus dem Paket und das Modell 2025–2050, als CO₂ des Landes
-(Mio. t) oder je Person (t; die Werte des Budgets geteilt durch die UN-Bevölkerung). Zwei Regler ändern
+(Mio. t) oder je Person (t; die Werte des Budgets geteilt durch die UN-Bevölkerung). Regler ändern
 das Szenario: Wachstum des BIP je Person (`growth_factor`, 0–2) und eine zusätzliche Änderung des CO₂ je
-Dollar (`intensity_extra`, −10 bis +5 % pro Jahr; die Datei enthält den Anteil, z. B. −0,03). Bei einer
+Dollar (`intensity_extra`, −10 bis +5 % pro Jahr; die Datei enthält den Anteil, z. B. −0,03); ein dritter
+stellt die Geburten des eigenen Bevölkerungsmodells ein (`modules.population_ages.birth_rate_factor`,
+0,5–1,5). Bei einer
 Änderung rechnet die Engine neu, das Diagramm bekommt eine Linie „with your changes“, und der Text nennt
 zum Vergleich die Weltsumme der Datei. Die Weltsumme ist die Summe der 177 Länder
 ([klima_co2.md](klima_co2.md)). Darunter die Erwärmung der Welt (`models/co2_warming.toml`): das CO₂ der
-ganzen Welt 2025 und 2050, die Summe und die Erwärmung gegenüber 1850–1900 im Jahr 2050; ein dritter
+ganzen Welt 2025 und 2050, die Summe und die Erwärmung gegenüber 1850–1900 im Jahr 2050; ein vierter
 Regler stellt die Erwärmung je 1000 Gt CO₂ ein (`tcre`, 0,27–0,63 °C, die Datei enthält Grad je Gt).
 `check.mjs` vergleicht Terminal und Browser für die Werte der Datei, −3 % pro Jahr, halbes Wachstum ab
-2020 sowie die höchste TCRE mit der niedrigsten Landnutzung.
+2020, Geburten × 0,8 mit −1 % pro Jahr sowie die höchste TCRE mit der niedrigsten Landnutzung.
 
 ## Veröffentlichung (GitHub Pages)
 
