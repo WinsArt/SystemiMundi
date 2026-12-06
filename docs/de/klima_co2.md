@@ -14,19 +14,21 @@ CO₂ = Menschen × BIP je Person × CO₂ je Dollar BIP
 Mehr Menschen und mehr Wohlstand erhöhen den Ausstoß; eine sauberere Wirtschaft (weniger CO₂ je Dollar)
 senkt ihn. Mit Energie (EIA-Daten) hat die Identität vier Faktoren, siehe „Mit Energie“ unten.
 
-- Modell: `models/co2_kaya.toml`; Erwärmung aus dem aufsummierten CO₂: `models/co2_warming.toml`, CO₂ in
-  der Luft: `models/co2_air.toml` (nur Vorausschau, siehe „Erwärmung“ und „CO₂ in der Luft“ unten). Szenarien: `scenarios/climate_co2.toml` (2025–2050) und
+- Modell: `models/co2_kaya.toml`; Landnutzung je Land: `models/co2_land_use.toml`, Erwärmung aus dem
+  aufsummierten CO₂: `models/co2_warming.toml`, CO₂ in der Luft: `models/co2_air.toml` (nur Vorausschau,
+  siehe „Landnutzung“, „Erwärmung“ und „CO₂ in der Luft“ unten). Szenarien: `scenarios/climate_co2.toml` (2025–2050) und
   `scenarios/climate_co2_backtest.toml` (Rückwärtstest ab 2000, oder ab 2010 mit
   `--set start_year=2010 --set years=15`).
 - Daten: `gcb_co2_2026` (Global Carbon Budget 2026, CO₂ aus fossilen Brennstoffen und Zement, CC BY 4.0),
   `wdi_gdp_2026` (Weltbank, BIP in konstanten internationalen Dollar von 2021, CC BY 4.0; vorerst nur
-  Profil `open`) und `un_wpp_2024_population` ([daten.md](daten.md)). 177 Länder mit CO₂ und BIP in
+  Profil `open`), `gcb_land_use_2026` (Global Carbon Budget 2026, Landnutzungsänderung, CC BY 4.0) und
+  `un_wpp_2024_population` ([daten.md](daten.md)). 177 Länder mit CO₂ und BIP in
   jedem Jahr 1990–2024.
 - Neu in Modelldateien: Ein gelernter Wert kann aus einer Zeitreihe geteilt durch eine andere gelernt
   werden, z. B. BIP je Person: `per = { pack = "un_wpp_2024_population", series = "population" }`
   ([modelldateien.md](modelldateien.md)).
 - Auf der Webseite (nur Bau `open`): Abschnitt „Climate“ mit Land, CO₂ oder CO₂ je Person, der Erwärmung
-  der Welt und vier Reglern ([web.md](web.md)).
+  der Welt und Reglern ([web.md](web.md)).
 - Formeln: [formeln/klima_co2.md](formeln/klima_co2.md). Annahmen:
   [annahmen/klima_co2.md](annahmen/klima_co2.md).
 
@@ -63,23 +65,50 @@ Beispiele 2025 → 2050: China 12,1 → 9,9 Gt, USA 4,7 → 2,6 Gt, Indien 3,1 �
 0,8 → 1,5 Gt, Deutschland 0,54 → 0,13 Gt. Die Welt sinkt nur langsam, weil wachsende Wirtschaften in
 Asien und Afrika den Rückgang in Europa, Nordamerika und China ausgleichen.
 
+## Landnutzung
+`models/co2_land_use.toml`: Netto-CO₂ aus Landnutzungsänderung je Land, gerodete Wälder und anderes
+umgewandeltes Land abzüglich nachwachsender Wälder (Paket `gcb_land_use_2026`, [daten.md](daten.md)). Das
+Global Carbon Budget schätzt es mit drei Buchhaltungsmodellen (BLUE, OSCAR, LUCE) und nimmt ihr Mittel; die
+Datei auch. Start: das Mittel von 2020–2024, danach ändert es sich jedes Jahr um `land_use_change` (0: bleibt).
+Fünf statt zehn Jahre, weil die Landnutzung gesunken ist: 6,5 Gt CO₂ 2015 (ein trockenes El-Niño-Jahr mit
+vielen Bränden), 4,3 Gt 2024 (Global Carbon Budget 2026); ein Zehnjahresmittel begänne 15 % über den letzten
+Jahren. Landnutzung außerhalb der 177 Länder (Gebiete ohne Land, andere Länder) ist die feste Größe
+`land_use_rest`, 0,033 Gt pro Jahr.
+
+```
+systemimundi --data data run --scenario scenarios/climate_co2.toml --set modules.stock_flow.co2.constants.land_use_change.value=-0.05
+```
+
+| 2025, Gt CO₂ pro Jahr | |
+|---|---|
+| 177 Länder (Global Carbon Budget 2026, Mittel 2020–2024, alle Gebiete: 4,45) | 4,41 |
+| Brasilien / Indonesien / DR Kongo / Russland / Kolumbien | 1,43 / 0,57 / 0,55 / 0,29 / 0,18 |
+| China / Indien / Frankreich (mehr wächst nach, als gerodet wird) | −0,16 / −0,08 / −0,04 |
+| 2050 mit `land_use_change = −0.05` (jedes Jahr 5 % weniger) | 1,16 |
+
+Bis zum 6. Dez. 2026 war Landnutzung eine feste Menge für die Welt, 4,1 Gt pro Jahr (Global Carbon Budget
+2024 für 2014–2023). Das Budget 2026 nennt für dieselben Jahre mehr, 5,3 Gt; mit dem Mittel von 2020–2024
+beginnt das Modell bei 4,45 Gt, nahe am alten Wert, und die Erwärmung 2050 stieg von 1,83 auf 1,84 °C.
+
 ## Erwärmung
 `models/co2_warming.toml` summiert das CO₂ der ganzen Welt seit Ende 2024 auf und rechnet es mit der TCRE
 (Erwärmung je aufsummierter CO₂-Menge) in Grad um: Je 1000 Gt CO₂ erwärmt sich die Erde um etwa 0,45 °C
 (IPCC AR6, wahrscheinlich 0,27–0,63 °C). Die ganze Welt sind die 177 Länder plus eine feste Menge für das,
 was sie nicht abdecken: fossiles CO₂ außerhalb der Ländermenge, vor allem Schiffe und Flugzeuge auf
-internationalen Strecken (1,73 Gt pro Jahr, Global Carbon Budget 2015–2024), und Landnutzung (4,1 Gt pro
-Jahr, Global Carbon Budget 2014–2023). Der Start ist die menschengemachte Erwärmung 2024, 1,36 °C
+internationalen Strecken (1,73 Gt pro Jahr, Global Carbon Budget 2015–2024), dazu die Landnutzung der
+Länder und der Rest (siehe „Landnutzung“). Der Start ist die menschengemachte Erwärmung 2024, 1,36 °C
 (Forster u. a. 2025); die Datei passt deshalb nur zu Szenarien, die 2025 beginnen, der Rückwärtstest
 bindet sie nicht ein.
 
 | 2050 | CO₂ 2025–2050, ganze Welt | Erwärmung gegenüber 1850–1900 |
 |---|---|---|
-| Trends von 2015–2024 | 1051 Gt | 1,83 °C |
-| `intensity_extra = −0.03` | 763 Gt | 1,70 °C |
-| `growth_factor = 0` | 848 Gt | 1,74 °C |
-| Geburten × 0,8 / × 1,2 | 1025 / 1076 Gt | 1,82 / 1,84 °C |
-| Trends, TCRE 0,27 / 0,63 °C je 1000 Gt | 1051 Gt | 1,64 / 2,02 °C |
+| Trends von 2015–2024 | 1060 Gt | 1,84 °C |
+| `intensity_extra = −0.03` | 772 Gt | 1,71 °C |
+| `growth_factor = 0` | 857 Gt | 1,75 °C |
+| Geburten × 0,8 / × 1,2 | 1034 / 1085 Gt | 1,83 / 1,85 °C |
+| `land_use_change = −0.05` | 1007 Gt | 1,81 °C |
+| `land_use_change = −0.05` und `intensity_extra = −0.03` | 719 Gt | 1,68 °C |
+| Trends, TCRE 0,27 / 0,63 °C je 1000 Gt | 1060 Gt | 1,65 / 2,03 °C |
 
 Weniger Geburten ändern die Erwärmung bis 2050 kaum: Die bis dahin geborenen Kinder stoßen vor 2050 wenig
 aus, und das meiste CO₂ hängt davon ab, wie viel jede Person ausstößt. Auch ein schneller Rückgang des CO₂ bremst die Erwärmung nur: Sie hört erst auf, wenn das CO₂ der Welt
@@ -96,9 +125,9 @@ Jahr auf (Global Carbon Budget 2024), während die Luft 130,7 ppm (277,5 GtC) ü
 |---|---|---|
 | NOAA, gemessen 2024 / 2025 | 422,8 / 425,6 ppm | 2014–2023: 48 % (Global Carbon Budget) |
 | Modell 2025 (nicht daraus gelernt) | 425,0 ppm | 41 % |
-| Modell 2050, Trends | 462 ppm | 17 % |
-| 2050 mit `intensity_extra = −0.03` | 432 ppm (höchstens 437 ppm im Jahr 2039) | unter 0: die Luft verliert CO₂ |
-| 2050 mit Senkenrate 0,018 / 0,026 | 476 / 449 ppm | 27 % / 9 % |
+| Modell 2050, Trends | 463 ppm | 18 % |
+| 2050 mit `intensity_extra = −0.03` | 433 ppm (höchstens 438 ppm im Jahr 2039) | unter 0: die Luft verliert CO₂ |
+| 2050 mit Senkenrate 0,018 / 0,026 | 477 / 450 ppm | 28 % / 9 % |
 
 Die Senken wachsen mit dem CO₂ in der Luft; sinken die Emissionen, steigt die Konzentration langsamer und
 fällt dann. Die Erwärmung fällt nicht mit: Sie folgt den aufsummierten Emissionen (TCRE). Mit einem festen
@@ -147,9 +176,9 @@ systemimundi --data data run --scenario scenarios/climate_energy.toml --set modu
 |---|---|---|---|---|
 | 2025 (erstes Jahr) | 36,2 Gt | 616 EJ | 1,38 °C | 425 ppm |
 | Trends von 2015–2024 | 31,3 Gt | 594 EJ | 1,83 °C | 462 ppm |
-| sauberere Energie, `carbon_extra = −0.03` | 14,1 Gt | 594 EJ | 1,70 °C | 432 ppm |
-| mehr Effizienz, `efficiency_extra = −0.02` | 18,4 Gt | 348 EJ | 1,74 °C | 440 ppm |
-| beides | 8,3 Gt | 348 EJ | 1,65 °C | 419 ppm |
+| sauberere Energie, `carbon_extra = −0.03` | 14,1 Gt | 594 EJ | 1,71 °C | 433 ppm |
+| mehr Effizienz, `efficiency_extra = −0.02` | 18,4 Gt | 348 EJ | 1,74 °C | 441 ppm |
+| beides | 8,3 Gt | 348 EJ | 1,65 °C | 420 ppm |
 
 Auf den Trends braucht die Welt 2050 etwa so viel Energie wie 2025 (Wachstum und Effizienz heben sich auf),
 und CO₂ je Energieeinheit sinkt von 58,7 auf 52,8 t je TJ. Deutschland: 54,2 → 45,9 t je TJ, 1,92 MJ je
@@ -172,8 +201,9 @@ sauberere Energie?“.
   sinkt; das Modell mit Energie kann es, aber seine Länder liegen im Rückwärtstest weiter daneben.
 - Territoriale Emissionen: CO₂, das im Land ausgestoßen wird; Emissionen für eingeführte Waren zählen
   beim ausführenden Land.
-- Landnutzung ist eine feste Menge für die ganze Welt, nicht je Land; andere Treibhausgase und Aerosole
-  (die kühlen) fehlen. Der Startwert von 2024 enthält sie alle; nach
+- Landnutzung je Land geht auf dem Stand von 2020–2024 weiter (oder um einen festen Anteil); keine
+  Verbindung zur Ernte, zu Preisen oder zur Waldpolitik. Andere Treibhausgase und Aerosole (die kühlen)
+  fehlen. Der Startwert von 2024 enthält sie alle; nach
   2024 kommt die Erwärmung allein aus CO₂.
 - Die TCRE ist eine Gerade: Sie gilt bis etwa 2 °C Erwärmung und solange die Emissionen nicht auf null
   fallen; die langsame Antwort des tiefen Ozeans ist nicht darin.

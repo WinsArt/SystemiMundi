@@ -11,5 +11,6 @@ The CO₂ and the harvest models keep their assumptions ([climate_co2.md](climat
 | reference (`warming_reference`) | 1.36 K, range 1.1–1.7 | Forster et al. 2025: human-induced warming in 2024, the last calibration year; the yield trend already contains the warming up to then |
 | one share for all | every country loses the same share | the source gives global means; country values need crop shares and local temperatures |
 | countries | 158: the CO₂ set with cereal area and yield in every year 2015–2024 | both models need the same regions |
+| land use outside the 158 (`land_use_rest`) | 0.048 Gt per year, constant | Global Carbon Budget 2026 v0.1, national land-use file: Global minus the 158 countries, mean of the three models 2020–2024 (0.033 Gt outside the 177 plus 0.015 Gt of the 19 left out here) |
 | fossil CO₂ outside the 158 (`other_fossil`) | 1.87 Gt per year, constant, range 1.6–2.1 | Global Carbon Budget 2026 v0.1: world minus the 177 countries (1.725 Gt) plus the 19 left out here (0.145 Gt), means 2015–2024 |
 | warming of the same year | the cereal model reads `co2.warming` of the year | yields react to the temperature of the season, not of the year before |

@@ -1,0 +1,11 @@
+id = "gcb_land_use_2026"
+title = "CO2 emissions from land-use change by country, 1950-2025 (Global Carbon Budget 2026)"
+source = "https://doi.org/10.18160/GCP-2026 (ICOS Carbon Portal, file National_LandUseChange_Carbon_Emissions_2026_v0.1.xlsx, sheets BLUE, OSCAR, LUCE)"
+retrieved = "2026-12-06"
+license = "CC-BY-4.0"
+# ICOS data licence: CC BY 4.0 (read 6 Dec 2026). The Global Carbon Project asks that the original
+# sources be cited; the attribution below does that.
+commercial = true
+share_alike = false
+attribution = "Global Carbon Project (2025). Supplemental data of Global Carbon Budget 2026 (National Land-Use Change Carbon Emissions 2026 v0.1) [Data set]. ICOS Carbon Portal. https://doi.org/10.18160/GCP-2026 Licence: CC BY 4.0. Methods: Friedlingstein et al. 2026; bookkeeping models BLUE (Hansis et al. 2015, https://doi.org/10.1002/2014gb004997), OSCAR (Gasser et al. 2020, https://doi.org/10.5194/bg-17-4075-2020) and LUCE (Qin et al. 2024, https://doi.org/10.1016/j.oneear.2024.04.002)."
+notes = "Net CO2 emissions from land-use change (deforestation and other land conversion minus regrowth) per country, one series per bookkeeping model; the Global Carbon Budget's land-use estimate is their mean. Converted from million tonnes of carbon to tonnes of CO2 with the factor 3.664 given in the file (exact decimals). Version 0.1 of the 2026 budget: a first release, later versions may change values. GCB country names matched to data/countries; DISPUTED, OTHER, Global and EU27 left out. Aruba, Bermuda, Hong Kong and Macao are not in the source and are written as 0 in every year, so the climate region sets are complete. Built with tools/make_gcb_land_use_pack.py."

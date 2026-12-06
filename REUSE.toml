@@ -89,6 +89,13 @@ precedence = "aggregate"
 SPDX-FileCopyrightText = "2025 Global Carbon Project, adapted by SystemiMundi contributors"
 SPDX-License-Identifier = "CC-BY-4.0"
 
+# Adapted from the Global Carbon Budget 2026 (data/gcb_land_use_2026/README.md, tools/make_gcb_land_use_pack.py).
+[[annotations]]
+path = ["data/gcb_land_use_2026/**"]
+precedence = "aggregate"
+SPDX-FileCopyrightText = "2025 Global Carbon Project, adapted by SystemiMundi contributors"
+SPDX-License-Identifier = "CC-BY-4.0"
+
 # Adapted from EIA International data (data/eia_energy_2026/README.md, tools/make_eia_energy_pack.py);
 # U.S. government publication in the public domain, terms copied in LICENSES/.
 [[annotations]]

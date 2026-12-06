@@ -11,5 +11,6 @@ Das CO₂- und das Erntemodell behalten ihre Annahmen ([klima_co2.md](klima_co2.
 | Bezug (`warming_reference`) | 1,36 K, Bereich 1,1–1,7 | Forster u. a. 2025: menschengemachte Erwärmung 2024, dem letzten Lernjahr; der Ertragstrend enthält die Erwärmung bis dahin schon |
 | ein Anteil für alle | jedes Land verliert denselben Anteil | die Quelle nennt Weltmittel; Länderwerte bräuchten Fruchtanteile und örtliche Temperaturen |
 | Länder | 158: die CO₂-Menge mit Getreidefläche und -ertrag in jedem Jahr 2015–2024 | beide Modelle brauchen dieselben Regionen |
+| Landnutzung außerhalb der 158 (`land_use_rest`) | 0,048 Gt pro Jahr, fest | Global Carbon Budget 2026 v0.1, Landnutzungsdatei je Land: Global minus die 158 Länder, Mittel der drei Modelle 2020–2024 (0,033 Gt außerhalb der 177 plus 0,015 Gt der 19 hier fehlenden) |
 | fossiles CO₂ außerhalb der 158 (`other_fossil`) | 1,87 Gt pro Jahr, fest, Bereich 1,6–2,1 | Global Carbon Budget 2026 v0.1: Welt minus die 177 Länder (1,725 Gt) plus die 19 hier fehlenden (0,145 Gt), Mittel 2015–2024 |
 | Erwärmung desselben Jahres | das Getreidemodell liest `co2.warming` des Jahres | Erträge reagieren auf die Temperatur der Saison, nicht des Vorjahres |

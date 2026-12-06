@@ -378,7 +378,7 @@ for (const sets of [
   ["modules.stock_flow.co2.constants.intensity_extra.value=-0.03"],
   ["modules.stock_flow.co2.constants.growth_factor.value=0.5", "start_year=2020", "years=31"],
   ["modules.population_ages.birth_rate_factor=0.8", "modules.stock_flow.co2.constants.intensity_extra.value=-0.01"],
-  ["modules.stock_flow.co2.constants.tcre.value=0.00063", "modules.stock_flow.co2.constants.land_use.value=1.5e9"],
+  ["modules.stock_flow.co2.constants.tcre.value=0.00063", "modules.stock_flow.co2.constants.land_use_change.value=-0.2"],
   ["modules.stock_flow.co2.constants.sink_rate.value=0.018", "modules.stock_flow.co2.constants.intensity_extra.value=-0.08"],
 ]) {
   expectSameBoth(
