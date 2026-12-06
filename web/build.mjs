@@ -82,6 +82,7 @@ const data =
   `const HARVEST_SCENARIO = ${JSON.stringify(harvestScenario)};\n` +
   `const BALANCE_SCENARIO = ${JSON.stringify(balanceScenario)};\n` +
   `const MARKET_SCENARIO = ${JSON.stringify(marketScenario)};\n` +
+  `const PROFILE = ${JSON.stringify(profile)};\n` +
   `const PACKS =${JSON.stringify(packs)};\n` +
   `const WASM_BASE64 = "${wasmBase64}";\n`;
 

@@ -45,6 +45,14 @@ Jeder Lauf hat ein Profil:
 
 Das Profil steht im Szenario (`profile = "commercial"`, Standard `open`).
 
+**Hinweis zu Daten, vor allem für das Profil `commercial`.** `commercial = true` bedeutet nur, dass das
+Projekt beim Lesen der veröffentlichten Lizenz und Bedingungen eines Pakets keinen Grund gefunden hat, es
+von kommerzieller Nutzung auszuschließen. Das ist keine juristische Prüfung und keine Zusage, dass eine
+Nutzung erlaubt ist. Wer SystemiMundi mit externen Daten nutzt – den Paketen dieses Repositorys oder
+eigenen –, prüft Lizenz und Bedingungen jeder Quelle für die eigene Nutzung selbst und ist für diese
+Nutzung verantwortlich. Die Bedingungen einer Quelle können sich ändern, nachdem ein Paket gebaut wurde
+(`retrieved` in `pack.toml` sagt, wann sie gelesen wurden).
+
 Regeln:
 1. Im Profil `commercial` verweigert die Engine NC-Pakete mit Fehlermeldung, statt sie still zu überspringen.
 2. Jedes Modul nennt für benötigte Daten eine **Alternative** ohne NC, oder es läuft im Profil `commercial`
@@ -59,7 +67,8 @@ Regeln:
 Regeln 1 und 3 sind umgesetzt (4. Dez. 2026): Die Engine verweigert NC-Pakete im Profil `commercial`, und
 die JSON-Ausgabe eines Laufs listet jedes verwendete Paket unter `data` mit Lizenz und Quellenangabe.
 Regel 5 ist für die Webseite umgesetzt (5. Dez. 2026): `node web/build.mjs --profile commercial` lässt jedes
-Paket mit `commercial = false` weg, und der CI baut diese Seite. Regel 2 greift, sobald Module Daten
+Paket mit `commercial = false` weg, und der CI baut diese Seite; ihre Fußzeile und `systemimundi data
+--profile commercial` zeigen den Hinweis zu Daten oben. Regel 2 greift, sobald Module Daten
 nutzen; Regel 4 kommt mit der Kalibrierung.
 
 ## Datenpakete verwenden
@@ -83,7 +92,7 @@ nutzen; Regel 4 kommt mit der Kalibrierung.
 | `fao_cereals_2025` | Getreide (Position 1717, als trockenes Korn geerntet) je Land 1961–2024: `cereal_area` (ha), `cereal_yield` (t/ha), `cereal_production` (t/Jahr), eine Datei `cereals.csv`; Regionen-Set der 141 Länder mit lückenlosen Reihen 1961–2023 (FAOSTAT, `tools/make_fao_packs.py`, [nahrung.md](nahrung.md)) | CC BY 4.0 mit den FAO-Nutzungsbedingungen für statistische Datenbanken | nur `open` (Entscheidung des Inhabers, 5. Dez. 2026) |
 | `fao_land_use_2026` | Ackerland und Fläche mit Bewässerungsanlagen je Land 1961–2024: `cropland`, `irrigation_equipped` (ha), eine Datei `land.csv`; Regionen-Set der 136 Getreideländer mit beiden Flächen 2014–2023 (FAOSTAT Landnutzung, `tools/make_fao_land_pack.py`, [wasser_ernte.md](wasser_ernte.md)) | CC BY 4.0 mit den FAO-Nutzungsbedingungen für statistische Datenbanken | nur `open` (wie `fao_cereals_2025`) |
 | `fao_food_balances_2026` | Getreidebilanz je Land 2010–2024 (`production`, `imports`, `exports`, `stock_variation`, `domestic_supply`, `food`, `feed`, `seed`, `losses`, `processing`, `other_uses`, `tourist_consumption`, `residuals` in t/Jahr) und Nahrungsangebot je Person (`food_per_person` kg/people/year, `food_kcal` und `all_food_kcal` kcal/people/day), eine Datei `cereals_balance.csv`; Regionen-Set der 132 Getreideländer mit vollständiger Bilanz 2014–2023 (FAOSTAT-Ernährungsbilanzen, `tools/make_fao_fbs_pack.py`, [ernaehrungsbilanz.md](ernaehrungsbilanz.md)) | CC BY 4.0 mit den FAO-Nutzungsbedingungen für statistische Datenbanken | nur `open` (wie `fao_cereals_2025`) |
-| `wdi_water_sectors_2026` | Wasserentnahme nach Sektor (Landwirtschaft, Industrie, Gemeinden), Wasserbelastung (SDG 6.4.2) und Beschäftigte nach Sektor je Land 2000–2022, alles in `%`, eine Datei `sectors.csv`; Regionen-Set der 166 Länder mit Werten 2022 (Weltbank WDI aus FAO AQUASTAT und ILO, `tools/make_wdi_water_pack.py`, [wasser_sektoren.md](wasser_sektoren.md)) | CC BY 4.0 (Weltbank; Quelle der Wasserwerte FAO AQUASTAT) | nur `open` (Bedingungen gelesen am 6. Dez. 2026, siehe unten; Inhaber entscheidet) |
+| `wdi_water_sectors_2026` | Wasserentnahme nach Sektor (Landwirtschaft, Industrie, Gemeinden), Wasserbelastung (SDG 6.4.2) und Beschäftigte nach Sektor je Land 2000–2022, alles in `%`, eine Datei `sectors.csv`; Regionen-Set der 166 Länder mit Werten 2022 (Weltbank WDI aus FAO AQUASTAT und ILO, `tools/make_wdi_water_pack.py`, [wasser_sektoren.md](wasser_sektoren.md)) | CC BY 4.0 (Weltbank; Quelle der Wasserwerte FAO AQUASTAT) | nur `open` (Bedingungen gelesen am 6. Dez. 2026, siehe unten; Entscheidung des Inhabers vom 6. Dez. 2026: vorerst) |
 
 Die beiden UN-Pakete entstehen mit `tools/make_wpp_packs.py` aus den dort genannten UN-Dateien (mit
 Prüfsummen); die Downloads selbst werden nicht aufbewahrt. Beispiel: `scenarios/population_un_wpp.toml`.
@@ -135,7 +144,8 @@ Eine Lesart der veröffentlichten Bedingungen, keine juristische Prüfung. Die B
   6. Dez. 2026) kennzeichnen sie als `CC BY-4.0` ohne Ausnahme für Dritte, auch die mit der Quelle FAO
   AQUASTAT (`ER.H2O.FWAG.ZS`, `ER.H2O.FWST.ZS`, ...) und die der ILO (`SL.AGR.EMPL.ZS`, ...). Ob die
   zusätzlichen Bedingungen der FAO für AQUASTAT-Werte gelten, die die Weltbank weitergibt, steht
-  nirgends. Bis der Inhaber anders entscheidet, bleibt das Paket nur im Profil `open`.
+  nirgends. Das Paket bleibt vorerst nur im Profil `open` (Entscheidung des Inhabers vom 6. Dez. 2026),
+  wie die FAO-Pakete.
 
 ## Bevorzugte Quellen
 CC0, CC BY, ODbL vor NC. Kandidaten: UN WPP (CC BY 3.0 IGO), Weltbank (CC BY 4.0), Our World in Data

@@ -272,6 +272,14 @@ fn data_table(catalog: &Catalog, profile: Option<Profile>) -> String {
 "
         .into();
     }
+    if profile == Some(Profile::Commercial) {
+        // Not a licence text: a plain note on what `commercial = true` means (docs/data.md).
+        s += "
+Note: `commercial use yes` only means that the project, reading the licence and terms as published,
+found no reason to leave the pack out of commercial use. It is no legal review. Whoever uses external
+data checks its terms for their own use and is responsible for that use (docs/data.md).
+";
+    }
     s
 }
 

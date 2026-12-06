@@ -46,4 +46,8 @@ Plan und Meilensteine: [PLAN.md](PLAN.md).
 | Doku, Lernmaterial, Szenarien | CC BY 4.0 |
 | Daten | je Datenpaket eigene Lizenz ([docs/de/daten.md](docs/de/daten.md)) |
 
+Datenpakete haben eigene Lizenzen und Bedingungen; `commercial = true` ist keine juristische Prüfung.
+Wer externe Daten nutzt, prüft ihre Bedingungen für die eigene Nutzung selbst und ist für diese Nutzung
+verantwortlich ([docs/de/daten.md](docs/de/daten.md#lizenzprofile)).
+
 Zuordnung jeder Datei: [REUSE.toml](REUSE.toml). Beiträge: [CONTRIBUTING.md](CONTRIBUTING.md).
