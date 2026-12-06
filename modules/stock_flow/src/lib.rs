@@ -588,7 +588,7 @@ impl Model {
     ) -> Result<Vec<f64>, EngineError> {
         let mut out = Vec::with_capacity(n);
         for i in 0..n {
-            let v = expr.eval(&self.slots, i);
+            let v = expr.eval(&self.slots, i, n);
             if !v.is_finite() {
                 let place = regions.get(i).map(|r| format!(", region {r}")).unwrap_or_default();
                 return Err(error(

@@ -52,6 +52,8 @@ const foodForecast = read(root, "scenarios", "food_population.toml");
 const harvestScenario = read(root, "scenarios", "water_harvest_egypt.toml");
 // Is there enough to eat? The cereal forecast put into the food balance (docs/food_balance.md).
 const balanceScenario = read(root, "scenarios", "food_balance.toml");
+// The same with a world market instead of fixed trade (docs/food_market.md).
+const marketScenario = read(root, "scenarios", "food_market.toml");
 // All packs of data/, read like the command line reads them. Only packs whose licence allows
 // redistribution belong in data/ (docs/data.md); their attribution is shown on the page.
 // A commercial build leaves out every pack with `commercial = false` (NC licences, docs/data.md rule 5).
@@ -79,6 +81,7 @@ const data =
   `const FOOD_FORECAST = ${JSON.stringify(foodForecast)};\n` +
   `const HARVEST_SCENARIO = ${JSON.stringify(harvestScenario)};\n` +
   `const BALANCE_SCENARIO = ${JSON.stringify(balanceScenario)};\n` +
+  `const MARKET_SCENARIO = ${JSON.stringify(marketScenario)};\n` +
   `const PACKS =${JSON.stringify(packs)};\n` +
   `const WASM_BASE64 = "${wasmBase64}";\n`;
 

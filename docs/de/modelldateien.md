@@ -60,6 +60,10 @@ if(un_previous > 0, total / un_previous, 1)
 - `+ - * /` mit üblichem Vorrang und Klammern, ein Minuszeichen vor einem Wert.
 - Funktionen: `min(a, b)`, `max(a, b)`, `if(bedingung, a, b)` mit `<  <=  >  >=  ==  !=`,
   `exp(x)`, `ln(x)`. Bei `if` wird nur die gewählte Seite gerechnet.
+- `total(name)`: die Summe von `name` über alle Regionen des Szenarios, für jede Region derselbe Wert
+  (innen genau ein Name, keine Formel; ein Wert, der für alle Regionen gleich ist, zählt einmal je
+  Region). Damit können Länder etwas teilen, z. B. einen Weltmarkt ([weltmarkt.md](weltmarkt.md)). Der
+  Name wird vorher berechnet, wie jeder andere Name, den die Formel nutzt.
 - `dt` ist der Zeitschritt, 1 Jahr.
 - **Zahlen: nur 0 und 1.** Jede andere Zahl ist eine Konstante mit Einheit, Bereich und Quelle, so
   versteckt sich keine Modellzahl in einer Formel.
@@ -128,8 +132,8 @@ und verlangt byte-gleiche Ergebnisse.
 - Der Zeitschritt ist ein Jahr; keine kleineren Schritte.
 - Ein Modell steht in der Szenariodatei; nutzen mehrere Szenarien dasselbe Modell, wird es kopiert.
   Eigene Modelldateien, die Szenarien einbinden, können folgen.
-- Ein Modell mit einem Wert für die Welt kann keine Variablen je Region lesen (noch keine Summen über
-  Regionen).
+- Ein Modell mit einem Wert für die Welt kann keine Variablen je Region lesen; ein Modell je Region
+  kann seine eigenen Elemente mit `total(...)` über die Regionen summieren.
 - Alle Modelle eines Szenarios rechnen als ein Modul: Liest ein Modell eine Variable eines anderen
   Moduls für das laufende Jahr, rechnen alle Modelle nach diesem Modul.
 - Noch keine Verzögerungen, Tabellen (Kurven zum Nachschlagen) oder Zufallszahlen; sie kommen, wenn

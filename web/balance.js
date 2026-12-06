@@ -1,35 +1,47 @@
-// SystemiMundi web page: food balance: is there enough to eat? (docs/food_balance.md)
+// SystemiMundi web page: food balance: is there enough to eat? (docs/food_balance.md, docs/food_market.md)
 //
-// Display only; the engine runs scenarios/food_balance.toml (BALANCE_SCENARIO).
+// Display only; the engine runs scenarios/food_balance.toml (BALANCE_SCENARIO, trade as in 2014-2023)
+// or scenarios/food_market.toml (MARKET_SCENARIO, a world market), as chosen on the page.
 // The page scripts are plain scripts that share one global scope; web/build.mjs puts them into the
 // page in the order of index.html (core, water, place, harvest, population, map, food, balance, main).
 // Types: web/types.d.ts, checked by `npm run typecheck` in web/ (docs/web.md).
 "use strict";
 
-// The engine runs the scenario once with its own values (balance.base) and again whenever a slider
+// The engine runs each scenario once with its own values (balance.base) and again whenever a slider
 // differs from them (balance.whatif). The page draws FAO's food energy of 2010-2024 from the pack and
 // the model's values of 2024-2050. Without the FAO pack (commercial build) the section stays hidden.
 
 const BALANCE_PACK = "fao_food_balances_2026";
 const BALANCE_MODEL = "cereals";
-// The sliders: where the value sits in the scenario, its range and step. Defaults are those of the file.
+// The two ways of trade: the scenario text, its file and the legend of its model line.
+const BALANCE_MODES = {
+  fixed: { scenario: () => BALANCE_SCENARIO, file: "scenarios/food_balance.toml", model: "balance_model" },
+  market: { scenario: () => MARKET_SCENARIO, file: "scenarios/food_market.toml", model: "balance_model_market" },
+};
+// The sliders: where the value sits in the scenario, its range and step, and in which mode it exists.
+// Defaults are those of the files.
 const BALANCE_SETTINGS = [
-  { key: "trade", name: "balance_trade", unit: "balance_trade_unit", table: "modules.stock_flow.cereals.constants.trade_factor", field: "value", value: 1, min: 0, max: 2, step: 0.05 },
-  { key: "births", name: "pop_factor_birth", unit: "pop_factor_unit", table: "modules.population_ages", field: "birth_rate_factor", value: 1, min: 0.5, max: 1.5, step: 0.05 },
-  { key: "need", name: "balance_need", unit: "balance_kcal_unit", table: "modules.stock_flow.cereals.constants.need", field: "value", value: 2100, min: 1800, max: 2500, step: 50 },
+  { key: "trade", modes: ["fixed"], name: "balance_trade", unit: "balance_trade_unit", table: "modules.stock_flow.cereals.constants.trade_factor", field: "value", value: 1, min: 0, max: 2, step: 0.05 },
+  { key: "harvest", modes: ["market"], name: "balance_harvest", unit: "balance_harvest_unit", table: "modules.stock_flow.cereals.constants.harvest_factor", field: "value", value: 1, min: 0.5, max: 1.5, step: 0.05 },
+  { key: "rest", modes: ["market"], name: "balance_rest", unit: "balance_trade_unit", table: "modules.stock_flow.cereals.constants.rest_of_world_factor", field: "value", value: 1, min: 0, max: 2, step: 0.05 },
+  { key: "births", modes: ["fixed", "market"], name: "pop_factor_birth", unit: "pop_factor_unit", table: "modules.population_ages", field: "birth_rate_factor", value: 1, min: 0.5, max: 1.5, step: 0.05 },
+  { key: "need", modes: ["fixed", "market"], name: "balance_need", unit: "balance_kcal_unit", table: "modules.stock_flow.cereals.constants.need", field: "value", value: 2100, min: 1800, max: 2500, step: 50 },
 ];
+/** @type {"fixed" | "market"} */
+let balanceMode = "fixed";
+const balanceActive = () => BALANCE_SETTINGS.filter((s) => s.modes.includes(balanceMode));
 const balanceValues = Object.fromEntries(BALANCE_SETTINGS.map((s) => [s.key, s.value]));
 const balanceControls = {};
 let balancePending = false;
-/** @type {{ names: Record<string, string>, ids: string[], observed: Record<string, Record<number, number>>, base: RunReport, whatif: RunReport | null } | null} */
+/** @type {{ names: Record<string, string>, ids: string[], observed: Record<string, Record<number, number>>, base: Record<string, RunReport>, whatif: RunReport | null } | null} */
 let balance = null;
 
-const balanceDefault = () => BALANCE_SETTINGS.every((s) => balanceValues[s.key] === s.value);
+const balanceDefault = () => balanceActive().every((s) => balanceValues[s.key] === s.value);
 
 // Changed sliders as an override text, one table each (only values that differ from the file).
 function balanceOverrides() {
   let text = "";
-  for (const s of BALANCE_SETTINGS) {
+  for (const s of balanceActive()) {
     if (balanceValues[s.key] !== s.value) text += `[${s.table}]\n${s.field} = ${tomlNumber(balanceValues[s.key])}\n`;
   }
   return text;
@@ -37,7 +49,7 @@ function balanceOverrides() {
 
 // The same as `--set` entries for the terminal.
 function balanceSets() {
-  return BALANCE_SETTINGS.filter((s) => balanceValues[s.key] !== s.value).map(
+  return balanceActive().filter((s) => balanceValues[s.key] !== s.value).map(
     (s) => `${s.table}.${s.field}=${tomlNumber(balanceValues[s.key])}`,
   );
 }
@@ -61,7 +73,7 @@ function loadBalance() {
       if (!(row[ci] in names) || row[ki] === "") continue;
       (observed[row[ci]] ||= {})[Number(row[yi])] = Number(row[ki]);
     }
-    const base = JSON.parse(wasm_bindgen.run_loaded(BALANCE_SCENARIO, ""));
+    const base = { fixed: JSON.parse(wasm_bindgen.run_loaded(BALANCE_SCENARIO, "")) };
     const ids = Object.keys(names).sort((a, b) => names[a].localeCompare(names[b], t("locale")));
     balance = { names, ids, observed, base, whatif: null };
   } catch (e) {
@@ -76,6 +88,12 @@ function loadBalance() {
   select.addEventListener("change", () => {
     remember("balance-country", select.value);
     drawBalance();
+  });
+  const mode = $("balance-mode");
+  mode.value = recall("balance-mode") === "market" ? "market" : "fixed";
+  mode.addEventListener("change", () => {
+    remember("balance-mode", mode.value);
+    setBalanceMode(mode.value);
   });
   const box = $("balance-controls");
   for (const s of BALANCE_SETTINGS) {
@@ -96,14 +114,30 @@ function loadBalance() {
     });
   }
   $("balance-reset").addEventListener("click", () => {
-    for (const s of BALANCE_SETTINGS) {
+    for (const s of balanceActive()) {
       balanceValues[s.key] = s.value;
       balanceControls[s.key].set(s.value);
     }
     runBalance();
   });
   $("balance").hidden = false;
-  drawBalance();
+  setBalanceMode(mode.value);
+}
+
+// Shows the sliders of the mode and runs it (its own values once, then with the sliders).
+function setBalanceMode(mode) {
+  balanceMode = mode === "market" ? "market" : "fixed";
+  for (const s of BALANCE_SETTINGS) balanceControls[s.key].div.hidden = !s.modes.includes(balanceMode);
+  if (!balance.base[balanceMode]) {
+    try {
+      balance.base[balanceMode] = JSON.parse(wasm_bindgen.run_loaded(BALANCE_MODES[balanceMode].scenario(), ""));
+    } catch (e) {
+      lastError = e && e.message ? e.message : String(e);
+      showError();
+      return;
+    }
+  }
+  runBalance();
 }
 
 function scheduleBalance() {
@@ -118,7 +152,8 @@ function scheduleBalance() {
 function runBalance() {
   if (!balance) return;
   try {
-    balance.whatif = balanceDefault() ? null : JSON.parse(wasm_bindgen.run_loaded(BALANCE_SCENARIO, balanceOverrides()));
+    const scenario = BALANCE_MODES[balanceMode].scenario();
+    balance.whatif = balanceDefault() ? null : JSON.parse(wasm_bindgen.run_loaded(scenario, balanceOverrides()));
   } catch (e) {
     lastError = e && e.message ? e.message : String(e);
     showError();
@@ -150,7 +185,8 @@ function drawBalance() {
   if (!balance) return;
   const id = $("balance-country").value;
   const name = balance.names[id];
-  const base = balance.base;
+  const base = balance.base[balanceMode];
+  if (!base) return;
   const run = balance.whatif || base;
   const years = base.record.frames.map((f) => f.year);
   const [y0, y1] = [years[0], years[years.length - 1]];
@@ -186,6 +222,11 @@ function drawBalance() {
     const bb = balanceBelow(base, y1);
     world += " " + t("balance_world_file", { c: bb.ids.length, p: billions(bb.people) });
   }
+  if (balanceMode === "market") {
+    // One number for the world, the same in every country's element.
+    const met = (year) => fmt(at(run, "wish_met", year) * 100);
+    world += " " + t("balance_market", { y0, y1, m0: met(y0), m1: met(y1) });
+  }
   $("balance-world").textContent = world;
   $("balance-below").textContent = b1.ids.length
     ? t("balance_below_list", { y1, list: b1.ids.map((x) => balance.names[x]).sort((a, c) => a.localeCompare(c, t("locale"))).join(", ") })
@@ -195,7 +236,7 @@ function drawBalance() {
   const obs = balance.observed[id] || {};
   const lines = [
     { key: "balance_observed", color: "var(--g1)", values: obs },
-    { key: "balance_model", color: "var(--g3)", dash: balance.whatif ? "6 4" : "", values: kcal(base) },
+    { key: BALANCE_MODES[balanceMode].model, color: "var(--g3)", dash: balance.whatif ? "6 4" : "", values: kcal(base) },
   ];
   if (balance.whatif) lines.push({ key: "balance_whatif", color: "var(--g2)", dash: "", values: kcal(balance.whatif) });
   const need = balanceValues.need;
@@ -248,7 +289,7 @@ function drawBalance() {
   $("balance-info").textContent = t("food_hint");
 
   $("balance-command").textContent =
-    "systemimundi --data data run --scenario scenarios/food_balance.toml --format csv" +
+    `systemimundi --data data run --scenario ${BALANCE_MODES[balanceMode].file} --format csv` +
     balanceSets().map((s) => ` --set ${s}`).join("");
   const sources = [...new Set(base.data.map((d) => `${d.attribution} (${d.license})`))];
   $("balance-source").textContent = t("food_source", { sources: sources.join(" ") });

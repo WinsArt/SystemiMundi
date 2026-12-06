@@ -25,5 +25,6 @@ Because `dt` is exactly 1, `F·dt` equals `F` bit for bit; the balance
 
 ## Arithmetic
 Left to right as written, `+ - * /` of IEEE 754 (no fused operations), `min`/`max` as in JavaScript
-(NaN wins), `exp`/`ln` from `libm`, comparisons as in IEEE 754 (NaN compares false). A result that
+(NaN wins), `exp`/`ln` from `libm`, `total(x)` as `num::sum` of `x` over the regions in the order of
+the region set (left to right), comparisons as in IEEE 754 (NaN compares false). A result that
 is not finite stops the run with an error ([../determinism.md](../determinism.md)).
