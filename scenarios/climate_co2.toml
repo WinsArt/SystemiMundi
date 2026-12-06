@@ -27,8 +27,9 @@ migration_factor = 1.0
 
 [modules.stock_flow.co2]
 description = "CO2 per country with the Kaya identity: people, GDP per person, CO2 per dollar of GDP."
-# The model: models/co2_kaya.toml, warming from the summed-up CO2: models/co2_warming.toml (docs/model_files.md).
-include = ["co2_kaya", "co2_warming"]
+# The model: models/co2_kaya.toml, warming from the summed-up CO2: models/co2_warming.toml, CO2 in the
+# air: models/co2_air.toml (docs/model_files.md).
+include = ["co2_kaya", "co2_warming", "co2_air"]
 
 # The population of the age-group model of the same year (it runs first).
 [modules.stock_flow.co2.reads]

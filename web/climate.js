@@ -31,7 +31,7 @@ const CLIMATE_SETTINGS = [
 const climateValues = Object.fromEntries(CLIMATE_SETTINGS.map((s) => [s.key, s.value]));
 const climateControls = {};
 let climatePending = false;
-/** @type {{ names: Record<string, string>, ids: string[], observed: Record<string, Record<number, number>>, people: Record<string, Record<number, number>>, base: RunReport, whatif: RunReport | null, warmingStart: number } | null} */
+/** @type {{ names: Record<string, string>, ids: string[], observed: Record<string, Record<number, number>>, people: Record<string, Record<number, number>>, base: RunReport, whatif: RunReport | null, warmingStart: number, ppmStart: number } | null} */
 let climate = null;
 
 const climateDefault = () => CLIMATE_SETTINGS.every((s) => climateValues[s.key] === s.value);
@@ -90,9 +90,10 @@ function loadClimate() {
     const people = climateTable("un_wpp_2024_population", "population.csv", "value", names);
     const base = JSON.parse(wasm_bindgen.run_loaded(CLIMATE_SCENARIO, ""));
     const ids = Object.keys(names).sort((a, b) => names[a].localeCompare(names[b], t("locale")));
-    // Warming at the end of 2024, as written in the model file (for the text only).
+    // Warming and CO2 in the air in 2024, as written in the model files (for the text only).
     const warmingStart = Number(/^warming_start = \{ value = ([0-9.]+)/m.exec(JSON.parse(MODELS).co2_warming)[1]);
-    climate = { names, ids, observed, people, base, whatif: null, warmingStart };
+    const ppmStart = Number(/^ppm_start = \{ value = ([0-9.]+)/m.exec(JSON.parse(MODELS).co2_air)[1]);
+    climate = { names, ids, observed, people, base, whatif: null, warmingStart, ppmStart };
   } catch (e) {
     lastError = e && e.message ? e.message : String(e);
     showError();
@@ -226,6 +227,9 @@ function drawClimate() {
     sum: fmt(summed / 1e9),
     w1: fmt(first(run, "warming", y1), 2),
     ws: fmt(climate.warmingStart, 2),
+    p1: fmt(first(run, "concentration", y1)),
+    yp: y0 - 1,
+    pp: fmt(climate.ppmStart, 1),
   });
   if (climate.whatif) warming += " " + t("climate_warming_file", { w: fmt(first(base, "warming", y1), 2) });
   $("climate-warming").textContent = warming;

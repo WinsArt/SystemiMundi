@@ -328,10 +328,11 @@ stellt die Geburten des eigenen Bevölkerungsmodells ein (`modules.population_ag
 Änderung rechnet die Engine neu, das Diagramm bekommt eine Linie „with your changes“, und der Text nennt
 zum Vergleich die Weltsumme der Datei. Die Weltsumme ist die Summe der 177 Länder
 ([klima_co2.md](klima_co2.md)). Darunter die Erwärmung der Welt (`models/co2_warming.toml`): das CO₂ der
-ganzen Welt 2025 und 2050, die Summe und die Erwärmung gegenüber 1850–1900 im Jahr 2050; ein vierter
+ganzen Welt 2025 und 2050, die Summe, die Erwärmung gegenüber 1850–1900 und das CO₂ in der Luft (ppm,
+`models/co2_air.toml`) im Jahr 2050; ein vierter
 Regler stellt die Erwärmung je 1000 Gt CO₂ ein (`tcre`, 0,27–0,63 °C, die Datei enthält Grad je Gt).
 `check.mjs` vergleicht Terminal und Browser für die Werte der Datei, −3 % pro Jahr, halbes Wachstum ab
-2020, Geburten × 0,8 mit −1 % pro Jahr sowie die höchste TCRE mit der niedrigsten Landnutzung.
+2020, Geburten × 0,8 mit −1 % pro Jahr, die höchste TCRE mit der niedrigsten Landnutzung sowie einen Anteil in der Luft von 0,4.
 
 ## Veröffentlichung (GitHub Pages)
 

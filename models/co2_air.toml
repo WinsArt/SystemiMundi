@@ -1,0 +1,16 @@
+# CO2 in the air (docs/climate_co2.md, docs/formulas/climate_co2.md): of the CO2 emitted since the end of
+# 2024, a fixed share stays in the air (the airborne fraction); the rest is taken up by the ocean and by
+# plants and soils. 2.124 Gt of carbon raise the concentration by 1 ppm. A first step without a carbon
+# cycle: the share stays the same, whatever the emissions. Needs `emitted` and `emitted_since` from
+# co2_warming and starts in 2025, so scenarios include it after co2_warming:
+#   include = ["co2_kaya", "co2_warming", "co2_air"]
+per_region = true
+
+[constants]
+ppm_start = { value = 422.79, unit = "ppm", range = [422.6, 423.0], source = "NOAA Global Monitoring Laboratory, global annual mean CO2 2024: 422.79 ppm (uncertainty 0.09), file co2_annmean_gl.txt, version 2026-11 (docs/assumptions/climate_co2.md)", description = "CO2 in the air in 2024, global annual mean" }
+airborne_fraction = { value = 0.48, unit = "1", range = [0.4, 0.55], source = "Global Carbon Budget 2024 (Friedlingstein et al. 2025, ESSD 17): atmospheric growth 2014-2023 was 48 % of all CO2 emissions; about 44 % over 1960-2023 (docs/assumptions/climate_co2.md)", description = "Share of the emitted CO2 that stays in the air (airborne fraction)" }
+gtc_per_ppm = { value = 2.124, unit = "GtC/ppm", range = [2.124, 2.124], source = "Global Carbon Budget 2024 after Ballantyne et al. 2012: 1 ppm = 2.124 GtC", description = "Carbon in the air per ppm of CO2" }
+tco2_per_gtc = { value = 3664000000.0, unit = "tCO2/GtC", range = [3664000000.0, 3664000000.0], source = "definition: 44.01 g CO2 per 12.011 g C = 3.664; 1 Gt = 10^9 t", description = "Tonnes of CO2 per gigatonne of carbon" }
+
+[auxiliaries]
+concentration = { unit = "ppm", formula = "ppm_start + airborne_fraction * (emitted_since + emitted * dt) / (gtc_per_ppm * tco2_per_gtc)", write = true, description = "CO2 in the air at the end of the year, global mean (the same for every country)" }

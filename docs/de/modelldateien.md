@@ -146,6 +146,7 @@ Die Modelldateien in `models/`:
 | `cereal_world_market` | der Weltmarkt aus [weltmarkt.md](weltmarkt.md), Angebot | `food_market` |
 | `co2_kaya` | CO₂ mit der Kaya-Identität ([klima_co2.md](klima_co2.md)); braucht `people` | `climate_co2`, `climate_co2_backtest` |
 | `co2_warming` | Erwärmung aus dem aufsummierten CO₂ der Welt (TCRE); braucht `co2`, Start 2025 | `climate_co2` |
+| `co2_air` | CO₂ in der Luft mit festem Anteil, der in der Luft bleibt; braucht `co2_warming` | `climate_co2` |
 
 Die Regeln, in dieser Reihenfolge:
 1. Die Dateien aus `include` werden in der Reihenfolge der Liste zusammengesetzt. Zwei Dateien dürfen

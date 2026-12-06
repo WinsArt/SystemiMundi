@@ -2,7 +2,8 @@
 //! gcb_co2_2026, wdi_gdp_2026 and un_wpp_2024_population. The identity holds bit for bit, the backtests
 //! are closer than the naive forecast, the "what if" factors work, learned values divided by a second
 //! series (`per`) check their unit, the warming of models/co2_warming.toml follows the summed-up CO2, and
-//! the people of the engine's age-group model give the same CO2 as the UN series (all factors 1).
+//! the people of the engine's age-group model give the same CO2 as the UN series (all factors 1), and
+//! the CO2 in the air of models/co2_air.toml follows the summed-up CO2 and meets the measurement of 2025.
 
 use std::path::Path;
 
@@ -166,4 +167,26 @@ birth_rate_factor = 0.8
     assert!(world(&fewer, 2050) < world(&base, 2050));
     let warming = |r: &Record| r.frames.last().unwrap().values["co2.warming"][0];
     assert!(warming(&fewer) < warming(&base), "{} vs {}", warming(&fewer), warming(&base));
+}
+
+#[test]
+fn co2_in_the_air_follows_the_summed_up_co2_and_meets_the_measurement_of_2025() {
+    // models/co2_air.toml recalculated by hand with the same operations and in the same order.
+    let record = run("");
+    let (start, fraction, per_ppm) = (422.79, 0.48, 2.124 * 3.664e9);
+    let mut since = 0.0;
+    for f in &record.frames {
+        let emitted = f.values["co2.world_co2"][0];
+        let ppm = start + fraction * (since + emitted * 1.0) / per_ppm;
+        for c in &f.values["co2.concentration"] {
+            assert_eq!(c.to_bits(), ppm.to_bits(), "{}", f.year);
+        }
+        since += emitted;
+    }
+    // NOAA measured 425.63 ppm for 2025 (global annual mean, co2_annmean_gl.txt, version 2026-11),
+    // a year the model has not learned from.
+    let first = record.frames[0].values["co2.concentration"][0];
+    assert!((first - 425.63).abs() < 1.0, "{first}");
+    let last = record.frames.last().unwrap().values["co2.concentration"][0];
+    assert!((470.0..510.0).contains(&last), "{last}");
 }
