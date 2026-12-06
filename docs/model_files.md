@@ -43,6 +43,12 @@ For every region (formulas: [formulas/stock_flow.md](formulas/stock_flow.md)):
    `dt` = 1 year. With `nonnegative = true` a result below 0 is set to 0 and counted in the summary
    (`clamped_region_years`).
 
+Several models in one scenario (`[modules.stock_flow.co2]`, `[modules.stock_flow.cereals]`) are
+calculated one after the other every year. A model that reads a variable of this year written by another
+model runs after it (`cereals` reads `co2.warming`, so `co2` goes first, [climate_harvest.md](climate_harvest.md));
+otherwise they go in alphabetical order. Two models that read each other's values of the same year are an
+error: one of them must read the year before (`year = "previous"`).
+
 Before the first year, every stock gets its `initial` value: a formula of constants, data (of the
 year before the first), learned values and reads of the current year. Stocks and flows are written to
 the world and appear in the results (flows are 0 before the first year); `write = false` keeps one

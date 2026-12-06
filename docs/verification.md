@@ -35,7 +35,12 @@ the example scenario, which must give the same numbers as the data (`sectors.rs`
 [water_sectors.md](water_sectors.md)). Water and harvest coupled: every year of the Egypt scenario the
 water factor, the yield and the irrigated share are recalculated by hand from the water model's value
 and the pack, bit for bit; with ten times the water the harvest equals the trend; an unknown group is
-an error that names the groups (`water_harvest.rs`, [water_harvest.md](water_harvest.md)). Population
+an error that names the groups (`water_harvest.rs`, [water_harvest.md](water_harvest.md)). Climate and
+harvest coupled: the 158 countries are exactly the CO₂ countries with cereal data in every calibration year;
+the heat factor and the yield are recalculated by hand from the warming of the same year, bit for bit;
+without a loss per degree the harvest equals the trend bit for bit; the warming is within 0.01 °C of the
+climate scenario; two models that read each other in the same year are refused (`climate_harvest.rs`,
+[climate_harvest.md](climate_harvest.md)). Population
 and food coupled: with all factors 1 cereals per person equal the UN-based forecast bit for bit and are
 recalculated by hand from the population model; with fewer births the harvest stays bit-identical and
 every country has fewer people and at least as much per person (`food_population.rs`,

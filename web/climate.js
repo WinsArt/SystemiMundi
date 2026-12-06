@@ -17,6 +17,7 @@
 const CLIMATE_PACK = "gcb_co2_2026";
 const CLIMATE_MODEL = "co2";
 const CLIMATE_FILE = "scenarios/climate_co2.toml";
+const CLIMATE_HARVEST_FILE = "scenarios/food_climate.toml";
 const CLIMATE_FIRST_OBSERVED = 1990;
 // The sliders: where the value sits in the scenario (table and field), its range and step. `scale` turns the slider value
 // into the value of the file (the extra change is shown in % per year, the file has a share per year).
@@ -27,29 +28,35 @@ const CLIMATE_SETTINGS = [
   { key: "births", name: "pop_factor_birth", unit: "pop_factor_unit", table: "modules.population_ages", field: "birth_rate_factor", value: 1, min: 0.5, max: 1.5, step: 0.05, scale: 1 },
   // Warming per 1000 Gt CO2 (TCRE) in degrees; the file has degrees per Gt. The IPCC's likely range.
   { key: "tcre", name: "climate_tcre", unit: "climate_tcre_unit", table: "modules.stock_flow.co2.constants.tcre", field: "value", value: 0.45, min: 0.27, max: 0.63, step: 0.01, scale: 1000 },
+  // Cereal yield lost per degree of warming, in % (the file has a share). Only in the harvest scenario.
+  { key: "heat", name: "climate_heat", unit: "climate_heat_unit", table: "modules.stock_flow.cereals.constants.heat_loss", field: "value", value: 6, min: 0, max: 8, step: 0.5, scale: 100, harvestOnly: true },
 ];
 const climateValues = Object.fromEntries(CLIMATE_SETTINGS.map((s) => [s.key, s.value]));
 const climateControls = {};
 let climatePending = false;
-/** @type {{ names: Record<string, string>, ids: string[], observed: Record<string, Record<number, number>>, people: Record<string, Record<number, number>>, base: RunReport, whatif: RunReport | null, warmingStart: number, ppmStart: number } | null} */
+/** @type {{ names: Record<string, string>, ids: string[], observed: Record<string, Record<number, number>>, people: Record<string, Record<number, number>>, base: RunReport, whatif: RunReport | null, harvestBase: RunReport, harvestWhatif: RunReport | null, warmingStart: number, ppmStart: number } | null} */
 let climate = null;
 
-const climateDefault = () => CLIMATE_SETTINGS.every((s) => climateValues[s.key] === s.value);
+// True when no slider of the run differs from the file (`harvest`: also the harvest-only sliders).
+const climateDefault = (harvest = false) =>
+  CLIMATE_SETTINGS.every((s) => (s.harvestOnly && !harvest) || climateValues[s.key] === s.value);
 // The value of the file for a slider (e.g. -3 % per year -> -0.03).
 const climateFileValue = (s) => (s.scale === 1 ? climateValues[s.key] : climateValues[s.key] / s.scale);
 
 // Changed sliders as an override text, one table each (only values that differ from the file).
-function climateOverrides() {
+// `harvest`: for scenarios/food_climate.toml, which also has the cereal model.
+function climateOverrides(harvest = false) {
   let text = "";
   for (const s of CLIMATE_SETTINGS) {
+    if (s.harvestOnly && !harvest) continue;
     if (climateValues[s.key] !== s.value) text += `[${s.table}]\n${s.field} = ${tomlNumber(climateFileValue(s))}\n`;
   }
   return text;
 }
 
 // The same as `--set` entries for the terminal.
-function climateSets() {
-  return CLIMATE_SETTINGS.filter((s) => climateValues[s.key] !== s.value).map(
+function climateSets(harvest = false) {
+  return CLIMATE_SETTINGS.filter((s) => climateValues[s.key] !== s.value && (harvest || !s.harvestOnly)).map(
     (s) => `${s.table}.${s.field}=${tomlNumber(climateFileValue(s))}`,
   );
 }
@@ -89,11 +96,12 @@ function loadClimate() {
     const observed = climateTable(CLIMATE_PACK, "co2.csv", "co2", names);
     const people = climateTable("un_wpp_2024_population", "population.csv", "value", names);
     const base = JSON.parse(wasm_bindgen.run_loaded(CLIMATE_SCENARIO, ""));
+    const harvestBase = JSON.parse(wasm_bindgen.run_loaded(CLIMATE_HARVEST_SCENARIO, ""));
     const ids = Object.keys(names).sort((a, b) => names[a].localeCompare(names[b], t("locale")));
     // Warming and CO2 in the air in 2024, as written in the model files (for the text only).
     const warmingStart = Number(/^warming_start = \{ value = ([0-9.]+)/m.exec(JSON.parse(MODELS).co2_warming)[1]);
     const ppmStart = Number(/^ppm_start = \{ value = ([0-9.]+)/m.exec(JSON.parse(MODELS).co2_air)[1]);
-    climate = { names, ids, observed, people, base, whatif: null, warmingStart, ppmStart };
+    climate = { names, ids, observed, people, base, whatif: null, harvestBase, harvestWhatif: null, warmingStart, ppmStart };
   } catch (e) {
     lastError = e && e.message ? e.message : String(e);
     showError();
@@ -155,10 +163,14 @@ function runClimate() {
   if (!climate) return;
   try {
     climate.whatif = climateDefault() ? null : JSON.parse(wasm_bindgen.run_loaded(CLIMATE_SCENARIO, climateOverrides()));
+    climate.harvestWhatif = climateDefault(true)
+      ? null
+      : JSON.parse(wasm_bindgen.run_loaded(CLIMATE_HARVEST_SCENARIO, climateOverrides(true)));
   } catch (e) {
     lastError = e && e.message ? e.message : String(e);
     showError();
     climate.whatif = null;
+    climate.harvestWhatif = null;
   }
   drawClimate();
 }
@@ -233,6 +245,29 @@ function drawClimate() {
   });
   if (climate.whatif) warming += " " + t("climate_warming_file", { w: fmt(first(base, "warming", y1), 2) });
   $("climate-warming").textContent = warming;
+
+  // Harvest: the cereal yield of 158 countries lowered by the warming (scenarios/food_climate.toml).
+  const h = climate.harvestWhatif || climate.harvestBase;
+  const sum = (report, variable) => {
+    const values = report.record.frames.find((f) => f.year === y1).values[`cereals.${variable}`];
+    return values.reduce((a, b) => a + b);
+  };
+  const [withHeat, trend] = [sum(h, "production"), sum(h, "production_trend")];
+  let harvest = t("climate_harvest", {
+    y1,
+    n: h.record.frames[0].values["cereals.production"].length,
+    p: fmt(withHeat / 1e9, 2),
+    t: fmt(trend / 1e9, 2),
+    loss: fmt((100 * (trend - withHeat)) / trend, 1),
+    w: fmt(first(h, "warming", y1), 2),
+  });
+  if (climate.harvestWhatif) {
+    const b = climate.harvestBase;
+    harvest += " " + t("climate_harvest_file", { p: fmt(sum(b, "production") / 1e9, 2) });
+  }
+  $("climate-harvest").textContent = harvest;
+  $("climate-harvest-command").textContent =
+    `systemimundi --data data run --scenario ${CLIMATE_HARVEST_FILE} --format csv` + climateSets(true).map((s) => ` --set ${s}`).join("");
 
   // Chart 1990-2050: the Global Carbon Budget, the model with the scenario's values, with the sliders.
   const people = climate.people[id] || {};

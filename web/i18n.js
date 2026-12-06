@@ -436,6 +436,8 @@ const I18N = {
     climate_intensity_unit: "% per year",
     climate_tcre: "Warming per 1000 billion t CO₂",
     climate_tcre_unit: "°C",
+    climate_heat: "Cereal yield lost per degree of warming",
+    climate_heat_unit: "%",
     climate_country:
       "{name}: {c0} million t CO₂ in {y0} ({p0} t per person), {c1} million t in {y1} ({p1} t per person). " +
       "GDP per person {g0} $ → {g1} $; CO₂ per dollar {i0} g → {i1} g.",
@@ -448,6 +450,11 @@ const I18N = {
       "Earth is {w1} °C warmer in {y1} than in 1850–1900 (end of 2024: {ws} °C). About half of the CO₂ stays in the " +
       "air: {p1} ppm CO₂ in {y1} (measured in {yp}: {pp} ppm, before industry about 280 ppm).",
     climate_warming_file: "(Without your changes: {w} °C.)",
+    climate_harvest:
+      "Harvest: with {w} °C in {y1} the {n} countries with cereal data harvest {p} billion t of cereals instead of " +
+      "{t} billion t on the trends of 2015–2024 ({loss} % less; every degree above 2024 costs a share of the yield, " +
+      "without adaptation and without CO₂ helping plants grow).",
+    climate_harvest_file: "(Without your changes: {p} billion t.)",
     climate_chart_label: "CO₂ of {name} in {unit}, 1990 to 2050: Global Carbon Budget and the model",
     climate_unit_total: "million t CO₂ per year",
     climate_unit_person: "t CO₂ per person and year",

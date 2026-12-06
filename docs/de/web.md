@@ -330,9 +330,13 @@ zum Vergleich die Weltsumme der Datei. Die Weltsumme ist die Summe der 177 Länd
 ([klima_co2.md](klima_co2.md)). Darunter die Erwärmung der Welt (`models/co2_warming.toml`): das CO₂ der
 ganzen Welt 2025 und 2050, die Summe, die Erwärmung gegenüber 1850–1900 und das CO₂ in der Luft (ppm,
 `models/co2_air.toml`) im Jahr 2050; ein vierter
-Regler stellt die Erwärmung je 1000 Gt CO₂ ein (`tcre`, 0,27–0,63 °C, die Datei enthält Grad je Gt).
+Regler stellt die Erwärmung je 1000 Gt CO₂ ein (`tcre`, 0,27–0,63 °C, die Datei enthält Grad je Gt). Danach die Ernte (`scenarios/food_climate.toml`,
+[klima_ernte.md](klima_ernte.md)): Getreide von 158 Ländern 2050 mit der Erwärmung und auf dem Trend; ein
+fünfter Regler stellt den Ertragsverlust je Grad ein (`heat_loss`, 0–8 %, die Datei enthält den Anteil)
+und ändert nur diesen Lauf, die anderen Regler ändern beide Läufe. Die Expertenansicht zeigt beide Befehle.
 `check.mjs` vergleicht Terminal und Browser für die Werte der Datei, −3 % pro Jahr, halbes Wachstum ab
-2020, Geburten × 0,8 mit −1 % pro Jahr, die höchste TCRE mit der niedrigsten Landnutzung sowie einen Anteil in der Luft von 0,4.
+2020, Geburten × 0,8 mit −1 % pro Jahr, die höchste TCRE mit der niedrigsten Landnutzung sowie einen Anteil in der Luft von 0,4; für die Ernte die
+Werte der Datei und den höchsten Verlust mit der höchsten TCRE.
 
 ## Veröffentlichung (GitHub Pages)
 
