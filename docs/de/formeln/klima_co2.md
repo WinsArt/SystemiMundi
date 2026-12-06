@@ -35,3 +35,18 @@ G(Y) = max(0, G(Y−1) + ΔG(Y)),   I(Y) = max(0, I(Y−1) + ΔI(Y))
   Bestand ändert sich jedes Jahr um diesen Anteil von sich selbst (ein sinkender Anteil, nie unter 0).
 
 In die Welt geschrieben: `co2.gdp_per_person`, `co2.intensity`, `co2.gdp`, `co2.co2`, `co2.co2_per_person`.
+
+## Erwärmung (`models/co2_warming.toml`)
+Nur in der Vorausschau ab 2025. In jedem Land dieselben Werte (Summen über alle Länder):
+```
+E(Y)        = total(co2)(Y) + other_fossil + land_use        CO₂ der ganzen Welt, tCO2/year
+C(Y)        = C(Y−1) + E(Y),   C(2024) = emitted_start = 0   CO₂ seit Ende 2024, tCO2
+world_co2(Y) = E(Y)
+warming(Y)  = warming_start + tcre · (C(Y−1) + E(Y)) / t_per_gt      K
+```
+`tcre` = 0,00045 K/GtCO2 (0,45 °C je 1000 Gt), `t_per_gt` = 10⁹, `warming_start` = 1,36 K,
+`other_fossil` = 1,73 Gt/Jahr, `land_use` = 4,1 Gt/Jahr ([../annahmen/klima_co2.md](../annahmen/klima_co2.md)).
+`total(co2)` addiert die Länder in der Reihenfolge der Ländermenge. Der Test rechnet `world_co2` und
+`warming` mit denselben Rechenschritten in derselben Reihenfolge nach, bitgenau (`climate_co2.rs`).
+
+In die Welt geschrieben: `co2.world_co2`, `co2.warming`.

@@ -1,0 +1,26 @@
+# Warming from CO2 (docs/climate_co2.md, docs/formulas/climate_co2.md): the CO2 emitted since the start
+# is summed up, and every 1000 Gt of CO2 adds about 0.45 degrees (TCRE, IPCC AR6). The countries of the
+# region set give `co2` (co2_kaya); what they do not cover (ships and planes on international routes,
+# countries outside the set, land use) is a constant amount per year. Only CO2: other gases, aerosols and
+# the slow answer of the oceans are left out. `warming_start` is the human-induced warming of 2024, so a
+# scenario that includes this file must start in 2025. Scenarios include it after co2_kaya:
+#   include = ["co2_kaya", "co2_warming"]
+per_region = true
+
+[constants]
+tcre = { value = 0.00045, unit = "K/GtCO2", range = [0.00027, 0.00063], source = "IPCC AR6 WG1 SPM D.1.1: 0.45 degC per 1000 GtCO2, likely range 0.27-0.63 (docs/assumptions/climate_co2.md)", description = "Warming per gigatonne of CO2 emitted (transient climate response to cumulative CO2 emissions, TCRE)" }
+t_per_gt = { value = 1000000000.0, unit = "tCO2/GtCO2", range = [1000000000.0, 1000000000.0], source = "definition: 1 Gt = 10^9 t", description = "Tonnes per gigatonne" }
+warming_start = { value = 1.36, unit = "K", range = [1.1, 1.7], source = "Forster et al. 2025, Indicators of Global Climate Change 2024, ESSD 17: human-induced warming in 2024 relative to 1850-1900, 1.36 [1.1 to 1.7] degC (docs/assumptions/climate_co2.md)", description = "Human-induced warming at the end of 2024, relative to 1850-1900" }
+other_fossil = { value = 1730000000.0, unit = "tCO2/year", range = [1500000000.0, 2000000000.0], source = "Global Carbon Budget 2026 v0.1, sheet Territorial Emissions: World minus the 177 countries of the set, mean 2015-2024 = 1.725 GtCO2 (mostly international shipping and aviation) (docs/assumptions/climate_co2.md)", description = "Fossil CO2 outside the region set per year: bunker fuels and countries not in the set" }
+emitted_start = { value = 0.0, unit = "tCO2", range = [0.0, 0.0], source = "definition: the sum starts at the end of 2024, where warming_start is measured", description = "CO2 emitted since the end of 2024, at the start" }
+land_use = { value = 4100000000.0, unit = "tCO2/year", range = [1500000000.0, 6700000000.0], source = "Global Carbon Budget 2024 (Friedlingstein et al. 2025, ESSD 17): land-use change 2014-2023, 4.1 +- 2.6 GtCO2 per year (docs/assumptions/climate_co2.md)", description = "CO2 from land-use change per year (deforestation minus regrowth), kept constant" }
+
+[flows]
+emitted = { unit = "tCO2/year", formula = "total(co2) + other_fossil + land_use", write = false, description = "CO2 emitted in the whole world during the year" }
+
+[stocks]
+emitted_since = { unit = "tCO2", initial = "emitted_start", change = "emitted", write = false, description = "CO2 emitted since the end of 2024, at the end of the year" }
+
+[auxiliaries]
+world_co2 = { unit = "tCO2/year", formula = "emitted", write = true, description = "CO2 of the whole world in the year: the countries of the set plus bunker fuels, other countries and land use (the same for every country)" }
+warming = { unit = "K", formula = "warming_start + tcre * (emitted_since + emitted * dt) / t_per_gt", write = true, description = "Human-induced warming at the end of the year relative to 1850-1900, from CO2 alone (the same for every country)" }

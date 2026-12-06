@@ -141,6 +141,7 @@ The model files in `models/`:
 | `cereal_trade_fixed` | net imports as in 2014-2023 times `trade_factor`, supply | `food_balance` |
 | `cereal_world_market` | the world market of [food_market.md](food_market.md), supply | `food_market` |
 | `co2_kaya` | CO₂ with the Kaya identity ([climate_co2.md](climate_co2.md)); needs `people` | `climate_co2`, `climate_co2_backtest` |
+| `co2_warming` | warming from the summed-up CO₂ of the world (TCRE); needs `co2`, start in 2025 | `climate_co2` |
 
 The rules, in this order:
 1. The files of `include` are put together in the order of the list. Two files may not give the same

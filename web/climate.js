@@ -1,7 +1,8 @@
 // SystemiMundi web page: climate: how much CO2 does every country emit? (docs/climate_co2.md)
 //
 // Display only; the engine runs scenarios/climate_co2.toml (CLIMATE_SCENARIO) with the model file
-// models/co2_kaya.toml: CO2 = people x GDP per person x CO2 per dollar of GDP.
+// models/co2_kaya.toml: CO2 = people x GDP per person x CO2 per dollar of GDP, and models/co2_warming.toml:
+// warming from the CO2 of the whole world summed up since the end of 2024.
 // The page scripts are plain scripts that share one global scope; web/build.mjs puts them into the
 // page in the order of index.html (core, water, place, harvest, population, map, food, balance, climate, main).
 // Types: web/types.d.ts, checked by `npm run typecheck` in web/ (docs/web.md).
@@ -21,11 +22,13 @@ const CLIMATE_FIRST_OBSERVED = 1990;
 const CLIMATE_SETTINGS = [
   { key: "growth", name: "climate_growth", unit: "climate_growth_unit", table: "modules.stock_flow.co2.constants.growth_factor", value: 1, min: 0, max: 2, step: 0.05, scale: 1 },
   { key: "intensity", name: "climate_intensity", unit: "climate_intensity_unit", table: "modules.stock_flow.co2.constants.intensity_extra", value: 0, min: -10, max: 5, step: 0.5, scale: 100 },
+  // Warming per 1000 Gt CO2 (TCRE) in degrees; the file has degrees per Gt. The IPCC's likely range.
+  { key: "tcre", name: "climate_tcre", unit: "climate_tcre_unit", table: "modules.stock_flow.co2.constants.tcre", value: 0.45, min: 0.27, max: 0.63, step: 0.01, scale: 1000 },
 ];
 const climateValues = Object.fromEntries(CLIMATE_SETTINGS.map((s) => [s.key, s.value]));
 const climateControls = {};
 let climatePending = false;
-/** @type {{ names: Record<string, string>, ids: string[], observed: Record<string, Record<number, number>>, people: Record<string, Record<number, number>>, base: RunReport, whatif: RunReport | null } | null} */
+/** @type {{ names: Record<string, string>, ids: string[], observed: Record<string, Record<number, number>>, people: Record<string, Record<number, number>>, base: RunReport, whatif: RunReport | null, warmingStart: number } | null} */
 let climate = null;
 
 const climateDefault = () => CLIMATE_SETTINGS.every((s) => climateValues[s.key] === s.value);
@@ -84,7 +87,9 @@ function loadClimate() {
     const people = climateTable("un_wpp_2024_population", "population.csv", "value", names);
     const base = JSON.parse(wasm_bindgen.run_loaded(CLIMATE_SCENARIO, ""));
     const ids = Object.keys(names).sort((a, b) => names[a].localeCompare(names[b], t("locale")));
-    climate = { names, ids, observed, people, base, whatif: null };
+    // Warming at the end of 2024, as written in the model file (for the text only).
+    const warmingStart = Number(/^warming_start = \{ value = ([0-9.]+)/m.exec(JSON.parse(MODELS).co2_warming)[1]);
+    climate = { names, ids, observed, people, base, whatif: null, warmingStart };
   } catch (e) {
     lastError = e && e.message ? e.message : String(e);
     showError();
@@ -205,6 +210,22 @@ function drawClimate() {
   });
   if (climate.whatif) world += " " + t("climate_world_file", { y1, w: gt(climateWorld(base, y1)) });
   $("climate-world").textContent = world;
+
+  // Warming: the whole world (the same value in every country of the run).
+  const first = (report, variable, year) =>
+    report.record.frames.find((f) => f.year === year).values[`${CLIMATE_MODEL}.${variable}`][0];
+  const summed = run.record.frames.map((f) => f.values[`${CLIMATE_MODEL}.world_co2`][0]).reduce((a, b) => a + b);
+  let warming = t("climate_warming", {
+    y0,
+    y1,
+    e0: gt(first(run, "world_co2", y0)),
+    e1: gt(first(run, "world_co2", y1)),
+    sum: fmt(summed / 1e9),
+    w1: fmt(first(run, "warming", y1), 2),
+    ws: fmt(climate.warmingStart, 2),
+  });
+  if (climate.whatif) warming += " " + t("climate_warming_file", { w: fmt(first(base, "warming", y1), 2) });
+  $("climate-warming").textContent = warming;
 
   // Chart 1990-2050: the Global Carbon Budget, the model with the scenario's values, with the sliders.
   const people = climate.people[id] || {};

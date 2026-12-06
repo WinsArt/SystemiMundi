@@ -35,3 +35,18 @@ G(Y) = max(0, G(Y−1) + ΔG(Y)),   I(Y) = max(0, I(Y−1) + ΔI(Y))
   stock changes by this share of itself every year (a falling share, never below 0).
 
 Written to the world: `co2.gdp_per_person`, `co2.intensity`, `co2.gdp`, `co2.co2`, `co2.co2_per_person`.
+
+## Warming (`models/co2_warming.toml`)
+Only in the forecast from 2025. The same values in every country (sums over all of them):
+```
+E(Y)        = total(co2)(Y) + other_fossil + land_use        CO₂ of the whole world, tCO2/year
+C(Y)        = C(Y−1) + E(Y),   C(2024) = emitted_start = 0   CO₂ emitted since the end of 2024, tCO2
+world_co2(Y) = E(Y)
+warming(Y)  = warming_start + tcre · (C(Y−1) + E(Y)) / t_per_gt      K
+```
+`tcre` = 0.00045 K/GtCO2 (0.45 °C per 1000 Gt), `t_per_gt` = 10⁹, `warming_start` = 1.36 K,
+`other_fossil` = 1.73 Gt/year, `land_use` = 4.1 Gt/year ([../assumptions/climate_co2.md](../assumptions/climate_co2.md)).
+`total(co2)` adds up the countries in the order of the region set. The test recalculates `world_co2` and
+`warming` with the same operations in the same order, bit for bit (`climate_co2.rs`).
+
+Written to the world: `co2.world_co2`, `co2.warming`.

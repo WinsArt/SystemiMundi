@@ -14,7 +14,8 @@ More people and more prosperity raise emissions; a cleaner economy (less CO₂ p
 Energy (energy per dollar, CO₂ per unit of energy) is the next step: the usual energy data (Energy
 Institute) has terms that are not checked yet.
 
-- Model: `models/co2_kaya.toml`. Scenarios: `scenarios/climate_co2.toml` (2025–2050) and
+- Model: `models/co2_kaya.toml`; warming from the summed-up CO₂: `models/co2_warming.toml` (forecast
+  only, see "Warming" below). Scenarios: `scenarios/climate_co2.toml` (2025–2050) and
   `scenarios/climate_co2_backtest.toml` (backtest from 2000, or from 2010 with
   `--set start_year=2010 --set years=15`).
 - Data: `gcb_co2_2026` (Global Carbon Budget 2026, CO₂ from fossil fuels and cement, CC BY 4.0),
@@ -23,8 +24,8 @@ Institute) has terms that are not checked yet.
   year 1990–2024.
 - New in model files: a learned value can be learned from one series divided by another, e.g. GDP per
   person: `per = { pack = "un_wpp_2024_population", series = "population" }` ([model_files.md](model_files.md)).
-- On the web page (build `open` only): section "Climate" with country, CO₂ or CO₂ per person and two
-  sliders ([web.md](web.md)).
+- On the web page (build `open` only): section "Climate" with country, CO₂ or CO₂ per person, the warming
+  of the world and three sliders ([web.md](web.md)).
 - Formulas: [formulas/climate_co2.md](formulas/climate_co2.md). Assumptions:
   [assumptions/climate_co2.md](assumptions/climate_co2.md).
 
@@ -55,6 +56,24 @@ Examples 2025 → 2050: China 12.1 → 9.9 Gt, USA 4.7 → 2.6 Gt, India 3.1 →
 Germany 0.54 → 0.13 Gt. The world total falls only slowly because growing economies in Asia and Africa
 make up for the fall in Europe, North America and China.
 
+## Warming
+`models/co2_warming.toml` sums up the CO₂ of the whole world since the end of 2024 and turns it into
+degrees with the TCRE (transient climate response to cumulative CO₂ emissions): every 1000 Gt of CO₂ warm
+the Earth by about 0.45 °C (IPCC AR6, likely 0.27–0.63 °C). The whole world is the 177 countries plus a
+constant amount for what they do not cover: fossil CO₂ outside the set, mostly ships and planes on
+international routes (1.73 Gt a year, Global Carbon Budget 2015–2024), and land use (4.1 Gt a year,
+Global Carbon Budget 2014–2023). The start is the human-induced warming of 2024, 1.36 °C (Forster et al.
+2025), so the file only fits scenarios that start in 2025; the backtest does not include it.
+
+| 2050 | CO₂ 2025–2050, whole world | warming over 1850–1900 |
+|---|---|---|
+| trends of 2015–2024 | 1051 Gt | 1.83 °C |
+| `intensity_extra = −0.03` | 763 Gt | 1.70 °C |
+| `growth_factor = 0` | 848 Gt | 1.74 °C |
+| trends, TCRE 0.27 / 0.63 °C per 1000 Gt | 1051 Gt | 1.64 / 2.02 °C |
+
+Even a fast fall of CO₂ only slows the warming: it stops only when the world's CO₂ is near zero.
+
 ## Backtest
 Learned from ten years, run with the real population, compared with the Global Carbon Budget:
 
@@ -71,6 +90,10 @@ economies with oil, gas or one large plant). A projection, not a prediction.
 - No energy yet: the model cannot say whether CO₂ falls through less energy or cleaner energy.
 - Territorial emissions: CO₂ emitted inside the country; emissions caused by imported goods count for
   the exporting country.
-- Without land use and without other greenhouse gases; no concentration or temperature yet.
+- Land use is a constant amount for the whole world, not per country; other greenhouse gases, aerosols
+  (which cool) and the concentration in the air are left out. The start value of 2024 contains all of them;
+  after 2024 the warming comes from CO₂ alone.
+- TCRE is a straight line: it holds for warming of up to about 2 °C and emissions that do not fall to zero;
+  the slow answer of the deep ocean is not in it.
 - GDP per person goes on along a straight line, CO₂ per dollar by a fixed share: no crises, no policy
   changes, no limits of resources.

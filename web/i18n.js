@@ -433,12 +433,19 @@ const I18N = {
     climate_growth_unit: "× 2015–2024",
     climate_intensity: "Extra change of CO₂ per dollar",
     climate_intensity_unit: "% per year",
+    climate_tcre: "Warming per 1000 billion t CO₂",
+    climate_tcre_unit: "°C",
     climate_country:
       "{name}: {c0} million t CO₂ in {y0} ({p0} t per person), {c1} million t in {y1} ({p1} t per person). " +
       "GDP per person {g0} $ → {g1} $; CO₂ per dollar {i0} g → {i1} g.",
     climate_world:
       "All {n} countries: {w0} billion t CO₂ in {y0}, {w1} billion t in {y1} (Global Carbon Budget {yo}: {wo} billion t).",
     climate_world_file: "(Without your changes: {w} billion t in {y1}.)",
+    climate_warming:
+      "Warming: the whole world emits {e0} billion t CO₂ in {y0} (with ships and planes on international routes, " +
+      "the other countries and land use) and {e1} billion t in {y1}. Summed up, that is {sum} billion t, and the " +
+      "Earth is {w1} °C warmer in {y1} than in 1850–1900 (end of 2024: {ws} °C).",
+    climate_warming_file: "(Without your changes: {w} °C.)",
     climate_chart_label: "CO₂ of {name} in {unit}, 1990 to 2050: Global Carbon Budget and the model",
     climate_unit_total: "million t CO₂ per year",
     climate_unit_person: "t CO₂ per person and year",
@@ -449,7 +456,8 @@ const I18N = {
       "A projection, not a prediction: no crises, no new policies, no energy yet (whether CO₂ falls through less " +
       "energy or cleaner energy). CO₂ from fossil fuels and cement emitted inside the country, without land use " +
       "and other greenhouse gases. Dollars of 2021 at purchasing power parity. 177 countries with CO₂ and GDP " +
-      "1990–2024 (docs/climate_co2.md).",
+      "1990–2024 (docs/climate_co2.md). Warming from CO₂ alone, about 0.45 °C per 1000 billion t (IPCC: likely " +
+      "0.27–0.63 °C); other gases, dust and soot in the air are left out.",
     // Group names come from the scenario file (English); a translation table would go here.
     group: {},
     param: {

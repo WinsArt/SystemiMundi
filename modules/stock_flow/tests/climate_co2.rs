@@ -1,7 +1,7 @@
 //! CO2 with the Kaya identity (docs/climate_co2.md): the model file models/co2_kaya.toml with the packs
 //! gcb_co2_2026, wdi_gdp_2026 and un_wpp_2024_population. The identity holds bit for bit, the backtests
-//! are closer than the naive forecast, the "what if" factors work, and learned values divided by a
-//! second series (`per`) check their unit.
+//! are closer than the naive forecast, the "what if" factors work, learned values divided by a second
+//! series (`per`) check their unit, and the warming of models/co2_warming.toml follows the summed-up CO2.
 
 use std::path::Path;
 
@@ -101,4 +101,28 @@ fn a_learned_value_per_a_second_series_checks_its_unit() {
         Err(e) => e.to_string(),
     };
     assert!(error.contains("per 'population'") && error.contains("intensity_start"), "{error}");
+}
+
+#[test]
+fn warming_follows_the_summed_up_co2_of_the_world() {
+    // models/co2_warming.toml recalculated by hand with the same operations and in the same order.
+    let record = run("");
+    let (tcre, t_per_gt, start, other, land) = (0.00045, 1e9, 1.36, 1.73e9, 4.1e9);
+    let mut since = 0.0;
+    let mut last = start;
+    for f in &record.frames {
+        let emitted = systemimundi_core::num::sum(&f.values["co2.co2"]) + other + land;
+        let warming = start + tcre * (since + emitted * 1.0) / t_per_gt;
+        for (w, c) in f.values["co2.warming"].iter().zip(&f.values["co2.world_co2"]) {
+            assert_eq!(w.to_bits(), warming.to_bits(), "warming in {}", f.year);
+            assert_eq!(c.to_bits(), emitted.to_bits(), "world CO2 in {}", f.year);
+        }
+        assert!(warming > last, "{}", f.year);
+        (since, last) = (since + emitted, warming);
+    }
+    // About 1.8 degrees in 2050 on the trends; less if CO2 per dollar falls faster.
+    assert!((1.7..1.95).contains(&last), "{last}");
+    let faster = run("[modules.stock_flow.co2.constants.intensity_extra]\nvalue = -0.03\n");
+    let lower = faster.frames.last().unwrap().values["co2.warming"][0];
+    assert!(lower < last - 0.1, "{lower} vs {last}");
 }

@@ -51,7 +51,8 @@ met exactly, with a tenth less harvest everywhere it is not and nobody has more 
 CO₂ (Kaya identity): GDP and CO₂ are recalculated by hand from the written factors and the UN population,
 bit for bit, for all 177 countries and years; a faster fall of CO₂ per dollar and no growth give less
 CO₂; both backtests (from 2000 and 2010) are closer than the naive forecast for the world and the
-median country; a learned value divided by a series in the wrong unit is refused (`climate_co2.rs`,
+median country; a learned value divided by a series in the wrong unit is refused; the world's CO₂ and the warming are
+recalculated by hand from the countries' CO₂, bit for bit (`climate_co2.rs`,
 [climate_co2.md](climate_co2.md)).
 
 ## Independent checks (`modules/water_allocation/tests/verification.rs`)
