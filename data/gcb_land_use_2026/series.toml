@@ -1,0 +1,18 @@
+# Time series of this pack (docs/data.md).
+[luc_blue]
+file = "land_use.csv"
+column = "blue"
+unit = "tCO2/year"
+description = "Net CO2 emissions from land-use change, bookkeeping model BLUE, tonnes of CO2 per year"
+
+[luc_oscar]
+file = "land_use.csv"
+column = "oscar"
+unit = "tCO2/year"
+description = "Net CO2 emissions from land-use change, bookkeeping model OSCAR, tonnes of CO2 per year"
+
+[luc_luce]
+file = "land_use.csv"
+column = "luce"
+unit = "tCO2/year"
+description = "Net CO2 emissions from land-use change, bookkeeping model LUCE, tonnes of CO2 per year"

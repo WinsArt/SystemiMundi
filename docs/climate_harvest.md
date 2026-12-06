@@ -26,7 +26,8 @@ systemimundi --data data run --scenario scenarios/food_climate.toml
 Both models must run for the same countries. The 158 countries are those of the CO₂ set
 (`gcb_co2_2026`, 177) with cereal area and yield in every year 2015–2024. Left out are 19 small
 countries and territories (e.g. Singapore, Bahrain, Malta, Hong Kong); their CO₂ (0.145 Gt a year) is
-added to `other_fossil`, so the world's CO₂ stays nearly the same. The warming in 2050 differs from
+added to `other_fossil` and their land use (0.015 Gt) to `land_use_rest`, so the world's CO₂ stays
+nearly the same. The warming in 2050 differs from
 `climate_co2.toml` by less than 0.001 °C (test `climate_harvest.rs`). The cereals are learned from
 2015–2024 (in `food_cereals.toml` from 2014–2023), so the trends differ a little from the food pages.
 
@@ -34,7 +35,7 @@ added to `other_fossil`, so the world's CO₂ stays nearly the same. The warming
 | 2050, 158 countries | cereals | less than the trend |
 |---|---|---|
 | trend of 2015–2024, no extra warming | 3.96 billion t | – |
-| warming 1.83 °C, loss 6 % per degree | 3.84 billion t | 2.8 % |
+| warming 1.84 °C, loss 6 % per degree | 3.84 billion t | 2.9 % |
 | loss 3 % / 8 % per degree | 3.90 / 3.81 billion t | 1.4 % / 3.8 % |
 
 The loss is small against the growth of the trend (3.13 billion t in 2025), because the forecast only
