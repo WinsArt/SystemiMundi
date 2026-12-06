@@ -1,4 +1,4 @@
-# Time series of this pack (docs/data.md). Both series have one value per country, written for 2014.
+# Time series of this pack (docs/data.md). All series have one value per country, written for 2014.
 [pr_per_k]
 file = "pattern.csv"
 column = "pr_per_k"
@@ -10,3 +10,15 @@ file = "pattern.csv"
 column = "tas_per_k"
 unit = "1"
 description = "Warming of the country per degree of global warming (CMIP6, SSP2-4.5, 2040-2059 against 1995-2014)"
+
+[spei_start]
+file = "pattern.csv"
+column = "spei_start"
+unit = "1"
+description = "Mean SPEI-12 (standardized precipitation evapotranspiration index over 12 months, annual mean) of the country in 1995-2014 (CMIP6 historical)"
+
+[spei_per_k]
+file = "pattern.csv"
+column = "spei_per_k"
+unit = "1/K"
+description = "Change of the country's mean SPEI-12 per degree of global warming (CMIP6, SSP2-4.5, 2040-2059 against 1995-2014)"

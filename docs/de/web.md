@@ -344,15 +344,16 @@ der Text nennt den Verlust des gewählten Landes; ein weiterer Regler stellt den
 der nicht ausgeglichen wird (`heat_scale`, 0–150 %, die Datei enthält den Anteil)
 und ändert nur diesen Lauf, die anderen Regler ändern beide Läufe. Danach das Wasser
 (`scenarios/water_climate.toml`, [klima_wasser.md](klima_wasser.md)): wie viele von 152 Ländern 2050 weniger
-erneuerbares Wasser haben und wie viele 2025 und 2050 mehr entnehmen als ihr erneuerbares Wasser; für das
-gewählte Land seine Wasseränderung und sein Wasserstress; ein weiterer Regler stellt ein, wie stark der
+erneuerbares Wasser haben und wie viele 2025 und 2050 mehr entnehmen als ihr erneuerbares Wasser, dazu wie
+viele häufiger Dürrejahre haben und wie viele mehr als eines von drei Jahren; für das gewählte Land seine
+Wasseränderung, sein Wasserstress und seine Wahrscheinlichkeit eines Dürrejahres; ein weiterer Regler stellt ein, wie stark der
 Abfluss dem Regen folgt (`runoff_elasticity`, 1–3), und ändert nur diesen Lauf. Die Expertenansicht zeigt beide Befehle.
 `check.mjs` vergleicht Terminal und Browser für die Werte der Datei, −3 % pro Jahr, halbes Wachstum ab
 2020, Geburten × 0,8 mit −1 % pro Jahr, die höchste TCRE mit einer Landnutzung, die um 20 % pro Jahr sinkt, eine Senkenrate von 0,018 mit −8 % pro Jahr die stärkste Schwächung der Senken ab 1,0 °C sowie Methan, das um 10 % pro Jahr fällt, mit Lachgas, das
 um 5 % steigt, und dem GWP von fossilem Methan sowie SO₂, das um 8 % pro Jahr fällt, mit der stärksten
 Aerosolwirkung und F-Gasen, die um 5 % pro Jahr fallen; für die Ernte die
 Werte der Datei und 150 % der Verluste mit 10 % Verlust bei Mais und der höchsten TCRE; für das Wasser die
-Werte der Datei und die stärksten Abfluss-Empfindlichkeiten mit SO₂, das um 10 % pro Jahr fällt.
+Werte der Datei, die stärksten Abfluss-Empfindlichkeiten mit SO₂, das um 10 % pro Jahr fällt, und schwere Dürren (Schwelle −1,5) mit einer Streuung von 1,2.
 
 Eine Auswahl über den Reglern wechselt zum Modell mit Energie (`scenarios/climate_energy.toml`,
 `models/co2_kaya_energy.toml`, „Mit Energie“ in [klima_co2.md](klima_co2.md)): 175 Länder, der Text zum Land

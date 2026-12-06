@@ -8,6 +8,9 @@
 #     amount per degree of global warming (same pack).
 # The withdrawal stays as in 2022, so the water stress (withdrawal / renewable water after environmental
 # flows, World Bank WDI from FAO AQUASTAT) rises when the water falls.
+# Droughts: the mean drought index SPEI-12 of the country (CMIP6, same pack) moves with the warming above
+# that of 1995-2014; the chance of a year with a moderate drought (SPEI-12 below -1) follows, with the
+# yearly values spread around the mean like a normal distribution of spread 1 (the index is standardized).
 # The scenario reads the warming of the climate model of the same year:
 #   [modules.stock_flow.freshwater.reads]
 #   warming = { variable = "co2.warming", unit = "K" }
@@ -16,14 +19,22 @@ per_region = true
 [learned]
 stress = { pack = "wdi_water_sectors_2026", series = "water_stress", unit = "%", method = "last", until = 2022, description = "Water stress of the country in 2022: freshwater withdrawal as a share of the renewable freshwater after environmental flows (SDG 6.4.2)" }
 rain_per_k = { pack = "cckp_cmip6_2026", series = "pr_per_k", unit = "1/K", method = "last", until = 2014, description = "Change of the country's precipitation per degree of global warming, as a share (CMIP6, written for 2014)" }
+spei_start = { pack = "cckp_cmip6_2026", series = "spei_start", unit = "1", method = "last", until = 2014, description = "Mean drought index SPEI-12 of the country in 1995-2014 (CMIP6, written for 2014)" }
+spei_per_k = { pack = "cckp_cmip6_2026", series = "spei_per_k", unit = "1/K", method = "last", until = 2014, description = "Change of the country's mean SPEI-12 per degree of global warming (CMIP6, written for 2014)" }
 local_per_k = { pack = "cckp_cmip6_2026", series = "tas_per_k", unit = "1", method = "last", until = 2014, description = "Warming of the country per degree of global warming (CMIP6, written for 2014)" }
 
 [constants]
 runoff_elasticity = { value = 2.0, unit = "1", range = [1.0, 3.0], source = "Tang and Lettenmaier 2012, Geophys. Res. Lett. 39, L06403: the ratio of runoff change to precipitation change of major river basins is about one to three (docs/assumptions/climate_water.md)", description = "Relative change of the runoff per relative change of the precipitation" }
 runoff_heat = { value = -0.04, unit = "1/K", range = [-0.06, -0.02], source = "Tang and Lettenmaier 2012 (as runoff_elasticity): runoff falls by about 2-6 % per degree of local warming over most basins of North America and the middle and high latitudes of Eurasia; the middle (docs/assumptions/climate_water.md)", description = "Change of the runoff per degree of the country's own warming, at the same precipitation" }
 water_warming_start = { value = 1.36, unit = "K", range = [1.1, 1.7], source = "Forster et al. 2025: human-induced warming in 2024; the water stress of 2022 stands for that warming (docs/assumptions/climate_water.md)", description = "Warming already contained in the water stress of the data" }
+spei_warming_ref = { value = 0.85, unit = "K", range = [0.75, 0.95], source = "IPCC AR6 WG1, Cross-Chapter Box 2.3: global warming of 1995-2014 over 1850-1900 is 0.85 degC; the SPEI-12 means of the pack belong to that period (docs/assumptions/climate_water.md)", description = "Warming of the period of the drought index start values" }
+drought_threshold = { value = -1.0, unit = "1", range = [-2.0, -0.5], source = "McKee et al. 1993 and the SPEI of Vicente-Serrano et al. 2010: an index of -1 or below is a moderate drought, -1.5 severe, -2 extreme (docs/assumptions/climate_water.md)", description = "SPEI-12 at or below which a year counts as a drought year" }
+spei_spread = { value = 1.0, unit = "1", range = [0.7, 1.3], source = "assumption: the SPEI is standardized to a spread of 1 over its calibration period; the yearly values of a country are taken to spread by 1 around the mean of the year (docs/assumptions/climate_water.md)", description = "Spread (standard deviation) of the yearly SPEI-12 around its mean" }
+probit_slope = { value = 1.702, unit = "1", range = [1.6, 1.8], source = "Haley 1952, as given by Bowling et al. 2009, J. Ind. Eng. Manag. 2, 114-127: the logistic curve 1 / (1 + exp(-1.702 x)) differs from the normal distribution by less than 0.01 (docs/formulas/climate_water.md)", description = "Slope of the logistic curve that stands for the normal distribution" }
 
 [auxiliaries]
 water_per_k = { unit = "1/K", formula = "runoff_elasticity * rain_per_k + runoff_heat * local_per_k", write = false, description = "Change of the renewable water per degree of global warming, as a share" }
 water_factor = { unit = "1", formula = "max(0, 1 + water_per_k * (warming - water_warming_start))", write = true, description = "Renewable water of the year relative to that of 2024" }
 water_stress = { unit = "%", formula = "stress / water_factor", write = true, description = "Water stress of the year: the withdrawal of 2022 as a share of the renewable water of the year after environmental flows" }
+spei_mean = { unit = "1", formula = "spei_start + spei_per_k * (warming - spei_warming_ref)", write = true, description = "Mean drought index SPEI-12 of the year: below 0 drier than the reference" }
+drought_chance = { unit = "1", formula = "1 / (1 + exp(probit_slope * (spei_mean - drought_threshold) / spei_spread))", write = true, description = "Chance that a year is a drought year (SPEI-12 at or below the threshold)" }

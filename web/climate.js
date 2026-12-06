@@ -462,6 +462,20 @@ function drawClimate() {
       });
   }
   if (climate.waterWhatif) water += " " + t("climate_water_file", { o1: over(climate.waterBase, y1) });
+  // Droughts: the chance of a drought year of the same countries (same scenario).
+  const d0 = waterAt(wr, "drought_chance", y0);
+  const d1 = waterAt(wr, "drought_chance", y1);
+  water +=
+    " " +
+    t("climate_drought", {
+      y0,
+      y1,
+      n: d1.length,
+      more: d1.filter((d, i) => d > d0[i]).length,
+      d0: d0.filter((d) => d > 1 / 3).length,
+      d1: d1.filter((d) => d > 1 / 3).length,
+    });
+  if (wi >= 0) water += " " + t("climate_drought_country", { name: climate.names[id], y0, y1, p0: fmt(100 * d0[wi]), p1: fmt(100 * d1[wi]) });
   $("climate-water").textContent = water;
   $("climate-water-command").textContent =
     `systemimundi --data data run --scenario ${CLIMATE_WATER_FILE} --format csv` + climateSets("water").map((s) => ` --set ${s}`).join("");

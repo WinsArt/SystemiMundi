@@ -1,4 +1,4 @@
-# Climate and water: warming changes the renewable water
+# Climate and water: warming changes the renewable water and the droughts
 
 *German translation: [de/klima_wasser.md](de/klima_wasser.md)*
 
@@ -6,14 +6,16 @@ The fourth coupled model. It asks: **how does the warming of the CO₂ forecast 
 country by 2050?** In one scenario the CO₂ model ([climate_co2.md](climate_co2.md)) warms the Earth, and a
 water model reads the warming of the same year: every degree above the warming of 2024 changes the
 renewable water of every country, through its rain and through evaporation. With the withdrawal of 2022
-the water stress follows ([water_sectors.md](water_sectors.md)). One direction only: the water does not
+the water stress follows ([water_sectors.md](water_sectors.md)). The same model gives the chance of a
+drought year in every country (see [Droughts](#droughts)). One direction only: the water does not
 change the CO₂.
 
 - Scenario: `scenarios/water_climate.toml` (152 countries, 2025–2050), model file `models/water_climate.toml`.
-  "What if" with `--set modules.stock_flow.freshwater.constants.runoff_elasticity.value=3` and all factors
+  "What if" with `--set modules.stock_flow.freshwater.constants.runoff_elasticity.value=3`,
+  `--set modules.stock_flow.freshwater.constants.drought_threshold.value=-2` and all factors
   of the CO₂ model and the population model.
-- Web page: section "Climate", the line "Water" with the chosen country and the slider "How strongly runoff
-  follows rain" ([web.md](web.md)).
+- Web page: section "Climate", the line "Water" with the chosen country (water and droughts) and the
+  slider "How strongly runoff follows rain" ([web.md](web.md)).
 - Data: `cckp_cmip6_2026` (World Bank Climate Change Knowledge Portal, CMIP6), `wdi_water_sectors_2026`,
   `wdi_gdp_2026` (profile `open` only), `gcb_co2_2026`, `gcb_land_use_2026`, `primap_gases_2024`,
   `ceds_so2_2025`, `un_wpp_2024_population`, `un_wpp_2024_ages` ([data.md](data.md)).
@@ -69,9 +71,51 @@ The number of countries above 100 % hardly changes by 2050: those that cross (Tu
 also Barbados) are few, and Oman falls below. The water stress was already above 100 % in 14 countries
 in 2022; the warming makes most of the others drier, but by a tenth, not by half.
 
+## Droughts
+A drought year is a year in which the drought index SPEI-12 (standardized precipitation evapotranspiration
+index over 12 months, Vicente-Serrano et al. 2010) is at or below −1: a moderate drought or worse
+(McKee et al. 1993). The index compares the water balance (rain minus the water a warmer air could
+evaporate) with its long-term distribution; 0 is normal, every unit is one standard deviation. The same
+CMIP6 country means of the World Bank give the mean SPEI-12 of every country in 1995–2014 and in
+2040–2059; divided by the 1.15 °C between them, that is the change per degree: Spain −0.62, Morocco
+−0.96, Egypt −1.54, Germany −0.29, India +0.14; 169 of 232 countries get drier.
+
+The model moves the mean with the warming above that of 1995–2014 (0.85 °C) and takes the yearly values
+to spread around it like a normal distribution with spread 1; the chance of a drought year is the share
+of that distribution at or below −1. With a mean of 0 that is 15.4 % (about one year in six or seven).
+
+```
+mean index of the year = mean of 1995–2014 + change per degree × (warming − 0.85 °C)
+chance of a drought year = share of a normal distribution (that mean, spread 1) at or below −1
+```
+
+| 2050, 152 countries | warming | countries with more drought years than in 2025 | more than one drought year in three (2025 → 2050) | Spain | Morocco | Germany | India |
+|---|---|---|---|---|---|---|---|
+| file values | 2.03 °C | 117 | 19 → 56 | 29 → 44 % | 45 → 70 % | 21 → 27 % | 12 → 11 % |
+| severe droughts only, `drought_threshold = −1.5` | 2.03 °C | 117 | 5 → 18 | 15 → 26 % | 26 → 50 % | 10 → 14 % | 6 → 5 % |
+| extreme droughts only, `drought_threshold = −2` | 2.03 °C | 117 | 0 → 7 | 7 → 13 % | 13 → 30 % | 5 → 6 % | 2 → 2 % |
+| `spei_spread` 0.7 / 1.3 | 2.03 °C | 117 | 14 → 41 / 35 → 70 | 22 → 42 / 33 → 46 % | 43 → 77 / 46 → 66 % | 13 → 20 / 27 → 32 % | 6 → 5 / 18 → 16 % |
+| cleaner air, `so2_change = −0.05` | 2.32 °C | 117 | 20 → 64 | 30 → 52 % | 46 → 79 % | 22 → 30 % | 12 → 10 % |
+| less CO₂, `intensity_extra = −0.03` | 1.90 °C | 117 | 19 → 48 | 29 → 41 % | 45 → 66 % | 21 → 26 % | 12 → 11 % |
+
+Already in 2025 most chances are above 15 %: the means of 1995–2014 lie below 0 in 164 of 232 countries
+(the index of the World Bank is standardized against an earlier period), and 2025 is about 0.5 °C warmer
+than 1995–2014. By 2050 the Mediterranean, North Africa and the Middle East get a drought year every
+second year or more often (Morocco 70 %, Algeria 89 %, Jordan 91 %); Spain from about one year in three to
+almost one in two. South Asia stays as it is (India 11 %).
+
 ## Limits
-- **Whole countries, whole years.** A country's mean hides dry regions and dry seasons; droughts and
-  floods are not in it (they change more than the mean).
+- **Whole countries, whole years.** A country's mean hides dry regions and dry seasons; floods are not in
+  it, and droughts only as a chance per year of the whole country (not how long or where).
+- **The drought index and deserts.** The SPEI counts the water a warmer air *could* evaporate. Where there
+  is almost no water (Sahara, Arabian Peninsula: Egypt 71 → 93 %, Libya, Saudi Arabia), it overstates
+  the drying: there is nothing left to evaporate. The drought chance of desert countries is a property of
+  the index more than of their water.
+- **Spread fixed at 1.** The yearly values of a country are taken to spread like a normal distribution by
+  1 around the mean; that warming also makes the years more variable is left out (`spei_spread` 0.7–1.3
+  shows how much it matters).
+- **Droughts do not change the water here.** The water factor uses the mean change of rain and
+  evaporation; drought years are shown beside it, not taken off the water or the harvest.
 - **Pattern scaling.** The change per degree comes from SSP2-4.5 around 2050 and is used for every warming;
   the models agree on the sign in many places but not everywhere (the median hides the spread).
 - **Runoff sensitivities** are those of large river basins (Tang and Lettenmaier 2012), used for every
@@ -79,5 +123,5 @@ in 2022; the warming makes most of the others drier, but by a tenth, not by half
 - **Withdrawal stays as in 2022**: no growth of people, farms and industry, no saving and no
   desalination. The water stress is the World Bank's (FAO AQUASTAT) and often older than 2022
   ([water_sectors.md](water_sectors.md)).
-- **No feedback**: less water does not change the harvest here (that is [water_harvest.md](water_harvest.md),
+- **No feedback**: less water and more droughts do not change the harvest here (that is [water_harvest.md](water_harvest.md),
   for one country) and nothing changes the CO₂.

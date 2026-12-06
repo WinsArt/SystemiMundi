@@ -428,12 +428,14 @@ for (const sets of [
     () => wasm.run_loaded(climateHarvestText, overridesToml(sets)),
   );
 }
-// Climate and water coupled (docs/climate_water.md): warming changes the renewable water and the water stress.
+// Climate and water coupled (docs/climate_water.md): warming changes the renewable water, the water stress
+// and the chance of a drought year.
 const climateWaterFile = path.join(root, "scenarios/water_climate.toml");
 const climateWaterText = readFileSync(climateWaterFile, "utf8");
 for (const sets of [
   [],
   ["modules.stock_flow.freshwater.constants.runoff_elasticity.value=3", "modules.stock_flow.freshwater.constants.runoff_heat.value=-0.06", "modules.stock_flow.co2.constants.so2_change.value=-0.1"],
+  ["modules.stock_flow.freshwater.constants.drought_threshold.value=-1.5", "modules.stock_flow.freshwater.constants.spei_spread.value=1.2"],
 ]) {
   expectSameBoth(
     `climate and water ${sets.join(" ") || "(file values)"}`,

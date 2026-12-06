@@ -2,7 +2,8 @@
 //! of the same year; every degree above 2024 changes the renewable water of a country through its
 //! precipitation (CMIP6 pattern per degree) and the evaporation of its own warming, and the water stress
 //! of 2022 follows. The region set is right, the water factor and the stress are recalculated bit for bit
-//! from the packs, and without any sensitivity the stress stays that of the data.
+//! from the packs, and without any sensitivity the stress stays that of the data. The mean drought index
+//! SPEI-12 moves with the warming above that of 1995-2014, and the chance of a drought year follows.
 
 use std::path::Path;
 
@@ -97,5 +98,59 @@ fn without_any_sensitivity_the_water_stress_is_that_of_the_data() {
         for (i, r) in labels.iter().enumerate() {
             assert_eq!(f.values["freshwater.water_stress"][i].to_bits(), stress.get(r, 2022).unwrap().to_bits());
         }
+    }
+}
+
+#[test]
+fn the_chance_of_a_drought_year_follows_the_mean_drought_index() {
+    let record = run(COUPLED, "");
+    let catalog = catalog();
+    let pattern = catalog.get("cckp_cmip6_2026", Profile::Open).unwrap();
+    let (start, per_k) = (pattern.series("spei_start").unwrap(), pattern.series("spei_per_k").unwrap());
+    let labels = &record.variables.iter().find(|v| v.id == "freshwater.drought_chance").unwrap().labels;
+    assert_eq!(labels.len(), 152);
+    for f in &record.frames {
+        let warming = f.values["co2.warming"][0];
+        for (i, r) in labels.iter().enumerate() {
+            // Mean SPEI-12 of 1995-2014 plus the change per degree above the 0.85 K of that period.
+            let mean = start.get(r, 2014).unwrap() + per_k.get(r, 2014).unwrap() * (warming - 0.85);
+            assert_eq!(f.values["freshwater.spei_mean"][i].to_bits(), mean.to_bits(), "{r} {}", f.year);
+            // Share of a normal distribution (spread 1) at or below -1, as a logistic curve.
+            let chance = 1.0 / (1.0 + libm::exp(1.702 * (mean - -1.0) / 1.0));
+            assert_eq!(f.values["freshwater.drought_chance"][i].to_bits(), chance.to_bits(), "{r} {}", f.year);
+        }
+    }
+    // Morocco and Spain get more drought years, India about as many; most countries get more.
+    let (first, last) = (&record.frames[0], record.frames.last().unwrap());
+    let of = |f: &systemimundi_core::record::Frame, id: &str| {
+        f.values["freshwater.drought_chance"][labels.iter().position(|l| l == id).unwrap()]
+    };
+    assert!(of(last, "MAR") > of(first, "MAR") + 0.2 && of(last, "ESP") > of(first, "ESP") + 0.1);
+    assert!((of(last, "IND") - of(first, "IND")).abs() < 0.02, "{} {}", of(first, "IND"), of(last, "IND"));
+    let more = (0..labels.len())
+        .filter(|i| last.values["freshwater.drought_chance"][*i] > first.values["freshwater.drought_chance"][*i])
+        .count();
+    assert!(more > 100, "{more}");
+}
+
+#[test]
+fn extreme_droughts_are_rarer_and_the_water_does_not_change() {
+    // A mean index of 0 gives the logistic curve at -1: about the 15.9 % of the normal distribution.
+    let none = 1.0 / (1.0 + libm::exp(1.702));
+    assert!((none - 0.1587).abs() < 0.01, "{none}");
+    // Counting only extreme droughts (SPEI-12 at or below -2) lowers the chance in every country and
+    // year; the water factor stays bit for bit.
+    let moderate = run(COUPLED, "");
+    let extreme = run(
+        COUPLED,
+        "[modules.stock_flow.freshwater.constants.drought_threshold]
+value = -2.0
+",
+    );
+    for (a, b) in moderate.frames.iter().zip(&extreme.frames) {
+        let (x, y) = (&a.values["freshwater.drought_chance"], &b.values["freshwater.drought_chance"]);
+        assert!(x.iter().zip(y).all(|(x, y)| y < x), "{}", a.year);
+        let (x, y) = (&a.values["freshwater.water_factor"], &b.values["freshwater.water_factor"]);
+        assert!(x.iter().zip(y).all(|(x, y)| x.to_bits() == y.to_bits()), "{}", a.year);
     }
 }
