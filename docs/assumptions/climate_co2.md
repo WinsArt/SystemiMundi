@@ -20,3 +20,8 @@ Model: [../climate_co2.md](../climate_co2.md), formulas: [../formulas/climate_co
 | fossil CO₂ outside the 177 countries (`other_fossil`) | 1.73 Gt per year, constant, range 1.5–2.0 | Global Carbon Budget 2026 v0.1: world minus the 177 countries, mean 2015–2024 (1.725 Gt; about two thirds bunker fuels of ships and planes) |
 | CO₂ from land use (`land_use`) | 4.1 Gt per year, constant, range 1.5–6.7 | Global Carbon Budget 2024 (Friedlingstein et al. 2025, ESSD 17): land-use change 2014–2023, 4.1 ± 2.6 Gt CO₂ per year |
 | only CO₂ after 2024 | other gases and aerosols unchanged in their effect | a first step; TCRE is defined for CO₂ |
+| CO₂ in the air 2024 (`ppm_start`) | 422.79 ppm | NOAA Global Monitoring Laboratory, global annual mean (co2_annmean_gl.txt, version 2026-11; uncertainty 0.09 ppm) |
+| airborne fraction (`airborne_fraction`) | 0.48, fixed, range 0.40–0.55 | Global Carbon Budget 2024: atmospheric growth 2014–2023 = 48 % of all CO₂ emissions; about 44 % over 1960–2023 |
+| carbon per ppm (`gtc_per_ppm`) | 2.124 GtC | Global Carbon Budget 2024 after Ballantyne et al. 2012 |
+| CO₂ per carbon (`tco2_per_gtc`) | 3.664 · 10⁹ t CO₂ per Gt C | molar masses 44.01 / 12.011 |
+| before industry | about 280 ppm (text on the web page only) | Global Carbon Budget 2024: 422.45 ppm in 2024 are 52 % above pre-industrial levels |

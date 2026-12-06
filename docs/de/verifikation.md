@@ -59,7 +59,8 @@ des CO₂ je Dollar und kein Wachstum ergeben weniger CO₂; beide Rückwärtste
 für die Welt und das mittlere Land näher als die naive Vorhersage; ein gelernter Wert, geteilt durch eine
 Reihe in der falschen Einheit, wird abgelehnt; CO₂ der Welt und Erwärmung werden aus dem CO₂ der Länder
 von Hand nachgerechnet, bitgenau; mit dem Altersgruppen-Modell der Engine (alle Faktoren 1) sind CO₂ und
-Erwärmung bitgleich zu einem Lauf mit der UN-Reihe, weniger Geburten ergeben weniger (`climate_co2.rs`,
+Erwärmung bitgleich zu einem Lauf mit der UN-Reihe, weniger Geburten ergeben weniger; CO₂ in der Luft wird bitgenau nachgerechnet und liegt 2025 weniger als
+1 ppm neben der Messung der NOAA (`climate_co2.rs`,
 [klima_co2.md](klima_co2.md)).
 
 ## Unabhängige Prüfungen (`modules/water_allocation/tests/verification.rs`)

@@ -53,7 +53,8 @@ bit for bit, for all 177 countries and years; a faster fall of CO₂ per dollar 
 CO₂; both backtests (from 2000 and 2010) are closer than the naive forecast for the world and the
 median country; a learned value divided by a series in the wrong unit is refused; the world's CO₂ and the warming are
 recalculated by hand from the countries' CO₂, bit for bit; with the engine's age-group model (all factors
-1) CO₂ and warming are bit-identical to a run with the UN series, and fewer births give less (`climate_co2.rs`,
+1) CO₂ and warming are bit-identical to a run with the UN series, and fewer births give less; CO₂ in the air is recalculated bit for bit and is within 1 ppm of NOAA's
+measurement of 2025 (`climate_co2.rs`,
 [climate_co2.md](climate_co2.md)).
 
 ## Independent checks (`modules/water_allocation/tests/verification.rs`)

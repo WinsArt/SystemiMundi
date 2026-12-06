@@ -445,7 +445,8 @@ const I18N = {
     climate_warming:
       "Warming: the whole world emits {e0} billion t CO₂ in {y0} (with ships and planes on international routes, " +
       "the other countries and land use) and {e1} billion t in {y1}. Summed up, that is {sum} billion t, and the " +
-      "Earth is {w1} °C warmer in {y1} than in 1850–1900 (end of 2024: {ws} °C).",
+      "Earth is {w1} °C warmer in {y1} than in 1850–1900 (end of 2024: {ws} °C). About half of the CO₂ stays in the " +
+      "air: {p1} ppm CO₂ in {y1} (measured in {yp}: {pp} ppm, before industry about 280 ppm).",
     climate_warming_file: "(Without your changes: {w} °C.)",
     climate_chart_label: "CO₂ of {name} in {unit}, 1990 to 2050: Global Carbon Budget and the model",
     climate_unit_total: "million t CO₂ per year",

@@ -15,8 +15,8 @@ Mehr Menschen und mehr Wohlstand erhöhen den Ausstoß; eine sauberere Wirtschaf
 senkt ihn. Energie (Energie je Dollar, CO₂ je Energieeinheit) ist der nächste Schritt: Die üblichen
 Energiedaten (Energy Institute) haben Bedingungen, die noch nicht geprüft sind.
 
-- Modell: `models/co2_kaya.toml`; Erwärmung aus dem aufsummierten CO₂: `models/co2_warming.toml` (nur
-  Vorausschau, siehe „Erwärmung“ unten). Szenarien: `scenarios/climate_co2.toml` (2025–2050) und
+- Modell: `models/co2_kaya.toml`; Erwärmung aus dem aufsummierten CO₂: `models/co2_warming.toml`, CO₂ in
+  der Luft: `models/co2_air.toml` (nur Vorausschau, siehe „Erwärmung“ und „CO₂ in der Luft“ unten). Szenarien: `scenarios/climate_co2.toml` (2025–2050) und
   `scenarios/climate_co2_backtest.toml` (Rückwärtstest ab 2000, oder ab 2010 mit
   `--set start_year=2010 --set years=15`).
 - Daten: `gcb_co2_2026` (Global Carbon Budget 2026, CO₂ aus fossilen Brennstoffen und Zement, CC BY 4.0),
@@ -85,6 +85,24 @@ bindet sie nicht ein.
 Weniger Geburten ändern die Erwärmung bis 2050 kaum: Die bis dahin geborenen Kinder stoßen vor 2050 wenig
 aus, und das meiste CO₂ hängt davon ab, wie viel jede Person ausstößt. Auch ein schneller Rückgang des CO₂ bremst die Erwärmung nur: Sie hört erst auf, wenn das CO₂ der Welt
 nahe null ist.
+
+## CO₂ in der Luft
+`models/co2_air.toml`: Vom CO₂, das seit Ende 2024 ausgestoßen wird, bleibt ein fester Anteil in der Luft
+(der „airborne fraction“, 48 % in 2014–2023 nach dem Global Carbon Budget 2024); Ozean, Pflanzen und Böden
+nehmen den Rest auf. 2,124 Gt Kohlenstoff (7,78 Gt CO₂) erhöhen die Konzentration um 1 ppm. Start:
+422,79 ppm, das globale Mittel 2024 der NOAA.
+
+| | CO₂ in der Luft |
+|---|---|
+| NOAA, gemessen 2024 / 2025 | 422,8 / 425,6 ppm |
+| Modell 2025 (nicht daraus gelernt) | 425,4 ppm |
+| Modell 2050, Trends | 488 ppm |
+| 2050 mit `intensity_extra = −0.03` | 470 ppm |
+| 2050 mit Anteil 0,40 / 0,55 | 477 / 497 ppm |
+
+Vor der Industrialisierung enthielt die Luft etwa 280 ppm. Ein fester Anteil ist ein erster Schritt: In
+Wirklichkeit nehmen Ozean und Land weniger auf, wenn sie sich erwärmen, und wenn die Emissionen sinken,
+ändert sich der Anteil; ein Kohlenstoffkreislauf mit Beständen ist offen.
 
 ## Rückwärtstest
 Aus zehn Jahren gelernt, mit der echten Bevölkerung gerechnet, mit dem Global Carbon Budget verglichen:

@@ -14,8 +14,8 @@ More people and more prosperity raise emissions; a cleaner economy (less CO₂ p
 Energy (energy per dollar, CO₂ per unit of energy) is the next step: the usual energy data (Energy
 Institute) has terms that are not checked yet.
 
-- Model: `models/co2_kaya.toml`; warming from the summed-up CO₂: `models/co2_warming.toml` (forecast
-  only, see "Warming" below). Scenarios: `scenarios/climate_co2.toml` (2025–2050) and
+- Model: `models/co2_kaya.toml`; warming from the summed-up CO₂: `models/co2_warming.toml`, CO₂ in the
+  air: `models/co2_air.toml` (forecast only, see "Warming" and "CO₂ in the air" below). Scenarios: `scenarios/climate_co2.toml` (2025–2050) and
   `scenarios/climate_co2_backtest.toml` (backtest from 2000, or from 2010 with
   `--set start_year=2010 --set years=15`).
 - Data: `gcb_co2_2026` (Global Carbon Budget 2026, CO₂ from fossil fuels and cement, CC BY 4.0),
@@ -81,6 +81,23 @@ Global Carbon Budget 2014–2023). The start is the human-induced warming of 202
 
 Fewer births change the warming to 2050 hardly at all: the children born until then emit little before
 2050, and most CO₂ comes from how much each person emits. Even a fast fall of CO₂ only slows the warming: it stops only when the world's CO₂ is near zero.
+
+## CO₂ in the air
+`models/co2_air.toml`: of the CO₂ emitted since the end of 2024, a fixed share stays in the air (the
+airborne fraction, 48 % in 2014–2023 after the Global Carbon Budget 2024); ocean, plants and soils take up
+the rest. 2.124 Gt of carbon (7.78 Gt CO₂) raise the concentration by 1 ppm. Start: 422.79 ppm, NOAA's
+global mean of 2024.
+
+| | CO₂ in the air |
+|---|---|
+| NOAA, measured 2024 / 2025 | 422.8 / 425.6 ppm |
+| model 2025 (not learned from) | 425.4 ppm |
+| model 2050, trends | 488 ppm |
+| 2050 with `intensity_extra = −0.03` | 470 ppm |
+| 2050 with airborne fraction 0.40 / 0.55 | 477 / 497 ppm |
+
+Before industry the air held about 280 ppm. A fixed share is a first step: in reality the ocean and the land
+take up less when they warm and when emissions fall the share changes; a carbon cycle with stocks is open.
 
 ## Backtest
 Learned from ten years, run with the real population, compared with the Global Carbon Budget:

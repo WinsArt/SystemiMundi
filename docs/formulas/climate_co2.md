@@ -50,3 +50,14 @@ warming(Y)  = warming_start + tcre · (C(Y−1) + E(Y)) / t_per_gt      K
 `warming` with the same operations in the same order, bit for bit (`climate_co2.rs`).
 
 Written to the world: `co2.world_co2`, `co2.warming`.
+
+## CO₂ in the air (`models/co2_air.toml`)
+With `C` and `E` of the warming above:
+```
+concentration(Y) = ppm_start + airborne_fraction · (C(Y−1) + E(Y)) / (gtc_per_ppm · tco2_per_gtc)    ppm
+```
+`ppm_start` = 422.79 ppm, `airborne_fraction` = 0.48, `gtc_per_ppm` = 2.124 GtC/ppm, `tco2_per_gtc` =
+3.664 · 10⁹ tCO2/GtC ([../assumptions/climate_co2.md](../assumptions/climate_co2.md)). The test recalculates
+it bit for bit and compares 2025 with NOAA's measurement (`climate_co2.rs`).
+
+Written to the world: `co2.concentration`.
