@@ -21,7 +21,7 @@ Variablen, die es schreibt (`grain.store`).
 |---|---|---|
 | `constants` | jede Zahl des Modells, mit Einheit, Bereich und Quelle; erscheint als Annahme | `need = { value = 0.25, unit = "t/people/year", range = [0.15, 0.35], source = "..." }` |
 | `data` | eine Zeitreihe eines Datenpakets: Wert des simulierten Jahres, mit `year = "previous"` des Vorjahres | `un_births = { pack = "un_wpp_2024_population", series = "births", unit = "people/year" }` |
-| `learned` | ein Wert, gelernt aus einer Zeitreihe eines Datenpakets in den Jahren vor dem ersten simulierten Jahr: `last`, `mean`, `slope` (pro Jahr) oder `trend_end` (die Trendgerade im Jahr vor dem ersten); nichts Späteres wird gelesen | `yield_gain = { pack = "fao_cereals_2025", series = "cereal_yield", unit = "t/ha/year", method = "slope", years = 10 }` |
+| `learned` | ein Wert, gelernt aus einer Zeitreihe eines Datenpakets in den Jahren vor dem ersten simulierten Jahr: `last`, `mean`, `slope` (pro Jahr) oder `trend_end` (die Trendgerade im Jahr vor dem ersten); nichts Späteres wird gelesen. Mit `per = { pack, series }` wird die Zeitreihe vorher Jahr für Jahr durch eine zweite geteilt (z. B. BIP je Person) | `yield_gain = { pack = "fao_cereals_2025", series = "cereal_yield", unit = "t/ha/year", method = "slope", years = 10 }` |
 | `reads` | eine Variable eines anderen Moduls: dieses Jahr (das Modul rechnet vorher) oder mit `year = "previous"` das Vorjahr (für Rückkopplungen); mit `element = "<Name>"` nur ein Element einer Variable mit Gruppen, derselbe Wert für jede Region ([wasser_ernte.md](wasser_ernte.md)) | `people = { variable = "population.total", unit = "people" }` |
 | `auxiliaries` | Hilfsgröße mit Formel; nur intern, außer mit `write = true` | `wanted = { unit = "t/year", formula = "need * people" }` |
 | `flows` | Menge pro Jahr, mit Formel | `eaten = { unit = "t/year", formula = "min(wanted, store / dt + harvest)" }` |
@@ -136,7 +136,7 @@ include = ["cereal_harvest", "cereal_balance", "cereal_trade_fixed"]
 [modules.stock_flow.cereals.reads]
 people = { variable = "population_ages.total", unit = "people" }
 ```
-Die Modelldateien der Getreide-Szenarien:
+Die Modelldateien in `models/`:
 
 | Datei in `models/` | Was sie enthält | Genutzt von |
 |---|---|---|
@@ -144,6 +144,7 @@ Die Modelldateien der Getreide-Szenarien:
 | `cereal_balance` | Verwendung des Angebots, Nahrung je Person, Nahrungsenergie, Bedarf | `food_balance`, `food_market` |
 | `cereal_trade_fixed` | Nettoeinfuhr wie 2014–2023 mal `trade_factor`, Angebot | `food_balance` |
 | `cereal_world_market` | der Weltmarkt aus [weltmarkt.md](weltmarkt.md), Angebot | `food_market` |
+| `co2_kaya` | CO₂ mit der Kaya-Identität ([klima_co2.md](klima_co2.md)); braucht `people` | `climate_co2`, `climate_co2_backtest` |
 
 Die Regeln, in dieser Reihenfolge:
 1. Die Dateien aus `include` werden in der Reihenfolge der Liste zusammengesetzt. Zwei Dateien dürfen

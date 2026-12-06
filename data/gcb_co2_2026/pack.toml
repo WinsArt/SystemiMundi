@@ -1,0 +1,11 @@
+id = "gcb_co2_2026"
+title = "CO2 emissions from fossil fuels and cement by country, 1950-2025 (Global Carbon Budget 2026)"
+source = "https://doi.org/10.18160/GCP-2026 (ICOS Carbon Portal, file National_Fossil_Carbon_Emissions_2026_v0.1.xlsx, sheet 'Territorial Emissions')"
+retrieved = "2026-12-06"
+license = "CC-BY-4.0"
+# ICOS data licence: CC BY 4.0 (read 6 Dec 2026). The Global Carbon Project asks that the original
+# sources be cited; the attribution below does that.
+commercial = true
+share_alike = false
+attribution = "Global Carbon Project (2025). Supplemental data of Global Carbon Budget 2026 (National Fossil Carbon Emissions 2026 v0.1) [Data set]. ICOS Carbon Portal. https://doi.org/10.18160/GCP-2026 Licence: CC BY 4.0. Method: Andrew, R. M. and Peters, G. P.: The Global Carbon Project's fossil CO2 emissions dataset (2026v11), https://zenodo.org/records/23667912."
+notes = "Territorial fossil CO2 emissions (fossil fuels and cement, without international bunker fuels), converted from million tonnes of carbon to tonnes of CO2 with the factor 3.664 given in the file (exact decimals). Version 0.1 of the 2026 budget: a first release, later versions may change values. GCB country names matched to data/countries; regions, bunker fuels and the world total left out. The region set (regions.csv) lists the 177 countries with CO2 and GDP (pack wdi_gdp_2026) above 0 in every year 1990-2024. Built with tools/make_co2_gdp_packs.py."

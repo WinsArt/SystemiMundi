@@ -116,8 +116,21 @@ pub struct LearnedSpec {
     /// How many years before the first simulated year (1–50; at least 2 for a line).
     #[serde(default)]
     pub years: Option<u32>,
+    /// Optional: learn from `series` divided by this series, year by year, e.g. GDP per person:
+    /// `per = { pack = "un_wpp_2024_population", series = "population" }`. The unit is then the unit
+    /// of `series` divided by the unit of `per`.
+    #[serde(default)]
+    pub per: Option<PerSpec>,
     #[serde(default)]
     pub description: Option<String>,
+}
+
+/// The series a learned value is divided by (`per` of [`LearnedSpec`]).
+#[derive(Debug, Clone, PartialEq, Deserialize)]
+#[serde(deny_unknown_fields)]
+pub struct PerSpec {
+    pub pack: String,
+    pub series: String,
 }
 
 /// A variable of another module: `{ variable = "population.total", unit = "people" }`.
@@ -692,19 +705,42 @@ impl Model {
             let spec = self.learned[k].spec.clone();
             let at = |m: String| error(&self.name, format!("learned '{}': {m}", self.names[slot]));
             let series = ctx.data(&spec.pack)?.series(&spec.series)?;
-            let series_dim = Dim::parse(&series.unit).map_err(&at)?;
-            let want = if spec.method == "slope" { series_dim.divided_by(&Dim::year()) } else { series_dim };
+            let mut series_dim = Dim::parse(&series.unit).map_err(&at)?;
+            // `per`: the values are divided by a second series of the same region and year.
+            let per = match &spec.per {
+                Some(p) => {
+                    let per = ctx.data(&p.pack)?.series(&p.series)?;
+                    series_dim = series_dim.divided_by(&Dim::parse(&per.unit).map_err(&at)?);
+                    Some(per)
+                }
+                None => None,
+            };
+            let want = if spec.method == "slope" { series_dim.divided_by(&Dim::year()) } else { series_dim.clone() };
             if want != self.dims[slot] {
                 return Err(at(format!(
-                    "series '{}' is in {}, so `{}` gives {want}, but the unit is {}",
-                    spec.series, series.unit, spec.method, self.dims[slot]
+                    "series '{}'{} is in {series_dim}, so `{}` gives {want}, but the unit is {}",
+                    spec.series,
+                    spec.per.as_ref().map(|p| format!(" per '{}'", p.series)).unwrap_or_default(),
+                    spec.method,
+                    self.dims[slot]
                 )));
             }
             let mut values = Vec::with_capacity(regions.len());
             for region in regions {
                 let mut ys = Vec::with_capacity(years as usize);
                 for year in start - years as i32..start {
-                    ys.push(series.get(region, year).map_err(|e| at(format!("series '{}': {e}", spec.series)))?);
+                    let mut y = series.get(region, year).map_err(|e| at(format!("series '{}': {e}", spec.series)))?;
+                    if let (Some(per), Some(p)) = (&per, &spec.per) {
+                        let d = per.get(region, year).map_err(|e| at(format!("series '{}': {e}", p.series)))?;
+                        y /= d;
+                        if !y.is_finite() {
+                            return Err(at(format!(
+                                "{region} {year}: '{}' / '{}' is not a number",
+                                spec.series, p.series
+                            )));
+                        }
+                    }
+                    ys.push(y);
                 }
                 values.push(learn_value(&spec.method, &ys));
             }

@@ -370,6 +370,32 @@ for (const sets of [
   );
 }
 
+// CO2 with the Kaya identity (docs/climate_co2.md): forecast with "what if" factors, and the backtests.
+const co2File = path.join(root, "scenarios/climate_co2.toml");
+const co2Text = readFileSync(co2File, "utf8");
+for (const sets of [
+  [],
+  ["modules.stock_flow.co2.constants.intensity_extra.value=-0.03"],
+  ["modules.stock_flow.co2.constants.growth_factor.value=0.5", "start_year=2020", "years=31"],
+]) {
+  expectSameBoth(
+    `co2 forecast ${sets.join(" ") || "(factors as learned)"}`,
+    cliOutput([...folders, "run", "--scenario", co2File, "--format", "json", ...setArgs(sets)]),
+    () => wasm.run_with_data(co2Text, overridesToml(sets), packs),
+    () => wasm.run_loaded(co2Text, overridesToml(sets)),
+  );
+}
+const co2BacktestFile = path.join(root, "scenarios/climate_co2_backtest.toml");
+const co2BacktestText = readFileSync(co2BacktestFile, "utf8");
+for (const sets of [[], ["start_year=2010", "years=15"]]) {
+  expectSameBoth(
+    `co2 backtest ${sets.join(" ")}`,
+    cliOutput([...folders, "backtest", "--scenario", co2BacktestFile, "--format", "json", ...setArgs(sets)]),
+    () => wasm.backtest(co2BacktestText, overridesToml(sets), packs),
+    () => wasm.backtest_loaded(co2BacktestText, overridesToml(sets)),
+  );
+}
+
 // Water with real data (docs/water_sectors.md): the values of a country, and the water model run with
 // them as the web page does it (mean, spread, groups and the table `sectors` as `--set` entries).
 for (const region of ["EGY", "DEU", "IND", "SAU"]) {

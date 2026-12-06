@@ -1,0 +1,24 @@
+# CO2 by country to 2050 with the Kaya identity, without energy for now (docs/climate_co2.md):
+# CO2 = people x GDP per person x CO2 per dollar of GDP, each going on as in 2015-2024.
+# A projection, not a prediction: the backtest (scenarios/climate_co2_backtest.toml) shows how far
+# such trends get. Change a factor to ask "what if":
+#   systemimundi --data data run --scenario scenarios/climate_co2.toml --set modules.stock_flow.co2.constants.intensity_extra.value=-0.03
+# Data: packs gcb_co2_2026 (CC BY 4.0), wdi_gdp_2026 (profile `open` only for now), un_wpp_2024_population.
+format_version = 1
+name = "CO2 by country to 2050: Kaya identity (Global Carbon Budget 2026, World Bank WDI, UN WPP 2024)"
+description = "CO2 from fossil fuels and cement of 177 countries 2025-2050: people x GDP per person x CO2 per dollar, trends of 2015-2024 carried on."
+seed = 1
+years = 26
+start_year = 2025
+
+[regions]
+set = "gcb_co2_2026"
+
+[modules.stock_flow.co2]
+description = "CO2 per country with the Kaya identity: people, GDP per person, CO2 per dollar of GDP."
+# The model: models/co2_kaya.toml (docs/model_files.md).
+include = ["co2_kaya"]
+
+# People: the UN projection (medium variant).
+[modules.stock_flow.co2.data]
+people = { pack = "un_wpp_2024_population", series = "population", unit = "people" }

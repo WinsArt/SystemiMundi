@@ -1,0 +1,27 @@
+# CO2 with the Kaya identity (docs/climate_co2.md): how much CO2 would every country emit from 2000 to
+# 2024, if the model knew only the ten years 1990-1999 and the real population?
+#   systemimundi --data data backtest --scenario scenarios/climate_co2_backtest.toml
+#   systemimundi --data data backtest --scenario scenarios/climate_co2_backtest.toml --set start_year=2010 --set years=15
+# Data: packs gcb_co2_2026, wdi_gdp_2026 (profile `open` only for now), un_wpp_2024_population.
+format_version = 1
+name = "CO2: backtest from 2000 (Global Carbon Budget 2026, World Bank WDI)"
+description = "CO2 from fossil fuels and cement of 177 countries 2000-2024, learned from 1990-1999 only, compared with the Global Carbon Budget."
+seed = 1
+years = 25
+start_year = 2000
+
+[regions]
+set = "gcb_co2_2026"
+
+# Compared after the run with what the Global Carbon Budget recorded (docs/backtest.md).
+[backtest]
+variable = "co2.co2"
+pack = "gcb_co2_2026"
+series = "co2"
+
+[modules.stock_flow.co2]
+description = "CO2 per country with the Kaya identity: people, GDP per person, CO2 per dollar of GDP."
+include = ["co2_kaya"]
+
+[modules.stock_flow.co2.data]
+people = { pack = "un_wpp_2024_population", series = "population", unit = "people" }

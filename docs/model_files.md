@@ -21,7 +21,7 @@ writes (`grain.store`).
 |---|---|---|
 | `constants` | every number of the model, with unit, range and source; listed as assumptions | `need = { value = 0.25, unit = "t/people/year", range = [0.15, 0.35], source = "..." }` |
 | `data` | a series of a data pack: the value of the simulated year, or with `year = "previous"` of the year before | `un_births = { pack = "un_wpp_2024_population", series = "births", unit = "people/year" }` |
-| `learned` | a value learned from a series of a data pack in the years before the first simulated year: `last`, `mean`, `slope` (per year) or `trend_end` (the trend line in the year before the first); nothing later is read | `yield_gain = { pack = "fao_cereals_2025", series = "cereal_yield", unit = "t/ha/year", method = "slope", years = 10 }` |
+| `learned` | a value learned from a series of a data pack in the years before the first simulated year: `last`, `mean`, `slope` (per year) or `trend_end` (the trend line in the year before the first); nothing later is read. With `per = { pack, series }` the series is first divided by a second one, year by year (e.g. GDP per person) | `yield_gain = { pack = "fao_cereals_2025", series = "cereal_yield", unit = "t/ha/year", method = "slope", years = 10 }` |
 | `reads` | a variable of another module: this year (that module runs first) or with `year = "previous"` the year before (for feedback loops); with `element = "<label>"` only one element of a variable with groups, the same value for every region ([water_harvest.md](water_harvest.md)) | `people = { variable = "population.total", unit = "people" }` |
 | `auxiliaries` | a value calculated with a formula; internal unless `write = true` | `wanted = { unit = "t/year", formula = "need * people" }` |
 | `flows` | an amount per year, calculated with a formula | `eaten = { unit = "t/year", formula = "min(wanted, store / dt + harvest)" }` |
@@ -132,7 +132,7 @@ include = ["cereal_harvest", "cereal_balance", "cereal_trade_fixed"]
 [modules.stock_flow.cereals.reads]
 people = { variable = "population_ages.total", unit = "people" }
 ```
-The model files of the cereal scenarios:
+The model files in `models/`:
 
 | File in `models/` | What it holds | Used by |
 |---|---|---|
@@ -140,6 +140,7 @@ The model files of the cereal scenarios:
 | `cereal_balance` | uses of the supply, food per person, food energy, need | `food_balance`, `food_market` |
 | `cereal_trade_fixed` | net imports as in 2014-2023 times `trade_factor`, supply | `food_balance` |
 | `cereal_world_market` | the world market of [food_market.md](food_market.md), supply | `food_market` |
+| `co2_kaya` | CO₂ with the Kaya identity ([climate_co2.md](climate_co2.md)); needs `people` | `climate_co2`, `climate_co2_backtest` |
 
 The rules, in this order:
 1. The files of `include` are put together in the order of the list. Two files may not give the same

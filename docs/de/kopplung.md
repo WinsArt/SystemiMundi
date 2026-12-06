@@ -188,6 +188,9 @@ umgerechnet.**
   | `EJ/year` | Exajoule pro Jahr (Energie) |
   | `GtCO2/year`, `ppm`, `K` | Emissionen, Konzentration, Temperaturdifferenz |
   | `USD2017PPP/year` | Geld in konstanten internationalen Dollar von 2017 (Kaufkraftparität) |
+  | `tCO2/year`, `tCO2/people/year` | CO₂-Ausstoß eines Landes, je Person |
+  | `USD2021PPP/year`, `USD2021PPP/people/year` | BIP in konstanten internationalen Dollar von 2021 (Kaufkraftparität), je Person |
+  | `tCO2/USD2021PPP` | CO₂ je Dollar BIP (Kohlenstoffintensität) |
   | `points` | Punktwert 0–100 (Lehrmodelle) |
   | `units/year` | erfundene Menge pro Jahr (nur Lehrmodelle) |
   | `flag` | 0 oder 1 (ja/nein) |

@@ -179,6 +179,9 @@ Mixed-up units are a classic source of silent errors. Proposal: **checked, never
   | `EJ/year` | exajoules per year (energy) |
   | `GtCO2/year`, `ppm`, `K` | emissions, concentration, temperature difference |
   | `USD2017PPP/year` | money in constant 2017 international dollars (purchasing power parity) |
+  | `tCO2/year`, `tCO2/people/year` | CO₂ emissions of a country, per person |
+  | `USD2021PPP/year`, `USD2021PPP/people/year` | GDP in constant 2021 international dollars (purchasing power parity), per person |
+  | `tCO2/USD2021PPP` | CO₂ per dollar of GDP (carbon intensity) |
   | `points` | score 0–100 (teaching models) |
   | `units/year` | invented quantity per year (teaching models only) |
   | `flag` | 0 or 1 (yes/no) |

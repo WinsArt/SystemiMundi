@@ -1,0 +1,74 @@
+# Climate: CO₂ by country with the Kaya identity
+
+*German translation: [de/klima_co2.md](de/klima_co2.md)*
+
+The first model of "energy and climate" (milestone 6), a model file without Rust
+([model_files.md](model_files.md)). It asks: **how much CO₂ does every country emit to 2050, if
+population, prosperity and the carbon intensity of the economy go on as in the ten years before?**
+
+The Kaya identity splits a country's CO₂ into three factors:
+```
+CO₂ = people × GDP per person × CO₂ per dollar of GDP
+```
+More people and more prosperity raise emissions; a cleaner economy (less CO₂ per dollar) lowers them.
+Energy (energy per dollar, CO₂ per unit of energy) is the next step: the usual energy data (Energy
+Institute) has terms that are not checked yet.
+
+- Model: `models/co2_kaya.toml`. Scenarios: `scenarios/climate_co2.toml` (2025–2050) and
+  `scenarios/climate_co2_backtest.toml` (backtest from 2000, or from 2010 with
+  `--set start_year=2010 --set years=15`).
+- Data: `gcb_co2_2026` (Global Carbon Budget 2026, CO₂ from fossil fuels and cement, CC BY 4.0),
+  `wdi_gdp_2026` (World Bank, GDP in constant 2021 international dollars, CC BY 4.0; profile `open` only
+  for now) and `un_wpp_2024_population` ([data.md](data.md)). 177 countries with CO₂ and GDP in every
+  year 1990–2024.
+- New in model files: a learned value can be learned from one series divided by another, e.g. GDP per
+  person: `per = { pack = "un_wpp_2024_population", series = "population" }` ([model_files.md](model_files.md)).
+- Formulas: [formulas/climate_co2.md](formulas/climate_co2.md). Assumptions:
+  [assumptions/climate_co2.md](assumptions/climate_co2.md).
+
+```
+systemimundi --data data run --scenario scenarios/climate_co2.toml
+systemimundi --data data run --scenario scenarios/climate_co2.toml --set modules.stock_flow.co2.constants.intensity_extra.value=-0.03
+systemimundi --data data backtest --scenario scenarios/climate_co2_backtest.toml
+```
+
+## How the factors go on
+- **People:** the UN projection (medium variant).
+- **GDP per person:** on the straight line of 2015–2024, as the cereal yield; a falling line is not
+  carried on. `growth_factor` (1) changes the growth.
+- **CO₂ per dollar:** falls by the same share every year as in 2015–2024 (the slope of the line divided
+  by its last value); a rising share is not carried on. `intensity_extra` (0 per year) adds an extra
+  change, e.g. −0.03 for 3 % a year faster.
+
+## Results (6 Dec 2026)
+| | CO₂ of the 177 countries |
+|---|---|
+| Global Carbon Budget 2024 / 2025 (first estimate) | 36.9 / 37.2 Gt |
+| model 2025 | 36.1 Gt (−2.9 %; countries: median −2.0 %, half within ±4.5 %) |
+| model 2050 | 32.1 Gt |
+| 2050 with `intensity_extra = −0.03` | 14.3 Gt |
+| 2050 without growth of GDP per person (`growth_factor = 0`) | 20.3 Gt |
+
+Examples 2025 → 2050: China 12.1 → 9.9 Gt, USA 4.7 → 2.6 Gt, India 3.1 → 4.5 Gt, Indonesia 0.8 → 1.5 Gt,
+Germany 0.54 → 0.13 Gt. The world total falls only slowly because growing economies in Asia and Africa
+make up for the fall in Europe, North America and China.
+
+## Backtest
+Learned from ten years, run with the real population, compared with the Global Carbon Budget:
+
+| Start | World in 2024 | naive (CO₂ stays as in the last learned year) | Countries 2024: median size of the error (naive) |
+|---|---|---|---|
+| 2000 (learned 1990–1999) | −27 % | −36 % | 43 % (51 %) |
+| 2010 (learned 2000–2009) | +4.5 % | −19 % | 31 % (35 %) |
+
+From 2000 the model misses China's boom after 2001 and the 1990s are disturbed by the end of the
+Soviet Union; from 2010 the world total stays within 10 %. Single countries are far off (small
+economies with oil, gas or one large plant). A projection, not a prediction.
+
+## Limits
+- No energy yet: the model cannot say whether CO₂ falls through less energy or cleaner energy.
+- Territorial emissions: CO₂ emitted inside the country; emissions caused by imported goods count for
+  the exporting country.
+- Without land use and without other greenhouse gases; no concentration or temperature yet.
+- GDP per person goes on along a straight line, CO₂ per dollar by a fixed share: no crises, no policy
+  changes, no limits of resources.

@@ -1,0 +1,8 @@
+SPDX-License-Identifier: CC-BY-4.0
+Creative Commons Attribution 4.0 International: https://creativecommons.org/licenses/by/4.0/legalcode
+Full text: LICENSES/CC-BY-4.0.txt in the repository root.
+
+Source: World Bank, World Development Indicators, GDP, PPP (constant 2021 international $)
+(NY.GDP.MKTP.PP.KD), https://data.worldbank.org/indicator/NY.GDP.MKTP.PP.KD, retrieved 6 December 2026.
+Licence: CC BY 4.0. The data was adapted (selection, see pack.toml and README.md).
+The World Bank does not endorse this project or its results.
