@@ -63,7 +63,11 @@ measurement, the share falls with falling emissions and the concentration peaks 
 fast (`climate_co2.rs`). With energy: GDP, CO₂ per person, CO₂ per dollar and energy per person are recalculated from the
 written values bit for bit for 175 countries; cleaner energy leaves the energy bit-identical and lowers CO₂
 in every country, more efficiency lowers both; the backtest from 2010 is closer than the naive forecast for
-the world (`climate_energy.rs`,
+the world (`climate_energy.rs`). Land use: the start value of every country is recalculated from the pack
+(mean of the three models over 2020–2024) and every year with and without a yearly change, bit for bit;
+the 177 countries sum up to 4.40–4.43 Gt, Brazil above 1 Gt, China below 0; the world CO₂ of the warming
+adds the countries' land use in the order of the formula, and less land use lowers the warming; Aruba,
+Bermuda, Hong Kong and Macao are 0, so all three climate scenarios run (`climate_land_use.rs`,
 [climate_co2.md](climate_co2.md)).
 
 ## Independent checks (`modules/water_allocation/tests/verification.rs`)

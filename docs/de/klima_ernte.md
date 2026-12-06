@@ -27,7 +27,8 @@ systemimundi --data data run --scenario scenarios/food_climate.toml
 Beide Modelle müssen für dieselben Länder rechnen. Die 158 Länder sind die der CO₂-Menge
 (`gcb_co2_2026`, 177) mit Getreidefläche und -ertrag in jedem Jahr 2015–2024. Es fehlen 19 kleine Länder
 und Gebiete (z. B. Singapur, Bahrain, Malta, Hongkong); ihr CO₂ (0,145 Gt pro Jahr) kommt zu
-`other_fossil` hinzu, sodass das CO₂ der Welt fast gleich bleibt. Die Erwärmung 2050 weicht von
+`other_fossil` und ihre Landnutzung (0,015 Gt) zu `land_use_rest` hinzu, sodass das CO₂ der Welt fast
+gleich bleibt. Die Erwärmung 2050 weicht von
 `climate_co2.toml` um weniger als 0,001 °C ab (Test `climate_harvest.rs`). Das Getreide ist aus 2015–2024
 gelernt (in `food_cereals.toml` aus 2014–2023), die Trends weichen also etwas von den Nahrungsseiten ab.
 
@@ -35,7 +36,7 @@ gelernt (in `food_cereals.toml` aus 2014–2023), die Trends weichen also etwas 
 | 2050, 158 Länder | Getreide | weniger als der Trend |
 |---|---|---|
 | Trend von 2015–2024, keine weitere Erwärmung | 3,96 Mrd. t | – |
-| Erwärmung 1,83 °C, Verlust 6 % je Grad | 3,84 Mrd. t | 2,8 % |
+| Erwärmung 1,84 °C, Verlust 6 % je Grad | 3,84 Mrd. t | 2,9 % |
 | Verlust 3 % / 8 % je Grad | 3,90 / 3,81 Mrd. t | 1,4 % / 3,8 % |
 
 Der Verlust ist klein gegen das Wachstum des Trends (3,13 Mrd. t im Jahr 2025), weil die Vorausschau bis

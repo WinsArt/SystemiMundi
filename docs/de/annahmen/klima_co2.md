@@ -18,7 +18,12 @@ Modell: [../klima_co2.md](../klima_co2.md), Formeln: [../formeln/klima_co2.md](.
 | TCRE (`tcre`) | 0,00045 K je Gt CO₂ (0,45 °C je 1000 Gt), Bereich 0,00027–0,00063 | IPCC AR6 WG1, Zusammenfassung für politische Entscheidungsträger D.1.1: beste Schätzung und wahrscheinlicher Bereich; Forster u. a. 2025 nutzen denselben Wert |
 | Erwärmung Ende 2024 (`warming_start`) | 1,36 K gegenüber 1850–1900, Bereich 1,1–1,7 | Forster u. a. 2025, Indicators of Global Climate Change 2024 (ESSD 17): menschengemachte Erwärmung 2024; gemessen war 2024 durch natürliche Schwankungen wärmer (1,52 °C) |
 | fossiles CO₂ außerhalb der 177 Länder (`other_fossil`) | 1,73 Gt pro Jahr, fest, Bereich 1,5–2,0 | Global Carbon Budget 2026 v0.1: Welt minus die 177 Länder, Mittel 2015–2024 (1,725 Gt; etwa zwei Drittel Bunkertreibstoffe von Schiffen und Flugzeugen) |
-| CO₂ aus Landnutzung (`land_use`) | 4,1 Gt pro Jahr, fest, Bereich 1,5–6,7 | Global Carbon Budget 2024 (Friedlingstein u. a. 2025, ESSD 17): Landnutzungsänderung 2014–2023, 4,1 ± 2,6 Gt CO₂ pro Jahr |
+| CO₂ aus Landnutzung je Land (`co2_land_use`) | Nettoemissionen (Rodung minus Nachwachsen), Mittel der drei Buchhaltungsmodelle BLUE, OSCAR, LUCE | Global Carbon Budget 2026 v0.1, Landnutzungsdatei je Land; die eigene Schätzung des Budgets ist das Mittel dieser Modelle |
+| Start der Landnutzung | Mittel der 5 Jahre vor dem ersten gerechneten Jahr (2020–2024) | die Landnutzung sank von 6,5 Gt (2015, ein trockenes El-Niño-Jahr mit vielen Bränden) auf 4,3 Gt (2024); ein Zehnjahresmittel begänne 15 % über dem letzten Stand |
+| `land_use_change` | 0 pro Jahr, Bereich −0,2 bis +0,05 | Szenariowahl: jährliche Änderung der Landnutzung jedes Landes, z. B. −0,05 für 5 % weniger pro Jahr; wo der Wert negativ ist (mehr Nachwachsen), schrumpft er ebenso |
+| Landnutzung außerhalb der 177 Länder (`land_use_rest`) | 0,033 Gt pro Jahr, fest, Bereich 0–0,1 | Global Carbon Budget 2026 v0.1: Global minus die 177 Länder, Mittel der drei Modelle 2020–2024 |
+| Aruba, Bermuda, Hongkong, Macao | Landnutzung 0 | nicht in der Quelle (keine eigenen Landnutzungsdaten, kaum Land); im Paket als 0 geschrieben, damit jedes Land der Menge einen Wert hat |
+| `land_use_models` | 3 | die Zahl der Buchhaltungsmodelle im Mittel |
 | nach 2024 nur CO₂ | andere Gase und Aerosole in ihrer Wirkung unverändert | ein erster Schritt; die TCRE ist für CO₂ bestimmt |
 | CO₂ in der Luft 2024 (`ppm_start`) | 422,79 ppm | NOAA Global Monitoring Laboratory, globales Jahresmittel (co2_annmean_gl.txt, Fassung 2026-11; Unsicherheit 0,09 ppm) |
 | CO₂ vor der Industrialisierung (`ppm_preindustrial`) | 278 ppm, Bereich 275–281 | Global Carbon Budget 2024 nach Gulev u. a. 2021: etwa 278 ppm im Jahr 1750 |

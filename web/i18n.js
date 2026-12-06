@@ -445,10 +445,13 @@ const I18N = {
       "Energy per person {e0} GJ → {e1} GJ; energy per dollar {m0} MJ → {m1} MJ; CO₂ per energy {k0} t → {k1} t per TJ.",
     climate_world_energy: "Energy: {e0} EJ in {y0}, {e1} EJ in {y1}.",
     climate_no_energy: "{name}: no energy data (EIA); choose the model “CO₂ per dollar” for this country.",
+    climate_land: "Extra change of CO₂ from land use (clearing minus regrowth)",
+    climate_country_land: "Land use (forests and other land cleared minus regrowth): {l0} million t CO₂ in {y0}, {l1} million t in {y1}.",
+    climate_world_land: "Land use of these countries: {l0} billion t CO₂ in {y0}, {l1} billion t in {y1}.",
     climate_heat: "Cereal yield lost per degree of warming",
     climate_heat_unit: "%",
     climate_country:
-      "{name}: {c0} million t CO₂ in {y0} ({p0} t per person), {c1} million t in {y1} ({p1} t per person). " +
+      "{name}: {c0} million t CO₂ from fossil fuels and cement in {y0} ({p0} t per person), {c1} million t in {y1} ({p1} t per person). " +
       "GDP per person {g0} $ → {g1} $; CO₂ per dollar {i0} g → {i1} g.",
     climate_world:
       "All {n} countries: {w0} billion t CO₂ in {y0}, {w1} billion t in {y1} (Global Carbon Budget {yo}: {wo} billion t).",
