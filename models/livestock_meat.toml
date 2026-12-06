@@ -1,0 +1,44 @@
+# Meat and feed (docs/livestock.md, docs/formulas/livestock.md). People eat more meat when their income
+# rises, most where they eat little: meat per person follows a logistic curve in the logarithm of the GDP
+# per person, fitted over 127 countries (FAOSTAT 2014-2023; tools/make_fao_meat_pack.py). Every country
+# keeps its own level (culture, prices, religion) and moves along the curve as its income changes. More
+# meat needs more feed: the cereals fed to animals grow with the meat eaten in the country.
+#   - GDP per person: on the straight line of the calibration years, as in co2_kaya;
+#   - meat per person = mean of 2014-2023 x curve(GDP per person of the year) / curve(mean GDP per person
+#     of 2014-2023) x diet (a diet that changes by `diet_change` every year);
+#   - feed_factor = meat of the year (per person x people) / meat of 2014-2023; the cereal balance
+#     multiplies its feed with it.
+# The scenario gives the people:
+#   [modules.stock_flow.livestock.reads]
+#   people = { variable = "population_ages.total", unit = "people" }
+per_region = true
+
+# Learned from the ten years before the first simulated year only.
+[learned]
+meat_pp_mean = { pack = "fao_meat_2026", series = "meat_per_person", unit = "kg/people/year", method = "mean", years = 10, description = "Meat available as food per person: mean of the calibration years" }
+people_mean = { pack = "un_wpp_2024_population", series = "population", unit = "people", method = "mean", years = 10, description = "People: mean of the calibration years" }
+gdp_pp_mean = { pack = "wdi_gdp_2026", series = "gdp", per = { pack = "un_wpp_2024_population", series = "population" }, unit = "USD2021PPP/people/year", method = "mean", years = 10, description = "GDP per person: mean of the calibration years" }
+gdp_pp_start = { pack = "wdi_gdp_2026", series = "gdp", per = { pack = "un_wpp_2024_population", series = "population" }, unit = "USD2021PPP/people/year", method = "trend_end", years = 10, description = "GDP per person on the trend line of the calibration years, in their last year" }
+gdp_pp_gain = { pack = "wdi_gdp_2026", series = "gdp", per = { pack = "un_wpp_2024_population", series = "population" }, unit = "USD2021PPP/people/year/year", method = "slope", years = 10, description = "Change of GDP per person per year: slope of the trend line of the calibration years" }
+
+[constants]
+curve_slope = { value = 1.1, unit = "1", range = [0.8, 1.4], source = "fitted: meat per person (FAOSTAT Food Balances, means 2014-2023) against GDP per person (World Bank WDI, UN WPP) of 127 countries, logistic curve in the logarithm of GDP per person, least squares, R2 0.63 (tools/make_fao_meat_pack.py); income elasticity 0.99 at 2000, 0.66 at 10000, 0.23 at 50000 USD per person (docs/assumptions/livestock.md)", description = "Steepness of the income curve of meat per person" }
+curve_midpoint = { value = 14676.0, unit = "USD2021PPP/people/year", range = [10000.0, 20000.0], source = "fitted with curve_slope: the GDP per person at which meat per person reaches half of its saturation (102 kg) (tools/make_fao_meat_pack.py; docs/assumptions/livestock.md)", description = "GDP per person at the middle of the income curve" }
+growth_factor = { value = 1.0, unit = "1", range = [0.0, 2.0], source = "scenario choice; 1 = GDP per person grows as in the calibration years, as in co2_kaya (docs/assumptions/livestock.md)", description = "Growth of GDP per person as a multiple of the calibration years" }
+diet_change = { value = 0.0, unit = "1/year", range = [-0.05, 0.02], source = "scenario choice; 0 = meat per person follows the income only; -0.02 = 2 % less meat every year than the income alone gives (a shift of diets) (docs/assumptions/livestock.md)", description = "Extra yearly change of meat per person" }
+
+[flows]
+gdp_pp_change = { unit = "USD2021PPP/people/year/year", formula = "growth_factor * max(0, gdp_pp_gain)", write = false, description = "Change of GDP per person during the year; a falling trend is not carried on" }
+diet_shift = { unit = "1/year", formula = "diet_change * diet_level", write = false, description = "Change of the diet factor during the year" }
+
+[stocks]
+gdp_pp_level = { unit = "USD2021PPP/people/year", initial = "gdp_pp_start", change = "gdp_pp_change", nonnegative = true, write = false, description = "GDP per person at the end of the year" }
+diet_level = { unit = "1", initial = "1", change = "diet_shift", nonnegative = true, write = false, description = "Diet factor at the end of the year (1 = meat follows the income only)" }
+
+[auxiliaries]
+gdp_per_person = { unit = "USD2021PPP/people/year", formula = "gdp_pp_level + gdp_pp_change * dt", write = true, description = "GDP per person of the year" }
+curve = { unit = "1", formula = "1 / (1 + exp(0 - curve_slope * ln(gdp_per_person / curve_midpoint)))", write = false, description = "Income curve at the GDP per person of the year (share of the saturation)" }
+curve_mean = { unit = "1", formula = "1 / (1 + exp(0 - curve_slope * ln(gdp_pp_mean / curve_midpoint)))", write = false, description = "Income curve at the mean GDP per person of the calibration years" }
+diet = { unit = "1", formula = "diet_level + diet_shift * dt", write = false, description = "Diet factor of the year" }
+meat_per_person = { unit = "kg/people/year", formula = "meat_pp_mean * curve / curve_mean * diet", write = true, description = "Meat available as food per person of the year" }
+feed_factor = { unit = "1", formula = "meat_per_person * people / (meat_pp_mean * people_mean)", write = true, description = "Meat eaten in the country relative to the calibration years; the cereals fed to animals change by it" }

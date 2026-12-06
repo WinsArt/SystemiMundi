@@ -1,0 +1,54 @@
+# Time series of this pack (docs/data.md). One value per country and year, 2010-2024 (empty: no FAO value).
+[meat_per_person]
+file = "meat.csv"
+column = "meat_per_person"
+unit = "kg/people/year"
+description = "Meat available as food per person (carcass weight), all kinds"
+
+[meat_food]
+file = "meat.csv"
+column = "meat_food"
+unit = "t/year"
+description = "Meat used as food in the country (carcass weight)"
+
+[meat_production]
+file = "meat.csv"
+column = "meat_production"
+unit = "t/year"
+description = "Meat produced in the country (carcass weight)"
+
+[meat_kcal]
+file = "meat.csv"
+column = "meat_kcal"
+unit = "kcal/people/day"
+description = "Food energy from meat per person and day"
+
+[bovine_per_person]
+file = "meat.csv"
+column = "bovine_per_person"
+unit = "kg/people/year"
+description = "Bovine meat (cattle, buffalo) available as food per person"
+
+[mutton_goat_per_person]
+file = "meat.csv"
+column = "mutton_goat_per_person"
+unit = "kg/people/year"
+description = "Mutton and goat meat available as food per person"
+
+[pig_per_person]
+file = "meat.csv"
+column = "pig_per_person"
+unit = "kg/people/year"
+description = "Pig meat available as food per person"
+
+[poultry_per_person]
+file = "meat.csv"
+column = "poultry_per_person"
+unit = "kg/people/year"
+description = "Poultry meat available as food per person"
+
+[animal_kcal]
+file = "meat.csv"
+column = "animal_kcal"
+unit = "kcal/people/day"
+description = "Food energy from all animal products (meat, milk, eggs, fish, fats, offals) per person and day"

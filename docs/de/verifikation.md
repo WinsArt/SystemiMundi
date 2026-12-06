@@ -62,7 +62,11 @@ Die Regionen sind die 200 Länder des Wittgenstein-Pakets; auf dem Mittelweg sin
 Kinder bitgleich zu denen ohne Bildungsmodell; auf den Pfaden 1, −1 und 0,5 werden die Bildung der Frauen,
 der Fruchtbarkeitsindex und die Änderung der Geburten bitgenau aus dem Paket nachgerechnet, die Pfade
 beginnen 2025 gemeinsam, schnellere Schulbildung ergibt 2050 und 2100 weniger Menschen, stockende mehr; ohne
-ursächliche Wirkung ändert sich nichts (`education_population.rs`, [bildung.md](bildung.md)). Bevölkerung und Nahrung gekoppelt: Mit allen Faktoren 1 ist Getreide
+ursächliche Wirkung ändert sich nichts (`education_population.rs`, [bildung.md](bildung.md)). Fleisch und Futter: Die Regionen sind die 127 Länder
+des Fleischpakets, alle in der Ernährungsbilanz; Fleisch je Person, Futterfaktor, Futter und Nahrung werden
+bitgenau aus den Paketen und dem BIP je Person des Jahres nachgerechnet; die Ernte ist bitgleich die der
+Ernährungsbilanz; mit jährlich 2 % weniger Fleisch füttert jedes Land 2050 weniger und isst mehr Getreide
+(`food_livestock.rs`, [tierhaltung.md](tierhaltung.md)). Bevölkerung und Nahrung gekoppelt: Mit allen Faktoren 1 ist Getreide
 je Person bitgleich zur Fortschreibung mit UN-Bevölkerung und wird aus dem Bevölkerungsmodell von Hand
 nachgerechnet; mit weniger Geburten bleibt die Ernte bitgleich, und jedes Land hat weniger Menschen und
 mindestens so viel je Person (`food_population.rs`, [nahrung_bevoelkerung.md](nahrung_bevoelkerung.md)).

@@ -183,6 +183,7 @@ function balanceBelow(report, year) {
 
 function drawBalance() {
   if (!balance) return;
+  drawMeat($("balance-country").value);
   const id = $("balance-country").value;
   const name = balance.names[id];
   const base = balance.base[balanceMode];
@@ -293,4 +294,125 @@ function drawBalance() {
     balanceSets().map((s) => ` --set ${s}`).join("");
   const sources = [...new Set(base.data.map((d) => `${d.attribution} (${d.license})`))];
   $("balance-source").textContent = t("food_source", { sources: sources.join(" ") });
+}
+
+// ---- Meat and feed (docs/livestock.md) ------------------------------------------------------------
+// The engine runs scenarios/food_livestock.toml (LIVESTOCK_SCENARIO, models/livestock_meat.toml) from
+// 2024 to 2050: meat per person with the income, the cereals fed to animals with the meat, the rest is
+// food. Only in the open build (FAOSTAT and World Bank packs).
+
+const MEAT_FILE = "scenarios/food_livestock.toml";
+const MEAT_SETTINGS = [
+  { key: "diet_change", name: "meat_diet", unit: "meat_diet_unit", min: -5, max: 2, step: 0.5, value: 0, scale: 100 },
+  { key: "growth_factor", name: "meat_growth", unit: "pop_factor_unit", min: 0, max: 2, step: 0.1, value: 1, scale: 1 },
+];
+const meatValues = { diet_change: 0, growth_factor: 1 };
+/** @type {{ base: RunReport | null, run: RunReport | null, balance: RunReport | null }} */
+const meat = { base: null, run: null, balance: null };
+let meatPending = false;
+
+function meatSets() {
+  return MEAT_SETTINGS.map(
+    (s) => `modules.stock_flow.livestock.constants.${s.key}.value=${tomlNumber(meatValues[s.key] / s.scale)}`,
+  );
+}
+
+function meatOverrides() {
+  return MEAT_SETTINGS.map(
+    (s) => `[modules.stock_flow.livestock.constants.${s.key}]\nvalue = ${tomlNumber(meatValues[s.key] / s.scale)}\n`,
+  ).join("");
+}
+
+function runMeat() {
+  try {
+    meat.run = JSON.parse(wasm_bindgen.run_loaded(LIVESTOCK_SCENARIO, meatOverrides()));
+  } catch (e) {
+    lastError = e && e.message ? e.message : String(e);
+    showError();
+    meat.run = null;
+  }
+}
+
+function loadMeat() {
+  try {
+    meat.base = JSON.parse(wasm_bindgen.run_loaded(LIVESTOCK_SCENARIO, ""));
+    meat.balance = JSON.parse(wasm_bindgen.run_loaded(BALANCE_SCENARIO, ""));
+  } catch (_) {
+    return; // packs not built in (commercial build): no part
+  }
+  meat.run = meat.base;
+  $("meat").hidden = false;
+  const box = $("meat-controls");
+  for (const s of MEAT_SETTINGS) {
+    const control = sliderControl(box, {
+      id: "meat_" + s.key,
+      name: t(s.name),
+      unit: t(s.unit),
+      min: s.min,
+      max: s.max,
+      step: s.step,
+      value: meatValues[s.key],
+      meta: null,
+      onChange: (v) => {
+        if (!Number.isFinite(v) || v < s.min || v > s.max) return control.set(meatValues[s.key]);
+        meatValues[s.key] = v;
+        if (meatPending) return;
+        meatPending = true;
+        requestAnimationFrame(() => {
+          meatPending = false;
+          runMeat();
+          drawMeat($("balance-country").value);
+        });
+      },
+    });
+  }
+}
+
+/** @param {string} id */
+function drawMeat(id) {
+  if (!meat.base || !meat.run || !meat.balance || !balance) return;
+  $("meat-command").textContent =
+    `systemimundi --data data run --scenario ${MEAT_FILE} --format csv` + meatSets().map((s) => ` --set ${s}`).join("");
+  const run = meat.run;
+  const last = (/** @type {RunReport} */ r) => r.record.frames[r.record.frames.length - 1].values;
+  const first = (/** @type {RunReport} */ r) => r.record.frames[0].values;
+  const labels = run.record.variables.find((v) => v.id === "livestock.meat_per_person").labels;
+  const end = last(run), start = first(run);
+  const year = run.record.frames[run.record.frames.length - 1].year;
+  const people = (/** @type {Record<string, number[]>} */ v) => v["population_ages.total"];
+  const tonnes = (/** @type {Record<string, number[]>} */ v) =>
+    v["livestock.meat_per_person"].reduce((a, m, k) => a + (m * people(v)[k]) / 1000, 0);
+  const total = (/** @type {Record<string, number[]>} */ v, /** @type {string} */ k) => v[k].reduce((a, b) => a + b, 0);
+  const below = (/** @type {Record<string, number[]>} */ v) => v["cereals.need_covered"].filter((x) => x < 1).length;
+  const i = labels.indexOf(id);
+  let text = "";
+  if (i < 0) {
+    text = t("meat_none", { name: balance.names[id] || id });
+  } else {
+    text = t("meat_country", {
+      name: balance.names[id],
+      year,
+      from: fmt(start["livestock.meat_per_person"][i]),
+      to: fmt(end["livestock.meat_per_person"][i]),
+      feed: fmt(end["livestock.feed_factor"][i], 2),
+      covered: fmt(100 * end["cereals.need_covered"][i]),
+    });
+  }
+  text +=
+    " " +
+    t("meat_world", {
+      year,
+      meat: fmt(tonnes(end) / 1e6),
+      meatStart: fmt(tonnes(start) / 1e6),
+      feed: fmt(total(end, "cereals.feed") / 1e6),
+      below: below(end),
+      n: labels.length,
+      belowBalance: (() => {
+        const b = /** @type {RunReport} */ (meat.balance);
+        const all = b.record.variables.find((v) => v.id === "cereals.need_covered").labels;
+        const covered = last(b)["cereals.need_covered"];
+        return labels.filter((r) => covered[all.indexOf(r)] < 1).length;
+      })(),
+    });
+  $("meat-text").textContent = text;
 }

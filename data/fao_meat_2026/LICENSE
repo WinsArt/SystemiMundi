@@ -1,0 +1,11 @@
+SPDX-License-Identifier: CC-BY-4.0
+Creative Commons Attribution 4.0 International: https://creativecommons.org/licenses/by/4.0/legalcode
+Full text: LICENSES/CC-BY-4.0.txt in the repository root.
+
+FAO licenses FAOSTAT under CC BY 4.0 together with its own terms of use, which apply in addition:
+FAO Statistical Database Terms of Use, https://www.fao.org/contact-us/terms/db-terms-of-use/en/
+
+Source: FAO. 2026. FAOSTAT: Food Balances (2010-). Accessed on 6 December 2026.
+https://www.fao.org/faostat/en/#data/FBS Licence: CC-BY-4.0.
+The data was adapted (selection and conversion, see pack.toml and README.md). FAO does not endorse
+this project or its results.

@@ -146,3 +146,10 @@ path = ["data/wic_education_2023/**"]
 precedence = "aggregate"
 SPDX-FileCopyrightText = "2024 Samir KC, Moradhvaj, Michaela Potancokova, Shonel Adhikari, Dilek Yildiz, Marija Mamolo, Tomas Sobotka, Krystof Zeman, Guy Abel, Wolfgang Lutz, Anne Goujon (Wittgenstein Centre), adapted by SystemiMundi contributors"
 SPDX-License-Identifier = "CC-BY-4.0"
+
+# Adapted from FAOSTAT Food Balances (data/fao_meat_2026/README.md, tools/make_fao_meat_pack.py).
+[[annotations]]
+path = ["data/fao_meat_2026/**"]
+precedence = "aggregate"
+SPDX-FileCopyrightText = "2026 Food and Agriculture Organization of the United Nations (FAOSTAT), adapted by SystemiMundi contributors"
+SPDX-License-Identifier = "CC-BY-4.0"

@@ -461,6 +461,21 @@ for (const sets of [
     () => wasm.run_loaded(educationText, overridesToml(sets)),
   );
 }
+// Meat and feed (docs/livestock.md): income raises meat per person, the feed competes with food.
+const livestockFile = path.join(root, "scenarios/food_livestock.toml");
+const livestockText = readFileSync(livestockFile, "utf8");
+for (const sets of [
+  [],
+  ["modules.stock_flow.livestock.constants.diet_change.value=-0.02"],
+  ["modules.stock_flow.livestock.constants.growth_factor.value=1.5", "modules.population_ages.birth_rate_factor=0.8", "modules.stock_flow.cereals.constants.trade_factor.value=0.5"],
+]) {
+  expectSameBoth(
+    `meat and feed ${sets.join(" ") || "(file values)"}`,
+    cliOutput([...folders, "run", "--scenario", livestockFile, "--format", "json", ...setArgs(sets)]),
+    () => wasm.run_with_data(livestockText, overridesToml(sets), packs),
+    () => wasm.run_loaded(livestockText, overridesToml(sets)),
+  );
+}
 // Climate, water and harvest coupled (docs/climate_water_harvest.md): heat, missing irrigation water and droughts.
 const climateFullFile = path.join(root, "scenarios/food_water_climate.toml");
 const climateFullText = readFileSync(climateFullFile, "utf8");

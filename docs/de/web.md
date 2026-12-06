@@ -320,6 +320,13 @@ und für einen Bedarf von 2500 kcal. „Trade:“ schaltet auf den Weltmarkt um 
 Länder außerhalb des Sets (0–2 ×), Geburten und Bedarf, und der Text nennt zusätzlich den Anteil aller
 Einfuhrwünsche, den der Markt erfüllt; `check.mjs` vergleicht drei Einstellungen davon.
 
+**Meat and feed** (Paket `fao_meat_2026`, [tierhaltung.md](tierhaltung.md)): Unter den Grenzen rechnen zwei
+Regler `scenarios/food_livestock.toml` (127 Länder, fester Handel): die Änderung der Ernährung (−5 bis +2 %
+pro Jahr) und das Einkommenswachstum (0–2 ×). Eine Zeile nennt für das gewählte Land Fleisch je Person 2024
+und 2050, das Futter gegenüber 2014–2023 und den Anteil am Bedarf, und für alle 127 Länder Fleisch,
+Getreidefutter und wie viele unter dem Bedarf liegen, gegenüber denselben Ländern mit Futter als festem
+Anteil. Die Expertenansicht zeigt den Befehl; `check.mjs` vergleicht drei Einstellungen.
+
 Spätere Ergänzung (entschieden 4. Dez. 2026): eigene Datenpaket-Ordner auf der Seite laden, z. B. für
 Daten, die wir nicht mitliefern dürfen.
 

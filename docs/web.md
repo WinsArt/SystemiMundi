@@ -299,6 +299,13 @@ births × 1.2, and for a need of 2500 kcal. "Trade:" switches to the world marke
 (0.5–1.5 × trend), the supply of the countries outside the set (0–2 ×), births and the need, and the
 text adds the share of all import wishes the market meets; `check.mjs` compares three settings of it.
 
+**Meat and feed** (pack `fao_meat_2026`, [livestock.md](livestock.md)): below the limits, two sliders run
+`scenarios/food_livestock.toml` (127 countries, fixed trade): the change of diets (−5 to +2 % per year) and
+the growth of income (0–2 ×). A line gives, for the chosen country, meat per person in 2024 and 2050, the feed
+against 2014–2023 and the share of the need, and for all 127 countries the meat, the cereal feed and how many
+are below the need, against the same countries with feed as a fixed share. The expert view shows the
+command; `check.mjs` compares three settings.
+
 Later addition (decided 4 Dec 2026): loading one's own data pack folder on the page, e.g. for data we
 may not ship.
 

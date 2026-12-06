@@ -58,7 +58,11 @@ the population, births and children equal those without the education model bit 
 −1 and 0.5 the education of the women, the fertility index and the change of the births are recalculated bit
 for bit from the pack, the paths start together in 2025, faster schooling gives fewer people and stalled
 schooling more in 2050 and 2100; without a causal effect nothing changes (`education_population.rs`,
-[education.md](education.md)). Population
+[education.md](education.md)). Meat and feed: the regions are the 127 countries of the meat pack, all in the
+food balance; meat per person, the feed factor, feed and food are recalculated bit for bit from the packs and
+the GDP per person of the year; the harvest is that of the food balance bit for bit; with 2 % less meat a
+year every country feeds less and eats more cereals in 2050 (`food_livestock.rs`,
+[livestock.md](livestock.md)). Population
 and food coupled: with all factors 1 cereals per person equal the UN-based forecast bit for bit and are
 recalculated by hand from the population model; with fewer births the harvest stays bit-identical and
 every country has fewer people and at least as much per person (`food_population.rs`,
