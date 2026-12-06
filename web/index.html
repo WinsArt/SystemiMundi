@@ -348,6 +348,37 @@
     </div>
     <p id="balance-source" class="hint"></p>
   </section>
+
+  <!-- Climate: CO2 by country with the Kaya identity (docs/climate_co2.md). Hidden when the packs are not
+       built in (wdi_gdp_2026 is in the build `open` only). -->
+  <section aria-labelledby="h-climate" id="climate" hidden>
+    <h2 id="h-climate" data-i18n="h_climate"></h2>
+    <p class="hint" data-i18n="hint_climate"></p>
+    <div class="row">
+      <label for="climate-country" data-i18n="pop_country"></label>
+      <select id="climate-country"></select>
+    </div>
+    <div class="row">
+      <label for="climate-view" data-i18n="climate_view"></label>
+      <select id="climate-view">
+        <option value="total" data-i18n="climate_view_total"></option>
+        <option value="person" data-i18n="climate_view_person"></option>
+      </select>
+    </div>
+    <div id="climate-controls"></div>
+    <button type="button" id="climate-reset" data-i18n="balance_reset"></button>
+    <p id="climate-country-text" aria-live="polite"></p>
+    <div id="climate-legend" class="legend"></div>
+    <div id="climate-chart"></div>
+    <p id="climate-info" class="hint" aria-live="polite"></p>
+    <p id="climate-world" aria-live="polite"></p>
+    <p class="hint" data-i18n="climate_limits"></p>
+    <div class="expert-only">
+      <p class="hint" data-i18n="pop_command"></p>
+      <pre id="climate-command" class="command"></pre>
+    </div>
+    <p id="climate-source" class="hint"></p>
+  </section>
 </main>
 
 <footer class="wrap">
@@ -368,6 +399,7 @@
 <script src="map.js"></script>
 <script src="food.js"></script>
 <script src="balance.js"></script>
+<script src="climate.js"></script>
 <script src="main.js"></script>
 </body>
 </html>

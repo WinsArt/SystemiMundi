@@ -1,0 +1,279 @@
+// SystemiMundi web page: climate: how much CO2 does every country emit? (docs/climate_co2.md)
+//
+// Display only; the engine runs scenarios/climate_co2.toml (CLIMATE_SCENARIO) with the model file
+// models/co2_kaya.toml: CO2 = people x GDP per person x CO2 per dollar of GDP.
+// The page scripts are plain scripts that share one global scope; web/build.mjs puts them into the
+// page in the order of index.html (core, water, place, harvest, population, map, food, balance, climate, main).
+// Types: web/types.d.ts, checked by `npm run typecheck` in web/ (docs/web.md).
+"use strict";
+
+// The engine runs the scenario once with its own values (climate.base) and again whenever a slider
+// differs from them (climate.whatif). The page draws the Global Carbon Budget's CO2 of 1990-2025 from
+// the pack and the model's values of 2025-2050. Without the GDP pack (commercial build) the section
+// stays hidden.
+
+const CLIMATE_PACK = "gcb_co2_2026";
+const CLIMATE_MODEL = "co2";
+const CLIMATE_FILE = "scenarios/climate_co2.toml";
+const CLIMATE_FIRST_OBSERVED = 1990;
+// The sliders: where the value sits in the scenario, its range and step. `scale` turns the slider value
+// into the value of the file (the extra change is shown in % per year, the file has a share per year).
+const CLIMATE_SETTINGS = [
+  { key: "growth", name: "climate_growth", unit: "climate_growth_unit", table: "modules.stock_flow.co2.constants.growth_factor", value: 1, min: 0, max: 2, step: 0.05, scale: 1 },
+  { key: "intensity", name: "climate_intensity", unit: "climate_intensity_unit", table: "modules.stock_flow.co2.constants.intensity_extra", value: 0, min: -10, max: 5, step: 0.5, scale: 100 },
+];
+const climateValues = Object.fromEntries(CLIMATE_SETTINGS.map((s) => [s.key, s.value]));
+const climateControls = {};
+let climatePending = false;
+/** @type {{ names: Record<string, string>, ids: string[], observed: Record<string, Record<number, number>>, people: Record<string, Record<number, number>>, base: RunReport, whatif: RunReport | null } | null} */
+let climate = null;
+
+const climateDefault = () => CLIMATE_SETTINGS.every((s) => climateValues[s.key] === s.value);
+// The value of the file for a slider (e.g. -3 % per year -> -0.03).
+const climateFileValue = (s) => (s.scale === 1 ? climateValues[s.key] : climateValues[s.key] / s.scale);
+
+// Changed sliders as an override text, one table each (only values that differ from the file).
+function climateOverrides() {
+  let text = "";
+  for (const s of CLIMATE_SETTINGS) {
+    if (climateValues[s.key] !== s.value) text += `[${s.table}]\nvalue = ${tomlNumber(climateFileValue(s))}\n`;
+  }
+  return text;
+}
+
+// The same as `--set` entries for the terminal.
+function climateSets() {
+  return CLIMATE_SETTINGS.filter((s) => climateValues[s.key] !== s.value).map(
+    (s) => `${s.table}.value=${tomlNumber(climateFileValue(s))}`,
+  );
+}
+
+/**
+ * A CSV file of a pack as {region: {year: value}} for the regions in `names`.
+ * @param {string} pack
+ * @param {string} file
+ * @param {string} column
+ * @param {Record<string, string>} names
+ */
+function climateTable(pack, file, column, names) {
+  const table = JSON.parse(wasm_bindgen.data_table_loaded(pack, file));
+  const [ci, yi, vi] = ["region", "year", column].map((c) => table.header.indexOf(c));
+  /** @type {Record<string, Record<number, number>>} */
+  const out = {};
+  for (const row of table.rows) {
+    const year = Number(row[yi]);
+    if (!(row[ci] in names) || row[vi] === "" || year < CLIMATE_FIRST_OBSERVED) continue;
+    (out[row[ci]] ||= {})[year] = Number(row[vi]);
+  }
+  return out;
+}
+
+function loadClimate() {
+  let regions;
+  try {
+    regions = JSON.parse(wasm_bindgen.data_table_loaded(CLIMATE_PACK, "regions.csv"));
+    wasm_bindgen.data_table_loaded("wdi_gdp_2026", "gdp.csv");
+  } catch (_) {
+    return; // packs not built in (commercial build): no section
+  }
+  try {
+    /** @type {Record<string, string>} */
+    const names = {};
+    for (const row of regions.rows) names[row[regions.header.indexOf("id")]] = row[regions.header.indexOf("name")];
+    const observed = climateTable(CLIMATE_PACK, "co2.csv", "co2", names);
+    const people = climateTable("un_wpp_2024_population", "population.csv", "value", names);
+    const base = JSON.parse(wasm_bindgen.run_loaded(CLIMATE_SCENARIO, ""));
+    const ids = Object.keys(names).sort((a, b) => names[a].localeCompare(names[b], t("locale")));
+    climate = { names, ids, observed, people, base, whatif: null };
+  } catch (e) {
+    lastError = e && e.message ? e.message : String(e);
+    showError();
+    return;
+  }
+  const select = $("climate-country");
+  select.innerHTML = climate.ids.map((id) => `<option value="${id}">${escapeHtml(climate.names[id])}</option>`).join("");
+  const saved = recall("climate-country");
+  select.value = saved && climate.ids.includes(saved) ? saved : "DEU";
+  select.addEventListener("change", () => {
+    remember("climate-country", select.value);
+    drawClimate();
+  });
+  const view = $("climate-view");
+  view.value = recall("climate-view") === "person" ? "person" : "total";
+  view.addEventListener("change", () => {
+    remember("climate-view", view.value);
+    drawClimate();
+  });
+  const box = $("climate-controls");
+  for (const s of CLIMATE_SETTINGS) {
+    climateControls[s.key] = sliderControl(box, {
+      id: "climate_" + s.key,
+      name: t(s.name),
+      unit: t(s.unit),
+      min: s.min,
+      max: s.max,
+      step: s.step,
+      value: s.value,
+      meta: null,
+      onChange: (v) => {
+        if (!Number.isFinite(v) || v < s.min || v > s.max) return climateControls[s.key].set(climateValues[s.key]);
+        climateValues[s.key] = v;
+        scheduleClimate();
+      },
+    });
+  }
+  $("climate-reset").addEventListener("click", () => {
+    for (const s of CLIMATE_SETTINGS) {
+      climateValues[s.key] = s.value;
+      climateControls[s.key].set(s.value);
+    }
+    runClimate();
+  });
+  $("climate").hidden = false;
+  drawClimate();
+}
+
+function scheduleClimate() {
+  if (climatePending) return;
+  climatePending = true;
+  requestAnimationFrame(() => {
+    climatePending = false;
+    runClimate();
+  });
+}
+
+function runClimate() {
+  if (!climate) return;
+  try {
+    climate.whatif = climateDefault() ? null : JSON.parse(wasm_bindgen.run_loaded(CLIMATE_SCENARIO, climateOverrides()));
+  } catch (e) {
+    lastError = e && e.message ? e.message : String(e);
+    showError();
+    climate.whatif = null;
+  }
+  drawClimate();
+}
+
+/**
+ * CO2 of all countries of a run in `year`, tonnes.
+ * @param {RunReport} report
+ * @param {number} year
+ */
+function climateWorld(report, year) {
+  return report.record.frames.find((f) => f.year === year).values[`${CLIMATE_MODEL}.co2`].reduce((a, b) => a + b);
+}
+
+function drawClimate() {
+  if (!climate) return;
+  const id = $("climate-country").value;
+  const name = climate.names[id];
+  const perPerson = $("climate-view").value === "person";
+  const base = climate.base;
+  const run = climate.whatif || base;
+  const years = base.record.frames.map((f) => f.year);
+  const [y0, y1] = [years[0], years[years.length - 1]];
+  const at = (report, variable, year) => seriesOf(report, `${CLIMATE_MODEL}.${variable}`, id)[year];
+  const mt = (x) => fmt(x / 1e6);
+  const gt = (x) => fmt(x / 1e9, 1);
+
+  // Country: CO2 and the three Kaya factors in the first and last year.
+  $("climate-country-text").textContent = t("climate_country", {
+    name,
+    y0,
+    y1,
+    c0: mt(at(run, "co2", y0)),
+    c1: mt(at(run, "co2", y1)),
+    p0: fmt(at(run, "co2_per_person", y0), 1),
+    p1: fmt(at(run, "co2_per_person", y1), 1),
+    g0: fmt(at(run, "gdp_per_person", y0)),
+    g1: fmt(at(run, "gdp_per_person", y1)),
+    i0: fmt(at(run, "intensity", y0) * 1e6),
+    i1: fmt(at(run, "intensity", y1) * 1e6),
+  });
+
+  // All countries: the model's sum (left to right in the order of the run) and the Budget's last year.
+  const lastObserved = Math.max(...Object.keys(climate.observed[climate.ids[0]] || {}).map(Number));
+  const observedWorld = climate.ids.reduce((a, r) => a + (climate.observed[r]?.[lastObserved] || 0), 0);
+  let world = t("climate_world", {
+    n: climate.ids.length,
+    y0,
+    y1,
+    w0: gt(climateWorld(run, y0)),
+    w1: gt(climateWorld(run, y1)),
+    yo: lastObserved,
+    wo: gt(observedWorld),
+  });
+  if (climate.whatif) world += " " + t("climate_world_file", { y1, w: gt(climateWorld(base, y1)) });
+  $("climate-world").textContent = world;
+
+  // Chart 1990-2050: the Global Carbon Budget, the model with the scenario's values, with the sliders.
+  const people = climate.people[id] || {};
+  /** @type {Record<number, number>} */
+  const obs = {};
+  for (const [year, v] of Object.entries(climate.observed[id] || {})) {
+    if (!perPerson) obs[year] = v / 1e6;
+    else if (people[year]) obs[year] = v / people[year];
+  }
+  const model = (report) => {
+    const values = seriesOf(report, `${CLIMATE_MODEL}.${perPerson ? "co2_per_person" : "co2"}`, id);
+    if (!perPerson) for (const year of Object.keys(values)) values[year] = values[year] / 1e6;
+    return values;
+  };
+  const lines = [
+    { key: "climate_observed", color: "var(--g1)", dash: "", values: obs },
+    { key: "climate_model", color: "var(--g3)", dash: climate.whatif ? "6 4" : "", values: model(base) },
+  ];
+  if (climate.whatif) lines.push({ key: "climate_whatif", color: "var(--g2)", dash: "", values: model(climate.whatif) });
+  const unit = t(perPerson ? "climate_unit_person" : "climate_unit_total");
+  const digits = perPerson ? 1 : 0;
+  const firstYear = Math.min(...Object.keys(obs).map(Number), y0);
+  const max = Math.max(...lines.flatMap((l) => Object.values(l.values)));
+  const step = niceStep(max / 4 || 1);
+  const top_ = Math.ceil(max / step) * step || step;
+  const W = 640, H = 240, left = 52, right = 10, top = 22, bottom = 26;
+  const x = (year) => left + ((year - firstYear) * (W - left - right)) / (y1 - firstYear);
+  const y = (v) => top + (1 - v / top_) * (H - top - bottom);
+  let svg = `<svg viewBox="0 0 ${W} ${H}" role="img" aria-label="${escapeHtml(t("climate_chart_label", { name, unit }))}">`;
+  for (let v = 0; v <= top_ + 1e-9; v += step) {
+    svg += `<line x1="${left}" x2="${W - right}" y1="${y(v)}" y2="${y(v)}" stroke="var(--line)"/>`;
+    svg += `<text x="${left - 6}" y="${y(v) + 4}" text-anchor="end">${fmt(v, step < 1 ? 1 : 0)}</text>`;
+  }
+  for (const l of lines) {
+    const pts = Object.keys(l.values)
+      .map(Number)
+      .sort((a, c) => a - c)
+      .map((year) => `${x(year).toFixed(1)},${y(l.values[year]).toFixed(1)}`)
+      .join(" ");
+    svg += `<polyline fill="none" stroke="${l.color}" stroke-width="2.4"${l.dash ? ` stroke-dasharray="${l.dash}"` : ""} points="${pts}"/>`;
+  }
+  svg += `<text x="${left}" y="${H - 8}">${firstYear}</text>`;
+  svg += `<text x="${x(y0)}" y="${H - 8}" text-anchor="middle">${y0}</text>`;
+  svg += `<text x="${W - right}" y="${H - 8}" text-anchor="end">${y1}</text>`;
+  svg += `<text x="${left}" y="${top - 8}">${escapeHtml(unit)}</text>`;
+  svg += `<line id="climate-cursor" y1="${top}" y2="${H - bottom}" stroke="var(--fg)" opacity="0"/></svg>`;
+  $("climate-chart").innerHTML = svg;
+  $("climate-legend").innerHTML = lines
+    .map((l) => `<span><i style="${l.dash ? `border-top:2px dashed ${l.color};height:0` : `background:${l.color}`}"></i>${escapeHtml(t(l.key))}</span>`)
+    .join("");
+
+  const el = $("climate-chart").firstChild;
+  const showYear = (e) => {
+    const box = el.getBoundingClientRect();
+    const px = ((e.clientX - box.left) / box.width) * W;
+    const year = Math.max(firstYear, Math.min(y1, Math.round(firstYear + ((px - left) / (W - left - right)) * (y1 - firstYear))));
+    const c = el.querySelector("#climate-cursor");
+    c.setAttribute("x1", x(year));
+    c.setAttribute("x2", x(year));
+    c.setAttribute("opacity", 0.5);
+    const parts = lines.filter((l) => year in l.values).map((l) => `${t(l.key)} ${fmt(l.values[year], digits)} ${unit}`);
+    $("climate-info").textContent = t("food_info", { year, parts: parts.join(" · ") });
+  };
+  el.addEventListener("pointermove", showYear);
+  el.addEventListener("pointerdown", showYear);
+  $("climate-info").textContent = t("food_hint");
+
+  $("climate-command").textContent =
+    `systemimundi --data data run --scenario ${CLIMATE_FILE} --format csv` + climateSets().map((s) => ` --set ${s}`).join("");
+  const sources = [...new Set(base.data.map((d) => `${d.attribution} (${d.license})`))];
+  $("climate-source").textContent = t("food_source", { sources: sources.join(" ") });
+}

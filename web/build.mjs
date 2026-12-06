@@ -54,6 +54,8 @@ const harvestScenario = read(root, "scenarios", "water_harvest_egypt.toml");
 const balanceScenario = read(root, "scenarios", "food_balance.toml");
 // The same with a world market instead of fixed trade (docs/food_market.md).
 const marketScenario = read(root, "scenarios", "food_market.toml");
+// Climate: CO2 by country with the Kaya identity (docs/climate_co2.md).
+const climateScenario = read(root, "scenarios", "climate_co2.toml");
 // All packs of data/, read like the command line reads them. Only packs whose licence allows
 // redistribution belong in data/ (docs/data.md); their attribution is shown on the page.
 // A commercial build leaves out every pack with `commercial = false` (NC licences, docs/data.md rule 5).
@@ -84,6 +86,7 @@ const data =
   `const HARVEST_SCENARIO = ${JSON.stringify(harvestScenario)};\n` +
   `const BALANCE_SCENARIO = ${JSON.stringify(balanceScenario)};\n` +
   `const MARKET_SCENARIO = ${JSON.stringify(marketScenario)};\n` +
+  `const CLIMATE_SCENARIO = ${JSON.stringify(climateScenario)};\n` +
   `const PROFILE = ${JSON.stringify(profile)};\n` +
   `const PACKS =${JSON.stringify(packs)};\n` +
   `const MODELS = ${JSON.stringify(models)};\n` +
@@ -99,7 +102,7 @@ const replacements = [
 ];
 // The page scripts (web/*.js), each as its own inline <script>, in this fixed order. They are plain
 // scripts sharing one global scope (no import/export: a page opened from file:// cannot load modules).
-const PAGE_SCRIPTS = ["core", "water", "place", "harvest", "population", "map", "food", "balance", "main"];
+const PAGE_SCRIPTS = ["core", "water", "place", "harvest", "population", "map", "food", "balance", "climate", "main"];
 for (const name of PAGE_SCRIPTS) {
   replacements.push([`<script src="${name}.js"></script>`, script(read(web, `${name}.js`))]);
 }

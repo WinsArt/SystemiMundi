@@ -99,6 +99,7 @@ stick.
 | `web/map.js` | world map |
 | `web/food.js` | food: cereals and the model editor |
 | `web/balance.js` | food balance: is there enough to eat? |
+| `web/climate.js` | climate: CO₂ by country with the Kaya identity |
 | `web/main.js` | `start()`: starts the engine and wires the buttons (runs last) |
 | `web/types.d.ts` | types of the engine JSON and of the build's globals (only for the type check) |
 | `web/build.mjs` | builds the engine and joins everything into one file |
@@ -106,7 +107,7 @@ stick.
 The page scripts compute nothing themselves. They are plain scripts that share one global scope, not
 ES modules with `import`: a page opened from `file://` cannot load modules from other files. The
 build puts each one into the page as its own inline `<script>`, in the order of `index.html`
-(core, water, place, harvest, population, map, food, balance, main); a new script needs a line in both places.
+(core, water, place, harvest, population, map, food, balance, climate, main); a new script needs a line in both places.
 
 **Type check:** the scripts carry JSDoc comments (`@param`, `@type`, ...) that TypeScript checks
 without turning anything into TypeScript and without changing the page. It finds, for example, a
@@ -292,6 +293,19 @@ text adds the share of all import wishes the market meets; `check.mjs` compares 
 
 Later addition (decided 4 Dec 2026): loading one's own data pack folder on the page, e.g. for data we
 may not ship.
+
+### Climate: how much CO₂ does a country emit? (real data)
+Only in the build with profile `open` (pack `wdi_gdp_2026`; without it the section stays hidden). The page
+runs `scenarios/climate_co2.toml` with the model file `models/co2_kaya.toml` and shows, for the chosen
+country, CO₂ in 2025 and 2050, CO₂ per person, GDP per person and CO₂ per dollar (in grams). The chart has
+the Global Carbon Budget's CO₂ of 1990–2025 from the pack and the model 2025–2050, as CO₂ of the country
+(million t) or per person (t; the Budget's values divided by the UN population). Two sliders change the
+scenario: growth of GDP per person (`growth_factor`, 0–2) and an extra change of CO₂ per dollar
+(`intensity_extra`, −10 to +5 % per year; the file holds the share, e.g. −0.03). With a change the
+engine runs again, the chart adds a line "with your changes" and the text gives the world total of the
+file for comparison. The world total is the sum of the 177 countries ([climate_co2.md](climate_co2.md)).
+`check.mjs` compares terminal and browser for the file's values, −3 % a year, and half the growth from
+2020.
 
 ## Publishing (GitHub Pages)
 

@@ -23,6 +23,8 @@ Institute) has terms that are not checked yet.
   year 1990–2024.
 - New in model files: a learned value can be learned from one series divided by another, e.g. GDP per
   person: `per = { pack = "un_wpp_2024_population", series = "population" }` ([model_files.md](model_files.md)).
+- On the web page (build `open` only): section "Climate" with country, CO₂ or CO₂ per person and two
+  sliders ([web.md](web.md)).
 - Formulas: [formulas/climate_co2.md](formulas/climate_co2.md). Assumptions:
   [assumptions/climate_co2.md](assumptions/climate_co2.md).
 

@@ -25,6 +25,8 @@ Energiedaten (Energy Institute) haben Bedingungen, die noch nicht geprüft sind.
 - Neu in Modelldateien: Ein gelernter Wert kann aus einer Zeitreihe geteilt durch eine andere gelernt
   werden, z. B. BIP je Person: `per = { pack = "un_wpp_2024_population", series = "population" }`
   ([modelldateien.md](modelldateien.md)).
+- Auf der Webseite (nur Bau `open`): Abschnitt „Climate“ mit Land, CO₂ oder CO₂ je Person und zwei
+  Reglern ([web.md](web.md)).
 - Formeln: [formeln/klima_co2.md](formeln/klima_co2.md). Annahmen:
   [annahmen/klima_co2.md](annahmen/klima_co2.md).
 

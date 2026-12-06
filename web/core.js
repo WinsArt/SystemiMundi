@@ -11,7 +11,7 @@
 // From i18n.js:
 //   I18N          – all texts (currently English only)
 // The page scripts are plain scripts that share one global scope; web/build.mjs puts them into the
-// page in the order of index.html (core, water, place, harvest, population, map, food, balance, main). Types: web/types.d.ts,
+// page in the order of index.html (core, water, place, harvest, population, map, food, balance, climate, main). Types: web/types.d.ts,
 // checked by `npm run typecheck` in web/ (docs/web.md).
 "use strict";
 
