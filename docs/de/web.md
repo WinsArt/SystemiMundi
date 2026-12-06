@@ -339,6 +339,15 @@ und ändert nur diesen Lauf, die anderen Regler ändern beide Läufe. Die Expert
 2020, Geburten × 0,8 mit −1 % pro Jahr, die höchste TCRE mit der niedrigsten Landnutzung sowie eine Senkenrate von 0,018 mit −8 % pro Jahr; für die Ernte die
 Werte der Datei und den höchsten Verlust mit der höchsten TCRE.
 
+Eine Auswahl über den Reglern wechselt zum Modell mit Energie (`scenarios/climate_energy.toml`,
+`models/co2_kaya_energy.toml`, „Mit Energie“ in [klima_co2.md](klima_co2.md)): 175 Länder, der Text zum Land
+nennt zusätzlich Energie je Person, Energie je Dollar (MJ) und CO₂ je Energieeinheit (t je TJ), der Text zur
+Welt die Energie 2025 und 2050 (EJ). Der Regler für CO₂ je Dollar wird durch zwei ersetzt: eine zusätzliche
+Änderung der Energie je Dollar (Effizienz, `efficiency_extra`, −10 bis +5 % pro Jahr) und des CO₂ je
+Energieeinheit (saubere Energie, `carbon_extra`, −20 bis +5 % pro Jahr). Die Ernte und ihr Regler sind bei
+diesem Modell ausgeblendet (die Ernte rechnet mit dem Modell mit drei Faktoren). Andorra und Tuvalu haben
+keine Energiedaten; der Text sagt das. Der Lauf dieses Modells entsteht, wenn es zum ersten Mal gewählt wird.
+
 ## Veröffentlichung (GitHub Pages)
 
 Adresse: **https://systemimundi.wins.software/** (`https://winsart.github.io/SystemiMundi/` leitet dorthin

@@ -316,6 +316,15 @@ file's values, −3 % a year, half the growth from 2020, births × 0.8 with −1
 TCRE with the lowest land use, and a sink rate of 0.018 with −8 % a year; for the harvest the file's values and the highest loss with the highest
 TCRE.
 
+A choice above the sliders switches to the model with energy (`scenarios/climate_energy.toml`,
+`models/co2_kaya_energy.toml`, "With energy" in [climate_co2.md](climate_co2.md)): 175 countries, the
+country text adds energy per person, energy per dollar (MJ) and CO₂ per unit of energy (t per TJ), the world
+text adds the energy of 2025 and 2050 (EJ). The slider for CO₂ per dollar is replaced by two: an extra change
+of energy per dollar (efficiency, `efficiency_extra`, −10 to +5 % per year) and of CO₂ per unit of energy
+(cleaner energy, `carbon_extra`, −20 to +5 % per year). The harvest and its slider are hidden with this
+model (the harvest runs with the three-factor model). Andorra and Tuvalu have no energy data; the text says
+so. The run of this model is made the first time it is chosen.
+
 ## Publishing (GitHub Pages)
 
 Address: **https://systemimundi.wins.software/** (`https://winsart.github.io/SystemiMundi/` redirects

@@ -436,6 +436,15 @@ const I18N = {
     climate_intensity_unit: "% per year",
     climate_tcre: "Warming per 1000 billion t CO₂",
     climate_tcre_unit: "°C",
+    climate_model_choice: "Model:",
+    climate_model_kaya: "CO₂ per dollar (3 factors)",
+    climate_model_energy: "With energy (4 factors)",
+    climate_efficiency: "Extra change of energy per dollar (efficiency)",
+    climate_carbon: "Extra change of CO₂ per unit of energy (cleaner energy)",
+    climate_country_energy:
+      "Energy per person {e0} GJ → {e1} GJ; energy per dollar {m0} MJ → {m1} MJ; CO₂ per energy {k0} t → {k1} t per TJ.",
+    climate_world_energy: "Energy: {e0} EJ in {y0}, {e1} EJ in {y1}.",
+    climate_no_energy: "{name}: no energy data (EIA); choose the model “CO₂ per dollar” for this country.",
     climate_heat: "Cereal yield lost per degree of warming",
     climate_heat_unit: "%",
     climate_country:
