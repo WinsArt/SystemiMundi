@@ -13,7 +13,9 @@ much grain does every country harvest, if area and yield go on as in the years b
 - Scenarios: `scenarios/food_cereals_backtest.toml` (backtest from 1990) and
   `scenarios/food_cereals.toml` (trends of 2014–2023 carried on to 2050, with cereals per person from
   the UN population projection) and `scenarios/food_population.toml` (the same with the engine's own
-  population model, whose factors can be changed: [food_population.md](food_population.md)).
+  population model, whose factors can be changed: [food_population.md](food_population.md)) and
+  `scenarios/food_balance.toml` (the same put into the food balance: trade, uses and food energy per
+  person: [food_balance.md](food_balance.md)).
 - On the web page (build `open` only): section "Food" with country, start year and calibration
   years to choose ([web.md](web.md)).
 - Formulas: [formulas/food_cereals.md](formulas/food_cereals.md). Assumptions:
@@ -82,8 +84,8 @@ of the last year) were tried and are listed above; they were not better.
 - **Countries that split are missing:** the USSR, Yugoslavia, Czechoslovakia, Ethiopia, Sudan and
   Belgium-Luxembourg have no complete series in FAOSTAT's present-day countries. The 141 countries
   grew 87 % of the world's cereals in 1990 and 90 % in 2023.
-- **Only production.** No trade, stocks, feed, seed or losses yet: production is not what people
-  eat. FAO's food balance sheets (65 + 72 MB) would add this; they are not downloaded yet.
+- **Only production.** No trade, stocks, feed, seed or losses: production is not what people eat. The
+  food balance model adds these from FAO's food balance sheets ([food_balance.md](food_balance.md)).
 - **No link to climate, water or prices yet.** These come with the next modules, each as its own
   documented and tested connection ([PLAN.md](../PLAN.md), realism mode).
 - FAO data are partly estimated or imputed (flags in the source); they are used as published.

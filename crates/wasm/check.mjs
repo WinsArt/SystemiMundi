@@ -335,6 +335,17 @@ for (const sets of [[], ["modules.population_ages.birth_rate_factor=0.8", "modul
     () => wasm.run_loaded(foodPopText, overridesToml(sets)),
   );
 }
+// Food balance: supply, use and food energy per person (docs/food_balance.md), also without trade.
+const balanceFile = path.join(root, "scenarios/food_balance.toml");
+const balanceText = readFileSync(balanceFile, "utf8");
+for (const sets of [[], ["modules.stock_flow.cereals.constants.trade_factor.value=0", "modules.population_ages.birth_rate_factor=1.2"]]) {
+  expectSameBoth(
+    `food balance ${sets.join(" ") || "(factors 1)"}`,
+    cliOutput(["--data", path.join(root, "data"), "run", "--scenario", balanceFile, "--format", "json", ...setArgs(sets)]),
+    () => wasm.run_with_data(balanceText, overridesToml(sets), packs),
+    () => wasm.run_loaded(balanceText, overridesToml(sets)),
+  );
+}
 
 // Water with real data (docs/water_sectors.md): the values of a country, and the water model run with
 // them as the web page does it (mean, spread, groups and the table `sectors` as `--set` entries).

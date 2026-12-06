@@ -9,8 +9,8 @@ the water a country has and the way it uses it, which rules keep the peace?**
 
 - Data: pack `wdi_water_sectors_2026` (World Bank World Development Indicators: water withdrawal by
   sector and water stress from FAO AQUASTAT, employment by sector from the ILO; 166 countries, values of
-  2022, often repeated from an older report (see Limits); [data.md](data.md)). Licence CC BY 4.0; **profile `open` only** until FAO's terms for AQUASTAT
-  are checked (see the pack's `README.md`).
+  2022, often repeated from an older report (see Limits); [data.md](data.md)). Licence CC BY 4.0; **profile `open` only** until the owner decides (terms
+  of FAO and World Bank read on 6 Dec 2026: [data.md](data.md)).
 - Formulas: [formulas/water_sectors.md](formulas/water_sectors.md). Assumptions:
   [assumptions/water_sectors.md](assumptions/water_sectors.md).
 - Example scenario: `scenarios/water_sectors_egypt.toml`. Web page: "Whose water?" ([web.md](web.md)).

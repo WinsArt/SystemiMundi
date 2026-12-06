@@ -1,0 +1,11 @@
+id = "fao_food_balances_2026"
+title = "Cereals: food balance (supply and use) by country, 2010-2024, and food energy per person (FAOSTAT)"
+source = "https://www.fao.org/faostat/en/#data/FBS (bulk file FoodBalanceSheets_E_All_Data_(Normalized).zip, files dated 23 Nov 2026)"
+retrieved = "2026-12-06"
+license = "CC-BY-4.0"
+# FAO adds its own terms of use to CC BY 4.0, among them a restriction on use with the promotion of
+# commercial products. As for fao_cereals_2025 (owner's decision, 5 Dec 2026): open profile only.
+commercial = false
+share_alike = false
+attribution = "FAO. 2026. FAOSTAT: Food Balances (2010-). Accessed on 6 December 2026. https://www.fao.org/faostat/en/#data/FBS Licence: CC-BY-4.0."
+notes = "Item 2905 'Cereals - Excluding Beer' (rice as milled rice): the quantities of the balance, converted from 1000 t to t, and the food supply per person; item 2901 'Grand Total': food energy of all foods per person. Countries matched by M49 code; regions and historical units left out. Where FAO publishes no export and the balance closes without it (to within 2000 t), the export is written as 0 (37 country-years). The region set (regions.csv) lists the 132 countries of the cereal pack's region set with every value the balance model learns from in every year 2014-2023. Built with tools/make_fao_fbs_pack.py."

@@ -1,0 +1,74 @@
+# Is there enough to eat? (docs/food_balance.md) The cereal harvest of scenarios/food_population.toml,
+# put into the food balance of each country: trade, feed and other uses as in 2014-2023, the rest is
+# food. Cereal food energy plus the food energy of all other foods (per person as in 2014-2023) is
+# compared with a need of 2100 kcal per person and day. Change a factor to ask "what if":
+#   systemimundi --data data run --scenario scenarios/food_balance.toml --set modules.stock_flow.cereals.constants.trade_factor.value=0
+# FAOSTAT data: profile `open` only (packs fao_cereals_2025 and fao_food_balances_2026).
+format_version = 1
+name = "Food balance: cereals and food energy per person (FAOSTAT, UN WPP 2024)"
+description = "Cereal supply, food and food energy per person of 132 countries 2024-2050, with trade and uses as in 2014-2023."
+seed = 1
+years = 27
+start_year = 2024
+
+# The 132 countries of the cereal region set with a complete food balance 2014-2023.
+[regions]
+set = "fao_food_balances_2026"
+
+[modules.population_ages]
+age_pack = "un_wpp_2024_ages"
+pack = "un_wpp_2024_population"
+birth_rate_factor = 1.0
+death_rate_factor = 1.0
+migration_factor = 1.0
+
+[modules.stock_flow.cereals]
+description = "Cereal harvest per country as in food_population.toml, then supply, use and food energy per person."
+per_region = true
+
+# Learned from the ten years before the first simulated year only.
+[modules.stock_flow.cereals.learned]
+area = { pack = "fao_cereals_2025", series = "cereal_area", unit = "ha", method = "mean", years = 10, description = "Area harvested with cereals: mean of the calibration years" }
+yield_start = { pack = "fao_cereals_2025", series = "cereal_yield", unit = "t/ha", method = "trend_end", years = 10, description = "Yield on the trend line of the calibration years, in their last year" }
+yield_gain = { pack = "fao_cereals_2025", series = "cereal_yield", unit = "t/ha/year", method = "slope", years = 10, description = "Change of the yield per year: slope of the trend line of the calibration years" }
+harvest_mean = { pack = "fao_cereals_2025", series = "cereal_production", unit = "t/year", method = "mean", years = 10, description = "Cereal harvest (rice as paddy): mean of the calibration years" }
+balance_production_mean = { pack = "fao_food_balances_2026", series = "production", unit = "t/year", method = "mean", years = 10, description = "Cereal production in balance terms (rice milled): mean of the calibration years" }
+imports_mean = { pack = "fao_food_balances_2026", series = "imports", unit = "t/year", method = "mean", years = 10, description = "Cereal imports: mean of the calibration years" }
+exports_mean = { pack = "fao_food_balances_2026", series = "exports", unit = "t/year", method = "mean", years = 10, description = "Cereal exports: mean of the calibration years" }
+supply_mean = { pack = "fao_food_balances_2026", series = "domestic_supply", unit = "t/year", method = "mean", years = 10, description = "Cereals available in the country: mean of the calibration years" }
+food_mean = { pack = "fao_food_balances_2026", series = "food", unit = "t/year", method = "mean", years = 10, description = "Cereals used as food: mean of the calibration years" }
+feed_mean = { pack = "fao_food_balances_2026", series = "feed", unit = "t/year", method = "mean", years = 10, description = "Cereals used as feed: mean of the calibration years" }
+food_kg_mean = { pack = "fao_food_balances_2026", series = "food_per_person", unit = "kg/people/year", method = "mean", years = 10, description = "Cereal food per person: mean of the calibration years" }
+food_kcal_mean = { pack = "fao_food_balances_2026", series = "food_kcal", unit = "kcal/people/day", method = "mean", years = 10, description = "Food energy from cereals per person: mean of the calibration years" }
+all_kcal_mean = { pack = "fao_food_balances_2026", series = "all_food_kcal", unit = "kcal/people/day", method = "mean", years = 10, description = "Food energy from all foods per person: mean of the calibration years" }
+
+[modules.stock_flow.cereals.constants]
+kg_per_tonne = { value = 1000.0, unit = "kg/t", source = "definition of the tonne", description = "Kilograms per tonne" }
+trade_factor = { value = 1.0, unit = "1", range = [0.0, 2.0], source = "scenario choice; 1 = net imports as in 2014-2023 (docs/assumptions/food_balance.md)", description = "Net imports (imports minus exports) as a multiple of the calibration years" }
+need = { value = 2100.0, unit = "kcal/people/day", range = [1800.0, 2500.0], source = "WHO, UNHCR, IFRC, WFP (2004): Food and nutritional needs in emergencies, planning figure 2100 kcal per person per day (docs/assumptions/food_balance.md)", description = "Food energy a person needs per day, as a planning figure for a whole population" }
+
+# The population of the age-group model of the same year (it runs first).
+[modules.stock_flow.cereals.reads]
+people = { variable = "population_ages.total", unit = "people" }
+
+# The yield goes on along its line, never below 0.
+[modules.stock_flow.cereals.flows]
+yield_change = { unit = "t/ha/year", formula = "max(0, yield_gain)", write = false, description = "Change of the yield during the year; a falling trend is not carried on" }
+
+[modules.stock_flow.cereals.stocks]
+yield_level = { unit = "t/ha", initial = "yield_start", change = "yield_change", nonnegative = true, write = false, description = "Yield at the end of the year" }
+
+[modules.stock_flow.cereals.auxiliaries]
+yield = { unit = "t/ha", formula = "max(0, yield_level + yield_change * dt)", write = true, description = "Cereal yield of the year" }
+production = { unit = "t/year", formula = "area * yield / dt", write = true, description = "Cereal production of the year" }
+per_person = { unit = "kg/people/year", formula = "production * kg_per_tonne / people", write = true, description = "Cereal production per person of the age-group model" }
+# The balance (docs/formulas/food_balance.md).
+balance_per_harvest = { unit = "1", formula = "balance_production_mean / harvest_mean", write = false, description = "Cereals in balance terms per tonne harvested (rice milled instead of paddy)" }
+net_imports = { unit = "t/year", formula = "trade_factor * (imports_mean - exports_mean)", write = true, description = "Imports minus exports of the year" }
+supply = { unit = "t/year", formula = "max(0, production * balance_per_harvest + net_imports)", write = true, description = "Cereals available in the country: production in balance terms plus net imports, stocks unchanged" }
+food = { unit = "t/year", formula = "supply * food_mean / supply_mean", write = true, description = "Cereals used as food: the share of the calibration years" }
+feed = { unit = "t/year", formula = "supply * feed_mean / supply_mean", write = true, description = "Cereals used as feed: the share of the calibration years" }
+food_per_person = { unit = "kg/people/year", formula = "food * kg_per_tonne / people", write = true, description = "Cereals available as food per person" }
+cereal_kcal = { unit = "kcal/people/day", formula = "food_per_person * food_kcal_mean / food_kg_mean", write = true, description = "Food energy from cereals per person and day, with the energy per kg of the calibration years" }
+kcal = { unit = "kcal/people/day", formula = "cereal_kcal + all_kcal_mean - food_kcal_mean", write = true, description = "Food energy from all foods per person and day; other foods per person as in the calibration years" }
+need_covered = { unit = "1", formula = "kcal / need", write = true, description = "Food energy per person as a share of the need (1 = exactly the need)" }

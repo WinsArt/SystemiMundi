@@ -173,6 +173,7 @@ Mixed-up units are a classic source of silent errors. Proposal: **checked, never
   | `t/ha` | tonnes per hectare (crop yield) |
   | `t/year` | tonnes per year |
   | `kg/people/year` | kilograms per person per year (e.g. cereals per person) |
+  | `kcal/people/day` | kilocalories per person per day (food energy) |
   | `km3` | cubic kilometres (a stock of water, e.g. a reservoir) |
   | `km3/year` | cubic kilometres per year (water) |
   | `EJ/year` | exajoules per year (energy) |

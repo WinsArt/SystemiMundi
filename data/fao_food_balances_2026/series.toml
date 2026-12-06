@@ -1,0 +1,97 @@
+# Time series of this pack (docs/data.md). All share one file. Cereals = FAO item 2905
+# "Cereals - Excluding Beer"; food energy of all foods = item 2901 "Grand Total".
+[production]
+file = "cereals_balance.csv"
+column = "production"
+unit = "t/year"
+description = "Cereals produced in the country during the year, in balance terms (rice milled; FAO element 5511)"
+
+[imports]
+file = "cereals_balance.csv"
+column = "imports"
+unit = "t/year"
+description = "Cereals imported during the year (FAO element 5611)"
+
+[exports]
+file = "cereals_balance.csv"
+column = "exports"
+unit = "t/year"
+description = "Cereals exported during the year (FAO element 5911; 0 where FAO publishes none and the balance closes without it)"
+
+[stock_variation]
+file = "cereals_balance.csv"
+column = "stock_variation"
+unit = "t/year"
+description = "Change of the cereal stocks during the year; above 0 means stocks grew (FAO element 5072)"
+
+[domestic_supply]
+file = "cereals_balance.csv"
+column = "domestic_supply"
+unit = "t/year"
+description = "Cereals available in the country: production + imports - exports - stock variation (FAO element 5301)"
+
+[food]
+file = "cereals_balance.csv"
+column = "food"
+unit = "t/year"
+description = "Cereals available as food for people (FAO element 5142)"
+
+[feed]
+file = "cereals_balance.csv"
+column = "feed"
+unit = "t/year"
+description = "Cereals fed to animals (FAO element 5521)"
+
+[seed]
+file = "cereals_balance.csv"
+column = "seed"
+unit = "t/year"
+description = "Cereals kept as seed (FAO element 5527)"
+
+[losses]
+file = "cereals_balance.csv"
+column = "losses"
+unit = "t/year"
+description = "Cereals lost between harvest and retail, in storage and transport (FAO element 5123)"
+
+[processing]
+file = "cereals_balance.csv"
+column = "processing"
+unit = "t/year"
+description = "Cereals processed into other products, e.g. beer or oil (FAO element 5131)"
+
+[other_uses]
+file = "cereals_balance.csv"
+column = "other_uses"
+unit = "t/year"
+description = "Cereals used for non-food purposes, e.g. biofuel or industry (FAO element 5154)"
+
+[tourist_consumption]
+file = "cereals_balance.csv"
+column = "tourist_consumption"
+unit = "t/year"
+description = "Cereals eaten by visitors, as a correction (FAO element 5171)"
+
+[residuals]
+file = "cereals_balance.csv"
+column = "residuals"
+unit = "t/year"
+description = "What the balance cannot assign to a use (FAO element 5170)"
+
+[food_per_person]
+file = "cereals_balance.csv"
+column = "food_per_person"
+unit = "kg/people/year"
+description = "Cereals available as food per person, with FAO's population (FAO element 645)"
+
+[food_kcal]
+file = "cereals_balance.csv"
+column = "food_kcal"
+unit = "kcal/people/day"
+description = "Food energy from cereals per person and day, with FAO's population (FAO element 664)"
+
+[all_food_kcal]
+file = "cereals_balance.csv"
+column = "all_food_kcal"
+unit = "kcal/people/day"
+description = "Food energy from all foods per person and day, with FAO's population (FAO item 2901, element 664)"

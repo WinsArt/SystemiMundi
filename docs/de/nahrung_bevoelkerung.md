@@ -50,7 +50,7 @@ Faktoren 1). 2024 liegt jede Spalte höchstens 2 kg neben der UN-Spalte.
   Geburten); eine solche Verbindung ist umstritten und käme nur als wählbare Sichtweise (PLAN.md, Regeln
   für den Realismus-Modus).
 - **Ernte, nicht Nahrung.** Getreide je Person ist die Ernte geteilt durch die Menschen; Handel, Futter,
-  Saatgut und Verluste fehlen ([nahrung.md](nahrung.md)).
+  Saatgut und Verluste ergänzt das Modell der Ernährungsbilanz ([ernaehrungsbilanz.md](ernaehrungsbilanz.md)).
 - **Die Faktoren sind „Was wäre wenn“**, keine Vorhersagen; es gelten die Grenzen des
   Bevölkerungsmodells und der Getreidetrends ([formeln/bevoelkerung_alter.md](formeln/bevoelkerung_alter.md),
   [nahrung.md](nahrung.md)).

@@ -39,7 +39,11 @@ an error that names the groups (`water_harvest.rs`, [water_harvest.md](water_har
 and food coupled: with all factors 1 cereals per person equal the UN-based forecast bit for bit and are
 recalculated by hand from the population model; with fewer births the harvest stays bit-identical and
 every country has fewer people and at least as much per person (`food_population.rs`,
-[food_population.md](food_population.md)).
+[food_population.md](food_population.md)). Food balance: harvest, people and cereals per person are
+bit-identical to the population-coupled forecast for each of the 132 countries; food per person and
+the share of the need are recalculated by hand, bit for bit; supply, food and feed are never below 0
+and food plus feed never above the supply; without cereal trade every net importer has less food energy
+and every exporter at least as much (`food_balance.rs`, [food_balance.md](food_balance.md)).
 
 ## Independent checks (`modules/water_allocation/tests/verification.rs`)
 
