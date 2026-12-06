@@ -1,0 +1,11 @@
+SPDX-License-Identifier: CC-BY-4.0
+Creative Commons Attribution 4.0 International: https://creativecommons.org/licenses/by/4.0/legalcode
+Full text: LICENSES/CC-BY-4.0.txt in the repository root.
+
+Source: KC, S., Moradhvaj, Potančoková, M., Adhikari, S., Yildiz, D., Mamolo, M., Sobotka, T., Zeman, K.,
+Abel, G., Lutz, W. & Goujon, A. (2024). Wittgenstein Center (WIC) Population and Human Capital
+Projections – 2023 (V15) [Data set]. Zenodo. https://doi.org/10.5281/zenodo.14718294
+(version V15: https://doi.org/10.5281/zenodo.20447835), retrieved 6 December 2026.
+The data was adapted (shares of education levels and an index of children per woman computed, years
+between the five-year steps interpolated, countries mapped by their M49 code; see pack.toml and
+README.md). The Wittgenstein Centre does not endorse this project or its results.

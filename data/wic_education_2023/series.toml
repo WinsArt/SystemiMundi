@@ -1,0 +1,62 @@
+# Time series of this pack (docs/data.md). One value per country and year, 2020-2100.
+[women_upper_secondary_ssp1]
+file = "education.csv"
+column = "women_upper_secondary_ssp1"
+unit = "%"
+description = "Share of the women aged 20-39 with upper secondary or post-secondary education, scenario SSP1 (rapid development: schooling spreads faster)"
+
+[women_upper_secondary_ssp2]
+file = "education.csv"
+column = "women_upper_secondary_ssp2"
+unit = "%"
+description = "Share of the women aged 20-39 with upper secondary or post-secondary education, scenario SSP2 (middle of the road: schooling keeps spreading as it did)"
+
+[women_upper_secondary_ssp3]
+file = "education.csv"
+column = "women_upper_secondary_ssp3"
+unit = "%"
+description = "Share of the women aged 20-39 with upper secondary or post-secondary education, scenario SSP3 (stalled development: the share of children going to school stays as it is)"
+
+[fertility_index_ssp1]
+file = "education.csv"
+column = "fertility_index_ssp1"
+unit = "children/woman"
+description = "Children per woman if the women of every education level had the births of SSP2 in 2020-2025, with the education of scenario SSP1"
+
+[fertility_index_ssp2]
+file = "education.csv"
+column = "fertility_index_ssp2"
+unit = "children/woman"
+description = "Children per woman if the women of every education level had the births of SSP2 in 2020-2025, with the education of scenario SSP2"
+
+[fertility_index_ssp3]
+file = "education.csv"
+column = "fertility_index_ssp3"
+unit = "children/woman"
+description = "Children per woman if the women of every education level had the births of SSP2 in 2020-2025, with the education of scenario SSP3"
+
+# Gaps for a simulation from 2025: the WIC gap to SSP2 of five years earlier, 0 up to 2025
+# (tools/make_wic_pack.py).
+[upper_secondary_gap_ssp1]
+file = "education.csv"
+column = "upper_secondary_gap_ssp1"
+unit = "%"
+description = "Share of the women aged 20-39 with upper secondary education, SSP1 minus SSP2 five years earlier (0 up to 2025)"
+
+[upper_secondary_gap_ssp3]
+file = "education.csv"
+column = "upper_secondary_gap_ssp3"
+unit = "%"
+description = "Share of the women aged 20-39 with upper secondary education, SSP3 minus SSP2 five years earlier (0 up to 2025)"
+
+[fertility_gap_ssp1]
+file = "education.csv"
+column = "fertility_gap_ssp1"
+unit = "children/woman"
+description = "Children per woman at the births per education level of 2020-2025, SSP1 minus SSP2 five years earlier (0 up to 2025)"
+
+[fertility_gap_ssp3]
+file = "education.csv"
+column = "fertility_gap_ssp3"
+unit = "children/woman"
+description = "Children per woman at the births per education level of 2020-2025, SSP3 minus SSP2 five years earlier (0 up to 2025)"

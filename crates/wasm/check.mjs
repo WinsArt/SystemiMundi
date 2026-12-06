@@ -446,6 +446,21 @@ for (const sets of [
     () => wasm.run_loaded(climateWaterText, overridesToml(sets)),
   );
 }
+// Education and population (docs/education.md): the schooling of young women changes the births.
+const educationFile = path.join(root, "scenarios/education_population.toml");
+const educationText = readFileSync(educationFile, "utf8");
+for (const sets of [
+  [],
+  ["modules.stock_flow.education.constants.education_path.value=1"],
+  ["modules.stock_flow.education.constants.education_path.value=-0.5", "modules.stock_flow.education.constants.causal_share.value=1", "modules.population_ages.death_rate_factor=0.9"],
+]) {
+  expectSameBoth(
+    `education ${sets.join(" ") || "(file values)"}`,
+    cliOutput([...folders, "run", "--scenario", educationFile, "--format", "json", ...setArgs(sets)]),
+    () => wasm.run_with_data(educationText, overridesToml(sets), packs),
+    () => wasm.run_loaded(educationText, overridesToml(sets)),
+  );
+}
 // Climate, water and harvest coupled (docs/climate_water_harvest.md): heat, missing irrigation water and droughts.
 const climateFullFile = path.join(root, "scenarios/food_water_climate.toml");
 const climateFullText = readFileSync(climateFullFile, "utf8");

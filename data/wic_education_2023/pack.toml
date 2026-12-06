@@ -1,0 +1,10 @@
+id = "wic_education_2023"
+title = "Education of young women and children per woman at fixed education-specific rates by country, 2020-2100, scenarios SSP1-SSP3 (Wittgenstein Centre 2023, V15)"
+source = "https://doi.org/10.5281/zenodo.20447835 (Wittgenstein Centre Population and Human Capital Projections 2023, version V15: PROJresult_AGE_SSP1_V15.csv, PROJresult_AGE_SSP2_V15.csv, PROJresult_AGE_SSP3_V15.csv, ASFR_AE_SSPs_V15.csv)"
+retrieved = "2026-12-06"
+license = "CC-BY-4.0"
+# Zenodo record 20447835 (read 6 Dec 2026): Creative Commons Attribution 4.0 International, no further terms.
+commercial = true
+share_alike = false
+attribution = "KC, S., Moradhvaj, Potancokova, M., Adhikari, S., Yildiz, D., Mamolo, M., Sobotka, T., Zeman, K., Abel, G., Lutz, W. & Goujon, A. (2024). Wittgenstein Center (WIC) Population and Human Capital Projections - 2023 (V15) [Data set]. Zenodo. https://doi.org/10.5281/zenodo.14718294. CC BY 4.0. Adapted: shares and an index computed, years interpolated."
+notes = "education.csv: for every country and year 2020-2100 and the scenarios SSP1, SSP2 and SSP3: the share of women aged 20-39 with upper secondary or post-secondary education (%), and the children per woman if the women of every education level had the births per woman of SSP2 in 2020-2025 (fertility_index; only the education of the women changes it), and for a simulation from 2025 the gaps of SSP1 and SSP3 to SSP2 five years earlier (0 up to 2025, because the WIC scenarios part in 2020). WIC gives every fifth year (2020, 2025, ...); the years between are interpolated on a straight line; values with 6 significant digits. Countries mapped from the WIC M49 codes to data/countries/regions.csv. Built with tools/make_wic_pack.py."

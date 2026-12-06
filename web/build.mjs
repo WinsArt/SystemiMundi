@@ -65,6 +65,8 @@ const climateWaterScenario = read(root, "scenarios", "water_climate.toml");
 const climateFullScenario = read(root, "scenarios", "food_water_climate.toml");
 // Climate with energy: CO2 per dollar split into energy per dollar and CO2 per energy (docs/climate_co2.md).
 const climateEnergyScenario = read(root, "scenarios", "climate_energy.toml");
+// Education and population: the schooling of young women changes the births (docs/education.md).
+const educationScenario = read(root, "scenarios", "education_population.toml");
 // All packs of data/, read like the command line reads them. Only packs whose licence allows
 // redistribution belong in data/ (docs/data.md); their attribution is shown on the page.
 // A commercial build leaves out every pack with `commercial = false` (NC licences, docs/data.md rule 5).
@@ -100,6 +102,7 @@ const data =
   `const CLIMATE_WATER_SCENARIO = ${JSON.stringify(climateWaterScenario)};\n` +
   `const CLIMATE_FULL_SCENARIO = ${JSON.stringify(climateFullScenario)};\n` +
   `const CLIMATE_ENERGY_SCENARIO = ${JSON.stringify(climateEnergyScenario)};\n` +
+  `const EDUCATION_SCENARIO = ${JSON.stringify(educationScenario)};\n` +
   `const PROFILE = ${JSON.stringify(profile)};\n` +
   `const PACKS =${JSON.stringify(packs)};\n` +
   `const MODELS = ${JSON.stringify(models)};\n` +

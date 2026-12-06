@@ -249,6 +249,14 @@ Bevölkerungsdiagramm zeigt zusätzlich die Modelllinie des gewählten Landes, d
 Faktoren 1 ergeben genau die UN-Projektion jeder Altersgruppe. Die Expertenansicht zeigt den passenden
 Terminal-Befehl.
 
+**What if? Schooling of young women.** Zwei Schieberegler rechnen `scenarios/education_population.toml`
+([bildung.md](bildung.md)) von 2025 bis 2100 für die 200 Länder des Wittgenstein Centre: den Bildungspfad
+(−1 stehen geblieben, 0 Mittelweg wie die UN-Vorausschau, +1 schneller) und den Anteil des Unterschieds der
+Geburten zwischen den Bildungsstufen, den die Schule verursacht (0–1). Eine Zeile nennt für das gewählte
+Land den Anteil der Frauen von 20–39 Jahren mit höherer Sekundarbildung 2050 (und auf dem Mittelweg), die
+Änderung der Geburten 2050 und die Menschen 2100 gegenüber dem Mittelweg, dazu die Welt 2100. Die
+Expertenansicht zeigt den Terminal-Befehl; die Quellenzeile nennt das Wittgenstein Centre.
+
 ### Whose water? Echte Länder im Wassermodell
 Nur im Bau mit Profil `open` (Paket `wdi_water_sectors_2026`; [wasser_sektoren.md](wasser_sektoren.md)).
 Über den Regeln wählt eine Liste zwischen dem erfundenen Beispiel und 166 Ländern. Für ein Land liest die

@@ -139,3 +139,10 @@ path = ["data/cckp_cmip6_2026/**"]
 precedence = "aggregate"
 SPDX-FileCopyrightText = "2026 The World Bank (Climate Change Knowledge Portal; CMIP6 models), adapted by SystemiMundi contributors"
 SPDX-License-Identifier = "CC-BY-4.0"
+
+# Adapted from the Wittgenstein Centre Population and Human Capital Projections 2023, V15 (data/wic_education_2023/LICENSE, tools/make_wic_pack.py).
+[[annotations]]
+path = ["data/wic_education_2023/**"]
+precedence = "aggregate"
+SPDX-FileCopyrightText = "2024 Samir KC, Moradhvaj, Michaela Potancokova, Shonel Adhikari, Dilek Yildiz, Marija Mamolo, Tomas Sobotka, Krystof Zeman, Guy Abel, Wolfgang Lutz, Anne Goujon (Wittgenstein Centre), adapted by SystemiMundi contributors"
+SPDX-License-Identifier = "CC-BY-4.0"

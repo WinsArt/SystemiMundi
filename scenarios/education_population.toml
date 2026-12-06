@@ -1,0 +1,29 @@
+# Education and population (docs/education.md): the population of every country by age group, with the
+# births changed by the education of young women. With education_path = 0 (education of SSP2, as the UN
+# projection expects) the population is that of the UN projection; 1 = schooling spreads faster (SSP1),
+# -1 = schooling stalls (SSP3), values between mix them.
+#   systemimundi --data data run --scenario scenarios/education_population.toml --set modules.stock_flow.education.constants.education_path.value=1
+#   systemimundi --data data run --scenario scenarios/education_population.toml --set modules.stock_flow.education.constants.education_path.value=-1
+# Packs: wic_education_2023 (Wittgenstein Centre 2023, V15), un_wpp_2024_population, un_wpp_2024_ages.
+format_version = 1
+name = "Education and population: schooling of young women changes the births (Wittgenstein Centre 2023, UN WPP 2024)"
+description = "200 countries 2025-2100: population by age group as in the UN projection, with the births changed when the education of young women follows a faster (SSP1) or stalled (SSP3) path instead of the middle one (SSP2)."
+seed = 1
+years = 76
+start_year = 2025
+
+# The 200 countries of the Wittgenstein Centre projection.
+[regions]
+set = "wic_education_2023"
+
+[modules.population_ages]
+age_pack = "un_wpp_2024_ages"
+pack = "un_wpp_2024_population"
+birth_rate_factor = 1.0
+death_rate_factor = 1.0
+migration_factor = 1.0
+birth_change = "education.birth_change"
+
+[modules.stock_flow.education]
+description = "Education of the women aged 20-39 and the change of the births it causes."
+include = ["education_births"]

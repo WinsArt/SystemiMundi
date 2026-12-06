@@ -135,7 +135,114 @@ function loadPopulation() {
   buildPopControls();
   $("hist-year").addEventListener("input", (e) => setPopYear(Number(e.target.value)));
   $("bt-run").addEventListener("click", runBacktest);
+  buildEducationControls();
+  runEducation();
   runPopModel();
+}
+
+// ---- Education: the schooling of young women changes the births -------------------------------
+// The engine runs scenarios/education_population.toml (EDUCATION_SCENARIO, models/education_births.toml)
+// from 2025 to 2100: the population model of every country with the births changed by the education path
+// (docs/education.md). Path 0 (SSP2) and full effect give exactly the UN projection.
+
+const EDUCATION_FILE = "scenarios/education_population.toml";
+const EDUCATION_KEYS = [
+  { key: "education_path", name: "edu_path", unit: "edu_path_unit", min: -1, max: 1, step: 0.1, value: 0 },
+  { key: "causal_share", name: "edu_causal", unit: "edu_causal_unit", min: 0, max: 1, step: 0.05, value: 0.5 },
+];
+const eduValues = { education_path: 0, causal_share: 0.5 };
+/** @type {{ base: RunReport | null, run: RunReport | null }} */
+const education = { base: null, run: null };
+
+function educationSets() {
+  return EDUCATION_KEYS.map((k) => `modules.stock_flow.education.constants.${k.key}.value=${tomlNumber(eduValues[k.key])}`);
+}
+
+function educationOverrides() {
+  return EDUCATION_KEYS.map(
+    (k) => `[modules.stock_flow.education.constants.${k.key}]\nvalue = ${tomlNumber(eduValues[k.key])}\n`,
+  ).join("");
+}
+
+function buildEducationControls() {
+  const box = $("edu-controls");
+  box.innerHTML = "";
+  for (const k of EDUCATION_KEYS) {
+    const control = sliderControl(box, {
+      id: "edu_" + k.key,
+      name: t(k.name),
+      unit: t(k.unit),
+      min: k.min,
+      max: k.max,
+      step: k.step,
+      value: eduValues[k.key],
+      meta: null,
+      onChange: (v) => {
+        if (!Number.isFinite(v) || v < k.min || v > k.max) return control.set(eduValues[k.key]);
+        eduValues[k.key] = v;
+        scheduleEducation();
+      },
+    });
+  }
+}
+
+let eduPending = false;
+function scheduleEducation() {
+  if (eduPending) return;
+  eduPending = true;
+  requestAnimationFrame(() => {
+    eduPending = false;
+    runEducation();
+    if (population) drawEducation($("pop-country").value, population.names[$("pop-country").value]);
+  });
+}
+
+function runEducation() {
+  try {
+    if (!education.base) education.base = JSON.parse(wasm_bindgen.run_loaded(EDUCATION_SCENARIO, ""));
+    education.run = JSON.parse(wasm_bindgen.run_loaded(EDUCATION_SCENARIO, educationOverrides()));
+  } catch (e) {
+    lastError = e && e.message ? e.message : String(e);
+    showError();
+    education.run = null;
+  }
+}
+
+/**
+ * @param {string} id
+ * @param {string} name
+ */
+function drawEducation(id, name) {
+  $("edu-command").textContent =
+    `systemimundi --data data run --scenario ${EDUCATION_FILE} --format csv` + educationSets().map((s) => ` --set ${s}`).join("");
+  const run = education.run, base = education.base;
+  if (!run || !base) {
+    $("edu-text").textContent = "";
+    return;
+  }
+  const labels = run.record.variables.find((v) => v.id === "population_ages.total").labels;
+  const at = (/** @type {RunReport} */ r, /** @type {number} */ year) => r.record.frames.find((f) => f.year === year);
+  const world = (/** @type {RunReport} */ r) => at(r, 2100).values["population_ages.total"].reduce((a, b) => a + b, 0);
+  const pct = (/** @type {number} */ x) => (x > 0 ? "+" : x < 0 ? "−" : "") + fmt(Math.abs(100 * x), 1) + " %";
+  const i = labels.indexOf(id);
+  let text = "";
+  if (i < 0) {
+    text = t("edu_none", { name });
+  } else {
+    const f50 = at(run, 2050).values, b50 = at(base, 2050).values;
+    const people = at(run, 2100).values["population_ages.total"][i];
+    const peopleBase = at(base, 2100).values["population_ages.total"][i];
+    text = t("edu_country", {
+      name,
+      upper: fmt(f50["education.women_upper_secondary"][i]),
+      upperBase: fmt(b50["education.women_upper_secondary"][i]),
+      births: pct(f50["education.birth_change"][i]),
+      people: fmt(people),
+      diff: pct(people / peopleBase - 1),
+    });
+  }
+  const w = world(run), wb = world(base);
+  $("edu-text").textContent = text + " " + t("edu_world", { world: fmt(w), diff: pct(w / wb - 1), base: fmt(wb) });
 }
 
 function drawPopulation() {
@@ -238,6 +345,7 @@ function drawPopulation() {
   });
 
   drawAges(id, name, showModel);
+  drawEducation(id, name);
   drawHistory(id, name);
   drawBacktest(id);
 
@@ -263,7 +371,8 @@ function drawPopulation() {
     `<table><tr><th>${t("pop_th_year")}</th><th>${t("pop_th_value")}</th><th></th></tr>${rows.join("")}</table>`;
 
   // Attribution of every pack the run used (licence requirement), without repeating equal texts.
-  const sources = [...new Set(population.report.data.map((d) => `${d.attribution} (${d.license})`))];
+  const used = [...population.report.data, ...(education.base ? education.base.data : [])];
+  const sources = [...new Set(used.map((d) => `${d.attribution} (${d.license})`))];
   $("pop-source").textContent =
     t("pop_source", { sources: sources.join(" ") }) + " " + t("pop_source_states");
   drawMap();

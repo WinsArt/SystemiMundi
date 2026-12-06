@@ -38,6 +38,9 @@ O_g(Y)  = O_g,UN(Y) · s_g(Y)                     the same share of the group tu
 M_g(Y)  = f_M · M_g,UN(Y)                        migration in people, not per person
 P_g(Y0-1) = P_g,UN(Y0-1)                         start: UN groups at the end of the year before
 ```
+With the option `birth_change = "<variable>"` the births are multiplied by `1 + change` of that
+per-country variable of another module in the same year, at least 0 (e.g. `education.birth_change`,
+[education.md](education.md)); not set = no change.
 The UN publishes no migration by age, so it is computed from the balance of the UN numbers:
 ```
 M_g,UN(Y) = P_g,UN(Y) − (P_g,UN(Y-1) + I_g,UN(Y) − D_g,UN(Y) − O_g,UN(Y))

@@ -15,6 +15,7 @@
 //! ```text
 //! scale_g(Y)        = population_g(Y-1) / population_g,UN(Y-1)          (1 if the UN value is 0)
 //! births(Y)         = birth_rate_factor × births_UN(Y) × scale_15-49(Y)  (mothers are mostly 15–49)
+//!                     × (1 + birth_change(Y)) if `birth_change` names a variable of another module
 //! deaths_g(Y)       = death_rate_factor × deaths_g,UN(Y) × scale_g(Y)
 //! ageing_out_g(Y)   = ageing_g,UN(Y) × scale_g(Y)
 //! net_migration_g(Y) = migration_factor × net_migration_g,UN(Y)          (people, not a rate)
@@ -60,7 +61,7 @@
 use serde::Deserialize;
 use systemimundi_core::num::{js_max, sum};
 use systemimundi_core::scenario::parse_config;
-use systemimundi_core::{Assumption, Context, Declaration, EngineError, Module, Series, VarMeta};
+use systemimundi_core::{Assumption, Context, Declaration, EngineError, Module, Read, Series, VarMeta};
 
 use crate::trends::{
     FERTILITY_BANDS, FERTILITY_ONSET_DROP, MIN_CASES, MORTALITY_BANDS, TransitionCurve, falling_slope,
@@ -123,6 +124,11 @@ pub struct AgesConfig {
     /// countries up to the start; series `fertility` of `pack`).
     #[serde(default = "default_fixed")]
     pub fertility: String,
+    /// Optional: a per-country variable of another module, read in the same year, by which the births
+    /// change (0 = none, -0.1 = 10 % fewer), e.g. "education.birth_change" (docs/education.md):
+    /// births × (1 + change). Not set = no change.
+    #[serde(default)]
+    pub birth_change: Option<String>,
 }
 
 fn default_migration() -> String {
@@ -346,7 +352,11 @@ impl Module for PopulationByAge {
             };
             writes.push(VarMeta::per_region(&group_var(group), "people", label));
         }
-        Declaration { writes, ..Default::default() }
+        let reads = match &self.config.birth_change {
+            Some(id) => vec![Read::new(id, "1")],
+            None => Vec::new(),
+        };
+        Declaration { writes, reads, ..Default::default() }
     }
 
     fn init(&mut self, ctx: &mut Context) -> Result<(), EngineError> {
@@ -537,6 +547,17 @@ impl Module for PopulationByAge {
         // Stocks at the start of the year, for the rates below.
         let total_before = totals(&self.stock);
         let mothers_before = self.stock[MOTHERS].clone();
+        // Change of the births from another module (same year), 1 + change per region; none = 1.
+        let birth_multiplier: Option<Vec<f64>> = match &c.birth_change {
+            Some(id) => {
+                let change = ctx.read(id)?;
+                if change.len() != n {
+                    return Err(error(format!("`{id}` has {} values, expected one per region ({n})", change.len())));
+                }
+                Some(change.iter().map(|x| 1.0 + x).collect())
+            }
+            None => None,
+        };
         // All flows are computed from the stocks at the start of the year, before any group changes.
         if let Some(rates) = &mut self.rates {
             // Backtest: rates per person times the simulated stocks (docs/backtest.md).
@@ -561,6 +582,9 @@ impl Module for PopulationByAge {
                     None => rates.births[i],
                 };
                 births[i] = c.birth_rate_factor * per_person * self.stock[MOTHERS][i];
+                if let Some(m) = &birth_multiplier {
+                    births[i] = js_max(0.0, births[i] * m[i]);
+                }
                 for g in 0..GROUPS.len() {
                     let p = self.stock[g][i];
                     let rate = match &rates.mortality {
@@ -583,6 +607,9 @@ impl Module for PopulationByAge {
             };
             for i in 0..n {
                 births[i] = c.birth_rate_factor * data.births[i] * scale(&self.stock, MOTHERS, i);
+                if let Some(m) = &birth_multiplier {
+                    births[i] = js_max(0.0, births[i] * m[i]);
+                }
                 for g in 0..GROUPS.len() {
                     let s = scale(&self.stock, g, i);
                     deaths[g][i] = c.death_rate_factor * data.deaths[g][i] * s;
