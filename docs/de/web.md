@@ -267,6 +267,14 @@ Jahr, zum Vergleich die Gerade von 2014–2023, wie sich Kapital, Arbeitskräfte
 Produktivität gegenüber 2023 geändert haben, und den FuE-Anteil; eine zweite Zeile das BIP der 140 Länder. Die Expertenansicht
 zeigt den Terminal-Befehl; die Quellenzeile nennt die Penn World Table und die Weltbank.
 
+**What if? Health: child mortality and life expectancy.** Nur im Bau mit Profil `open` (Pakete `wdi_gdp_2026`,
+`wdi_health_2026`). Zwei Schieberegler rechnen `scenarios/health_economy.toml` ([gesundheit.md](gesundheit.md))
+von 2024 bis 2050 für 133 Länder: die Ausbreitung der einfachen Sanitärversorgung (0–5 × die von 2014–2023) und
+ein zusätzliches Wachstum der Produktivität (−2 bis +2 % im Jahr). Eine Zeile nennt für das gewählte Land
+Kindersterblichkeit, Lebenserwartung und Sanitärversorgung 2024 und 2050; eine zweite die Kinder, die 2024–2050
+vor ihrem fünften Geburtstag sterben, und den Unterschied zu den Werten der Datei. Die Expertenansicht zeigt den
+Terminal-Befehl.
+
 ### Whose water? Echte Länder im Wassermodell
 Nur im Bau mit Profil `open` (Paket `wdi_water_sectors_2026`; [wasser_sektoren.md](wasser_sektoren.md)).
 Über den Regeln wählt eine Liste zwischen dem erfundenen Beispiel und 166 Ländern. Für ein Land liest die

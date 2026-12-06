@@ -156,6 +156,7 @@ The model files in `models/`:
 | `education_births` | births changed by the schooling of young women (Wittgenstein Centre), [education.md](education.md) | `education_population` |
 | `livestock_meat` | meat per person with the income and the feed it needs ([livestock.md](livestock.md)); needs `people` | `food_livestock` |
 | `economy_growth` | GDP from capital, workers aged 15–64, skills and productivity (Solow, Penn World Table; [economy.md](economy.md)); needs `people`, `young`, `older` | `economy_growth`, `economy_backtest`, `economy_research` |
+| `health_mortality` | under-five mortality and life expectancy with income and basic sanitation ([health.md](health.md)); needs `gdp_per_person` and `births` | `health_economy` |
 | `research_productivity` | extra growth of productivity from extra R&D, at home and through spillovers ([research.md](research.md)); needs `economy_growth` in the same model and the scenario's `tfp_growth` | `economy_research` |
 
 The rules, in this order:

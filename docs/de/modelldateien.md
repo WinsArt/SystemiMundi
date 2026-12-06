@@ -160,6 +160,7 @@ Die Modelldateien in `models/`:
 | `education_births` | Geburten, geändert durch die Schulbildung junger Frauen (Wittgenstein Centre), [bildung.md](bildung.md) | `education_population` |
 | `livestock_meat` | Fleisch je Person mit dem Einkommen und das Futter dafür ([tierhaltung.md](tierhaltung.md)); braucht `people` | `food_livestock` |
 | `economy_growth` | BIP aus Kapital, Arbeitskräften von 15–64 Jahren, Fähigkeiten und Produktivität (Solow, Penn World Table; [wirtschaft.md](wirtschaft.md)); braucht `people`, `young`, `older` | `economy_growth`, `economy_backtest`, `economy_research` |
+| `health_mortality` | Kindersterblichkeit und Lebenserwartung mit Einkommen und einfacher Sanitärversorgung ([gesundheit.md](gesundheit.md)); braucht `gdp_per_person` und `births` | `health_economy` |
 | `research_productivity` | zusätzliches Produktivitätswachstum aus zusätzlicher FuE, im Land und über Spillover ([forschung.md](forschung.md)); braucht `economy_growth` im selben Modell und das `tfp_growth` des Szenarios | `economy_research` |
 
 Die Regeln, in dieser Reihenfolge:

@@ -62,6 +62,7 @@ pub const UNITS: &[Unit] = &[
     Unit { id: "tCO2/TJ", meaning: "tonnes of CO2 per terajoule of energy (carbon intensity of energy)" },
     Unit { id: "GJ/people/year", meaning: "gigajoules per person per year (energy per person)" },
     Unit { id: "1/year", meaning: "share per year (a rate of growth or depreciation; 0.02 = 2 % a year)" },
+    Unit { id: "per1000births", meaning: "deaths per 1000 live births (e.g. under-five mortality)" },
     Unit { id: "year", meaning: "years (a time span, e.g. capital per GDP: years of GDP the capital is worth)" },
     Unit {
         id: "USD2021",

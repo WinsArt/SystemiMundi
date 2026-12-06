@@ -1,0 +1,24 @@
+# Time series of this pack (docs/data.md). One value per country and year, 1990-2024, where published.
+[child_mortality]
+file = "health.csv"
+column = "child_mortality"
+unit = "per1000births"
+description = "Under-five mortality: children dying before the age of five per 1000 live births (UN IGME)"
+
+[life_expectancy]
+file = "health.csv"
+column = "life_expectancy"
+unit = "year"
+description = "Life expectancy at birth, total (UN World Population Prospects)"
+
+[water_basic]
+file = "health.csv"
+column = "water_basic"
+unit = "%"
+description = "People using at least basic drinking water services, % of the population (WHO/UNICEF JMP)"
+
+[sanitation_basic]
+file = "health.csv"
+column = "sanitation_basic"
+unit = "%"
+description = "People using at least basic sanitation services, % of the population (WHO/UNICEF JMP)"

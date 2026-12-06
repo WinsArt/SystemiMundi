@@ -138,6 +138,7 @@ function loadPopulation() {
   buildEducationControls();
   runEducation();
   loadEconomy();
+  loadHealth();
   runPopModel();
 }
 
@@ -374,6 +375,120 @@ function drawEconomy(id, name) {
   $("eco-text").textContent = text;
 }
 
+// ---- Health: child mortality and life expectancy with income and sanitation --------------------------
+// The engine runs scenarios/health_economy.toml (HEALTH_SCENARIO, models/economy_growth.toml and
+// models/health_mortality.toml) from 2024 to 2050 (docs/health.md). Not in the commercial build (World Bank packs).
+const HEALTH_FILE = "scenarios/health_economy.toml";
+const HEALTH_KEYS = [
+  { key: "health.constants.sanitation_factor", name: "health_sanitation", unit: "eco_skills_unit", min: 0, max: 5, step: 0.5, value: 1, scale: 1 },
+  { key: "economy.constants.tfp_extra", name: "eco_tfp", unit: "eco_tfp_unit", min: -2, max: 2, step: 0.1, value: 0, scale: 100 },
+];
+/** @type {Record<string, number>} */
+const healthValues = { "health.constants.sanitation_factor": 1, "economy.constants.tfp_extra": 0 };
+/** @type {{ base: RunReport | null, run: RunReport | null }} */
+const health = { base: null, run: null };
+
+function healthSets() {
+  return HEALTH_KEYS.map((k) => `modules.stock_flow.${k.key}.value=${tomlNumber(healthValues[k.key] / k.scale)}`);
+}
+
+function healthOverrides() {
+  return HEALTH_KEYS.map((k) => `[modules.stock_flow.${k.key}]\nvalue = ${tomlNumber(healthValues[k.key] / k.scale)}\n`).join(
+    "",
+  );
+}
+
+function loadHealth() {
+  try {
+    health.base = JSON.parse(wasm_bindgen.run_loaded(HEALTH_SCENARIO, ""));
+  } catch (_) {
+    return; // packs not built in (commercial build): no part
+  }
+  health.run = health.base;
+  $("health").hidden = false;
+  const box = $("health-controls");
+  let pending = false;
+  for (const k of HEALTH_KEYS) {
+    const control = sliderControl(box, {
+      id: "health_" + k.key.replace(/\./g, "_"),
+      name: t(k.name),
+      unit: t(k.unit),
+      min: k.min,
+      max: k.max,
+      step: k.step,
+      value: healthValues[k.key],
+      meta: null,
+      onChange: (v) => {
+        if (!Number.isFinite(v) || v < k.min || v > k.max) return control.set(healthValues[k.key]);
+        healthValues[k.key] = v;
+        if (pending) return;
+        pending = true;
+        requestAnimationFrame(() => {
+          pending = false;
+          try {
+            health.run = JSON.parse(wasm_bindgen.run_loaded(HEALTH_SCENARIO, healthOverrides()));
+          } catch (e) {
+            lastError = e && e.message ? e.message : String(e);
+            showError();
+            health.run = null;
+          }
+          if (population) drawHealth($("pop-country").value, population.names[$("pop-country").value]);
+        });
+      },
+    });
+  }
+}
+
+/**
+ * @param {string} id
+ * @param {string} name
+ */
+function drawHealth(id, name) {
+  if (!health.base) return;
+  $("health-command").textContent =
+    `systemimundi --data data run --scenario ${HEALTH_FILE} --format csv` + healthSets().map((s) => ` --set ${s}`).join("");
+  const run = health.run;
+  if (!run) {
+    $("health-text").textContent = "";
+    return;
+  }
+  const frames = run.record.frames;
+  const start = frames[0].values, end = frames[frames.length - 1].values;
+  const year = frames[frames.length - 1].year, first = frames[0].year;
+  const labels = run.record.variables.find((v) => v.id === "health.child_mortality").labels;
+  const i = labels.indexOf(id);
+  let text = "";
+  if (i < 0) {
+    text = t("health_none", { name });
+  } else {
+    text = t("health_country", {
+      name,
+      first,
+      year,
+      mFrom: fmt(start["health.child_mortality"][i], 1),
+      mTo: fmt(end["health.child_mortality"][i], 1),
+      lFrom: fmt(start["health.life_expectancy"][i], 1),
+      lTo: fmt(end["health.life_expectancy"][i], 1),
+      sFrom: fmt(start["health.sanitation"][i]),
+      sTo: fmt(end["health.sanitation"][i]),
+    });
+  }
+  const deaths = (/** @type {RunReport} */ r) =>
+    r.record.frames.reduce((a, f) => a + f.values["health.child_deaths"].reduce((x, y) => x + y, 0), 0);
+  const d = deaths(run), db = deaths(/** @type {RunReport} */ (health.base));
+  const diff = d - db;
+  text +=
+    " " +
+    t("health_world", {
+      n: labels.length,
+      first,
+      year,
+      deaths: fmt(d / 1e6, 1),
+      diff: (diff > 0 ? "+" : diff < 0 ? "−" : "") + fmt(Math.abs(diff) / 1e6, 1),
+    });
+  $("health-text").textContent = text;
+}
+
 function drawPopulation() {
   if (!population) return;
   const id = $("pop-country").value;
@@ -476,6 +591,7 @@ function drawPopulation() {
   drawAges(id, name, showModel);
   drawEducation(id, name);
   drawEconomy(id, name);
+  drawHealth(id, name);
   drawHistory(id, name);
   drawBacktest(id);
 
@@ -505,6 +621,7 @@ function drawPopulation() {
     ...population.report.data,
     ...(education.base ? education.base.data : []),
     ...(economy.base ? economy.base.data : []),
+    ...(health.base ? health.base.data : []),
   ];
   const sources = [...new Set(used.map((d) => `${d.attribution} (${d.license})`))];
   $("pop-source").textContent =

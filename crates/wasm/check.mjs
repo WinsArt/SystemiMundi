@@ -506,6 +506,21 @@ for (const sets of [
     () => wasm.run_loaded(researchText, overridesToml(sets)),
   );
 }
+// Health (docs/health.md): child mortality and life expectancy with income and sanitation.
+const healthFile = path.join(root, "scenarios/health_economy.toml");
+const healthText = readFileSync(healthFile, "utf8");
+for (const sets of [
+  [],
+  ["modules.stock_flow.health.constants.sanitation_factor.value=3", "modules.stock_flow.economy.constants.tfp_extra.value=0.005"],
+  ["modules.stock_flow.health.constants.sanitation_factor.value=0", "modules.population_ages.birth_rate_factor=0.8"],
+]) {
+  expectSameBoth(
+    `health ${sets.join(" ") || "(file values)"}`,
+    cliOutput([...folders, "run", "--scenario", healthFile, "--format", "json", ...setArgs(sets)]),
+    () => wasm.run_with_data(healthText, overridesToml(sets), packs),
+    () => wasm.run_loaded(healthText, overridesToml(sets)),
+  );
+}
 const economyBacktestFile = path.join(root, "scenarios/economy_backtest.toml");
 const economyBacktestText = readFileSync(economyBacktestFile, "utf8");
 expectSameBoth(
