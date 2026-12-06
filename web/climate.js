@@ -34,10 +34,14 @@ const CLIMATE_SETTINGS = [
   // With energy: extra change of energy per dollar (efficiency) and of CO2 per energy (cleaner energy), % per year.
   { key: "efficiency", name: "climate_efficiency", unit: "climate_intensity_unit", table: "modules.stock_flow.co2.constants.efficiency_extra", field: "value", value: 0, min: -10, max: 5, step: 0.5, scale: 100, models: ["energy"] },
   { key: "carbon", name: "climate_carbon", unit: "climate_intensity_unit", table: "modules.stock_flow.co2.constants.carbon_extra", field: "value", value: 0, min: -20, max: 5, step: 0.5, scale: 100, models: ["energy"] },
+  // CO2 from land-use change of every country: extra change in % per year (the file has a share per year).
+  { key: "land", name: "climate_land", unit: "climate_intensity_unit", table: "modules.stock_flow.co2.constants.land_use_change", field: "value", value: 0, min: -20, max: 5, step: 0.5, scale: 100 },
   // Births of the engine's age-group model as a multiple of the UN projection (people of every country).
   { key: "births", name: "pop_factor_birth", unit: "pop_factor_unit", table: "modules.population_ages", field: "birth_rate_factor", value: 1, min: 0.5, max: 1.5, step: 0.05, scale: 1 },
   // Warming per 1000 Gt CO2 (TCRE) in degrees; the file has degrees per Gt. The IPCC's likely range.
   { key: "tcre", name: "climate_tcre", unit: "climate_tcre_unit", table: "modules.stock_flow.co2.constants.tcre", field: "value", value: 0.45, min: 0.27, max: 0.63, step: 0.01, scale: 1000 },
+  // Share of the sinks' strength of 2014-2023 lost per degree of warming, in % (the file has a share per degree).
+  { key: "sinks", name: "climate_sinks", unit: "climate_sinks_unit", table: "modules.stock_flow.co2.constants.sink_weakening", field: "value", value: 14, min: 0, max: 25, step: 1, scale: 100 },
   // Cereal yield lost per degree of warming, in % (the file has a share). Only in the harvest scenario.
   { key: "heat", name: "climate_heat", unit: "climate_heat_unit", table: "modules.stock_flow.cereals.constants.heat_loss", field: "value", value: 6, min: 0, max: 8, step: 0.5, scale: 100, harvestOnly: true },
 ];
@@ -293,6 +297,11 @@ function drawClimate() {
         k1: fmt(at(run, "carbon_intensity", y1), 1),
       });
   }
+  if (inRun) {
+    countryText +=
+      " " +
+      t("climate_country_land", { y0, y1, l0: fmt(at(run, "land_use", y0) / 1e6, 1), l1: fmt(at(run, "land_use", y1) / 1e6, 1) });
+  }
   $("climate-country-text").textContent = countryText;
 
   // All countries: the model's sum (left to right in the order of the run) and the Budget's last year.
@@ -313,6 +322,9 @@ function drawClimate() {
       report.record.frames.find((f) => f.year === year).values[`${CLIMATE_MODEL}.energy`].reduce((a, b) => a + b);
     world += " " + t("climate_world_energy", { y0, y1, e0: fmt(energyWorld(run, y0)), e1: fmt(energyWorld(run, y1)) });
   }
+  const landWorld = (year) =>
+    run.record.frames.find((f) => f.year === year).values[`${CLIMATE_MODEL}.land_use`].reduce((a, b) => a + b);
+  world += " " + t("climate_world_land", { y0, y1, l0: gt(landWorld(y0)), l1: gt(landWorld(y1)) });
   $("climate-world").textContent = world;
 
   // Warming: the whole world (the same value in every country of the run).
@@ -340,6 +352,8 @@ function drawClimate() {
     (share >= 0
       ? t("climate_air_share", { y0, y1, share: fmt(100 * share), share0: fmt(100 * first(run, "airborne_share", y0)) })
       : t("climate_air_falls", { y1, peak: fmt(peak), yk: years[ppm.indexOf(peak)] }));
+  // The sinks weaken with the warming (models/co2_air.toml): their strength relative to 2014-2023.
+  warming += " " + t("climate_sinks_text", { y1, s: fmt(100 * (1 - first(run, "sink_strength", y1))) });
   if (climate.whatif) warming += " " + t("climate_warming_file", { w: fmt(first(base, "warming", y1), 2) });
   $("climate-warming").textContent = warming;
 

@@ -148,8 +148,9 @@ The model files in `models/`:
 | `cereal_world_market` | the world market of [food_market.md](food_market.md), supply | `food_market` |
 | `co2_kaya` | CO₂ with the Kaya identity ([climate_co2.md](climate_co2.md)); needs `people` | `climate_co2`, `climate_co2_backtest` |
 | `co2_kaya_energy` | CO₂ with the Kaya identity including energy (energy per dollar, CO₂ per energy); needs `people` | `climate_energy`, `climate_energy_backtest` |
-| `co2_warming` | warming from the summed-up CO₂ of the world (TCRE); needs `co2`, start in 2025 | `climate_co2` |
-| `co2_air` | CO₂ in the air as a stock with ocean and land sinks; needs `co2_warming` | `climate_co2`, `food_climate` |
+| `co2_land_use` | CO₂ from land-use change per country (mean of three bookkeeping models, then a yearly share) | `climate_co2`, `climate_energy`, `food_climate` |
+| `co2_warming` | warming from the summed-up CO₂ of the world (TCRE); needs `co2` and `co2_land_use`, start in 2025 | `climate_co2`, `climate_energy`, `food_climate` |
+| `co2_air` | CO₂ in the air as a stock with ocean and land sinks that weaken with warming; needs `co2_warming` | `climate_co2`, `food_climate` |
 
 The rules, in this order:
 1. The files of `include` are put together in the order of the list. Two files may not give the same

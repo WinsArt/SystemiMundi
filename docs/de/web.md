@@ -330,13 +330,16 @@ zum Vergleich die Weltsumme der Datei. Die Weltsumme ist die Summe der 177 Länd
 ([klima_co2.md](klima_co2.md)). Darunter die Erwärmung der Welt (`models/co2_warming.toml`): das CO₂ der
 ganzen Welt 2025 und 2050, die Summe, die Erwärmung gegenüber 1850–1900 und das CO₂ in der Luft (ppm,
 `models/co2_air.toml`) im Jahr 2050 und der Anteil des CO₂ des Jahres, der in der Luft bleibt (oder, wenn es
-fällt, sein höchstes Jahr); ein vierter
-Regler stellt die Erwärmung je 1000 Gt CO₂ ein (`tcre`, 0,27–0,63 °C, die Datei enthält Grad je Gt). Danach die Ernte (`scenarios/food_climate.toml`,
+fällt, sein höchstes Jahr) und wie viel schwächer die Senken durch die Erwärmung sind. Der Text zum Land nennt zusätzlich seine Landnutzung (Rodung minus Nachwachsen,
+`models/co2_land_use.toml`) 2025 und 2050, der Text zur Welt die aller Länder; ein Regler stellt ihre
+zusätzliche Änderung ein (`land_use_change`, −20 bis +5 % pro Jahr), ein weiterer
+Regler stellt die Erwärmung je 1000 Gt CO₂ ein (`tcre`, 0,27–0,63 °C, die Datei enthält Grad je Gt), ein weiterer, wie stark die Senken je Grad schwächer
+werden (`sink_weakening`, 0–25 %, die Datei enthält den Anteil). Danach die Ernte (`scenarios/food_climate.toml`,
 [klima_ernte.md](klima_ernte.md)): Getreide von 158 Ländern 2050 mit der Erwärmung und auf dem Trend; ein
-fünfter Regler stellt den Ertragsverlust je Grad ein (`heat_loss`, 0–8 %, die Datei enthält den Anteil)
+weiterer Regler stellt den Ertragsverlust je Grad ein (`heat_loss`, 0–8 %, die Datei enthält den Anteil)
 und ändert nur diesen Lauf, die anderen Regler ändern beide Läufe. Die Expertenansicht zeigt beide Befehle.
 `check.mjs` vergleicht Terminal und Browser für die Werte der Datei, −3 % pro Jahr, halbes Wachstum ab
-2020, Geburten × 0,8 mit −1 % pro Jahr, die höchste TCRE mit der niedrigsten Landnutzung sowie eine Senkenrate von 0,018 mit −8 % pro Jahr; für die Ernte die
+2020, Geburten × 0,8 mit −1 % pro Jahr, die höchste TCRE mit einer Landnutzung, die um 20 % pro Jahr sinkt, eine Senkenrate von 0,018 mit −8 % pro Jahr sowie die stärkste Schwächung der Senken ab 1,0 °C; für die Ernte die
 Werte der Datei und den höchsten Verlust mit der höchsten TCRE.
 
 Eine Auswahl über den Reglern wechselt zum Modell mit Energie (`scenarios/climate_energy.toml`,

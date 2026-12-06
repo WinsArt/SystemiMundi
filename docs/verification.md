@@ -58,12 +58,16 @@ bit for bit, for all 177 countries and years; a faster fall of CO₂ per dollar 
 CO₂; both backtests (from 2000 and 2010) are closer than the naive forecast for the world and the
 median country; a learned value divided by a series in the wrong unit is refused; the world's CO₂ and the warming are
 recalculated by hand from the countries' CO₂, bit for bit; with the engine's age-group model (all factors
-1) CO₂ and warming are bit-identical to a run with the UN series, and fewer births give less; CO₂ in the air, uptake and airborne share are recalculated bit for bit, 2025 is within 1 ppm of NOAA's
+1) CO₂ and warming are bit-identical to a run with the UN series, and fewer births give less; CO₂ in the air, the strength of the sinks (weaker with warming), uptake and airborne share are recalculated bit for bit, sinks that do not weaken leave less CO₂ in the air, 2025 is within 1 ppm of NOAA's
 measurement, the share falls with falling emissions and the concentration peaks before 2050 when CO₂ falls
 fast (`climate_co2.rs`). With energy: GDP, CO₂ per person, CO₂ per dollar and energy per person are recalculated from the
 written values bit for bit for 175 countries; cleaner energy leaves the energy bit-identical and lowers CO₂
 in every country, more efficiency lowers both; the backtest from 2010 is closer than the naive forecast for
-the world (`climate_energy.rs`,
+the world (`climate_energy.rs`). Land use: the start value of every country is recalculated from the pack
+(mean of the three models over 2020–2024) and every year with and without a yearly change, bit for bit;
+the 177 countries sum up to 4.40–4.43 Gt, Brazil above 1 Gt, China below 0; the world CO₂ of the warming
+adds the countries' land use in the order of the formula, and less land use lowers the warming; Aruba,
+Bermuda, Hong Kong and Macao are 0, so all three climate scenarios run (`climate_land_use.rs`,
 [climate_co2.md](climate_co2.md)).
 
 ## Independent checks (`modules/water_allocation/tests/verification.rs`)

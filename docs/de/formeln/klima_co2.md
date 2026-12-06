@@ -36,36 +36,55 @@ G(Y) = max(0, G(Y−1) + ΔG(Y)),   I(Y) = max(0, I(Y−1) + ΔI(Y))
 
 In die Welt geschrieben: `co2.gdp_per_person`, `co2.intensity`, `co2.gdp`, `co2.co2`, `co2.co2_per_person`.
 
+## Landnutzung (`models/co2_land_use.toml`)
+Je Land, mit dem Mittel jedes Buchhaltungsmodells über die fünf Jahre vor dem ersten gerechneten Jahr
+(`learned`, Methode `mean`) und dem Bestand `L` (tCO2/year):
+```
+L(Start)    = (luc_blue + luc_oscar + luc_luce) / land_use_models
+ΔL(Y)       = land_use_change · L(Y−1)                       tCO2/year/year
+land_use(Y) = L(Y−1) + ΔL(Y)                                 tCO2/year
+```
+`land_use_models` = 3, `land_use_change` = 0 pro Jahr ([../annahmen/klima_co2.md](../annahmen/klima_co2.md)).
+Der Test rechnet die Startwerte aus dem Paket und jedes Jahr mit denselben Rechenschritten nach, bitgenau
+(`climate_land_use.rs`).
+
+In die Welt geschrieben: `co2.land_use`.
+
 ## Erwärmung (`models/co2_warming.toml`)
 Nur in der Vorausschau ab 2025. In jedem Land dieselben Werte (Summen über alle Länder):
 ```
-E(Y)        = total(co2)(Y) + other_fossil + land_use        CO₂ der ganzen Welt, tCO2/year
+E(Y)        = total(co2)(Y) + other_fossil + total(land_use)(Y) + land_use_rest   CO₂ der ganzen Welt, tCO2/year
 C(Y)        = C(Y−1) + E(Y),   C(2024) = emitted_start = 0   CO₂ seit Ende 2024, tCO2
 world_co2(Y) = E(Y)
 warming(Y)  = warming_start + tcre · (C(Y−1) + E(Y)) / t_per_gt      K
 ```
 `tcre` = 0,00045 K/GtCO2 (0,45 °C je 1000 Gt), `t_per_gt` = 10⁹, `warming_start` = 1,36 K,
-`other_fossil` = 1,73 Gt/Jahr, `land_use` = 4,1 Gt/Jahr ([../annahmen/klima_co2.md](../annahmen/klima_co2.md)).
+`other_fossil` = 1,73 Gt/Jahr, `land_use_rest` = 0,033 Gt/Jahr, `land_use` aus dem Abschnitt darüber ([../annahmen/klima_co2.md](../annahmen/klima_co2.md)).
 `total(co2)` addiert die Länder in der Reihenfolge der Ländermenge. Der Test rechnet `world_co2` und
 `warming` mit denselben Rechenschritten in derselben Reihenfolge nach, bitgenau (`climate_co2.rs`).
 
 In die Welt geschrieben: `co2.world_co2`, `co2.warming`.
 
 ## CO₂ in der Luft (`models/co2_air.toml`)
-Mit `E` der Erwärmung oben und dem Bestand `A` (ppm), Start `A(2024) = ppm_start`:
+Mit `E` und dem Bestand `S` (CO₂ seit 2024) der Erwärmung oben und dem Bestand `A` (ppm), Start
+`A(2024) = ppm_start`:
 ```
-ΔA(Y)            = E(Y) / (gtc_per_ppm · tco2_per_gtc) − sink_rate · (A(Y−1) − ppm_preindustrial)   ppm/year
+T0(Y)            = warming_start + tcre · S(Y−1) / t_per_gt                                     K
+k(Y)             = max(0, 1 − sink_weakening · (T0(Y) − warming_sinks))                         1
+ΔA(Y)            = E(Y) / (gtc_per_ppm · tco2_per_gtc) − sink_rate · k(Y) · (A(Y−1) − ppm_preindustrial)   ppm/year
 concentration(Y) = A(Y−1) + ΔA(Y)                                                              ppm
-uptake(Y)        = sink_rate · (A(Y−1) − ppm_preindustrial) · gtc_per_ppm · tco2_per_gtc       tCO2/year
+uptake(Y)        = sink_rate · k(Y) · (A(Y−1) − ppm_preindustrial) · gtc_per_ppm · tco2_per_gtc   tCO2/year
 airborne_share(Y) = 1 − uptake(Y) / E(Y)                                                       1
 A(Y) = max(0, A(Y−1) + ΔA(Y))
 ```
-`ppm_start` = 422,79 ppm, `ppm_preindustrial` = 278 ppm, `sink_rate` = 0,022 pro Jahr, `gtc_per_ppm` =
+`ppm_start` = 422,79 ppm, `ppm_preindustrial` = 278 ppm, `sink_rate` = 0,022 pro Jahr, `sink_weakening` =
+0,14 je K, `warming_sinks` = 1,19 K, `gtc_per_ppm` =
 2,124 GtC/ppm, `tco2_per_gtc` = 3,664 · 10⁹ tCO2/GtC ([../annahmen/klima_co2.md](../annahmen/klima_co2.md)).
-Die Senken nehmen CO₂ aus der Luft vom Jahresanfang auf. Der Test rechnet alle drei bitgenau nach und
+Die Senken nehmen CO₂ aus der Luft vom Jahresanfang auf, mit der Erwärmung zu Jahresbeginn (`T0`, gleich
+`warming` des Vorjahres). Der Test rechnet alle vier bitgenau nach und
 vergleicht 2025 mit der Messung der NOAA (`climate_co2.rs`).
 
-In die Welt geschrieben: `co2.concentration`, `co2.uptake`, `co2.airborne_share`.
+In die Welt geschrieben: `co2.sink_strength` (k), `co2.concentration`, `co2.uptake`, `co2.airborne_share`.
 
 ## Mit Energie (`models/co2_kaya_energy.toml`)
 Gelernt wie oben, mit E = Energie (`eia_energy_2026`, EJ/Jahr):

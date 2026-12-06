@@ -63,13 +63,17 @@ des CO₂ je Dollar und kein Wachstum ergeben weniger CO₂; beide Rückwärtste
 für die Welt und das mittlere Land näher als die naive Vorhersage; ein gelernter Wert, geteilt durch eine
 Reihe in der falschen Einheit, wird abgelehnt; CO₂ der Welt und Erwärmung werden aus dem CO₂ der Länder
 von Hand nachgerechnet, bitgenau; mit dem Altersgruppen-Modell der Engine (alle Faktoren 1) sind CO₂ und
-Erwärmung bitgleich zu einem Lauf mit der UN-Reihe, weniger Geburten ergeben weniger; CO₂ in der Luft, Aufnahme und Anteil in der Luft werden bitgenau nachgerechnet,
+Erwärmung bitgleich zu einem Lauf mit der UN-Reihe, weniger Geburten ergeben weniger; CO₂ in der Luft, die Stärke der Senken (schwächer mit Erwärmung), Aufnahme und Anteil in der Luft werden bitgenau nachgerechnet, Senken, die nicht schwächer werden, lassen weniger CO₂ in der Luft,
 2025 liegt weniger als 1 ppm neben der Messung der NOAA, der Anteil sinkt mit sinkenden Emissionen, und die
 Konzentration erreicht vor 2050 ihren Höchststand, wenn CO₂ schnell sinkt (`climate_co2.rs`). Mit Energie: BIP, CO₂ je Person,
 CO₂ je Dollar und Energie je Person werden aus den geschriebenen Werten bitgenau nachgerechnet, für 175
 Länder; sauberere Energie lässt die Energie bitgleich und senkt CO₂ in jedem Land, mehr Effizienz senkt
-beides; der Rückwärtstest ab 2010 liegt für die Welt näher als die naive Vorhersage (`climate_energy.rs`,
-[klima_co2.md](klima_co2.md)).
+beides; der Rückwärtstest ab 2010 liegt für die Welt näher als die naive Vorhersage (`climate_energy.rs`).
+Landnutzung: Der Startwert jedes Landes wird aus dem Paket nachgerechnet (Mittel der drei Modelle über
+2020–2024), dazu jedes Jahr mit und ohne jährliche Änderung, bitgenau; die 177 Länder ergeben 4,40–4,43 Gt,
+Brasilien über 1 Gt, China unter 0; das CO₂ der Welt für die Erwärmung addiert die Landnutzung der Länder in
+der Reihenfolge der Formel, und weniger Landnutzung senkt die Erwärmung; Aruba, Bermuda, Hongkong und Macao
+sind 0, sodass alle drei Klimaszenarien laufen (`climate_land_use.rs`, [klima_co2.md](klima_co2.md)).
 
 ## Unabhängige Prüfungen (`modules/water_allocation/tests/verification.rs`)
 

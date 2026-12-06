@@ -436,6 +436,8 @@ const I18N = {
     climate_intensity_unit: "% per year",
     climate_tcre: "Warming per 1000 billion t CO₂",
     climate_tcre_unit: "°C",
+    climate_sinks: "Sinks weaker per degree of warming",
+    climate_sinks_unit: "% per °C",
     climate_model_choice: "Model:",
     climate_model_kaya: "CO₂ per dollar (3 factors)",
     climate_model_energy: "With energy (4 factors)",
@@ -445,10 +447,13 @@ const I18N = {
       "Energy per person {e0} GJ → {e1} GJ; energy per dollar {m0} MJ → {m1} MJ; CO₂ per energy {k0} t → {k1} t per TJ.",
     climate_world_energy: "Energy: {e0} EJ in {y0}, {e1} EJ in {y1}.",
     climate_no_energy: "{name}: no energy data (EIA); choose the model “CO₂ per dollar” for this country.",
+    climate_land: "Extra change of CO₂ from land use (clearing minus regrowth)",
+    climate_country_land: "Land use (forests and other land cleared minus regrowth): {l0} million t CO₂ in {y0}, {l1} million t in {y1}.",
+    climate_world_land: "Land use of these countries: {l0} billion t CO₂ in {y0}, {l1} billion t in {y1}.",
     climate_heat: "Cereal yield lost per degree of warming",
     climate_heat_unit: "%",
     climate_country:
-      "{name}: {c0} million t CO₂ in {y0} ({p0} t per person), {c1} million t in {y1} ({p1} t per person). " +
+      "{name}: {c0} million t CO₂ from fossil fuels and cement in {y0} ({p0} t per person), {c1} million t in {y1} ({p1} t per person). " +
       "GDP per person {g0} $ → {g1} $; CO₂ per dollar {i0} g → {i1} g.",
     climate_world:
       "All {n} countries: {w0} billion t CO₂ in {y0}, {w1} billion t in {y1} (Global Carbon Budget {yo}: {wo} billion t).",
@@ -461,6 +466,7 @@ const I18N = {
     climate_air_share: "{share} % of the CO₂ of {y1} stays in the air ({share0} % in {y0}).",
     climate_air_falls:
       "In {y1} ocean and land take up more CO₂ than is emitted: the CO₂ in the air falls (highest: {peak} ppm in {yk}).",
+    climate_sinks_text: "The warmer Earth weakens ocean and land: in {y1} they take up {s} % less than at the same CO₂ in 2014–2023.",
     climate_warming_file: "(Without your changes: {w} °C.)",
     climate_harvest:
       "Harvest: with {w} °C in {y1} the {n} countries with cereal data harvest {p} billion t of cereals instead of " +
