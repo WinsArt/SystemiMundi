@@ -1,0 +1,30 @@
+# A world market for cereals (docs/food_market.md, docs/formulas/food_market.md): every country wants
+# as much cereals per person as in 2014-2023; what its own harvest does not cover it asks for, what is
+# left over it offers. What is traded is the smaller of all offers and all wishes, shared out in
+# proportion (no prices, no money). Sums over all countries with total(...). Gives `supply` to
+# cereal_balance; needs `production` (cereal_harvest) and `balance_per_harvest` (cereal_balance).
+per_region = true
+
+# Learned from the ten years before the first simulated year only.
+[learned]
+people_mean = { pack = "un_wpp_2024_population", series = "population", unit = "people", method = "mean", years = 10, description = "Population (UN WPP 2024): mean of the calibration years" }
+
+[constants]
+harvest_factor = { value = 1.0, unit = "1", range = [0.5, 1.5], source = "scenario choice; 1 = harvest on the trends of 2014-2023 (docs/assumptions/food_market.md)", description = "Harvest of every country as a multiple of its trend, e.g. 0.9 for a bad year everywhere" }
+rest_of_world_factor = { value = 1.0, unit = "1", range = [0.0, 2.0], source = "scenario choice; 1 = as in 2014-2023 (docs/assumptions/food_market.md)", description = "Net supply of the countries outside the region set (e.g. Russia, Ukraine, Kazakhstan) as a multiple of 2014-2023" }
+
+[auxiliaries]
+own = { unit = "t/year", formula = "production * harvest_factor * balance_per_harvest", write = false, description = "Own harvest in balance terms, times the harvest factor" }
+wanted = { unit = "t/year", formula = "supply_mean / people_mean * people", write = false, description = "Cereals the country wants: the supply per person of the calibration years for this year's people" }
+import_wish = { unit = "t/year", formula = "max(0, wanted - own)", write = true, description = "What the country wants to buy abroad" }
+surplus = { unit = "t/year", formula = "max(0, own - wanted)", write = true, description = "What the country has over and offers abroad" }
+calibration_net_imports = { unit = "t/year", formula = "imports_mean - exports_mean", write = false, description = "Net imports of the calibration years" }
+rest_of_world = { unit = "t/year", formula = "rest_of_world_factor * total(calibration_net_imports)", write = false, description = "What the countries outside the region set supply: as in the calibration years, times the factor (below 0: what they buy)" }
+offered = { unit = "t/year", formula = "total(surplus) + max(0, rest_of_world)", write = false, description = "All cereals offered on the world market" }
+asked = { unit = "t/year", formula = "total(import_wish) + max(0, -rest_of_world)", write = false, description = "All cereals asked for on the world market" }
+traded = { unit = "t/year", formula = "min(offered, asked)", write = true, description = "Cereals traded on the world market (the same for every country)" }
+imports = { unit = "t/year", formula = "if(traded >= asked, import_wish, import_wish * traded / asked)", write = true, description = "Imports: the country's share of what is traded" }
+exports = { unit = "t/year", formula = "if(traded >= offered, surplus, surplus * traded / offered)", write = true, description = "Exports: the country's share of what is sold" }
+wish_met = { unit = "1", formula = "if(traded >= asked, 1, traded / asked)", write = true, description = "Share of all import wishes the market can meet (the same for every country)" }
+net_imports = { unit = "t/year", formula = "imports - exports", write = true, description = "Imports minus exports of the year" }
+supply = { unit = "t/year", formula = "max(0, own + net_imports)", write = true, description = "Cereals available in the country: production in balance terms plus net imports, stocks unchanged" }

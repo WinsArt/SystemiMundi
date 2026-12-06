@@ -13,9 +13,9 @@ precedence = "aggregate"
 SPDX-FileCopyrightText = "2026 WinsArt and SystemiMundi contributors"
 SPDX-License-Identifier = "Apache-2.0"
 
-# Documentation, teaching material and scenario files.
+# Documentation, teaching material, scenario and model files.
 [[annotations]]
-path = ["docs/**", "scenarios/**", "README.md", "README.de.md", "PLAN.md", "CLAUDE.md", "CONTRIBUTING.md", "CONTRIBUTING.de.md"]
+path = ["docs/**", "scenarios/**", "models/**", "README.md", "README.de.md", "PLAN.md", "CLAUDE.md", "CONTRIBUTING.md", "CONTRIBUTING.de.md"]
 precedence = "aggregate"
 SPDX-FileCopyrightText = "2026 WinsArt and SystemiMundi contributors"
 SPDX-License-Identifier = "CC-BY-4.0"
@@ -80,4 +80,18 @@ SPDX-License-Identifier = "CC-BY-NC-SA-4.0"
 path = ["data/wdi_water_sectors_2026/**"]
 precedence = "aggregate"
 SPDX-FileCopyrightText = "2026 The World Bank (World Development Indicators; FAO AQUASTAT, ILO), adapted by SystemiMundi contributors"
+SPDX-License-Identifier = "CC-BY-4.0"
+
+# Adapted from the Global Carbon Budget 2026 (data/gcb_co2_2026/README.md, tools/make_co2_gdp_packs.py).
+[[annotations]]
+path = ["data/gcb_co2_2026/**"]
+precedence = "aggregate"
+SPDX-FileCopyrightText = "2025 Global Carbon Project, adapted by SystemiMundi contributors"
+SPDX-License-Identifier = "CC-BY-4.0"
+
+# Adapted from the World Bank World Development Indicators (data/wdi_gdp_2026/README.md, tools/make_co2_gdp_packs.py).
+[[annotations]]
+path = ["data/wdi_gdp_2026/**"]
+precedence = "aggregate"
+SPDX-FileCopyrightText = "2026 World Bank, adapted by SystemiMundi contributors"
 SPDX-License-Identifier = "CC-BY-4.0"

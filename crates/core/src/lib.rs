@@ -10,6 +10,7 @@
 //! - [`schedule`]: deterministic execution order derived from what modules read and write
 //! - [`engine`]: builds and runs a simulation from a set of modules
 //! - [`scenario`]: versioned scenario files (TOML) and the module registry
+//! - [`models`]: model files in `models/` that scenarios include
 //! - [`assumptions`]: every model parameter with unit, range and source
 //! - [`data`]: data packs with source and licence, licence profiles (open / commercial)
 //! - [`record`]: time series output (JSON / CSV)
@@ -24,6 +25,7 @@ pub mod data;
 pub mod engine;
 pub mod error;
 pub mod history;
+pub mod models;
 pub mod module;
 pub mod num;
 pub mod record;
@@ -37,6 +39,7 @@ pub use assumptions::Assumption;
 pub use data::{Catalog, DataPack, PackMeta, Profile, Series};
 pub use engine::{Engine, EngineBuilder};
 pub use error::EngineError;
+pub use models::Models;
 pub use module::{Context, Declaration, Module, Read};
 pub use record::Record;
 pub use rng::Mulberry32;

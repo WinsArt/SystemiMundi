@@ -9,6 +9,13 @@ use systemimundi_core::{Catalog, ModuleRegistry, Record, Scenario};
 const BALANCE: &str = include_str!("../../../scenarios/food_balance.toml");
 const COUPLED: &str = include_str!("../../../scenarios/food_population.toml");
 
+/// Reads a scenario with the model files of `models/` put in (docs/model_files.md).
+fn load(text: &str) -> Result<Scenario, systemimundi_core::EngineError> {
+    let dir = Path::new(env!("CARGO_MANIFEST_DIR")).join("../../models");
+    let models = systemimundi_core::models::read_dir(&dir).unwrap();
+    Scenario::from_toml_with_models(text, &toml::Table::new(), &models)
+}
+
 fn registry() -> ModuleRegistry {
     let mut r = ModuleRegistry::new();
     r.register(systemimundi_stock_flow::MODULE_ID, systemimundi_stock_flow::factory);
@@ -18,7 +25,7 @@ fn registry() -> ModuleRegistry {
 
 fn run(text: &str) -> Record {
     let catalog = Catalog::load_dir(&Path::new(env!("CARGO_MANIFEST_DIR")).join("../../data")).unwrap();
-    let scenario = Scenario::from_toml(text).unwrap();
+    let scenario = load(text).unwrap();
     let mut engine = scenario.build_engine_with_data(&registry(), &catalog).unwrap();
     engine.run_to_end().unwrap();
     engine.record().clone()
@@ -73,7 +80,8 @@ fn the_written_values_fit_together() {
 #[test]
 fn without_trade_importers_have_less_and_exporters_more() {
     let base = run(BALANCE);
-    let closed = run(&BALANCE.replace("trade_factor = { value = 1.0,", "trade_factor = { value = 0.0,"));
+    // The factor is in the model file models/cereal_trade_fixed.toml; the scenario changes it.
+    let closed = run(&format!("{BALANCE}\n[modules.stock_flow.cereals.constants.trade_factor]\nvalue = 0.0\n"));
     let (b, c) = (base.frames.last().unwrap(), closed.frames.last().unwrap());
     assert_eq!(b.year, 2050);
     let regions = labels(&base, "cereals.kcal");

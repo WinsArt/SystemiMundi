@@ -40,6 +40,20 @@ pub const UNITS: &[Unit] = &[
     Unit { id: "ppm", meaning: "parts per million (concentration in the air)" },
     Unit { id: "K", meaning: "kelvin, used for temperature differences" },
     Unit { id: "USD2017PPP/year", meaning: "constant 2017 international dollars per year (purchasing power parity)" },
+    Unit { id: "tCO2/year", meaning: "tonnes of CO2 per year (emissions of a country)" },
+    Unit { id: "tCO2/people/year", meaning: "tonnes of CO2 per person per year" },
+    Unit {
+        id: "USD2021PPP/year",
+        meaning: "constant 2021 international dollars per year (purchasing power parity, e.g. GDP)",
+    },
+    Unit {
+        id: "USD2021PPP/people/year",
+        meaning: "constant 2021 international dollars per person per year (e.g. GDP per person)",
+    },
+    Unit {
+        id: "tCO2/USD2021PPP",
+        meaning: "tonnes of CO2 per constant 2021 international dollar (carbon intensity of the economy)",
+    },
 ];
 
 /// Ok if `unit` is in the list, otherwise an error that names `what` (e.g. the variable).

@@ -10,6 +10,13 @@ use systemimundi_core::{Catalog, ModuleRegistry, Scenario};
 const BACKTEST: &str = include_str!("../../../scenarios/food_cereals_backtest.toml");
 const FORECAST: &str = include_str!("../../../scenarios/food_cereals.toml");
 
+/// Reads a scenario with the model files of `models/` put in (docs/model_files.md).
+fn load(text: &str) -> Result<Scenario, systemimundi_core::EngineError> {
+    let dir = Path::new(env!("CARGO_MANIFEST_DIR")).join("../../models");
+    let models = systemimundi_core::models::read_dir(&dir).unwrap();
+    Scenario::from_toml_with_models(text, &toml::Table::new(), &models)
+}
+
 fn registry() -> ModuleRegistry {
     let mut r = ModuleRegistry::new();
     r.register(systemimundi_stock_flow::MODULE_ID, systemimundi_stock_flow::factory);
@@ -37,7 +44,7 @@ fn packs_until(last: i32) -> Catalog {
 #[test]
 fn the_backtest_reads_no_data_after_1990() {
     let full = Catalog::load_dir(&data_dir()).unwrap();
-    let scenario = Scenario::from_toml(BACKTEST).unwrap();
+    let scenario = load(BACKTEST).unwrap();
     let run = |catalog: &Catalog| {
         let mut engine = scenario.build_engine_with_data(&registry(), catalog).unwrap();
         engine.run_to_end().unwrap();
@@ -60,7 +67,7 @@ fn the_backtest_reads_no_data_after_1990() {
 #[test]
 fn comparison_covers_all_141_countries() {
     let catalog = Catalog::load_dir(&data_dir()).unwrap();
-    let report = Scenario::from_toml(BACKTEST).unwrap().backtest_report(&registry(), &catalog).unwrap();
+    let report = load(BACKTEST).unwrap().backtest_report(&registry(), &catalog).unwrap();
     let b = &report["backtest"];
     assert_eq!(b["regions_compared"], 141);
     assert_eq!((b["first_year"].as_i64(), b["last_year"].as_i64()), (Some(1991), Some(2023)));
@@ -74,7 +81,7 @@ fn comparison_covers_all_141_countries() {
 #[test]
 fn the_forecast_runs_to_2050_with_cereals_per_person() {
     let catalog = Catalog::load_dir(&data_dir()).unwrap();
-    let mut engine = Scenario::from_toml(FORECAST).unwrap().build_engine_with_data(&registry(), &catalog).unwrap();
+    let mut engine = load(FORECAST).unwrap().build_engine_with_data(&registry(), &catalog).unwrap();
     engine.run_to_end().unwrap();
     let last = engine.record().frames.last().unwrap();
     assert_eq!(last.year, 2050);
@@ -93,7 +100,7 @@ fn learned_values_must_have_the_right_unit() {
 "),
     );
     assert_ne!(wrong, BACKTEST);
-    let scenario = Scenario::from_toml(&wrong).unwrap();
+    let scenario = load(&wrong).unwrap();
     let message = match scenario.build_engine_with_data(&registry(), &catalog) {
         Ok(mut engine) => engine.run_to_end().unwrap_err().to_string(),
         Err(e) => e.to_string(),

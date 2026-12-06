@@ -21,7 +21,7 @@ writes (`grain.store`).
 |---|---|---|
 | `constants` | every number of the model, with unit, range and source; listed as assumptions | `need = { value = 0.25, unit = "t/people/year", range = [0.15, 0.35], source = "..." }` |
 | `data` | a series of a data pack: the value of the simulated year, or with `year = "previous"` of the year before | `un_births = { pack = "un_wpp_2024_population", series = "births", unit = "people/year" }` |
-| `learned` | a value learned from a series of a data pack in the years before the first simulated year: `last`, `mean`, `slope` (per year) or `trend_end` (the trend line in the year before the first); nothing later is read | `yield_gain = { pack = "fao_cereals_2025", series = "cereal_yield", unit = "t/ha/year", method = "slope", years = 10 }` |
+| `learned` | a value learned from a series of a data pack in the years before the first simulated year: `last`, `mean`, `slope` (per year) or `trend_end` (the trend line in the year before the first); nothing later is read. With `per = { pack, series }` the series is first divided by a second one, year by year (e.g. GDP per person) | `yield_gain = { pack = "fao_cereals_2025", series = "cereal_yield", unit = "t/ha/year", method = "slope", years = 10 }` |
 | `reads` | a variable of another module: this year (that module runs first) or with `year = "previous"` the year before (for feedback loops); with `element = "<label>"` only one element of a variable with groups, the same value for every region ([water_harvest.md](water_harvest.md)) | `people = { variable = "population.total", unit = "people" }` |
 | `auxiliaries` | a value calculated with a formula; internal unless `write = true` | `wanted = { unit = "t/year", formula = "need * people" }` |
 | `flows` | an amount per year, calculated with a formula | `eaten = { unit = "t/year", formula = "min(wanted, store / dt + harvest)" }` |
@@ -119,6 +119,45 @@ systemimundi --data data run --scenario scenarios/population_file_model.toml \
   --set modules.stock_flow.population.constants.birth_rate_factor.value=0.8
 ```
 
+## Model files that scenarios include
+A model used by several scenarios lives once in the folder `models/` and is included by name, so it is
+not copied. A model file holds the inside of a model section (`per_region`, `learned`, `constants`,
+`data`, `reads`, `flows`, `stocks`, `auxiliaries`) without the `[modules.stock_flow.<name>]` part:
+```toml
+# scenarios/food_balance.toml (shortened)
+[modules.stock_flow.cereals]
+description = "Cereal harvest per country, then supply, use and food energy per person."
+include = ["cereal_harvest", "cereal_balance", "cereal_trade_fixed"]
+
+[modules.stock_flow.cereals.reads]
+people = { variable = "population_ages.total", unit = "people" }
+```
+The model files in `models/`:
+
+| File in `models/` | What it holds | Used by |
+|---|---|---|
+| `cereal_harvest` | area, yield trend, production, cereals per person (needs `people`) | all cereal scenarios except the backtest |
+| `cereal_balance` | uses of the supply, food per person, food energy, need | `food_balance`, `food_market` |
+| `cereal_trade_fixed` | net imports as in 2014-2023 times `trade_factor`, supply | `food_balance` |
+| `cereal_world_market` | the world market of [food_market.md](food_market.md), supply | `food_market` |
+| `co2_kaya` | CO₂ with the Kaya identity ([climate_co2.md](climate_co2.md)); needs `people` | `climate_co2`, `climate_co2_backtest` |
+
+The rules, in this order:
+1. The files of `include` are put together in the order of the list. Two files may not give the same
+   key different values; the engine stops and names both files.
+2. The scenario's own keys in that section are put over them. This is how a scenario changes an
+   included model: `scenarios/water_harvest_egypt.toml` includes `cereal_harvest` and gives its own
+   `yield` (the trend yield times the water factor).
+3. Then come the `--set` changes, so they also reach included values, e.g.
+   `--set modules.stock_flow.cereals.constants.trade_factor.value=0`.
+
+A model file cannot include another model file. The command line reads the files from `--models <dir>`
+(default `models`); the web page has them built in. Both put them in with the same engine code
+(`crates/core/src/models.rs`), and `crates/wasm/check.mjs` requires byte-identical results. The
+included scenarios give exactly the numbers of the copied versions before (checked bit for bit on
+6 Dec 2026). `scenarios/food_cereals_backtest.toml` keeps the whole model in the file, because the
+web page shows that text in its model editor.
+
 ## On the web page
 The cereal model can be changed and run on the web page (section "Food", build `open`;
 [web.md](web.md)): the same engine checks and runs the typed model, and "Download as scenario file"
@@ -127,8 +166,7 @@ byte-identical results.
 
 ## Limits (for now)
 - The time step is one year; no smaller steps.
-- A model lives in the scenario file; a model shared by several scenarios is copied. Separate model
-  files that scenarios include may follow.
+- Model files are included one level deep only (a model file cannot include another).
 - A model with one value for the world cannot read per-region variables; a per-region model can sum
   its own elements over the regions with `total(...)`.
 - All models of a scenario run as one module: if one model reads a variable of another module for

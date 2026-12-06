@@ -16,6 +16,8 @@ much grain does every country harvest, if area and yield go on as in the years b
   population model, whose factors can be changed: [food_population.md](food_population.md)) and
   `scenarios/food_balance.toml` (the same put into the food balance: trade, uses and food energy per
   person: [food_balance.md](food_balance.md)).
+- The harvest model itself is `models/cereal_harvest.toml`; the forecast scenarios include it
+  instead of copying it ([model_files.md](model_files.md), "Model files that scenarios include").
 - On the web page (build `open` only): section "Food" with country, start year and calibration
   years to choose ([web.md](web.md)).
 - Formulas: [formulas/food_cereals.md](formulas/food_cereals.md). Assumptions:

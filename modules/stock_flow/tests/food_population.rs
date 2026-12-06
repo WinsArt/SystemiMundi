@@ -9,6 +9,13 @@ use systemimundi_core::{Catalog, ModuleRegistry, Record, Scenario};
 const COUPLED: &str = include_str!("../../../scenarios/food_population.toml");
 const FORECAST: &str = include_str!("../../../scenarios/food_cereals.toml");
 
+/// Reads a scenario with the model files of `models/` put in (docs/model_files.md).
+fn load(text: &str) -> Result<Scenario, systemimundi_core::EngineError> {
+    let dir = Path::new(env!("CARGO_MANIFEST_DIR")).join("../../models");
+    let models = systemimundi_core::models::read_dir(&dir).unwrap();
+    Scenario::from_toml_with_models(text, &toml::Table::new(), &models)
+}
+
 fn registry() -> ModuleRegistry {
     let mut r = ModuleRegistry::new();
     r.register(systemimundi_stock_flow::MODULE_ID, systemimundi_stock_flow::factory);
@@ -18,7 +25,7 @@ fn registry() -> ModuleRegistry {
 
 fn run(text: &str) -> Record {
     let catalog = Catalog::load_dir(&Path::new(env!("CARGO_MANIFEST_DIR")).join("../../data")).unwrap();
-    let scenario = Scenario::from_toml(text).unwrap();
+    let scenario = load(text).unwrap();
     let mut engine = scenario.build_engine_with_data(&registry(), &catalog).unwrap();
     engine.run_to_end().unwrap();
     engine.record().clone()

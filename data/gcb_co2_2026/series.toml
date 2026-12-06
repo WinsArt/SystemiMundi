@@ -1,0 +1,6 @@
+# Time series of this pack (docs/data.md).
+[co2]
+file = "co2.csv"
+column = "co2"
+unit = "tCO2/year"
+description = "Territorial CO2 emissions from fossil fuels and cement (without international bunker fuels), tonnes of CO2 per year"

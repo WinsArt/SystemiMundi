@@ -1,0 +1,37 @@
+# CO₂ mit der Kaya-Identität (`models/co2_kaya.toml`): Formeln
+
+*Englisches Original: [../../formulas/climate_co2.md](../../formulas/climate_co2.md)*
+
+Die Formeln unten sind genau die der Modelldatei. Ergebnisse und Grenzen:
+[../klima_co2.md](../klima_co2.md).
+
+Für das Land `r`, das erste simulierte Jahr `S` und das Jahr `Y`. Gelernt aus den 10 Jahren
+`S−10 … S−1` (`trend_end` und `slope` der Ausgleichsgeraden, [getreide.md](getreide.md)):
+```
+g0   = trend_end(BIP / N)        BIP je Person auf der Geraden im Jahr S−1, USD2021PPP/people/year
+dg   = slope(BIP / N)            seine Änderung pro Jahr
+i0   = trend_end(CO₂ / BIP)      CO₂ je Dollar auf der Geraden im Jahr S−1, tCO2/USD2021PPP
+di   = slope(CO₂ / BIP)          seine Änderung pro Jahr
+```
+BIP / N und CO₂ / BIP werden Jahr für Jahr geteilt, bevor die Gerade gelegt wird (`per` in der
+Modelldatei). N = Bevölkerung (`un_wpp_2024_population`), BIP (`wdi_gdp_2026`), CO₂ (`gcb_co2_2026`).
+
+Bestände (Start: `G(S−1) = g0`, `I(S−1) = i0`), Flüsse und die Werte des Jahres:
+```
+ΔG(Y)    = growth_factor · max(0, dg)                       Änderung des BIP je Person
+ΔI(Y)    = (min(0, di / i0) + intensity_extra) · I(Y−1)     Änderung des CO₂ je Dollar
+gdp_per_person(Y) = G(Y−1) + ΔG(Y)                          USD2021PPP/people/year
+intensity(Y)      = I(Y−1) + ΔI(Y)                          tCO2/USD2021PPP
+gdp(Y)            = gdp_per_person(Y) · N(Y)                USD2021PPP/year
+co2(Y)            = gdp(Y) · intensity(Y)                   tCO2/year
+co2_per_person(Y) = co2(Y) / N(Y)                           tCO2/people/year
+G(Y) = max(0, G(Y−1) + ΔG(Y)),   I(Y) = max(0, I(Y−1) + ΔI(Y))
+```
+`growth_factor` = 1, `intensity_extra` = 0 pro Jahr ([../annahmen/klima_co2.md](../annahmen/klima_co2.md)).
+
+- `co2 = N · (BIP/N) · (CO₂/BIP)` ist die Kaya-Identität ohne Energie. Der Test rechnet `gdp` und `co2`
+  aus den geschriebenen Werten mit denselben Rechenschritten nach, bitgenau (`climate_co2.rs`).
+- `di / i0` ist der jährliche Anteil, um den sich CO₂ je Dollar am Ende der Lernjahre geändert hat; der
+  Bestand ändert sich jedes Jahr um diesen Anteil von sich selbst (ein sinkender Anteil, nie unter 0).
+
+In die Welt geschrieben: `co2.gdp_per_person`, `co2.intensity`, `co2.gdp`, `co2.co2`, `co2.co2_per_person`.

@@ -1,0 +1,10 @@
+# Fixed trade (docs/food_balance.md): every country imports minus exports as much as in 2014-2023,
+# times a factor. Gives `supply` to cereal_balance.
+per_region = true
+
+[constants]
+trade_factor = { value = 1.0, unit = "1", range = [0.0, 2.0], source = "scenario choice; 1 = net imports as in 2014-2023 (docs/assumptions/food_balance.md)", description = "Net imports (imports minus exports) as a multiple of the calibration years" }
+
+[auxiliaries]
+net_imports = { unit = "t/year", formula = "trade_factor * (imports_mean - exports_mean)", write = true, description = "Imports minus exports of the year" }
+supply = { unit = "t/year", formula = "max(0, production * balance_per_harvest + net_imports)", write = true, description = "Cereals available in the country: production in balance terms plus net imports, stocks unchanged" }

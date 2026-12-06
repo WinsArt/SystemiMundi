@@ -16,5 +16,5 @@
     // `catch (e)` gives any: engine errors are JsError objects with a message.
     "useUnknownInCatchVariables": false
   },
-  "files": ["types.d.ts", "i18n.js", "core.js", "water.js", "place.js", "harvest.js", "population.js", "map.js", "food.js", "balance.js", "main.js"]
+  "files": ["types.d.ts", "i18n.js", "core.js", "water.js", "place.js", "harvest.js", "population.js", "map.js", "food.js", "balance.js", "climate.js", "main.js"]
 }

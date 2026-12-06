@@ -1,0 +1,104 @@
+//! CO2 with the Kaya identity (docs/climate_co2.md): the model file models/co2_kaya.toml with the packs
+//! gcb_co2_2026, wdi_gdp_2026 and un_wpp_2024_population. The identity holds bit for bit, the backtests
+//! are closer than the naive forecast, the "what if" factors work, and learned values divided by a
+//! second series (`per`) check their unit.
+
+use std::path::Path;
+
+use systemimundi_core::{Catalog, ModuleRegistry, Profile, Record, Scenario};
+
+const FORECAST: &str = include_str!("../../../scenarios/climate_co2.toml");
+const BACKTEST: &str = include_str!("../../../scenarios/climate_co2_backtest.toml");
+
+/// Reads a scenario with the model files of `models/` put in (docs/model_files.md).
+fn load(text: &str, overrides: &str) -> Result<Scenario, systemimundi_core::EngineError> {
+    let dir = Path::new(env!("CARGO_MANIFEST_DIR")).join("../../models");
+    let models = systemimundi_core::models::read_dir(&dir).unwrap();
+    Scenario::from_toml_with_models(text, &toml::from_str(overrides).unwrap(), &models)
+}
+
+fn registry() -> ModuleRegistry {
+    let mut r = ModuleRegistry::new();
+    r.register(systemimundi_stock_flow::MODULE_ID, systemimundi_stock_flow::factory);
+    r
+}
+
+fn catalog() -> Catalog {
+    Catalog::load_dir(&Path::new(env!("CARGO_MANIFEST_DIR")).join("../../data")).unwrap()
+}
+
+fn run(overrides: &str) -> Record {
+    let mut engine = load(FORECAST, overrides).unwrap().build_engine_with_data(&registry(), &catalog()).unwrap();
+    engine.run_to_end().unwrap();
+    engine.record().clone()
+}
+
+fn world(record: &Record, year: i32) -> f64 {
+    let frame = record.frames.iter().find(|f| f.year == year).unwrap();
+    systemimundi_core::num::sum(&frame.values["co2.co2"])
+}
+
+#[test]
+fn the_kaya_identity_holds_in_every_country_and_year() {
+    let record = run("");
+    assert_eq!(record.frames.len(), 26);
+    assert_eq!((record.frames[0].year, record.frames[25].year), (2025, 2050));
+    let labels = &record.variables.iter().find(|v| v.id == "co2.co2").unwrap().labels;
+    assert_eq!(labels.len(), 177);
+    let catalog = catalog();
+    let population = catalog.get("un_wpp_2024_population", Profile::Open).unwrap().series("population").unwrap();
+    let people = |region: &str, year: i32| population.get(region, year).unwrap();
+    for f in &record.frames {
+        let v = |id: &str| &f.values[id];
+        for (i, region) in labels.iter().enumerate() {
+            // Recalculated with the same operations as the model file.
+            let gdp = v("co2.gdp_per_person")[i] * people(region, f.year);
+            assert_eq!(gdp.to_bits(), v("co2.gdp")[i].to_bits(), "{region} in {}", f.year);
+            let co2 = gdp * v("co2.intensity")[i];
+            assert_eq!(co2.to_bits(), v("co2.co2")[i].to_bits(), "{region} in {}", f.year);
+            assert!(co2 > 0.0, "{region} in {}", f.year);
+        }
+    }
+}
+
+#[test]
+fn faster_falling_intensity_and_no_growth_mean_less_co2() {
+    let base = run("");
+    let faster = run("[modules.stock_flow.co2.constants.intensity_extra]\nvalue = -0.03\n");
+    let no_growth = run("[modules.stock_flow.co2.constants.growth_factor]\nvalue = 0.0\n");
+    let (b, f, g) = (world(&base, 2050), world(&faster, 2050), world(&no_growth, 2050));
+    assert!(f < 0.5 * b, "3 % a year faster: {f} vs {b}");
+    assert!(g < b, "no growth: {g} vs {b}");
+    // The first year is close to what the Global Carbon Budget recorded for 2024 (36.9 Gt for these
+    // 177 countries): the trends start where the data ends.
+    let first = world(&base, 2025);
+    assert!((first - 36.87e9).abs() < 0.05 * 36.87e9, "{first}");
+}
+
+#[test]
+fn the_backtests_are_closer_than_the_naive_forecast() {
+    for (overrides, first) in [("", 2000), ("start_year = 2010\nyears = 15\n", 2010)] {
+        let report = load(BACKTEST, overrides).unwrap().backtest_report(&registry(), &catalog()).unwrap();
+        let b = &report["backtest"];
+        assert_eq!(b["regions_compared"], 177);
+        assert_eq!((b["first_year"].as_i64(), b["last_year"].as_i64()), (Some(first), Some(2024)));
+        let (model, naive) =
+            (b["median_abs_error_percent"].as_f64().unwrap(), b["naive_median_abs_error_percent"].as_f64().unwrap());
+        assert!(model < naive, "from {first}: {model} vs naive {naive}");
+        let last = b["total"].as_array().unwrap().last().unwrap();
+        let (model, naive) = (last["error_percent"].as_f64().unwrap(), last["naive_error_percent"].as_f64().unwrap());
+        assert!(model.abs() < naive.abs(), "world from {first}: {model} vs naive {naive}");
+    }
+}
+
+#[test]
+fn a_learned_value_per_a_second_series_checks_its_unit() {
+    // CO2 per person instead of CO2 per dollar: the unit of the result does not fit.
+    let wrong = "[modules.stock_flow.co2.learned.intensity_start.per]\npack = \"un_wpp_2024_population\"\nseries = \"population\"\n";
+    let scenario = load(FORECAST, wrong).unwrap();
+    let error = match scenario.build_engine_with_data(&registry(), &catalog()) {
+        Ok(mut engine) => engine.run_to_end().unwrap_err().to_string(),
+        Err(e) => e.to_string(),
+    };
+    assert!(error.contains("per 'population'") && error.contains("intensity_start"), "{error}");
+}

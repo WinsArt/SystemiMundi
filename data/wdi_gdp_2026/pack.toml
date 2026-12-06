@@ -1,0 +1,12 @@
+id = "wdi_gdp_2026"
+title = "GDP by country, PPP in constant 2021 international dollars, 1990-2024 (World Bank WDI)"
+source = "https://data.worldbank.org/indicator/NY.GDP.MKTP.PP.KD (World Development Indicators; CSV download from api.worldbank.org)"
+retrieved = "2026-12-06"
+license = "CC-BY-4.0"
+# The World Bank publishes WDI under CC BY 4.0. The values come from the International Comparison
+# Program (World Bank), Eurostat, the OECD and the IMF World Economic Outlook. Like the other WDI pack:
+# open profile only for now, until the owner decides otherwise.
+commercial = false
+share_alike = false
+attribution = "World Bank, World Development Indicators, GDP, PPP (constant 2021 international $) (NY.GDP.MKTP.PP.KD), retrieved 6 December 2026, CC BY 4.0; sources: International Comparison Program (World Bank), Eurostat, OECD, IMF World Economic Outlook."
+notes = "Values as published by the World Bank, not rounded; years 1990-2024. Countries matched by ISO alpha-3 code; aggregates left out. Built with tools/make_co2_gdp_packs.py."

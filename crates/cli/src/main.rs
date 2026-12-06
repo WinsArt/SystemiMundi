@@ -11,6 +11,7 @@
 //!
 //! Every command takes `--data <dir>` (default `data`): the folder with the data packs
 //! (docs/data.md). Scenarios that name a region set (`[regions] set = "..."`) read it from there.
+//! And `--models <dir>` (default `models`): the model files scenarios include (docs/model_files.md).
 //!
 //! `run`, `compare` and `assumptions` accept `--set key=value` (repeatable) to change single
 //! values of the scenario, e.g. `--set modules.water_allocation.params.mean=90`.
@@ -28,6 +29,9 @@ struct Cli {
     /// Folder with the data packs (one sub-folder per pack, see docs/data.md).
     #[arg(long, global = true, default_value = "data")]
     data: PathBuf,
+    /// Folder with the model files scenarios include (`include = [...]`, docs/model_files.md).
+    #[arg(long, global = true, default_value = "models")]
+    models: PathBuf,
     #[command(subcommand)]
     command: Command,
 }
@@ -149,15 +153,17 @@ fn registry() -> ModuleRegistry {
     registry
 }
 
-/// Reads a scenario file and applies `--set key=value` assignments in the given order.
-fn load_scenario(path: &Path, set: &[String]) -> Result<Scenario, String> {
+/// Reads a scenario file, puts in the model files it includes (from `models`) and applies
+/// `--set key=value` assignments in the given order.
+fn load_scenario(path: &Path, set: &[String], models: &Path) -> Result<Scenario, String> {
     let text = std::fs::read_to_string(path).map_err(|e| format!("{}: {e}", path.display()))?;
     let mut overrides = toml::Table::new();
     for assignment in set {
         let one = scenario::override_from_assignment(assignment).map_err(|e| e.to_string())?;
         scenario::merge(&mut overrides, &one);
     }
-    Scenario::from_toml_with_overrides(&text, &overrides).map_err(|e| format!("{}: {e}", path.display()))
+    let models = systemimundi_core::models::read_dir(models).map_err(|e| e.to_string())?;
+    Scenario::from_toml_with_models(&text, &overrides, &models).map_err(|e| format!("{}: {e}", path.display()))
 }
 
 /// The water module's configuration from the scenario (with all `--set` changes).
@@ -383,7 +389,7 @@ fn run(cli: Cli) -> Result<(), String> {
                 }
                 set.push(format!("modules.{}.rule=\"{rule}\"", water::MODULE_ID));
             }
-            let scenario = load_scenario(&scenario, &set)?;
+            let scenario = load_scenario(&scenario, &set, &cli.models)?;
             let text = match format {
                 Format::Csv => {
                     let mut engine =
@@ -398,7 +404,7 @@ fn run(cli: Cli) -> Result<(), String> {
             output(&text, out.as_deref())
         }
         Command::Compare { scenario, runs, set, format } => {
-            let scenario = load_scenario(&scenario, &set)?;
+            let scenario = load_scenario(&scenario, &set, &cli.models)?;
             let config = water_config(&scenario)?;
             let rows = water::compare(&config.params, &config.groups, scenario.years, runs);
             let text = match format {
@@ -422,7 +428,7 @@ fn run(cli: Cli) -> Result<(), String> {
             output(&text, None)
         }
         Command::Backtest { scenario, set, format } => {
-            let scenario = load_scenario(&scenario, &set)?;
+            let scenario = load_scenario(&scenario, &set, &cli.models)?;
             let report = scenario.backtest_report(&registry(), &catalog).map_err(|e| e.to_string())?;
             let text = match format {
                 Format::Json => to_json(&report)?,
@@ -432,7 +438,7 @@ fn run(cli: Cli) -> Result<(), String> {
             output(&text, None)
         }
         Command::Assumptions { scenario, set, format } => {
-            let scenario = load_scenario(&scenario, &set)?;
+            let scenario = load_scenario(&scenario, &set, &cli.models)?;
             let engine = scenario.build_engine_with_data(&registry(), &catalog).map_err(|e| e.to_string())?;
             let list = engine.assumptions();
             let text = match format {
@@ -449,7 +455,7 @@ fn run(cli: Cli) -> Result<(), String> {
             output(&text, None)
         }
         Command::Sweep { scenario, param, steps, runs, metric, tie, set, format } => {
-            let scenario = load_scenario(&scenario, &set)?;
+            let scenario = load_scenario(&scenario, &set, &cli.models)?;
             let config = water_config(&scenario)?;
             let metric = water::Metric::parse(&metric)
                 .ok_or_else(|| format!("unknown metric '{metric}' (peace, worst, lost)"))?;

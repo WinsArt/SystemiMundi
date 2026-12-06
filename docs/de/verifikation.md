@@ -53,7 +53,11 @@ Ernährungsbilanz; in jedem Jahr führt kein Land zugleich ein und aus, niemand 
 oder nachgefragt, und jedes Einfuhrland bekommt denselben Anteil seines Wunsches; mit den Werten des
 Szenarios wird jeder Wunsch genau erfüllt, mit einem Zehntel weniger Ernte überall nicht, und niemand hat
 mehr Nahrungsenergie (`food_market.rs`, [weltmarkt.md](weltmarkt.md)). `total(...)` wird in `formula.rs`
-von Hand nachgerechnet.
+von Hand nachgerechnet. CO₂ (Kaya-Identität): BIP und CO₂ werden aus den geschriebenen Faktoren und der
+UN-Bevölkerung von Hand nachgerechnet, bitgenau, für alle 177 Länder und Jahre; ein schnellerer Rückgang
+des CO₂ je Dollar und kein Wachstum ergeben weniger CO₂; beide Rückwärtstests (ab 2000 und 2010) liegen
+für die Welt und das mittlere Land näher als die naive Vorhersage; ein gelernter Wert, geteilt durch eine
+Reihe in der falschen Einheit, wird abgelehnt (`climate_co2.rs`, [klima_co2.md](klima_co2.md)).
 
 ## Unabhängige Prüfungen (`modules/water_allocation/tests/verification.rs`)
 

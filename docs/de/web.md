@@ -21,6 +21,7 @@ Text raus (Ergebnis als JSON).
 | `data_table(pakete, paket, datei)` | eine CSV-Datei eines Pakets als `{header, rows}` | – |
 | `historical_states(pakete)` | die geprüfte Tabelle der historischen Staaten | – |
 | `load_packs(pakete)` | behält die Pakete in der Engine; gibt ihre Anzahl zurück | – |
+| `load_models(modelle)` | behält die Modelldateien aus `models/` (JSON `{Name: Text}`), die Szenarien einbinden ([modelldateien.md](modelldateien.md)); alle Funktionen nutzen sie; gibt ihre Anzahl zurück | `--models models` |
 | `run_loaded`, `backtest_loaded`, `data_table_loaded`, `historical_states_loaded`, `historical_sums_loaded`, `borders_sums_loaded` | dasselbe wie die Funktionen oben, mit den Paketen aus `load_packs` (ohne das Argument `pakete`) | wie oben |
 
 `pakete` ist ein JSON-Text `{ "<paket-id>": { "<dateiname>": "<text>" } }` mit den Dateien aus `data/`.
@@ -108,6 +109,7 @@ einen USB-Stick kopieren.
 | `web/map.js` | Weltkarte |
 | `web/food.js` | Nahrung: Getreide und der Modell-Editor |
 | `web/balance.js` | Ernährungsbilanz: Ist genug zu essen da? |
+| `web/climate.js` | Klima: CO₂ je Land mit der Kaya-Identität |
 | `web/main.js` | `start()`: startet die Engine und verbindet die Knöpfe (läuft zuletzt) |
 | `web/types.d.ts` | Typen des Engine-JSON und der Werte aus dem Build (nur für die Typprüfung) |
 | `web/build.mjs` | baut die Engine und fügt alles zu einer Datei zusammen |
@@ -115,7 +117,7 @@ einen USB-Stick kopieren.
 Die Skripte der Seite rechnen selbst nichts. Es sind schlichte Skripte mit einem gemeinsamen globalen
 Bereich, keine ES-Module mit `import`: Eine Seite, die über `file://` geöffnet wird, kann keine Module
 aus anderen Dateien laden. Der Build setzt jedes als eigenes `<script>` in die Seite, in der
-Reihenfolge von `index.html` (core, water, place, harvest, population, map, food, balance, main); ein neues Skript braucht an
+Reihenfolge von `index.html` (core, water, place, harvest, population, map, food, balance, climate, main); ein neues Skript braucht an
 beiden Stellen eine Zeile.
 
 **Typprüfung:** Die Skripte tragen JSDoc-Kommentare (`@param`, `@type`, ...), die TypeScript prüft,
@@ -312,6 +314,19 @@ Einfuhrwünsche, den der Markt erfüllt; `check.mjs` vergleicht drei Einstellung
 
 Spätere Ergänzung (entschieden 4. Dez. 2026): eigene Datenpaket-Ordner auf der Seite laden, z. B. für
 Daten, die wir nicht mitliefern dürfen.
+
+### Climate: wie viel CO₂ stößt ein Land aus? (echte Daten)
+Nur im Bau mit Profil `open` (Paket `wdi_gdp_2026`; ohne es bleibt der Abschnitt verborgen). Die Seite
+rechnet `scenarios/climate_co2.toml` mit der Modelldatei `models/co2_kaya.toml` und zeigt für das gewählte
+Land CO₂ 2025 und 2050, CO₂ je Person, BIP je Person und CO₂ je Dollar (in Gramm). Das Diagramm zeigt das
+CO₂ des Global Carbon Budget 1990–2025 aus dem Paket und das Modell 2025–2050, als CO₂ des Landes
+(Mio. t) oder je Person (t; die Werte des Budgets geteilt durch die UN-Bevölkerung). Zwei Regler ändern
+das Szenario: Wachstum des BIP je Person (`growth_factor`, 0–2) und eine zusätzliche Änderung des CO₂ je
+Dollar (`intensity_extra`, −10 bis +5 % pro Jahr; die Datei enthält den Anteil, z. B. −0,03). Bei einer
+Änderung rechnet die Engine neu, das Diagramm bekommt eine Linie „with your changes“, und der Text nennt
+zum Vergleich die Weltsumme der Datei. Die Weltsumme ist die Summe der 177 Länder
+([klima_co2.md](klima_co2.md)). `check.mjs` vergleicht Terminal und Browser für die Werte der Datei,
+−3 % pro Jahr und halbes Wachstum ab 2020.
 
 ## Veröffentlichung (GitHub Pages)
 

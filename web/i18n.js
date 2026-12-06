@@ -421,6 +421,35 @@ const I18N = {
       "people are hungry in countries above it. Food supply is what is on sale, including what households throw " +
       "away. Trade does not react to need or prices; other foods stay per person as in 2014–2023. 132 countries " +
       "with a complete FAO balance (docs/food_balance.md).",
+    h_climate: "Climate: how much CO₂ does a country emit? (real data)",
+    hint_climate:
+      "The Kaya identity: CO₂ = people × GDP per person × CO₂ per dollar of GDP. More people and more prosperity " +
+      "raise emissions, a cleaner economy lowers them. The model carries each factor on as in 2015–2024: GDP per " +
+      "person on a straight line, CO₂ per dollar falling by the same share every year; the sliders ask “what if”.",
+    climate_view: "Show:",
+    climate_view_total: "CO₂ of the country",
+    climate_view_person: "CO₂ per person",
+    climate_growth: "Growth of GDP per person",
+    climate_growth_unit: "× 2015–2024",
+    climate_intensity: "Extra change of CO₂ per dollar",
+    climate_intensity_unit: "% per year",
+    climate_country:
+      "{name}: {c0} million t CO₂ in {y0} ({p0} t per person), {c1} million t in {y1} ({p1} t per person). " +
+      "GDP per person {g0} $ → {g1} $; CO₂ per dollar {i0} g → {i1} g.",
+    climate_world:
+      "All {n} countries: {w0} billion t CO₂ in {y0}, {w1} billion t in {y1} (Global Carbon Budget {yo}: {wo} billion t).",
+    climate_world_file: "(Without your changes: {w} billion t in {y1}.)",
+    climate_chart_label: "CO₂ of {name} in {unit}, 1990 to 2050: Global Carbon Budget and the model",
+    climate_unit_total: "million t CO₂ per year",
+    climate_unit_person: "t CO₂ per person and year",
+    climate_observed: "Global Carbon Budget",
+    climate_model: "Model (trends of 2015–2024)",
+    climate_whatif: "Model with your changes",
+    climate_limits:
+      "A projection, not a prediction: no crises, no new policies, no energy yet (whether CO₂ falls through less " +
+      "energy or cleaner energy). CO₂ from fossil fuels and cement emitted inside the country, without land use " +
+      "and other greenhouse gases. Dollars of 2021 at purchasing power parity. 177 countries with CO₂ and GDP " +
+      "1990–2024 (docs/climate_co2.md).",
     // Group names come from the scenario file (English); a translation table would go here.
     group: {},
     param: {

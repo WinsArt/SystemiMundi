@@ -21,7 +21,7 @@ Variablen, die es schreibt (`grain.store`).
 |---|---|---|
 | `constants` | jede Zahl des Modells, mit Einheit, Bereich und Quelle; erscheint als Annahme | `need = { value = 0.25, unit = "t/people/year", range = [0.15, 0.35], source = "..." }` |
 | `data` | eine Zeitreihe eines Datenpakets: Wert des simulierten Jahres, mit `year = "previous"` des Vorjahres | `un_births = { pack = "un_wpp_2024_population", series = "births", unit = "people/year" }` |
-| `learned` | ein Wert, gelernt aus einer Zeitreihe eines Datenpakets in den Jahren vor dem ersten simulierten Jahr: `last`, `mean`, `slope` (pro Jahr) oder `trend_end` (die Trendgerade im Jahr vor dem ersten); nichts Späteres wird gelesen | `yield_gain = { pack = "fao_cereals_2025", series = "cereal_yield", unit = "t/ha/year", method = "slope", years = 10 }` |
+| `learned` | ein Wert, gelernt aus einer Zeitreihe eines Datenpakets in den Jahren vor dem ersten simulierten Jahr: `last`, `mean`, `slope` (pro Jahr) oder `trend_end` (die Trendgerade im Jahr vor dem ersten); nichts Späteres wird gelesen. Mit `per = { pack, series }` wird die Zeitreihe vorher Jahr für Jahr durch eine zweite geteilt (z. B. BIP je Person) | `yield_gain = { pack = "fao_cereals_2025", series = "cereal_yield", unit = "t/ha/year", method = "slope", years = 10 }` |
 | `reads` | eine Variable eines anderen Moduls: dieses Jahr (das Modul rechnet vorher) oder mit `year = "previous"` das Vorjahr (für Rückkopplungen); mit `element = "<Name>"` nur ein Element einer Variable mit Gruppen, derselbe Wert für jede Region ([wasser_ernte.md](wasser_ernte.md)) | `people = { variable = "population.total", unit = "people" }` |
 | `auxiliaries` | Hilfsgröße mit Formel; nur intern, außer mit `write = true` | `wanted = { unit = "t/year", formula = "need * people" }` |
 | `flows` | Menge pro Jahr, mit Formel | `eaten = { unit = "t/year", formula = "min(wanted, store / dt + harvest)" }` |
@@ -122,6 +122,46 @@ systemimundi --data data run --scenario scenarios/population_file_model.toml \
   --set modules.stock_flow.population.constants.birth_rate_factor.value=0.8
 ```
 
+## Modelldateien, die Szenarien einbinden
+Ein Modell, das mehrere Szenarien nutzen, steht einmal im Ordner `models/` und wird mit seinem Namen
+eingebunden, statt kopiert zu werden. Eine Modelldatei enthält das Innere eines Modellabschnitts
+(`per_region`, `learned`, `constants`, `data`, `reads`, `flows`, `stocks`, `auxiliaries`) ohne den Teil
+`[modules.stock_flow.<name>]`:
+```toml
+# scenarios/food_balance.toml (gekürzt)
+[modules.stock_flow.cereals]
+description = "Cereal harvest per country, then supply, use and food energy per person."
+include = ["cereal_harvest", "cereal_balance", "cereal_trade_fixed"]
+
+[modules.stock_flow.cereals.reads]
+people = { variable = "population_ages.total", unit = "people" }
+```
+Die Modelldateien in `models/`:
+
+| Datei in `models/` | Was sie enthält | Genutzt von |
+|---|---|---|
+| `cereal_harvest` | Fläche, Ertragstrend, Ernte, Getreide je Person (braucht `people`) | allen Getreide-Szenarien außer dem Rückwärtstest |
+| `cereal_balance` | Verwendung des Angebots, Nahrung je Person, Nahrungsenergie, Bedarf | `food_balance`, `food_market` |
+| `cereal_trade_fixed` | Nettoeinfuhr wie 2014–2023 mal `trade_factor`, Angebot | `food_balance` |
+| `cereal_world_market` | der Weltmarkt aus [weltmarkt.md](weltmarkt.md), Angebot | `food_market` |
+| `co2_kaya` | CO₂ mit der Kaya-Identität ([klima_co2.md](klima_co2.md)); braucht `people` | `climate_co2`, `climate_co2_backtest` |
+
+Die Regeln, in dieser Reihenfolge:
+1. Die Dateien aus `include` werden in der Reihenfolge der Liste zusammengesetzt. Zwei Dateien dürfen
+   demselben Schlüssel keine verschiedenen Werte geben; die Engine bricht ab und nennt beide Dateien.
+2. Die eigenen Schlüssel des Szenarios in diesem Abschnitt kommen darüber. So ändert ein Szenario ein
+   eingebundenes Modell: `scenarios/water_harvest_egypt.toml` bindet `cereal_harvest` ein und gibt einen
+   eigenen `yield` an (Trendertrag mal Wasserfaktor).
+3. Danach kommen die Änderungen mit `--set`; sie erreichen also auch eingebundene Werte, z. B.
+   `--set modules.stock_flow.cereals.constants.trade_factor.value=0`.
+
+Eine Modelldatei kann keine andere Modelldatei einbinden. Die Kommandozeile liest die Dateien aus
+`--models <Ordner>` (Standard `models`); die Webseite hat sie eingebaut. Beide setzen sie mit demselben
+Engine-Code ein (`crates/core/src/models.rs`), und `crates/wasm/check.mjs` verlangt byte-gleiche
+Ergebnisse. Die Szenarien mit eingebundenen Dateien rechnen genau die Zahlen der kopierten Fassungen
+vorher (bitgenau geprüft am 6. Dez. 2026). `scenarios/food_cereals_backtest.toml` behält das ganze
+Modell in der Datei, weil die Webseite diesen Text in ihrem Modell-Editor zeigt.
+
 ## Auf der Webseite
 Das Getreidemodell lässt sich auf der Webseite ändern und rechnen (Abschnitt „Food“, Bau `open`;
 [web.md](web.md)): Dieselbe Engine prüft und rechnet das getippte Modell, und „Download as scenario
@@ -130,8 +170,7 @@ und verlangt byte-gleiche Ergebnisse.
 
 ## Grenzen (vorerst)
 - Der Zeitschritt ist ein Jahr; keine kleineren Schritte.
-- Ein Modell steht in der Szenariodatei; nutzen mehrere Szenarien dasselbe Modell, wird es kopiert.
-  Eigene Modelldateien, die Szenarien einbinden, können folgen.
+- Modelldateien werden nur eine Ebene tief eingebunden (eine Modelldatei bindet keine andere ein).
 - Ein Modell mit einem Wert für die Welt kann keine Variablen je Region lesen; ein Modell je Region
   kann seine eigenen Elemente mit `total(...)` über die Regionen summieren.
 - Alle Modelle eines Szenarios rechnen als ein Modul: Liest ein Modell eine Variable eines anderen

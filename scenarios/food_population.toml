@@ -23,29 +23,9 @@ migration_factor = 1.0
 
 [modules.stock_flow.cereals]
 description = "Cereal harvest per country: area as in the calibration years, yield on its straight-line trend."
-per_region = true
-
-# Learned from the ten years before the first simulated year only.
-[modules.stock_flow.cereals.learned]
-area = { pack = "fao_cereals_2025", series = "cereal_area", unit = "ha", method = "mean", years = 10, description = "Area harvested with cereals: mean of the calibration years" }
-yield_start = { pack = "fao_cereals_2025", series = "cereal_yield", unit = "t/ha", method = "trend_end", years = 10, description = "Yield on the trend line of the calibration years, in their last year" }
-yield_gain = { pack = "fao_cereals_2025", series = "cereal_yield", unit = "t/ha/year", method = "slope", years = 10, description = "Change of the yield per year: slope of the trend line of the calibration years" }
-
-[modules.stock_flow.cereals.constants]
-kg_per_tonne = { value = 1000.0, unit = "kg/t", source = "definition of the tonne", description = "Kilograms per tonne" }
+# The harvest model: models/cereal_harvest.toml (docs/model_files.md).
+include = ["cereal_harvest"]
 
 # The population of the age-group model of the same year (it runs first).
 [modules.stock_flow.cereals.reads]
 people = { variable = "population_ages.total", unit = "people" }
-
-# The yield goes on along its line, never below 0.
-[modules.stock_flow.cereals.flows]
-yield_change = { unit = "t/ha/year", formula = "max(0, yield_gain)", write = false, description = "Change of the yield during the year; a falling trend is not carried on" }
-
-[modules.stock_flow.cereals.stocks]
-yield_level = { unit = "t/ha", initial = "yield_start", change = "yield_change", nonnegative = true, write = false, description = "Yield at the end of the year" }
-
-[modules.stock_flow.cereals.auxiliaries]
-yield = { unit = "t/ha", formula = "max(0, yield_level + yield_change * dt)", write = true, description = "Cereal yield of the year" }
-production = { unit = "t/year", formula = "area * yield / dt", write = true, description = "Cereal production of the year" }
-per_person = { unit = "kg/people/year", formula = "production * kg_per_tonne / people", write = true, description = "Cereal production per person of the age-group model" }

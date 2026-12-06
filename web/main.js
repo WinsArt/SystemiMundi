@@ -2,7 +2,7 @@
 //
 // Starts the engine and wires the buttons. Runs last.
 // The page scripts are plain scripts that share one global scope; web/build.mjs puts them into the
-// page in the order of index.html (core, water, place, harvest, population, map, food, balance, main). Types: web/types.d.ts,
+// page in the order of index.html (core, water, place, harvest, population, map, food, balance, climate, main). Types: web/types.d.ts,
 // checked by `npm run typecheck` in web/ (docs/web.md).
 "use strict";
 
@@ -11,8 +11,10 @@ function start() {
   wasm_bindgen.initSync({ module: bytes });
   // The engine keeps the built-in packs from here on; every calculation uses them without copying
   // and reading the 6 MB of texts again. An error shows up at the first calculation.
+  // The same for the model files that scenarios include (models/, docs/model_files.md).
   try {
     wasm_bindgen.load_packs(PACKS);
+    wasm_bindgen.load_models(MODELS);
   } catch (e) {
     lastError = e && e.message ? e.message : String(e);
   }
@@ -70,6 +72,7 @@ function start() {
   buildMap();
   loadFood();
   loadBalance();
+  loadClimate();
 }
 
 start();

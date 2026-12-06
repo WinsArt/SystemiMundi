@@ -1,0 +1,35 @@
+# CO2 of a country with the Kaya identity, without energy for now (docs/climate_co2.md,
+# docs/formulas/climate_co2.md): CO2 = people x GDP per person x CO2 per dollar of GDP.
+# GDP per person goes on along the straight line of the calibration years (a falling line is not carried
+# on); CO2 per dollar changes by the same share every year as in the calibration years (a rising share
+# is not carried on). Scenarios include it with
+#   [modules.stock_flow.co2]
+#   include = ["co2_kaya"]
+# and give `people` themselves (data: the UN series; reads: the engine's population model).
+per_region = true
+
+# Learned from the ten years before the first simulated year only.
+[learned]
+gdp_pp_start = { pack = "wdi_gdp_2026", series = "gdp", per = { pack = "un_wpp_2024_population", series = "population" }, unit = "USD2021PPP/people/year", method = "trend_end", years = 10, description = "GDP per person on the trend line of the calibration years, in their last year" }
+gdp_pp_gain = { pack = "wdi_gdp_2026", series = "gdp", per = { pack = "un_wpp_2024_population", series = "population" }, unit = "USD2021PPP/people/year/year", method = "slope", years = 10, description = "Change of GDP per person per year: slope of the trend line of the calibration years" }
+intensity_start = { pack = "gcb_co2_2026", series = "co2", per = { pack = "wdi_gdp_2026", series = "gdp" }, unit = "tCO2/USD2021PPP", method = "trend_end", years = 10, description = "CO2 per dollar of GDP on the trend line of the calibration years, in their last year" }
+intensity_gain = { pack = "gcb_co2_2026", series = "co2", per = { pack = "wdi_gdp_2026", series = "gdp" }, unit = "tCO2/USD2021PPP/year", method = "slope", years = 10, description = "Change of CO2 per dollar of GDP per year: slope of the trend line of the calibration years" }
+
+[constants]
+growth_factor = { value = 1.0, unit = "1", range = [0.0, 2.0], source = "scenario choice; 1 = GDP per person grows as in the calibration years (docs/assumptions/climate_co2.md)", description = "Growth of GDP per person as a multiple of the calibration years" }
+intensity_extra = { value = 0.0, unit = "1/year", range = [-0.1, 0.05], source = "scenario choice; 0 = CO2 per dollar falls as in the calibration years (docs/assumptions/climate_co2.md)", description = "Extra yearly change of CO2 per dollar of GDP, e.g. -0.02 for 2 % a year faster than in the calibration years" }
+
+[flows]
+gdp_pp_change = { unit = "USD2021PPP/people/year/year", formula = "growth_factor * max(0, gdp_pp_gain)", write = false, description = "Change of GDP per person during the year; a falling trend is not carried on" }
+intensity_change = { unit = "tCO2/USD2021PPP/year", formula = "(min(0, intensity_gain / intensity_start) + intensity_extra) * intensity_level", write = false, description = "Change of CO2 per dollar during the year: the yearly share of the calibration years (a rising share is not carried on) plus the extra change" }
+
+[stocks]
+gdp_pp_level = { unit = "USD2021PPP/people/year", initial = "gdp_pp_start", change = "gdp_pp_change", nonnegative = true, write = false, description = "GDP per person at the end of the year" }
+intensity_level = { unit = "tCO2/USD2021PPP", initial = "intensity_start", change = "intensity_change", nonnegative = true, write = false, description = "CO2 per dollar of GDP at the end of the year" }
+
+[auxiliaries]
+gdp_per_person = { unit = "USD2021PPP/people/year", formula = "gdp_pp_level + gdp_pp_change * dt", write = true, description = "GDP per person of the year" }
+intensity = { unit = "tCO2/USD2021PPP", formula = "intensity_level + intensity_change * dt", write = true, description = "CO2 per dollar of GDP of the year (carbon intensity)" }
+gdp = { unit = "USD2021PPP/year", formula = "gdp_per_person * people", write = true, description = "GDP of the year" }
+co2 = { unit = "tCO2/year", formula = "gdp * intensity", write = true, description = "CO2 from fossil fuels and cement of the year: people x GDP per person x CO2 per dollar" }
+co2_per_person = { unit = "tCO2/people/year", formula = "co2 / people", write = true, description = "CO2 per person of the year" }

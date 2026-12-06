@@ -12,6 +12,9 @@
 //! that take `packs` as text stay for the comparison with the command line (`check.mjs`); both
 //! kinds call the same `*_in` function with a `Catalog`.
 //!
+//! Model files: the page calls `load_models` once with the files of `models/`; scenarios that
+//! include model files (`include = [...]`) need them, in every function.
+//!
 //! `overrides` is a TOML text with the same shape as the scenario file, e.g.
 //! `seed = 7` or `[modules.water_allocation.params]\nmean = 90`. Empty text means no changes.
 
@@ -20,7 +23,7 @@ use std::collections::BTreeMap;
 
 use systemimundi_core::borders::BordersOfTheTime;
 use systemimundi_core::history::HistoricalStates;
-use systemimundi_core::{Catalog, ModuleRegistry, Profile, Scenario};
+use systemimundi_core::{Catalog, Models, ModuleRegistry, Profile, Scenario};
 use systemimundi_water_allocation as water;
 use wasm_bindgen::prelude::*;
 
@@ -37,7 +40,25 @@ fn registry() -> ModuleRegistry {
 
 fn load(scenario: &str, overrides: &str) -> Result<Scenario, String> {
     let overrides: toml::Table = toml::from_str(overrides).map_err(|e| format!("overrides: {e}"))?;
-    Scenario::from_toml_with_overrides(scenario, &overrides).map_err(|e| e.to_string())
+    MODELS
+        .with(|models| Scenario::from_toml_with_models(scenario, &overrides, &models.borrow()))
+        .map_err(|e| e.to_string())
+}
+
+thread_local! {
+    /// The model files given to `load_models` (docs/model_files.md); every function that reads a
+    /// scenario puts them in where it says `include = [...]`.
+    static MODELS: RefCell<Models> = const { RefCell::new(Models::new()) };
+}
+
+/// Keeps the model files scenarios include. `models` is a JSON text `{ "<name>": "<text>", ... }`
+/// with the files of `models/` (name without `.toml`), the same the command line reads with
+/// `--models`. Calling it again replaces them. Returns the number of model files.
+pub fn load_models_json(models: &str) -> Result<u32, String> {
+    let models: Models = serde_json::from_str(models).map_err(|e| format!("models: {e}"))?;
+    let count = models.len() as u32;
+    MODELS.with(|slot| *slot.borrow_mut() = models);
+    Ok(count)
 }
 
 /// Same formatting as the command line tool (`serde_json` pretty printer).
@@ -300,6 +321,11 @@ pub fn backtest(scenario: &str, overrides: &str, packs: &str) -> Result<String, 
 #[wasm_bindgen]
 pub fn load_packs(packs: &str) -> Result<u32, JsError> {
     load_packs_json(packs).map_err(|e| JsError::new(&e))
+}
+
+#[wasm_bindgen]
+pub fn load_models(models: &str) -> Result<u32, JsError> {
+    load_models_json(models).map_err(|e| JsError::new(&e))
 }
 
 #[wasm_bindgen]

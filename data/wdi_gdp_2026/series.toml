@@ -1,0 +1,6 @@
+# Time series of this pack (docs/data.md).
+[gdp]
+file = "gdp.csv"
+column = "gdp"
+unit = "USD2021PPP/year"
+description = "Gross domestic product, converted by purchasing power parities, in constant 2021 international dollars"

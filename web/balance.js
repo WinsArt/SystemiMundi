@@ -3,7 +3,7 @@
 // Display only; the engine runs scenarios/food_balance.toml (BALANCE_SCENARIO, trade as in 2014-2023)
 // or scenarios/food_market.toml (MARKET_SCENARIO, a world market), as chosen on the page.
 // The page scripts are plain scripts that share one global scope; web/build.mjs puts them into the
-// page in the order of index.html (core, water, place, harvest, population, map, food, balance, main).
+// page in the order of index.html (core, water, place, harvest, population, map, food, balance, climate, main).
 // Types: web/types.d.ts, checked by `npm run typecheck` in web/ (docs/web.md).
 "use strict";
 
