@@ -6,18 +6,27 @@
 #   - through evaporation: a warmer country loses more water to the air, about 2-6 % of the runoff per
 #     degree of the country's own warming (Tang and Lettenmaier 2012); the country warms by its own
 #     amount per degree of global warming (same pack).
-# The withdrawal stays as in 2022, so the water stress (withdrawal / renewable water after environmental
-# flows, World Bank WDI from FAO AQUASTAT) rises when the water falls.
+# The withdrawal of 2022 grows: water for households with the people, water for industry with the GDP,
+# both used about 1 % more efficiently every year (Wada et al. 2016); water for agriculture stays. The
+# water stress (withdrawal / renewable water after environmental flows, World Bank WDI from FAO AQUASTAT)
+# rises when the withdrawal grows or the water falls.
 # Droughts: the mean drought index SPEI-12 of the country (CMIP6, same pack) moves with the warming above
 # that of 1995-2014; the chance of a year with a moderate drought (SPEI-12 below -1) follows, with the
 # yearly values spread around the mean like a normal distribution of spread 1 (the index is standardized).
-# The scenario reads the warming of the climate model of the same year:
+# The scenario reads the warming, the GDP and the people of the same year:
 #   [modules.stock_flow.freshwater.reads]
 #   warming = { variable = "co2.warming", unit = "K" }
+#   gdp = { variable = "co2.gdp", unit = "USD2021PPP/year" }
+#   people = { variable = "population_ages.total", unit = "people" }
 per_region = true
 
 [learned]
 stress = { pack = "wdi_water_sectors_2026", series = "water_stress", unit = "%", method = "last", until = 2022, description = "Water stress of the country in 2022: freshwater withdrawal as a share of the renewable freshwater after environmental flows (SDG 6.4.2)" }
+agriculture_share = { pack = "wdi_water_sectors_2026", series = "water_agriculture", unit = "%", method = "last", until = 2022, description = "Share of agriculture in the freshwater withdrawal of the country in 2022" }
+industry_share = { pack = "wdi_water_sectors_2026", series = "water_industry", unit = "%", method = "last", until = 2022, description = "Share of industry (with the cooling of power plants) in the freshwater withdrawal of the country in 2022" }
+domestic_share = { pack = "wdi_water_sectors_2026", series = "water_domestic", unit = "%", method = "last", until = 2022, description = "Share of households and public services in the freshwater withdrawal of the country in 2022" }
+gdp_data = { pack = "wdi_gdp_2026", series = "gdp", unit = "USD2021PPP/year", method = "last", until = 2022, description = "GDP of the country in 2022, the year of the withdrawal data" }
+people_data = { pack = "un_wpp_2024_population", series = "population", unit = "people", method = "last", until = 2022, description = "People of the country at the end of 2022, the year of the withdrawal data" }
 rain_per_k = { pack = "cckp_cmip6_2026", series = "pr_per_k", unit = "1/K", method = "last", until = 2014, description = "Change of the country's precipitation per degree of global warming, as a share (CMIP6, written for 2014)" }
 spei_start = { pack = "cckp_cmip6_2026", series = "spei_start", unit = "1", method = "last", until = 2014, description = "Mean drought index SPEI-12 of the country in 1995-2014 (CMIP6, written for 2014)" }
 spei_per_k = { pack = "cckp_cmip6_2026", series = "spei_per_k", unit = "1/K", method = "last", until = 2014, description = "Change of the country's mean SPEI-12 per degree of global warming (CMIP6, written for 2014)" }
@@ -27,15 +36,26 @@ local_per_k = { pack = "cckp_cmip6_2026", series = "tas_per_k", unit = "1", meth
 runoff_elasticity = { value = 2.0, unit = "1", range = [1.0, 3.0], source = "Tang and Lettenmaier 2012, Geophys. Res. Lett. 39, L06403: the ratio of runoff change to precipitation change of major river basins is about one to three (docs/assumptions/climate_water.md)", description = "Relative change of the runoff per relative change of the precipitation" }
 runoff_heat = { value = -0.04, unit = "1/K", range = [-0.06, -0.02], source = "Tang and Lettenmaier 2012 (as runoff_elasticity): runoff falls by about 2-6 % per degree of local warming over most basins of North America and the middle and high latitudes of Eurasia; the middle (docs/assumptions/climate_water.md)", description = "Change of the runoff per degree of the country's own warming, at the same precipitation" }
 water_warming_start = { value = 1.36, unit = "K", range = [1.1, 1.7], source = "Forster et al. 2025: human-induced warming in 2024; the water stress of 2022 stands for that warming (docs/assumptions/climate_water.md)", description = "Warming already contained in the water stress of the data" }
+withdrawal_growth = { value = 1.0, unit = "1", range = [0.0, 1.0], source = "scenario choice: 1 = the withdrawal of households and industry grows with people and GDP; 0 = the withdrawal stays as in 2022 (docs/assumptions/climate_water.md)", description = "Whether the withdrawal grows with people and GDP" }
+water_saving = { value = -0.01, unit = "1/year", range = [-0.012, -0.003], source = "Wada et al. 2016, Geosci. Model Dev. 9, 175-222 (Water Futures and Solutions), Tables A3-A4: annual efficiency change of industrial and domestic water use 0.3-1.2 %, in SSP2 0.6 % (poor countries with ample water) to 1.1 % (rich countries short of water), from historical rates of Floerke et al. 2013; the middle (docs/assumptions/climate_water.md)", description = "Change of the water needed per dollar of GDP and per person each year (more efficient appliances and processes)" }
 spei_warming_ref = { value = 0.85, unit = "K", range = [0.75, 0.95], source = "IPCC AR6 WG1, Cross-Chapter Box 2.3: global warming of 1995-2014 over 1850-1900 is 0.85 degC; the SPEI-12 means of the pack belong to that period (docs/assumptions/climate_water.md)", description = "Warming of the period of the drought index start values" }
 drought_threshold = { value = -1.0, unit = "1", range = [-2.0, -0.5], source = "McKee et al. 1993 and the SPEI of Vicente-Serrano et al. 2010: an index of -1 or below is a moderate drought, -1.5 severe, -2 extreme (docs/assumptions/climate_water.md)", description = "SPEI-12 at or below which a year counts as a drought year" }
 spei_spread = { value = 1.0, unit = "1", range = [0.7, 1.3], source = "assumption: the SPEI is standardized to a spread of 1 over its calibration period; the yearly values of a country are taken to spread by 1 around the mean of the year (docs/assumptions/climate_water.md)", description = "Spread (standard deviation) of the yearly SPEI-12 around its mean" }
 probit_slope = { value = 1.702, unit = "1", range = [1.6, 1.8], source = "Haley 1952, as given by Bowling et al. 2009, J. Ind. Eng. Manag. 2, 114-127: the logistic curve 1 / (1 + exp(-1.702 x)) differs from the normal distribution by less than 0.01 (docs/formulas/climate_water.md)", description = "Slope of the logistic curve that stands for the normal distribution" }
 
+# Water use efficiency: 1 in 2024, smaller by `water_saving` every year.
+[flows]
+saving = { unit = "1/year", formula = "water_saving * efficiency_level", write = false, description = "Change of the efficiency factor during the year" }
+
+[stocks]
+efficiency_level = { unit = "1", initial = "1", change = "saving", nonnegative = true, write = false, description = "Water needed per dollar and per person relative to 2024, at the end of the year" }
+
 [auxiliaries]
 water_per_k = { unit = "1/K", formula = "runoff_elasticity * rain_per_k + runoff_heat * local_per_k", write = false, description = "Change of the renewable water per degree of global warming, as a share" }
 water_factor = { unit = "1", formula = "max(0, 1 + water_per_k * (warming - water_warming_start))", write = true, description = "Renewable water of the year relative to that of 2024" }
-water_stress = { unit = "%", formula = "stress / water_factor", write = true, description = "Water stress of the year: the withdrawal of 2022 as a share of the renewable water of the year after environmental flows" }
+efficiency = { unit = "1", formula = "efficiency_level + saving * dt", write = false, description = "Water needed per dollar and per person in the year, relative to 2024" }
+withdrawal_factor = { unit = "1", formula = "1 + withdrawal_growth * ((agriculture_share + industry_share * gdp / gdp_data * efficiency + domestic_share * people / people_data * efficiency) / (agriculture_share + industry_share + domestic_share) - 1)", write = true, description = "Freshwater withdrawal of the year relative to that of 2022: agriculture as in 2022, industry with the GDP, households with the people, both with the efficiency" }
+water_stress = { unit = "%", formula = "stress * withdrawal_factor / water_factor", write = true, description = "Water stress of the year: the withdrawal of the year as a share of the renewable water of the year after environmental flows" }
 spei_mean = { unit = "1", formula = "spei_start + spei_per_k * (warming - spei_warming_ref)", write = true, description = "Mean drought index SPEI-12 of the year: below 0 drier than the reference" }
 drought_chance = { unit = "1", formula = "1 / (1 + exp(probit_slope * (spei_mean - drought_threshold) / spei_spread))", write = true, description = "Chance that a year is a drought year (SPEI-12 at or below the threshold)" }
 spei_mean_start = { unit = "1", formula = "spei_start + spei_per_k * (water_warming_start - spei_warming_ref)", write = false, description = "Mean drought index SPEI-12 at the warming of 2024" }

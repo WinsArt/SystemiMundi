@@ -83,6 +83,8 @@ include = ["water_climate"]
 
 [modules.stock_flow.freshwater.reads]
 warming = { variable = "co2.warming", unit = "K" }  # warming of the same year (the CO2 model runs first)
+gdp = { variable = "co2.gdp", unit = "USD2021PPP/year" }  # GDP of the same year (the CO2 model runs first)
+people = { variable = "population_ages.total", unit = "people" }
 
 [modules.stock_flow.cereals]
 description = "Cereal harvest: yield on the trend of 2015-2024, lowered by heat, missing irrigation water and more drought years."
