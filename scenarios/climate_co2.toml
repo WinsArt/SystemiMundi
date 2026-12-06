@@ -3,7 +3,8 @@
 # A projection, not a prediction: the backtest (scenarios/climate_co2_backtest.toml) shows how far
 # such trends get. Change a factor to ask "what if":
 #   systemimundi --data data run --scenario scenarios/climate_co2.toml --set modules.stock_flow.co2.constants.intensity_extra.value=-0.03
-# Data: packs gcb_co2_2026 (CC BY 4.0), wdi_gdp_2026 (profile `open` only for now), un_wpp_2024_population.
+# Data: packs gcb_co2_2026 (CC BY 4.0), wdi_gdp_2026 (profile `open` only for now), un_wpp_2024_population,
+# un_wpp_2024_ages.
 format_version = 1
 name = "CO2 by country to 2050: Kaya identity (Global Carbon Budget 2026, World Bank WDI, UN WPP 2024)"
 description = "CO2 from fossil fuels and cement of 177 countries 2025-2050: people x GDP per person x CO2 per dollar, trends of 2015-2024 carried on; warming of the world from the summed-up CO2 (TCRE)."
@@ -14,11 +15,21 @@ start_year = 2025
 [regions]
 set = "gcb_co2_2026"
 
+# People: the engine's own age-group model (docs/formulas/population_ages.md). With all factors 1 it gives exactly
+# the UN projection (medium variant), so CO2 is the same as with the UN series; change a factor to ask
+# "what if", e.g. --set modules.population_ages.birth_rate_factor=0.8
+[modules.population_ages]
+age_pack = "un_wpp_2024_ages"
+pack = "un_wpp_2024_population"
+birth_rate_factor = 1.0
+death_rate_factor = 1.0
+migration_factor = 1.0
+
 [modules.stock_flow.co2]
 description = "CO2 per country with the Kaya identity: people, GDP per person, CO2 per dollar of GDP."
 # The model: models/co2_kaya.toml, warming from the summed-up CO2: models/co2_warming.toml (docs/model_files.md).
 include = ["co2_kaya", "co2_warming"]
 
-# People: the UN projection (medium variant).
-[modules.stock_flow.co2.data]
-people = { pack = "un_wpp_2024_population", series = "population", unit = "people" }
+# The population of the age-group model of the same year (it runs first).
+[modules.stock_flow.co2.reads]
+people = { variable = "population_ages.total", unit = "people" }

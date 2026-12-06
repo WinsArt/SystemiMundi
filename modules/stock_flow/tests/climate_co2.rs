@@ -1,7 +1,8 @@
 //! CO2 with the Kaya identity (docs/climate_co2.md): the model file models/co2_kaya.toml with the packs
 //! gcb_co2_2026, wdi_gdp_2026 and un_wpp_2024_population. The identity holds bit for bit, the backtests
 //! are closer than the naive forecast, the "what if" factors work, learned values divided by a second
-//! series (`per`) check their unit, and the warming of models/co2_warming.toml follows the summed-up CO2.
+//! series (`per`) check their unit, the warming of models/co2_warming.toml follows the summed-up CO2, and
+//! the people of the engine's age-group model give the same CO2 as the UN series (all factors 1).
 
 use std::path::Path;
 
@@ -20,6 +21,7 @@ fn load(text: &str, overrides: &str) -> Result<Scenario, systemimundi_core::Engi
 fn registry() -> ModuleRegistry {
     let mut r = ModuleRegistry::new();
     r.register(systemimundi_stock_flow::MODULE_ID, systemimundi_stock_flow::factory);
+    r.register(systemimundi_population::ages::MODULE_ID, systemimundi_population::ages::factory);
     r
 }
 
@@ -125,4 +127,43 @@ fn warming_follows_the_summed_up_co2_of_the_world() {
     let faster = run("[modules.stock_flow.co2.constants.intensity_extra]\nvalue = -0.03\n");
     let lower = faster.frames.last().unwrap().values["co2.warming"][0];
     assert!(lower < last - 0.1, "{lower} vs {last}");
+}
+
+/// The forecast with the UN series instead of the age-group model (as before the coupling).
+fn with_un_series() -> String {
+    let start = FORECAST.find("[modules.population_ages]").unwrap();
+    let end = FORECAST.find("[modules.stock_flow.co2]").unwrap();
+    let text = format!("{}{}", &FORECAST[..start], &FORECAST[end..]);
+    let reads = "[modules.stock_flow.co2.reads]
+people = { variable = \"population_ages.total\", unit = \"people\" }";
+    let data = "[modules.stock_flow.co2.data]
+people = { pack = \"un_wpp_2024_population\", series = \"population\", unit = \"people\" }";
+    assert!(text.contains(reads));
+    text.replace(reads, data)
+}
+
+#[test]
+fn the_age_group_model_gives_the_same_co2_as_the_un_series() {
+    let coupled = run("");
+    let mut engine = load(&with_un_series(), "").unwrap().build_engine_with_data(&registry(), &catalog()).unwrap();
+    engine.run_to_end().unwrap();
+    let un = engine.record().clone();
+    assert!(un.frames[0].values.keys().all(|k| !k.starts_with("population_ages.")));
+    for (c, u) in coupled.frames.iter().zip(&un.frames) {
+        for id in ["co2.gdp", "co2.co2", "co2.co2_per_person", "co2.world_co2", "co2.warming"] {
+            let bits = |v: &[f64]| v.iter().map(|x| x.to_bits()).collect::<Vec<_>>();
+            assert_eq!(bits(&c.values[id]), bits(&u.values[id]), "{id} in {}", c.year);
+        }
+    }
+}
+
+#[test]
+fn fewer_births_mean_less_co2_and_less_warming() {
+    let base = run("");
+    let fewer = run("[modules.population_ages]
+birth_rate_factor = 0.8
+");
+    assert!(world(&fewer, 2050) < world(&base, 2050));
+    let warming = |r: &Record| r.frames.last().unwrap().values["co2.warming"][0];
+    assert!(warming(&fewer) < warming(&base), "{} vs {}", warming(&fewer), warming(&base));
 }

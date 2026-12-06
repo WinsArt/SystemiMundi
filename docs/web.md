@@ -299,15 +299,17 @@ Only in the build with profile `open` (pack `wdi_gdp_2026`; without it the secti
 runs `scenarios/climate_co2.toml` with the model file `models/co2_kaya.toml` and shows, for the chosen
 country, CO₂ in 2025 and 2050, CO₂ per person, GDP per person and CO₂ per dollar (in grams). The chart has
 the Global Carbon Budget's CO₂ of 1990–2025 from the pack and the model 2025–2050, as CO₂ of the country
-(million t) or per person (t; the Budget's values divided by the UN population). Two sliders change the
+(million t) or per person (t; the Budget's values divided by the UN population). Sliders change the
 scenario: growth of GDP per person (`growth_factor`, 0–2) and an extra change of CO₂ per dollar
-(`intensity_extra`, −10 to +5 % per year; the file holds the share, e.g. −0.03). With a change the
+(`intensity_extra`, −10 to +5 % per year; the file holds the share, e.g. −0.03); a third one sets the
+births of the engine's population model (`modules.population_ages.birth_rate_factor`, 0.5–1.5). With a change the
 engine runs again, the chart adds a line "with your changes" and the text gives the world total of the
 file for comparison. The world total is the sum of the 177 countries ([climate_co2.md](climate_co2.md)).
 Below it, the warming of the world (`models/co2_warming.toml`): the CO₂ of the whole world in 2025 and
-2050, the sum, and the warming over 1850–1900 in 2050; a third slider sets the warming per 1000 Gt CO₂
+2050, the sum, and the warming over 1850–1900 in 2050; a fourth slider sets the warming per 1000 Gt CO₂
 (`tcre`, 0.27–0.63 °C, the file holds degrees per Gt). `check.mjs` compares terminal and browser for the
-file's values, −3 % a year, half the growth from 2020, and the highest TCRE with the lowest land use.
+file's values, −3 % a year, half the growth from 2020, births × 0.8 with −1 % a year, and the highest
+TCRE with the lowest land use.
 
 ## Publishing (GitHub Pages)
 

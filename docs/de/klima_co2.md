@@ -27,7 +27,7 @@ Energiedaten (Energy Institute) haben Bedingungen, die noch nicht geprüft sind.
   werden, z. B. BIP je Person: `per = { pack = "un_wpp_2024_population", series = "population" }`
   ([modelldateien.md](modelldateien.md)).
 - Auf der Webseite (nur Bau `open`): Abschnitt „Climate“ mit Land, CO₂ oder CO₂ je Person, der Erwärmung
-  der Welt und drei Reglern ([web.md](web.md)).
+  der Welt und vier Reglern ([web.md](web.md)).
 - Formeln: [formeln/klima_co2.md](formeln/klima_co2.md). Annahmen:
   [annahmen/klima_co2.md](annahmen/klima_co2.md).
 
@@ -38,7 +38,12 @@ systemimundi --data data backtest --scenario scenarios/climate_co2_backtest.toml
 ```
 
 ## Wie die Faktoren weitergehen
-- **Menschen:** die UN-Projektion (mittlere Variante).
+- **Menschen:** das eigene Altersgruppen-Modell der Engine ([formeln/bevoelkerung_alter.md](formeln/bevoelkerung_alter.md)),
+  das in jedem Jahr zuerst läuft und `population_ages.total` schreibt; das CO₂-Modell liest es. Mit allen
+  Faktoren 1 ergibt es genau die UN-Projektion (mittlere Variante), und CO₂ und Erwärmung sind bitgleich
+  zu einem Lauf mit der UN-Reihe (Test `climate_co2.rs`). „Was wäre, wenn“ mit
+  `--set modules.population_ages.birth_rate_factor=0.8` (auch `death_rate_factor`, `migration_factor`).
+  Der Rückwärtstest nutzt die echte Bevölkerung (UN-Reihe).
 - **BIP je Person:** auf der Geraden von 2015–2024, wie der Getreideertrag; eine fallende Gerade wird
   nicht fortgeschrieben. `growth_factor` (1) ändert das Wachstum.
 - **CO₂ je Dollar:** sinkt jedes Jahr um denselben Anteil wie 2015–2024 (Steigung der Geraden geteilt
@@ -53,6 +58,7 @@ systemimundi --data data backtest --scenario scenarios/climate_co2_backtest.toml
 | Modell 2050 | 32,1 Gt |
 | 2050 mit `intensity_extra = −0,03` | 14,3 Gt |
 | 2050 ohne Wachstum des BIP je Person (`growth_factor = 0`) | 20,3 Gt |
+| 2050 mit Geburten × 0,8 / × 1,2 (Menschen 8,6 / 10,1 statt 9,3 Mrd.) | 30,3 / 34,0 Gt |
 
 Beispiele 2025 → 2050: China 12,1 → 9,9 Gt, USA 4,7 → 2,6 Gt, Indien 3,1 → 4,5 Gt, Indonesien
 0,8 → 1,5 Gt, Deutschland 0,54 → 0,13 Gt. Die Welt sinkt nur langsam, weil wachsende Wirtschaften in
@@ -73,9 +79,11 @@ bindet sie nicht ein.
 | Trends von 2015–2024 | 1051 Gt | 1,83 °C |
 | `intensity_extra = −0.03` | 763 Gt | 1,70 °C |
 | `growth_factor = 0` | 848 Gt | 1,74 °C |
+| Geburten × 0,8 / × 1,2 | 1025 / 1076 Gt | 1,82 / 1,84 °C |
 | Trends, TCRE 0,27 / 0,63 °C je 1000 Gt | 1051 Gt | 1,64 / 2,02 °C |
 
-Auch ein schneller Rückgang des CO₂ bremst die Erwärmung nur: Sie hört erst auf, wenn das CO₂ der Welt
+Weniger Geburten ändern die Erwärmung bis 2050 kaum: Die bis dahin geborenen Kinder stoßen vor 2050 wenig
+aus, und das meiste CO₂ hängt davon ab, wie viel jede Person ausstößt. Auch ein schneller Rückgang des CO₂ bremst die Erwärmung nur: Sie hört erst auf, wenn das CO₂ der Welt
 nahe null ist.
 
 ## Rückwärtstest

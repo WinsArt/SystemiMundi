@@ -25,7 +25,7 @@ Institute) has terms that are not checked yet.
 - New in model files: a learned value can be learned from one series divided by another, e.g. GDP per
   person: `per = { pack = "un_wpp_2024_population", series = "population" }` ([model_files.md](model_files.md)).
 - On the web page (build `open` only): section "Climate" with country, CO₂ or CO₂ per person, the warming
-  of the world and three sliders ([web.md](web.md)).
+  of the world and four sliders ([web.md](web.md)).
 - Formulas: [formulas/climate_co2.md](formulas/climate_co2.md). Assumptions:
   [assumptions/climate_co2.md](assumptions/climate_co2.md).
 
@@ -36,7 +36,12 @@ systemimundi --data data backtest --scenario scenarios/climate_co2_backtest.toml
 ```
 
 ## How the factors go on
-- **People:** the UN projection (medium variant).
+- **People:** the engine's own age-group model ([formulas/population_ages.md](formulas/population_ages.md)),
+  which runs first in every year and writes `population_ages.total`; the CO₂ model reads it. With all its
+  factors 1 it gives the UN projection (medium variant) exactly, and CO₂ and warming are bit-identical to
+  a run with the UN series (test `climate_co2.rs`). "What if" with
+  `--set modules.population_ages.birth_rate_factor=0.8` (also `death_rate_factor`, `migration_factor`).
+  The backtest uses the real population (UN series).
 - **GDP per person:** on the straight line of 2015–2024, as the cereal yield; a falling line is not
   carried on. `growth_factor` (1) changes the growth.
 - **CO₂ per dollar:** falls by the same share every year as in 2015–2024 (the slope of the line divided
@@ -51,6 +56,7 @@ systemimundi --data data backtest --scenario scenarios/climate_co2_backtest.toml
 | model 2050 | 32.1 Gt |
 | 2050 with `intensity_extra = −0.03` | 14.3 Gt |
 | 2050 without growth of GDP per person (`growth_factor = 0`) | 20.3 Gt |
+| 2050 with births × 0.8 / × 1.2 (people 8.6 / 10.1 instead of 9.3 billion) | 30.3 / 34.0 Gt |
 
 Examples 2025 → 2050: China 12.1 → 9.9 Gt, USA 4.7 → 2.6 Gt, India 3.1 → 4.5 Gt, Indonesia 0.8 → 1.5 Gt,
 Germany 0.54 → 0.13 Gt. The world total falls only slowly because growing economies in Asia and Africa
@@ -70,9 +76,11 @@ Global Carbon Budget 2014–2023). The start is the human-induced warming of 202
 | trends of 2015–2024 | 1051 Gt | 1.83 °C |
 | `intensity_extra = −0.03` | 763 Gt | 1.70 °C |
 | `growth_factor = 0` | 848 Gt | 1.74 °C |
+| births × 0.8 / × 1.2 | 1025 / 1076 Gt | 1.82 / 1.84 °C |
 | trends, TCRE 0.27 / 0.63 °C per 1000 Gt | 1051 Gt | 1.64 / 2.02 °C |
 
-Even a fast fall of CO₂ only slows the warming: it stops only when the world's CO₂ is near zero.
+Fewer births change the warming to 2050 hardly at all: the children born until then emit little before
+2050, and most CO₂ comes from how much each person emits. Even a fast fall of CO₂ only slows the warming: it stops only when the world's CO₂ is near zero.
 
 ## Backtest
 Learned from ten years, run with the real population, compared with the Global Carbon Budget:
