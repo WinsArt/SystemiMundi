@@ -116,27 +116,41 @@ nahe null ist.
 
 ## CO₂ in der Luft
 `models/co2_air.toml`: Das CO₂ in der Luft ist ein Bestand. Jedes Jahr kommt das ausgestoßene CO₂ hinzu,
-und Ozean, Pflanzen und Böden nehmen einen festen Anteil des CO₂ über den vorindustriellen 278 ppm auf
+und Ozean, Pflanzen und Böden nehmen einen Anteil des CO₂ über den vorindustriellen 278 ppm auf
 (die Senkenrate, 0,022 pro Jahr). Die Rate ist kalibriert: 2014–2023 nahmen die Senken 2,9 + 3,2 GtC pro
 Jahr auf (Global Carbon Budget 2024), während die Luft 130,7 ppm (277,5 GtC) über 278 ppm enthielt (NOAA).
 2,124 Gt Kohlenstoff (7,78 Gt CO₂) ergeben 1 ppm. Start: 422,79 ppm, das globale Mittel 2024 der NOAA.
 
+Die Senken werden schwächer, wenn sich die Erde erwärmt: Wärmeres Wasser hält weniger CO₂, Hitze und
+Trockenheit bremsen Pflanzen und lassen Böden mehr abgeben. Nach dem Global Carbon Budget 2024 hat der
+Klimawandel die Landsenke 2014–2023 um 0,87 GtC pro Jahr verkleinert und die Ozeansenke um 0,17 GtC:
+zusammen 1,04 der 6,1 GtC, die die Senken aufnahmen, bei einer menschengemachten Erwärmung von 1,19 °C
+gegenüber 1850–1900 (Forster u. a. 2024). Das Modell nimmt das als Gerade: Für jedes Grad über der
+Erwärmung von 2014–2023 verliert die Senkenrate `sink_weakening` = 14 % ihres Werts (1,04 / 6,1 / 1,19 =
+0,143). Es zählt die Erwärmung zu Jahresbeginn (`co2_warming`). Geschrieben als `sink_strength`: 1 bei
+1,19 °C, 0,976 im Jahr 2025 (1,36 °C Ende 2024), 0,912 im Jahr 2050.
+
 | | CO₂ in der Luft | Anteil des CO₂ des Jahres, der in der Luft bleibt |
 |---|---|---|
 | NOAA, gemessen 2024 / 2025 | 422,8 / 425,6 ppm | 2014–2023: 48 % (Global Carbon Budget) |
-| Modell 2025 (nicht daraus gelernt) | 425,0 ppm | 41 % |
-| Modell 2050, Trends | 463 ppm | 18 % |
-| 2050 mit `intensity_extra = −0.03` | 433 ppm (höchstens 438 ppm im Jahr 2039) | unter 0: die Luft verliert CO₂ |
-| 2050 mit Senkenrate 0,018 / 0,026 | 477 / 450 ppm | 28 % / 9 % |
+| Modell 2025 (nicht daraus gelernt) | 425,1 ppm | 43 % |
+| Modell 2050, Trends | 468 ppm | 23 % |
+| 2050 mit `intensity_extra = −0.03` | 436 ppm (höchstens 440 ppm im Jahr 2041) | unter 0: die Luft verliert CO₂ |
+| 2050 mit Senkenrate 0,018 / 0,026 | 481 / 455 ppm | 33 % / 15 % |
+| 2050 mit `sink_weakening` 0 (Senken, die nicht schwächer werden) / 0,25 | 463 / 472 ppm | 18 % / 28 % |
 
 Die Senken wachsen mit dem CO₂ in der Luft; sinken die Emissionen, steigt die Konzentration langsamer und
-fällt dann. Die Erwärmung fällt nicht mit: Sie folgt den aufsummierten Emissionen (TCRE). Mit einem festen
+fällt dann. Die Erwärmung fällt nicht mit: Sie folgt den aufsummierten Emissionen (TCRE). Auch die
+schwächeren Senken ändern die Erwärmung nicht: Die TCRE ist an Modellen mit schwächer werdenden Senken
+bestimmt und enthält das schon; hier ändern sie nur, wie viel CO₂ in der Luft bleibt. Mit einem festen
 Anteil von 48 %, der in der Luft bleibt (die erste Fassung dieser Datei), läge 2050 bei 488 ppm.
 
-Grenzen: Die Senken werden nicht schwächer, wenn sich der Ozean erwärmt und Böden austrocknen, und ein
+Grenzen: Die Schwächung ist eine Gerade, an ein Jahrzehnt angepasst; Modelle des Kohlenstoffkreislaufs
+sind sich sehr uneins, wie schnell die Landsenke schwächer wird (Bereich 0–25 % je Grad am Regler).
+Dürren und Brände einzelner Jahre und eine Landsenke, die zur Quelle wird, sind nicht enthalten. Ein
 CO₂-Stoß wird nicht in mehreren Geschwindigkeiten aufgenommen (schnelle Oberfläche, langsamer tiefer
-Ozean). Beides macht die wirklichen Senken auf lange Sicht kleiner; die Konzentration des Modells ist also
-eher zu niedrig; 2025 liegt sie 0,6 ppm unter der Messung.
+Ozean); das macht die wirklichen Senken auf lange Sicht kleiner, die Konzentration des Modells ist also
+eher zu niedrig; 2025 liegt sie 0,5 ppm unter der Messung.
 
 ## Rückwärtstest
 Aus zehn Jahren gelernt, mit der echten Bevölkerung gerechnet, mit dem Global Carbon Budget verglichen:
@@ -175,10 +189,10 @@ systemimundi --data data run --scenario scenarios/climate_energy.toml --set modu
 | 2050, 175 Länder | CO₂ | Energie | Erwärmung | CO₂ in der Luft |
 |---|---|---|---|---|
 | 2025 (erstes Jahr) | 36,2 Gt | 616 EJ | 1,38 °C | 425 ppm |
-| Trends von 2015–2024 | 31,3 Gt | 594 EJ | 1,83 °C | 462 ppm |
-| sauberere Energie, `carbon_extra = −0.03` | 14,1 Gt | 594 EJ | 1,71 °C | 433 ppm |
-| mehr Effizienz, `efficiency_extra = −0.02` | 18,4 Gt | 348 EJ | 1,74 °C | 441 ppm |
-| beides | 8,3 Gt | 348 EJ | 1,65 °C | 420 ppm |
+| Trends von 2015–2024 | 31,3 Gt | 594 EJ | 1,83 °C | 467 ppm |
+| sauberere Energie, `carbon_extra = −0.03` | 14,1 Gt | 594 EJ | 1,71 °C | 436 ppm |
+| mehr Effizienz, `efficiency_extra = −0.02` | 18,4 Gt | 348 EJ | 1,74 °C | 445 ppm |
+| beides | 8,3 Gt | 348 EJ | 1,65 °C | 423 ppm |
 
 Auf den Trends braucht die Welt 2050 etwa so viel Energie wie 2025 (Wachstum und Effizienz heben sich auf),
 und CO₂ je Energieeinheit sinkt von 58,7 auf 52,8 t je TJ. Deutschland: 54,2 → 45,9 t je TJ, 1,92 MJ je

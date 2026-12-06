@@ -111,26 +111,40 @@ Fewer births change the warming to 2050 hardly at all: the children born until t
 
 ## CO₂ in the air
 `models/co2_air.toml`: the CO₂ in the air is a stock. Every year the CO₂ emitted goes in, and the ocean,
-plants and soils take up a fixed share of the CO₂ above the pre-industrial 278 ppm (the sink rate,
+plants and soils take up a share of the CO₂ above the pre-industrial 278 ppm (the sink rate,
 0.022 per year). The rate is calibrated: in 2014–2023 the sinks took up 2.9 + 3.2 GtC a year (Global Carbon
 Budget 2024) while the air held 130.7 ppm (277.5 GtC) above 278 ppm (NOAA). 2.124 Gt of carbon (7.78 Gt
 CO₂) make 1 ppm. Start: 422.79 ppm, NOAA's global mean of 2024.
 
+The sinks weaken as the Earth warms: warmer water holds less CO₂, and heat and drought slow plants and
+let soils give off more. The Global Carbon Budget 2024 estimates that climate change made the land sink
+0.87 GtC a year smaller in 2014–2023 and the ocean sink 0.17 GtC smaller: together 1.04 of the 6.1 GtC
+the sinks took up, at a human-induced warming of 1.19 °C over 1850–1900 (Forster et al. 2024). The model
+takes this as a straight line: for every degree above the warming of 2014–2023 the sink rate loses
+`sink_weakening` = 14 % of its value (1.04 / 6.1 / 1.19 = 0.143). The warming is that at the start of the
+year (`co2_warming`). Written as `sink_strength`: 1 at 1.19 °C, 0.976 in 2025 (1.36 °C at the end of 2024),
+0.912 in 2050.
+
 | | CO₂ in the air | share of the year's CO₂ that stays in the air |
 |---|---|---|
 | NOAA, measured 2024 / 2025 | 422.8 / 425.6 ppm | 2014–2023: 48 % (Global Carbon Budget) |
-| model 2025 (not learned from) | 425.0 ppm | 41 % |
-| model 2050, trends | 463 ppm | 18 % |
-| 2050 with `intensity_extra = −0.03` | 433 ppm (highest: 438 ppm in 2039) | below 0: the air loses CO₂ |
-| 2050 with sink rate 0.018 / 0.026 | 477 / 450 ppm | 28 % / 9 % |
+| model 2025 (not learned from) | 425.1 ppm | 43 % |
+| model 2050, trends | 468 ppm | 23 % |
+| 2050 with `intensity_extra = −0.03` | 436 ppm (highest: 440 ppm in 2041) | below 0: the air loses CO₂ |
+| 2050 with sink rate 0.018 / 0.026 | 481 / 455 ppm | 33 % / 15 % |
+| 2050 with `sink_weakening` 0 (sinks that do not weaken) / 0.25 | 463 / 472 ppm | 18 % / 28 % |
 
 The sinks grow with the CO₂ in the air, so when emissions fall the concentration rises more slowly and
-then falls. The warming does not fall with it: it follows the summed-up emissions (TCRE). With a fixed
+then falls. The warming does not fall with it: it follows the summed-up emissions (TCRE). The weaker
+sinks do not change the warming either: the TCRE is measured on models with sinks that weaken, so it
+contains this already; here they only change how much CO₂ stays in the air. With a fixed
 share of 48 % staying in the air (the first version of this file) 2050 would be at 488 ppm.
 
-Limits: the sinks do not weaken when the ocean warms and soils dry, and a pulse of CO₂ is not taken up
-in several speeds (fast surface ocean, slow deep ocean). Both make the real sinks smaller in the long
-run, so the model's concentration is rather too low; 2025 is 0.6 ppm below the measurement.
+Limits: the weakening is a straight line fitted to one decade; models of the carbon cycle disagree
+widely on how fast the land sink weakens (range 0–25 % per degree on the slider). Droughts and fires of
+single years, and a land sink that turns into a source, are not in it. A pulse of CO₂ is not taken up in
+several speeds (fast surface ocean, slow deep ocean), which makes the real sinks smaller in the long run,
+so the model's concentration is rather too low; 2025 is 0.5 ppm below the measurement.
 
 ## Backtest
 Learned from ten years, run with the real population, compared with the Global Carbon Budget:
@@ -169,10 +183,10 @@ systemimundi --data data run --scenario scenarios/climate_energy.toml --set modu
 | 2050, 175 countries | CO₂ | energy | warming | CO₂ in the air |
 |---|---|---|---|---|
 | 2025 (first year) | 36.2 Gt | 616 EJ | 1.38 °C | 425 ppm |
-| trends of 2015–2024 | 31.3 Gt | 594 EJ | 1.83 °C | 462 ppm |
-| cleaner energy, `carbon_extra = −0.03` | 14.1 Gt | 594 EJ | 1.71 °C | 433 ppm |
-| more efficiency, `efficiency_extra = −0.02` | 18.4 Gt | 348 EJ | 1.74 °C | 441 ppm |
-| both | 8.3 Gt | 348 EJ | 1.65 °C | 420 ppm |
+| trends of 2015–2024 | 31.3 Gt | 594 EJ | 1.83 °C | 467 ppm |
+| cleaner energy, `carbon_extra = −0.03` | 14.1 Gt | 594 EJ | 1.71 °C | 436 ppm |
+| more efficiency, `efficiency_extra = −0.02` | 18.4 Gt | 348 EJ | 1.74 °C | 445 ppm |
+| both | 8.3 Gt | 348 EJ | 1.65 °C | 423 ppm |
 
 On the trends the world uses about as much energy in 2050 as in 2025 (growth and efficiency cancel out),
 and CO₂ per unit of energy falls from 58.7 to 52.8 t per TJ. Germany: 54.2 → 45.9 t per TJ, 1.92 MJ per

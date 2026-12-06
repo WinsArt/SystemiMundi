@@ -66,20 +66,25 @@ warming(Y)  = warming_start + tcre · (C(Y−1) + E(Y)) / t_per_gt      K
 Written to the world: `co2.world_co2`, `co2.warming`.
 
 ## CO₂ in the air (`models/co2_air.toml`)
-With `E` of the warming above and the stock `A` (ppm), start `A(2024) = ppm_start`:
+With `E` and the stock `S` (CO₂ emitted since 2024) of the warming above and the stock `A` (ppm), start
+`A(2024) = ppm_start`:
 ```
-ΔA(Y)            = E(Y) / (gtc_per_ppm · tco2_per_gtc) − sink_rate · (A(Y−1) − ppm_preindustrial)   ppm/year
+T0(Y)            = warming_start + tcre · S(Y−1) / t_per_gt                                     K
+k(Y)             = max(0, 1 − sink_weakening · (T0(Y) − warming_sinks))                         1
+ΔA(Y)            = E(Y) / (gtc_per_ppm · tco2_per_gtc) − sink_rate · k(Y) · (A(Y−1) − ppm_preindustrial)   ppm/year
 concentration(Y) = A(Y−1) + ΔA(Y)                                                              ppm
-uptake(Y)        = sink_rate · (A(Y−1) − ppm_preindustrial) · gtc_per_ppm · tco2_per_gtc       tCO2/year
+uptake(Y)        = sink_rate · k(Y) · (A(Y−1) − ppm_preindustrial) · gtc_per_ppm · tco2_per_gtc   tCO2/year
 airborne_share(Y) = 1 − uptake(Y) / E(Y)                                                       1
 A(Y) = max(0, A(Y−1) + ΔA(Y))
 ```
-`ppm_start` = 422.79 ppm, `ppm_preindustrial` = 278 ppm, `sink_rate` = 0.022 per year, `gtc_per_ppm` =
+`ppm_start` = 422.79 ppm, `ppm_preindustrial` = 278 ppm, `sink_rate` = 0.022 per year, `sink_weakening` =
+0.14 per K, `warming_sinks` = 1.19 K, `gtc_per_ppm` =
 2.124 GtC/ppm, `tco2_per_gtc` = 3.664 · 10⁹ tCO2/GtC ([../assumptions/climate_co2.md](../assumptions/climate_co2.md)).
-The sinks take up CO₂ from the air at the start of the year. The test recalculates all three bit for bit
+The sinks take up CO₂ from the air at the start of the year, with the warming at the start of the year
+(`T0`, the same as `warming` of the year before). The test recalculates all four bit for bit
 and compares 2025 with NOAA's measurement (`climate_co2.rs`).
 
-Written to the world: `co2.concentration`, `co2.uptake`, `co2.airborne_share`.
+Written to the world: `co2.sink_strength` (k), `co2.concentration`, `co2.uptake`, `co2.airborne_share`.
 
 ## With energy (`models/co2_kaya_energy.toml`)
 Learned as above, with E = energy (`eia_energy_2026`, EJ/year):

@@ -436,6 +436,8 @@ const I18N = {
     climate_intensity_unit: "% per year",
     climate_tcre: "Warming per 1000 billion t CO₂",
     climate_tcre_unit: "°C",
+    climate_sinks: "Sinks weaker per degree of warming",
+    climate_sinks_unit: "% per °C",
     climate_model_choice: "Model:",
     climate_model_kaya: "CO₂ per dollar (3 factors)",
     climate_model_energy: "With energy (4 factors)",
@@ -464,6 +466,7 @@ const I18N = {
     climate_air_share: "{share} % of the CO₂ of {y1} stays in the air ({share0} % in {y0}).",
     climate_air_falls:
       "In {y1} ocean and land take up more CO₂ than is emitted: the CO₂ in the air falls (highest: {peak} ppm in {yk}).",
+    climate_sinks_text: "The warmer Earth weakens ocean and land: in {y1} they take up {s} % less than at the same CO₂ in 2014–2023.",
     climate_warming_file: "(Without your changes: {w} °C.)",
     climate_harvest:
       "Harvest: with {w} °C in {y1} the {n} countries with cereal data harvest {p} billion t of cereals instead of " +
