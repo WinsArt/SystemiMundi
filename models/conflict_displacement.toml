@@ -1,0 +1,37 @@
+# Conflicts and displacement (docs/conflict.md, docs/formulas/conflict.md): how many people live abroad as
+# refugees or asylum-seekers, from which countries and in which. Every country keeps the yearly flight of
+# 2015-2024 (UNHCR, tools/make_unhcr_pack.py); a share of all people abroad returns each year, as in
+# 2015-2024 in the whole world. Wars are a view, not a cause in the model: the countries with a war in
+# 2015-2024 (UCDP: at least 1000 battle-related deaths in a year) have their own slider for flight and
+# battle deaths. The host countries keep their share of all people abroad of 2024.
+# The scenario gives the people of every country:
+#   [modules.stock_flow.conflict.reads]
+#   people = { variable = "population_ages.total", unit = "people" }
+per_region = true
+
+[learned]
+abroad_start = { pack = "unhcr_displacement_2026", series = "displaced_abroad", unit = "people", method = "last", years = 1, description = "Refugees and asylum-seekers from the country in the year before the first" }
+hosted_start = { pack = "unhcr_displacement_2026", series = "hosted", unit = "people", method = "last", years = 1, description = "Refugees and asylum-seekers in the country in the year before the first" }
+war = { pack = "unhcr_displacement_2026", series = "war", unit = "1", method = "last", years = 1, description = "1 if the country had a war in 2015-2024 (UCDP: at least 1000 battle-related deaths in a year)" }
+deaths_mean = { pack = "unhcr_displacement_2026", series = "battle_deaths_mean", unit = "people/year", method = "last", years = 1, description = "Mean battle-related deaths 2015-2024" }
+new_flight = { pack = "unhcr_displacement_2026", series = "new_flight", unit = "people/year", method = "last", years = 1, description = "People fleeing the country in an average year of 2015-2024" }
+
+[constants]
+return_rate = { value = 0.025933, unit = "1/year", range = [0.01, 0.1], source = "UNHCR: refugees who returned 2015-2024 (6.4 million) / people abroad a year before, whole world (tools/make_unhcr_pack.py) (docs/assumptions/conflict.md)", description = "Share of the people abroad who return home each year" }
+war_factor = { value = 1.0, unit = "1", range = [0.0, 3.0], source = "scenario choice; 1 = wars as violent as in 2015-2024, 0 = peace in all of them (docs/assumptions/conflict.md)", description = "Flight from and battle deaths in the countries with a war in 2015-2024, as a multiple of then" }
+other_factor = { value = 1.0, unit = "1", range = [0.0, 3.0], source = "scenario choice; 1 = as in 2015-2024 (docs/assumptions/conflict.md)", description = "Flight from the other countries (persecution, violence, collapse; e.g. Venezuela) as a multiple of 2015-2024" }
+return_factor = { value = 1.0, unit = "1", range = [0.0, 5.0], source = "scenario choice; 1 = as many return as in 2015-2024 (docs/assumptions/conflict.md)", description = "Returns as a multiple of 2015-2024" }
+
+[flows]
+flight = { unit = "people/year", formula = "new_flight * (war * war_factor + (1 - war) * other_factor)", write = true, description = "People who flee the country during the year" }
+returns = { unit = "people/year", formula = "return_rate * return_factor * abroad_level", write = true, description = "People who return to the country during the year" }
+
+[stocks]
+abroad_level = { unit = "people", initial = "abroad_start", change = "flight - returns", nonnegative = true, write = false, description = "Refugees and asylum-seekers from the country at the start of the year" }
+
+[auxiliaries]
+displaced_abroad = { unit = "people", formula = "max(0, abroad_level + flight * dt - returns * dt)", write = true, description = "Refugees and asylum-seekers from the country at the end of the year" }
+hosted = { unit = "people", formula = "hosted_start * total(displaced_abroad) / total(abroad_start)", write = true, description = "Refugees and asylum-seekers in the country: its share of 2024 of all people abroad" }
+displaced_share = { unit = "1", formula = "displaced_abroad / people", write = true, description = "People abroad as a share of the people of the country" }
+hosted_share = { unit = "1", formula = "hosted / people", write = true, description = "Refugees and asylum-seekers in the country as a share of its people" }
+battle_deaths = { unit = "people/year", formula = "deaths_mean * (war * war_factor + (1 - war))", write = true, description = "Battle-related deaths: the mean of 2015-2024, in the countries with a war times the war factor" }

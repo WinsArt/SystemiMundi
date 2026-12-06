@@ -1,0 +1,66 @@
+# Time series of this pack (docs/data.md). One value per country and year where published.
+[refugees_origin]
+file = "displacement.csv"
+column = "refugees_origin"
+unit = "people"
+description = "Refugees under UNHCR's mandate from the country, end of year (UNHCR)"
+
+[asylum_origin]
+file = "displacement.csv"
+column = "asylum_origin"
+unit = "people"
+description = "Asylum-seekers from the country, end of year (UNHCR)"
+
+[returned]
+file = "displacement.csv"
+column = "returned"
+unit = "people/year"
+description = "Refugees who returned to the country during the year (UNHCR)"
+
+[refugees_hosted]
+file = "displacement.csv"
+column = "refugees_hosted"
+unit = "people"
+description = "Refugees under UNHCR's mandate in the country, end of year (UNHCR)"
+
+[asylum_hosted]
+file = "displacement.csv"
+column = "asylum_hosted"
+unit = "people"
+description = "Asylum-seekers in the country, end of year (UNHCR)"
+
+[battle_deaths]
+file = "displacement.csv"
+column = "battle_deaths"
+unit = "people/year"
+description = "Battle-related deaths in the country (UCDP via World Bank WDI); only countries and years with a conflict"
+
+[displaced_abroad]
+file = "displacement.csv"
+column = "displaced_abroad"
+unit = "people"
+description = "Refugees and asylum-seekers from the country, end of year; 0 if not listed (derived)"
+
+[hosted]
+file = "displacement.csv"
+column = "hosted"
+unit = "people"
+description = "Refugees and asylum-seekers in the country, end of year; 0 if not listed (derived)"
+
+[war]
+file = "displacement.csv"
+column = "war"
+unit = "1"
+description = "1 if UCDP counts at least 1000 battle-related deaths in the country in one of the years 2015-2024, else 0 (year 2024 only; derived)"
+
+[battle_deaths_mean]
+file = "displacement.csv"
+column = "battle_deaths_mean"
+unit = "people/year"
+description = "Mean battle-related deaths 2015-2024, 0 where not listed (year 2024 only; derived)"
+
+[new_flight]
+file = "displacement.csv"
+column = "new_flight"
+unit = "people/year"
+description = "People fleeing the country in an average year of 2015-2024, given the world return rate (year 2024 only; tools/make_unhcr_pack.py)"

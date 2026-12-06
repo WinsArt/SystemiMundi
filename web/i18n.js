@@ -369,6 +369,26 @@ const I18N = {
     poverty_world:
       "The {n} countries in {year}: {poor} million people below $3.00 a day ({pDiff} million against the file " +
       "values), {diet} million cannot afford a healthy diet ({dDiff} million).",
+    h_conflict: "What if? Wars and refugees",
+    hint_conflict:
+      "How many people live abroad as refugees or asylum-seekers, and where? Every country keeps the yearly flight " +
+      "of 2015–2024 (UNHCR); each year 2.6 % of all people abroad return home, as in 2015–2024. Wars are a view here, " +
+      "not explained: the first slider changes how violent the wars of 2015–2024 stay (21 countries with at least 1000 " +
+      "battle deaths in a year, UCDP), the second the flight from all other countries, the third the returns. Every " +
+      "host country keeps its share of 2024.",
+    conflict_war: "Wars of 2015–2024",
+    conflict_other: "Flight from other countries",
+    conflict_return: "Returns",
+    conflict_unit: "× 2015–2024",
+    conflict_million: "{n} million",
+    conflict_thousand: "{n} thousand",
+    conflict_country:
+      "{name}: {aFrom} refugees and asylum-seekers from the country in {first}, {aTo} in {year} ({aShare} % of its " +
+      "people); it hosts {hFrom} → {hTo} ({hShare} % of its people).",
+    conflict_war_country: "War in 2015–2024: on average {deaths} battle deaths a year.",
+    conflict_world:
+      "All {n} countries in {year}: {abroad} million people abroad ({diff} million against the file values); " +
+      "{deaths} thousand battle deaths a year.",
     h_education: "What if? Schooling of young women",
     hint_education:
       "Women with more schooling have fewer children. The UN projection already expects schooling to keep " +

@@ -1,0 +1,11 @@
+SPDX-License-Identifier: CC-BY-4.0
+Creative Commons Attribution 4.0 International: https://creativecommons.org/licenses/by/4.0/legalcode
+Full text: LICENSES/CC-BY-4.0.txt in the repository root.
+
+Sources, retrieved 6 December 2026:
+- UNHCR Refugee Population Statistics Database. Terms of use for datasets:
+  https://www.unhcr.org/what-we-do/data-and-publications/data-and-statistics/terms-use-datasets
+- Uppsala Conflict Data Program, UCDP Battle-Related Deaths Dataset, via World Bank, World Development
+  Indicators (VC.BTL.DETH).
+The data was adapted (countries selected, refugees and asylum-seekers added up, derived values; see pack.toml
+and README.md). UNHCR, Uppsala University and the World Bank do not endorse this project or its results.
