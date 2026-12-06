@@ -52,12 +52,17 @@ warming(Y)  = warming_start + tcre · (C(Y−1) + E(Y)) / t_per_gt      K
 Written to the world: `co2.world_co2`, `co2.warming`.
 
 ## CO₂ in the air (`models/co2_air.toml`)
-With `C` and `E` of the warming above:
+With `E` of the warming above and the stock `A` (ppm), start `A(2024) = ppm_start`:
 ```
-concentration(Y) = ppm_start + airborne_fraction · (C(Y−1) + E(Y)) / (gtc_per_ppm · tco2_per_gtc)    ppm
+ΔA(Y)            = E(Y) / (gtc_per_ppm · tco2_per_gtc) − sink_rate · (A(Y−1) − ppm_preindustrial)   ppm/year
+concentration(Y) = A(Y−1) + ΔA(Y)                                                              ppm
+uptake(Y)        = sink_rate · (A(Y−1) − ppm_preindustrial) · gtc_per_ppm · tco2_per_gtc       tCO2/year
+airborne_share(Y) = 1 − uptake(Y) / E(Y)                                                       1
+A(Y) = max(0, A(Y−1) + ΔA(Y))
 ```
-`ppm_start` = 422.79 ppm, `airborne_fraction` = 0.48, `gtc_per_ppm` = 2.124 GtC/ppm, `tco2_per_gtc` =
-3.664 · 10⁹ tCO2/GtC ([../assumptions/climate_co2.md](../assumptions/climate_co2.md)). The test recalculates
-it bit for bit and compares 2025 with NOAA's measurement (`climate_co2.rs`).
+`ppm_start` = 422.79 ppm, `ppm_preindustrial` = 278 ppm, `sink_rate` = 0.022 per year, `gtc_per_ppm` =
+2.124 GtC/ppm, `tco2_per_gtc` = 3.664 · 10⁹ tCO2/GtC ([../assumptions/climate_co2.md](../assumptions/climate_co2.md)).
+The sinks take up CO₂ from the air at the start of the year. The test recalculates all three bit for bit
+and compares 2025 with NOAA's measurement (`climate_co2.rs`).
 
-Written to the world: `co2.concentration`.
+Written to the world: `co2.concentration`, `co2.uptake`, `co2.airborne_share`.

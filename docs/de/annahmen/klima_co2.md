@@ -21,7 +21,8 @@ Modell: [../klima_co2.md](../klima_co2.md), Formeln: [../formeln/klima_co2.md](.
 | CO₂ aus Landnutzung (`land_use`) | 4,1 Gt pro Jahr, fest, Bereich 1,5–6,7 | Global Carbon Budget 2024 (Friedlingstein u. a. 2025, ESSD 17): Landnutzungsänderung 2014–2023, 4,1 ± 2,6 Gt CO₂ pro Jahr |
 | nach 2024 nur CO₂ | andere Gase und Aerosole in ihrer Wirkung unverändert | ein erster Schritt; die TCRE ist für CO₂ bestimmt |
 | CO₂ in der Luft 2024 (`ppm_start`) | 422,79 ppm | NOAA Global Monitoring Laboratory, globales Jahresmittel (co2_annmean_gl.txt, Fassung 2026-11; Unsicherheit 0,09 ppm) |
-| Anteil, der in der Luft bleibt (`airborne_fraction`) | 0,48, fest, Bereich 0,40–0,55 | Global Carbon Budget 2024: Zunahme in der Luft 2014–2023 = 48 % aller CO₂-Emissionen; etwa 44 % über 1960–2023 |
+| CO₂ vor der Industrialisierung (`ppm_preindustrial`) | 278 ppm, Bereich 275–281 | Global Carbon Budget 2024 nach Gulev u. a. 2021: etwa 278 ppm im Jahr 1750 |
+| Senkenrate (`sink_rate`) | 0,022 pro Jahr, Bereich 0,018–0,026 | kalibriert: Ozean 2,9 und Land 3,2 GtC pro Jahr 2014–2023 (Global Carbon Budget 2024, ± 0,4 und ± 0,9) geteilt durch das CO₂ über 278 ppm, Mittel der NOAA 2014–2023 408,65 ppm = 130,65 ppm = 277,5 GtC; der Bereich folgt der Unsicherheit der Senken |
+| Senken wachsen mit dem CO₂ über 278 ppm | eine Gerade, keine Schwächung durch Erwärmung | das einfachste Bestandsmodell, bei dem die Konzentration fallen kann, wenn die Emissionen fallen; die wirklichen Senken werden auf lange Sicht schwächer |
 | Kohlenstoff je ppm (`gtc_per_ppm`) | 2,124 GtC | Global Carbon Budget 2024 nach Ballantyne u. a. 2012 |
 | CO₂ je Kohlenstoff (`tco2_per_gtc`) | 3,664 · 10⁹ t CO₂ je Gt C | Molmassen 44,01 / 12,011 |
-| vor der Industrialisierung | etwa 280 ppm (nur Text auf der Webseite) | Global Carbon Budget 2024: 422,45 ppm im Jahr 2024 sind 52 % über vorindustriell |

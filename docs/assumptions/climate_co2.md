@@ -21,7 +21,8 @@ Model: [../climate_co2.md](../climate_co2.md), formulas: [../formulas/climate_co
 | CO₂ from land use (`land_use`) | 4.1 Gt per year, constant, range 1.5–6.7 | Global Carbon Budget 2024 (Friedlingstein et al. 2025, ESSD 17): land-use change 2014–2023, 4.1 ± 2.6 Gt CO₂ per year |
 | only CO₂ after 2024 | other gases and aerosols unchanged in their effect | a first step; TCRE is defined for CO₂ |
 | CO₂ in the air 2024 (`ppm_start`) | 422.79 ppm | NOAA Global Monitoring Laboratory, global annual mean (co2_annmean_gl.txt, version 2026-11; uncertainty 0.09 ppm) |
-| airborne fraction (`airborne_fraction`) | 0.48, fixed, range 0.40–0.55 | Global Carbon Budget 2024: atmospheric growth 2014–2023 = 48 % of all CO₂ emissions; about 44 % over 1960–2023 |
+| CO₂ before industry (`ppm_preindustrial`) | 278 ppm, range 275–281 | Global Carbon Budget 2024 after Gulev et al. 2021: about 278 ppm in 1750 |
+| sink rate (`sink_rate`) | 0.022 per year, range 0.018–0.026 | calibrated: ocean 2.9 and land 3.2 GtC per year in 2014–2023 (Global Carbon Budget 2024, ± 0.4 and ± 0.9) divided by the CO₂ above 278 ppm, mean of NOAA 2014–2023 408.65 ppm = 130.65 ppm = 277.5 GtC; the range follows the uncertainty of the sinks |
+| sinks grow with the CO₂ above 278 ppm | a straight line, no weakening with warming | the simplest stock model that lets the concentration fall when emissions fall; the real sinks weaken in the long run |
 | carbon per ppm (`gtc_per_ppm`) | 2.124 GtC | Global Carbon Budget 2024 after Ballantyne et al. 2012 |
 | CO₂ per carbon (`tco2_per_gtc`) | 3.664 · 10⁹ t CO₂ per Gt C | molar masses 44.01 / 12.011 |
-| before industry | about 280 ppm (text on the web page only) | Global Carbon Budget 2024: 422.45 ppm in 2024 are 52 % above pre-industrial levels |

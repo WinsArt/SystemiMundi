@@ -87,22 +87,28 @@ aus, und das meiste CO₂ hängt davon ab, wie viel jede Person ausstößt. Auch
 nahe null ist.
 
 ## CO₂ in der Luft
-`models/co2_air.toml`: Vom CO₂, das seit Ende 2024 ausgestoßen wird, bleibt ein fester Anteil in der Luft
-(der „airborne fraction“, 48 % in 2014–2023 nach dem Global Carbon Budget 2024); Ozean, Pflanzen und Böden
-nehmen den Rest auf. 2,124 Gt Kohlenstoff (7,78 Gt CO₂) erhöhen die Konzentration um 1 ppm. Start:
-422,79 ppm, das globale Mittel 2024 der NOAA.
+`models/co2_air.toml`: Das CO₂ in der Luft ist ein Bestand. Jedes Jahr kommt das ausgestoßene CO₂ hinzu,
+und Ozean, Pflanzen und Böden nehmen einen festen Anteil des CO₂ über den vorindustriellen 278 ppm auf
+(die Senkenrate, 0,022 pro Jahr). Die Rate ist kalibriert: 2014–2023 nahmen die Senken 2,9 + 3,2 GtC pro
+Jahr auf (Global Carbon Budget 2024), während die Luft 130,7 ppm (277,5 GtC) über 278 ppm enthielt (NOAA).
+2,124 Gt Kohlenstoff (7,78 Gt CO₂) ergeben 1 ppm. Start: 422,79 ppm, das globale Mittel 2024 der NOAA.
 
-| | CO₂ in der Luft |
-|---|---|
-| NOAA, gemessen 2024 / 2025 | 422,8 / 425,6 ppm |
-| Modell 2025 (nicht daraus gelernt) | 425,4 ppm |
-| Modell 2050, Trends | 488 ppm |
-| 2050 mit `intensity_extra = −0.03` | 470 ppm |
-| 2050 mit Anteil 0,40 / 0,55 | 477 / 497 ppm |
+| | CO₂ in der Luft | Anteil des CO₂ des Jahres, der in der Luft bleibt |
+|---|---|---|
+| NOAA, gemessen 2024 / 2025 | 422,8 / 425,6 ppm | 2014–2023: 48 % (Global Carbon Budget) |
+| Modell 2025 (nicht daraus gelernt) | 425,0 ppm | 41 % |
+| Modell 2050, Trends | 462 ppm | 17 % |
+| 2050 mit `intensity_extra = −0.03` | 432 ppm (höchstens 437 ppm im Jahr 2039) | unter 0: die Luft verliert CO₂ |
+| 2050 mit Senkenrate 0,018 / 0,026 | 476 / 449 ppm | 27 % / 9 % |
 
-Vor der Industrialisierung enthielt die Luft etwa 280 ppm. Ein fester Anteil ist ein erster Schritt: In
-Wirklichkeit nehmen Ozean und Land weniger auf, wenn sie sich erwärmen, und wenn die Emissionen sinken,
-ändert sich der Anteil; ein Kohlenstoffkreislauf mit Beständen ist offen.
+Die Senken wachsen mit dem CO₂ in der Luft; sinken die Emissionen, steigt die Konzentration langsamer und
+fällt dann. Die Erwärmung fällt nicht mit: Sie folgt den aufsummierten Emissionen (TCRE). Mit einem festen
+Anteil von 48 %, der in der Luft bleibt (die erste Fassung dieser Datei), läge 2050 bei 488 ppm.
+
+Grenzen: Die Senken werden nicht schwächer, wenn sich der Ozean erwärmt und Böden austrocknen, und ein
+CO₂-Stoß wird nicht in mehreren Geschwindigkeiten aufgenommen (schnelle Oberfläche, langsamer tiefer
+Ozean). Beides macht die wirklichen Senken auf lange Sicht kleiner; die Konzentration des Modells ist also
+eher zu niedrig; 2025 liegt sie 0,6 ppm unter der Messung.
 
 ## Rückwärtstest
 Aus zehn Jahren gelernt, mit der echten Bevölkerung gerechnet, mit dem Global Carbon Budget verglichen:
