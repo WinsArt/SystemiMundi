@@ -107,6 +107,7 @@ einen USB-Stick kopieren.
 | `web/population.js` | Bevölkerung: Länder, Altersgruppen, Backtest, Geschichte |
 | `web/map.js` | Weltkarte |
 | `web/food.js` | Nahrung: Getreide und der Modell-Editor |
+| `web/balance.js` | Ernährungsbilanz: Ist genug zu essen da? |
 | `web/main.js` | `start()`: startet die Engine und verbindet die Knöpfe (läuft zuletzt) |
 | `web/types.d.ts` | Typen des Engine-JSON und der Werte aus dem Build (nur für die Typprüfung) |
 | `web/build.mjs` | baut die Engine und fügt alles zu einer Datei zusammen |
@@ -114,7 +115,7 @@ einen USB-Stick kopieren.
 Die Skripte der Seite rechnen selbst nichts. Es sind schlichte Skripte mit einem gemeinsamen globalen
 Bereich, keine ES-Module mit `import`: Eine Seite, die über `file://` geöffnet wird, kann keine Module
 aus anderen Dateien laden. Der Build setzt jedes als eigenes `<script>` in die Seite, in der
-Reihenfolge von `index.html` (core, water, place, harvest, population, map, food, main); ein neues Skript braucht an
+Reihenfolge von `index.html` (core, water, place, harvest, population, map, food, balance, main); ein neues Skript braucht an
 beiden Stellen eine Zeile.
 
 **Typprüfung:** Die Skripte tragen JSDoc-Kommentare (`@param`, `@type`, ...), die TypeScript prüft,
@@ -290,6 +291,21 @@ harvest?“ hat die drei Faktoren des Bevölkerungsmodells (Geburten, Sterbefäl
 rechnet das gekoppelte Szenario damit erneut (etwa 40 ms), und die Seite vergleicht Menschen und Getreide
 je Person 2050 mit der UN-Projektion ([nahrung_bevoelkerung.md](nahrung_bevoelkerung.md)). Die
 Expertenansicht zeigt die Befehle; `check.mjs` vergleicht Terminal und Browser für diese Einstellungen.
+
+### Is there enough to eat? (echte Daten)
+Nur im Bau mit Profil `open` (Pakete `fao_cereals_2025` und `fao_food_balances_2026`; ohne sie bleibt
+der Abschnitt verborgen). Die Seite rechnet `scenarios/food_balance.toml` (etwa 40 ms) und zeigt für das
+gewählte Land die Nahrungsenergie je Person und Tag aller Lebensmittel 2024 und 2050, den Teil aus
+Getreide, den Anteil am Bedarf und das Getreide, das es im Ausland kauft oder verkauft. Das Diagramm hat
+die Nahrungsenergie der FAO 2010–2024 aus dem Paket, das Modell 2024–2050 und den Bedarf als gepunktete
+Linie. Drei Regler ändern das Szenario: Getreidehandel (`trade_factor`, 0–2), Geburten
+(`birth_rate_factor` des Bevölkerungsmodells, 0,5–1,5) und Bedarf (1800–2500 kcal); bei einer Änderung
+rechnet die Engine das Szenario erneut, das Diagramm bekommt eine Linie „with your changes“, und der Text
+nennt zum Vergleich die Zahlen der Datei. Darunter: wie viele Länder und Menschen 2024 und 2050 unter dem
+Bedarf liegen (die Menschen dieser Länder addiert die Seite, von links nach rechts) und ihre Namen, dann
+die Grenzen ([ernaehrungsbilanz.md](ernaehrungsbilanz.md)). Die Expertenansicht zeigt den Befehl;
+`check.mjs` vergleicht Terminal und Browser für die Werte der Datei, für keinen Handel mit Geburten × 1,2
+und für einen Bedarf von 2500 kcal.
 
 Spätere Ergänzung (entschieden 4. Dez. 2026): eigene Datenpaket-Ordner auf der Seite laden, z. B. für
 Daten, die wir nicht mitliefern dürfen.

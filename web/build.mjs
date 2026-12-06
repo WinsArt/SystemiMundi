@@ -50,6 +50,8 @@ const foodBacktest = read(root, "scenarios", "food_cereals_backtest.toml");
 // scenarios/food_cereals.toml (modules/stock_flow/tests/food_population.rs), and the factors can change.
 const foodForecast = read(root, "scenarios", "food_population.toml");
 const harvestScenario = read(root, "scenarios", "water_harvest_egypt.toml");
+// Is there enough to eat? The cereal forecast put into the food balance (docs/food_balance.md).
+const balanceScenario = read(root, "scenarios", "food_balance.toml");
 // All packs of data/, read like the command line reads them. Only packs whose licence allows
 // redistribution belong in data/ (docs/data.md); their attribution is shown on the page.
 // A commercial build leaves out every pack with `commercial = false` (NC licences, docs/data.md rule 5).
@@ -76,6 +78,7 @@ const data =
   `const FOOD_BACKTEST = ${JSON.stringify(foodBacktest)};\n` +
   `const FOOD_FORECAST = ${JSON.stringify(foodForecast)};\n` +
   `const HARVEST_SCENARIO = ${JSON.stringify(harvestScenario)};\n` +
+  `const BALANCE_SCENARIO = ${JSON.stringify(balanceScenario)};\n` +
   `const PACKS =${JSON.stringify(packs)};\n` +
   `const WASM_BASE64 = "${wasmBase64}";\n`;
 
@@ -89,7 +92,7 @@ const replacements = [
 ];
 // The page scripts (web/*.js), each as its own inline <script>, in this fixed order. They are plain
 // scripts sharing one global scope (no import/export: a page opened from file:// cannot load modules).
-const PAGE_SCRIPTS = ["core", "water", "place", "harvest", "population", "map", "food", "main"];
+const PAGE_SCRIPTS = ["core", "water", "place", "harvest", "population", "map", "food", "balance", "main"];
 for (const name of PAGE_SCRIPTS) {
   replacements.push([`<script src="${name}.js"></script>`, script(read(web, `${name}.js`))]);
 }
