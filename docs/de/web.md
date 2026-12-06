@@ -284,6 +284,12 @@ Ernährung, das mittlere Einkommen und den Gini-Index 2024 und 2050; eine zweite
 unter 3,00 Dollar am Tag und ohne bezahlbare gesunde Ernährung 2050 und den Unterschied zu den Werten der
 Datei. Die Expertenansicht zeigt den Terminal-Befehl.
 
+**What if? Towns and cities.** Nur im Bau mit Profil `open` (Paket `wdi_urban_2026`). Ein Schieberegler rechnet
+`scenarios/urban_population.toml` ([verstaedterung.md](verstaedterung.md)) von 2025 bis 2050 für 204 Länder: das
+Tempo der Verstädterung (0–3 × der Wachstumsunterschied Stadt–Land von 2015–2024). Eine Zeile nennt für das
+gewählte Land den Stadtanteil 2025 und 2050 sowie Stadt- und Landbevölkerung 2050; eine zweite Stadt- und
+Landbevölkerung aller 204 Länder. Die Expertenansicht zeigt den Terminal-Befehl.
+
 **What if? Wars and refugees.** Nur im Bau mit Profil `open` (Paket `unhcr_displacement_2026`). Drei
 Schieberegler rechnen `scenarios/conflict_displacement.toml` ([konflikt.md](konflikt.md)) von 2025 bis 2050 für
 237 Länder: die Kriege von 2015–2024 (0–3 × so heftig), die Flucht aus den übrigen Ländern (0–3 ×) und die

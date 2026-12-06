@@ -1,0 +1,12 @@
+id = "wdi_urban_2026"
+title = "Urban population, % of the population, by country, 1960-2025 (World Bank WDI: UN World Urbanization Prospects)"
+source = "https://data.worldbank.org/indicator/SP.URB.TOTL.IN.ZS (World Development Indicators; CSV download from api.worldbank.org)"
+retrieved = "2026-12-07"
+license = "CC-BY-4.0"
+# World Bank metadata of SP.URB.TOTL.IN.ZS (read 7 Dec 2026): License_Type CC BY-4.0; source UN Population
+# Division, World Urbanization Prospects, national definitions. Like the other WDI packs: open profile only
+# for now, until the owner decides otherwise.
+commercial = false
+share_alike = false
+attribution = "World Bank, World Development Indicators: Urban population (% of total population) (SP.URB.TOTL.IN.ZS; UN Population Division, World Urbanization Prospects), retrieved 7 December 2026, CC BY 4.0."
+notes = "urban.csv: urban share as published for every country and year 1960-2025 where given; urban_logit = ln(u / (100 - u)) derived where 0 < u < 100. regions.csv: the 204 countries with 0 < u < 100 in every year 2004-2024. Built with tools/make_wdi_urban_pack.py."

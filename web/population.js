@@ -141,6 +141,7 @@ function loadPopulation() {
   loadHealth();
   loadPoverty();
   loadConflict();
+  loadUrban();
   runPopModel();
 }
 
@@ -617,6 +618,94 @@ function drawPoverty(id, name) {
   $("poverty-text").textContent = text;
 }
 
+// ---- Urbanization: urban share with the urban-rural growth difference ------------------------------
+// The engine runs scenarios/urban_population.toml (URBAN_SCENARIO, models/urban_share.toml) from 2025 to
+// 2050 (docs/urban.md). Not in the commercial build (World Bank pack, profile open).
+const URBAN_FILE = "scenarios/urban_population.toml";
+const URBAN_KEY = "urban.constants.speed_factor";
+/** @type {{ base: RunReport | null, run: RunReport | null, speed: number }} */
+const urban = { base: null, run: null, speed: 1 };
+
+function loadUrban() {
+  try {
+    urban.base = JSON.parse(wasm_bindgen.run_loaded(URBAN_SCENARIO, ""));
+  } catch (_) {
+    return; // packs not built in (commercial build): no part
+  }
+  urban.run = urban.base;
+  $("urban").hidden = false;
+  let pending = false;
+  const control = sliderControl($("urban-controls"), {
+    id: "urban_" + URBAN_KEY.replace(/\./g, "_"),
+    name: t("urban_speed"),
+    unit: t("urban_unit"),
+    min: 0,
+    max: 3,
+    step: 0.1,
+    value: urban.speed,
+    meta: null,
+    onChange: (v) => {
+      if (!Number.isFinite(v) || v < 0 || v > 3) return control.set(urban.speed);
+      urban.speed = v;
+      if (pending) return;
+      pending = true;
+      requestAnimationFrame(() => {
+        pending = false;
+        try {
+          urban.run = JSON.parse(
+            wasm_bindgen.run_loaded(URBAN_SCENARIO, `[modules.stock_flow.${URBAN_KEY}]\nvalue = ${tomlNumber(urban.speed)}\n`),
+          );
+        } catch (e) {
+          lastError = e && e.message ? e.message : String(e);
+          showError();
+          urban.run = null;
+        }
+        if (population) drawUrban($("pop-country").value, population.names[$("pop-country").value]);
+      });
+    },
+  });
+}
+
+/**
+ * @param {string} id
+ * @param {string} name
+ */
+function drawUrban(id, name) {
+  if (!urban.base) return;
+  $("urban-command").textContent =
+    `systemimundi --data data run --scenario ${URBAN_FILE} --format csv --set modules.stock_flow.${URBAN_KEY}.value=${tomlNumber(urban.speed)}`;
+  const run = urban.run;
+  if (!run) {
+    $("urban-text").textContent = "";
+    return;
+  }
+  const frames = run.record.frames;
+  const start = frames[0].values, end = frames[frames.length - 1].values;
+  const year = frames[frames.length - 1].year, first = frames[0].year;
+  const labels = run.record.variables.find((v) => v.id === "urban.urban_share").labels;
+  const i = labels.indexOf(id);
+  let text = "";
+  if (i < 0) {
+    text = t("urban_none", { name });
+  } else {
+    text = t("urban_country", {
+      name,
+      first,
+      year,
+      uFrom: fmt(start["urban.urban_percent"][i], 1),
+      uTo: fmt(end["urban.urban_percent"][i], 1),
+      urban: fmt(end["urban.urban_people"][i] / 1e6, 1),
+      rural: fmt(end["urban.rural_people"][i] / 1e6, 1),
+    });
+  }
+  const all = (/** @type {string} */ v) => end[v].reduce((x, y) => x + y, 0);
+  const u = all("urban.urban_people"), r = all("urban.rural_people");
+  text +=
+    " " +
+    t("urban_world", { n: labels.length, year, urban: fmt(u / 1e9, 2), rural: fmt(r / 1e9, 2), share: fmt((100 * u) / (u + r), 1) });
+  $("urban-text").textContent = text;
+}
+
 // ---- Conflicts and displacement: refugees and asylum-seekers by country ---------------------------
 // The engine runs scenarios/conflict_displacement.toml (CONFLICT_SCENARIO, models/conflict_displacement.toml)
 // from 2025 to 2050 (docs/conflict.md). Not in the commercial build (UNHCR and UCDP pack, profile open).
@@ -848,6 +937,7 @@ function drawPopulation() {
   drawHealth(id, name);
   drawPoverty(id, name);
   drawConflict(id, name);
+  drawUrban(id, name);
   drawHistory(id, name);
   drawBacktest(id);
 

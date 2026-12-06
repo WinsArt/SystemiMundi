@@ -80,7 +80,10 @@ raises the share without a healthy diet, faster growth lowers poverty in every c
 [poverty.md](poverty.md)). Conflicts: flight, returns, the people abroad (equal to the stock of the next year),
 the hosted people and the battle deaths are recalculated bit for bit for all 237 countries; peace in the
 countries with a war leaves the other countries bit-identical and only lowers the numbers, more returns lower
-them too (`conflict.rs`, [conflict.md](conflict.md)). Population
+them too (`conflict.rs`, [conflict.md](conflict.md)). Urbanization: the regions are the 204 countries of the
+urban pack; the urban share, urban and rural people are recalculated bit for bit with the learned slope of
+ln(urban / rural); with speed 0 the share stays at that of 2024 bit for bit, faster goes further the same way;
+the backtest's first year follows bit for bit from 2004–2013 (`urban.rs`, [urban.md](urban.md)). Population
 and food coupled: with all factors 1 cereals per person equal the UN-based forecast bit for bit and are
 recalculated by hand from the population model; with fewer births the harvest stays bit-identical and
 every country has fewer people and at least as much per person (`food_population.rs`,
