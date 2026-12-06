@@ -24,7 +24,16 @@ Modell: [../klima_co2.md](../klima_co2.md), Formeln: [../formeln/klima_co2.md](.
 | Landnutzung außerhalb der 177 Länder (`land_use_rest`) | 0,033 Gt pro Jahr, fest, Bereich 0–0,1 | Global Carbon Budget 2026 v0.1: Global minus die 177 Länder, Mittel der drei Modelle 2020–2024 |
 | Aruba, Bermuda, Hongkong, Macao | Landnutzung 0 | nicht in der Quelle (keine eigenen Landnutzungsdaten, kaum Land); im Paket als 0 geschrieben, damit jedes Land der Menge einen Wert hat |
 | `land_use_models` | 3 | die Zahl der Buchhaltungsmodelle im Mittel |
-| nach 2024 nur CO₂ | andere Gase und Aerosole in ihrer Wirkung unverändert | ein erster Schritt; die TCRE ist für CO₂ bestimmt |
+| Methan und Lachgas je Land (`co2_gases`) | Landessummen ohne Landnutzung, PRIMAP-hist v2.6, Szenario HISTCR | CC BY 4.0; Länderberichte zuerst, Daten Dritter (EDGAR, FAOSTAT), wo ein Land nichts meldet; v2.7 hat eine andere Lizenz |
+| ihr Verlauf | die Gerade durch 2014–2023 je Land (gelernt bis 2023, ein Jahr bis 2024 weitergeführt), nie unter 0 | wie BIP je Person; die Quelle endet 2023 |
+| `ch4_change`, `n2o_change` | 0 pro Jahr, Bereich −0,2 bis +0,05 | Szenariowahl: zusätzliche jährliche Änderung als Anteil, z. B. −0,03 für 3 % weniger pro Jahr |
+| GWP100 von Methan (`gwp_ch4`) | 27,0, Bereich 27,0–29,8 | IPCC AR6 WG1 Tabelle 7.15: 27,0 nicht fossiles, 29,8 fossiles Methan; etwa zwei Drittel des menschengemachten Methans stammen aus Landwirtschaft und Abfall, ein Drittel aus Kohle, Öl und Gas |
+| GWP100 von Lachgas (`gwp_n2o`) | 273, Bereich 155–391 | IPCC AR6 WG1 Tabelle 7.15: 273 ± 118 |
+| Methan als erwärmungsgleicher Ausstoß (GWP*) | 0,28 × Menge + 85 Jahre × jährliche Änderung, mal GWP100 | Smith, Cain und Allen 2021, npj Climate and Atmospheric Science 4, 19: E* = GWP100 (4,53 E(t) − 4,25 E(t−20)); die 20-Jahres-Differenz als 20 × jährliche Änderung gilt für glatte Verläufe, wie sie das Modell hat |
+| Lachgas als erwärmungsgleicher Ausstoß | GWP100 × Menge | bleibt etwa 110 Jahre, zählt also wie CO₂ |
+| Gase außerhalb der 177 Länder (`ch4_rest`, `n2o_rest`) | 7,55 Mt CH₄ und 0,269 Mt N₂O pro Jahr, fest | PRIMAP-hist v2.6: EARTH minus die 177 Länder, Mittel 2019–2023 |
+| Bermuda | Methan und Lachgas 0 | nicht in der Quelle; im Paket als 0 geschrieben, damit jedes Land der Menge einen Wert hat |
+| andere Gase und Aerosole nach 2024 | in ihrer Wirkung unverändert | F-Gase sind etwa 2 % der Treibhausgase; weniger Aerosol (sauberere Luft) würde wärmen, mehr kühlen; noch nicht modelliert |
 | CO₂ in der Luft 2024 (`ppm_start`) | 422,79 ppm | NOAA Global Monitoring Laboratory, globales Jahresmittel (co2_annmean_gl.txt, Fassung 2026-11; Unsicherheit 0,09 ppm) |
 | CO₂ vor der Industrialisierung (`ppm_preindustrial`) | 278 ppm, Bereich 275–281 | Global Carbon Budget 2024 nach Gulev u. a. 2021: etwa 278 ppm im Jahr 1750 |
 | Senkenrate (`sink_rate`) | 0,022 pro Jahr, Bereich 0,018–0,026 | kalibriert: Ozean 2,9 und Land 3,2 GtC pro Jahr 2014–2023 (Global Carbon Budget 2024, ± 0,4 und ± 0,9) geteilt durch das CO₂ über 278 ppm, Mittel der NOAA 2014–2023 408,65 ppm = 130,65 ppm = 277,5 GtC; der Bereich folgt der Unsicherheit der Senken |

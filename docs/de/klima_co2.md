@@ -14,19 +14,21 @@ CO₂ = Menschen × BIP je Person × CO₂ je Dollar BIP
 Mehr Menschen und mehr Wohlstand erhöhen den Ausstoß; eine sauberere Wirtschaft (weniger CO₂ je Dollar)
 senkt ihn. Mit Energie (EIA-Daten) hat die Identität vier Faktoren, siehe „Mit Energie“ unten.
 
-- Modell: `models/co2_kaya.toml`; Landnutzung je Land: `models/co2_land_use.toml`, Erwärmung aus dem
-  aufsummierten CO₂: `models/co2_warming.toml`, CO₂ in der Luft: `models/co2_air.toml` (nur Vorausschau,
-  siehe „Landnutzung“, „Erwärmung“ und „CO₂ in der Luft“ unten). Szenarien: `scenarios/climate_co2.toml` (2025–2050) und
+- Modell: `models/co2_kaya.toml`; Landnutzung je Land: `models/co2_land_use.toml`, Methan und Lachgas
+  je Land: `models/co2_gases.toml`, Erwärmung aus dem aufsummierten CO₂: `models/co2_warming.toml`, CO₂ in
+  der Luft: `models/co2_air.toml` (nur Vorausschau, siehe „Landnutzung“, „Andere Gase“, „Erwärmung“ und
+  „CO₂ in der Luft“ unten). Szenarien: `scenarios/climate_co2.toml` (2025–2050) und
   `scenarios/climate_co2_backtest.toml` (Rückwärtstest ab 2000, oder ab 2010 mit
   `--set start_year=2010 --set years=15`).
 - Daten: `gcb_co2_2026` (Global Carbon Budget 2026, CO₂ aus fossilen Brennstoffen und Zement, CC BY 4.0),
   `wdi_gdp_2026` (Weltbank, BIP in konstanten internationalen Dollar von 2021, CC BY 4.0; vorerst nur
-  Profil `open`), `gcb_land_use_2026` (Global Carbon Budget 2026, Landnutzungsänderung, CC BY 4.0) und
+  Profil `open`), `gcb_land_use_2026` (Global Carbon Budget 2026, Landnutzungsänderung, CC BY 4.0),
+  `primap_gases_2024` (PRIMAP-hist v2.6, Methan und Lachgas, CC BY 4.0) und
   `un_wpp_2024_population` ([daten.md](daten.md)). 177 Länder mit CO₂ und BIP in
   jedem Jahr 1990–2024.
 - Neu in Modelldateien: Ein gelernter Wert kann aus einer Zeitreihe geteilt durch eine andere gelernt
-  werden, z. B. BIP je Person: `per = { pack = "un_wpp_2024_population", series = "population" }`
-  ([modelldateien.md](modelldateien.md)).
+  werden, z. B. BIP je Person: `per = { pack = "un_wpp_2024_population", series = "population" }`, und aus
+  einer Zeitreihe, die früher endet: `until = 2023` ([modelldateien.md](modelldateien.md)).
 - Auf der Webseite (nur Bau `open`): Abschnitt „Climate“ mit Land, CO₂ oder CO₂ je Person, der Erwärmung
   der Welt und Reglern ([web.md](web.md)).
 - Formeln: [formeln/klima_co2.md](formeln/klima_co2.md). Annahmen:
@@ -90,25 +92,63 @@ Bis zum 6. Dez. 2026 war Landnutzung eine feste Menge für die Welt, 4,1 Gt pro 
 2024 für 2014–2023). Das Budget 2026 nennt für dieselben Jahre mehr, 5,3 Gt; mit dem Mittel von 2020–2024
 beginnt das Modell bei 4,45 Gt, nahe am alten Wert, und die Erwärmung 2050 stieg von 1,83 auf 1,84 °C.
 
+## Andere Gase
+`models/co2_gases.toml`: Methan (CH₄, vor allem aus Rinderhaltung, Reis, Abfall, Kohle, Öl und Gas) und
+Lachgas (N₂O, vor allem aus gedüngten Böden und Gülle) je Land (Paket `primap_gases_2024`, PRIMAP-hist
+v2.6, Landessummen ohne Landnutzung). Jedes Land setzt die Gerade durch seinen Ausstoß von 2014–2023 fort,
+wie beim BIP je Person; die Quelle endet 2023, daher wird die Gerade bis 2023 gelernt (`until = 2023`) und
+ein Jahr bis 2024 weitergeführt. Ein Regler fügt eine jährliche Änderung um einen Anteil hinzu
+(`ch4_change`, `n2o_change`). Gase außerhalb der 177 Länder sind fest (`ch4_rest` 7,55 Mt, `n2o_rest`
+0,27 Mt pro Jahr).
+
+Beide Gase wärmen anders als CO₂. Methan bleibt etwa 12 Jahre in der Luft: Eine gleichbleibende Menge
+hält die von ihr verursachte Erwärmung fast gleich, eine steigende wärmt schnell, eine fallende kühlt.
+GWP* (Smith, Cain und Allen 2021) macht daraus CO₂-erwärmungsgleichen Ausstoß, den die TCRE wie CO₂
+aufsummieren kann:
+```
+Methan: GWP100 × (0,28 × E + 85 Jahre × jährliche Änderung von E)        Lachgas: GWP100 × E
+```
+mit GWP100 = 27 für Methan und 273 für Lachgas (IPCC AR6). Lachgas bleibt etwa 110 Jahre, zählt also wie
+CO₂. Das Ergebnis geht in die Erwärmung (`gases_warming`), nicht in das CO₂ in der Luft. Andere Gase
+(F-Gase, Ozon) und Aerosole (vor allem aus Kohle und Öl, sie kühlen) bleiben wie 2024.
+
+| | Methan | Lachgas | CO₂-erwärmungsgleich | Erwärmung bis 2050 |
+|---|---|---|---|---|
+| 2023, PRIMAP-hist (Welt) | 317 Mt | 10,5 Mt | | |
+| 2025 (177 Länder) | 316 Mt | 10,3 Mt | 10,7 Gt | |
+| 2050 auf den Trends | 378 Mt | 12,0 Mt | 11,9 Gt | 0,13 °C |
+| `ch4_change = −0.03` (3 % weniger Methan pro Jahr) | 189 Mt | 12,0 Mt | −2,0 Gt | −0,07 °C |
+| `n2o_change = −0.03` | 378 Mt | 5,9 Mt | 10,2 Gt | 0,12 °C |
+
+Methan steigt auf dem Trend um 2,5 Mt pro Jahr, mehr als die Hälfte davon in China (70 → 103 Mt), dann
+Mexiko und Pakistan; es fällt in den USA, Kanada und Nigeria. Sechs Länder erreichen auf ihrer Geraden vor
+2050 die 0 (der Bestand bleibt bei 0). Der Anstieg zählt viel mehr als die Menge. 3 % weniger pro Jahr
+(etwa die Globale Methan-Zusage, 30 % weniger bis 2030) senkt die Erwärmung 2050 um 0,2 °C, so viel wie
+etwa 450 Gt weniger CO₂.
+
 ## Erwärmung
 `models/co2_warming.toml` summiert das CO₂ der ganzen Welt seit Ende 2024 auf und rechnet es mit der TCRE
 (Erwärmung je aufsummierter CO₂-Menge) in Grad um: Je 1000 Gt CO₂ erwärmt sich die Erde um etwa 0,45 °C
 (IPCC AR6, wahrscheinlich 0,27–0,63 °C). Die ganze Welt sind die 177 Länder plus eine feste Menge für das,
 was sie nicht abdecken: fossiles CO₂ außerhalb der Ländermenge, vor allem Schiffe und Flugzeuge auf
 internationalen Strecken (1,73 Gt pro Jahr, Global Carbon Budget 2015–2024), dazu die Landnutzung der
-Länder und der Rest (siehe „Landnutzung“). Der Start ist die menschengemachte Erwärmung 2024, 1,36 °C
+Länder und der Rest (siehe „Landnutzung“). Methan und Lachgas fügen ihre Erwärmung hinzu (siehe „Andere
+Gase“). Der Start ist die menschengemachte Erwärmung 2024, 1,36 °C
 (Forster u. a. 2025); die Datei passt deshalb nur zu Szenarien, die 2025 beginnen, der Rückwärtstest
 bindet sie nicht ein.
 
-| 2050 | CO₂ 2025–2050, ganze Welt | Erwärmung gegenüber 1850–1900 |
+| 2050 | CO₂ 2025–2050, ganze Welt | Erwärmung gegenüber 1850–1900 (davon Methan und N₂O) |
 |---|---|---|
-| Trends von 2015–2024 | 1060 Gt | 1,84 °C |
-| `intensity_extra = −0.03` | 772 Gt | 1,71 °C |
-| `growth_factor = 0` | 857 Gt | 1,75 °C |
-| Geburten × 0,8 / × 1,2 | 1034 / 1085 Gt | 1,83 / 1,85 °C |
-| `land_use_change = −0.05` | 1007 Gt | 1,81 °C |
-| `land_use_change = −0.05` und `intensity_extra = −0.03` | 719 Gt | 1,68 °C |
-| Trends, TCRE 0,27 / 0,63 °C je 1000 Gt | 1060 Gt | 1,65 / 2,03 °C |
+| Trends von 2015–2024 | 1060 Gt | 1,97 °C (0,13) |
+| `intensity_extra = −0.03` | 772 Gt | 1,84 °C |
+| `growth_factor = 0` | 857 Gt | 1,88 °C |
+| Geburten × 0,8 / × 1,2 | 1034 / 1085 Gt | 1,96 / 1,98 °C |
+| `land_use_change = −0.05` | 1007 Gt | 1,95 °C |
+| `land_use_change = −0.05` und `intensity_extra = −0.03` | 719 Gt | 1,82 °C |
+| `ch4_change = −0.03` | 1060 Gt | 1,77 °C (−0,07) |
+| Trends, TCRE 0,27 / 0,63 °C je 1000 Gt | 1060 Gt | 1,73 / 2,22 °C (0,08 / 0,19) |
+
+Bis zum 6. Dez. 2026 kam die Erwärmung allein aus CO₂, 1,84 °C im Jahr 2050 auf den Trends.
 
 Weniger Geburten ändern die Erwärmung bis 2050 kaum: Die bis dahin geborenen Kinder stoßen vor 2050 wenig
 aus, und das meiste CO₂ hängt davon ab, wie viel jede Person ausstößt. Auch ein schneller Rückgang des CO₂ bremst die Erwärmung nur: Sie hört erst auf, wenn das CO₂ der Welt
@@ -189,10 +229,10 @@ systemimundi --data data run --scenario scenarios/climate_energy.toml --set modu
 | 2050, 175 Länder | CO₂ | Energie | Erwärmung | CO₂ in der Luft |
 |---|---|---|---|---|
 | 2025 (erstes Jahr) | 36,2 Gt | 616 EJ | 1,38 °C | 425 ppm |
-| Trends von 2015–2024 | 31,3 Gt | 594 EJ | 1,83 °C | 467 ppm |
-| sauberere Energie, `carbon_extra = −0.03` | 14,1 Gt | 594 EJ | 1,71 °C | 436 ppm |
-| mehr Effizienz, `efficiency_extra = −0.02` | 18,4 Gt | 348 EJ | 1,74 °C | 445 ppm |
-| beides | 8,3 Gt | 348 EJ | 1,65 °C | 423 ppm |
+| Trends von 2015–2024 | 31,3 Gt | 594 EJ | 1,97 °C | 467 ppm |
+| sauberere Energie, `carbon_extra = −0.03` | 14,1 Gt | 594 EJ | 1,84 °C | 436 ppm |
+| mehr Effizienz, `efficiency_extra = −0.02` | 18,4 Gt | 348 EJ | 1,88 °C | 445 ppm |
+| beides | 8,3 Gt | 348 EJ | 1,79 °C | 423 ppm |
 
 Auf den Trends braucht die Welt 2050 etwa so viel Energie wie 2025 (Wachstum und Effizienz heben sich auf),
 und CO₂ je Energieeinheit sinkt von 58,7 auf 52,8 t je TJ. Deutschland: 54,2 → 45,9 t je TJ, 1,92 MJ je

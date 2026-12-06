@@ -307,17 +307,20 @@ engine runs again, the chart adds a line "with your changes" and the text gives 
 file for comparison. The world total is the sum of the 177 countries ([climate_co2.md](climate_co2.md)).
 Below it, the warming of the world (`models/co2_warming.toml`): the CO₂ of the whole world in 2025 and
 2050, the sum, the warming over 1850–1900, the CO₂ in the air (ppm, `models/co2_air.toml`) in 2050 and the share of the
-year's CO₂ that stays in the air (or, when it falls, its highest year), and how much weaker the sinks are
-because of the warming. The country text adds its land use
+year's CO₂ that stays in the air (or, when it falls, its highest year), the part of the warming that comes
+from methane and nitrous oxide with the world's methane in 2025 and 2050 (`models/co2_gases.toml`), and
+how much weaker the sinks are because of the warming. The country text adds its land use
 (clearing minus regrowth, `models/co2_land_use.toml`) in 2025 and 2050, the world text that of all countries;
-a slider sets its extra change (`land_use_change`, −20 to +5 % per year), another the warming per 1000 Gt CO₂
+a slider sets its extra change (`land_use_change`, −20 to +5 % per year), one the extra change of methane
+(`ch4_change`, −10 to +5 % per year), another the warming per 1000 Gt CO₂
 (`tcre`, 0.27–0.63 °C, the file holds degrees per Gt), another how much the sinks weaken per degree
 (`sink_weakening`, 0–25 %, the file holds the share). Then the harvest (`scenarios/food_climate.toml`,
 [climate_harvest.md](climate_harvest.md)): cereals of 158 countries in 2050 with the warming and on the
 trend; one more slider sets the yield lost per degree (`heat_loss`, 0–8 %, the file holds the share) and
 changes only this run, the other sliders change both runs. The expert view shows both commands. `check.mjs` compares terminal and browser for the
 file's values, −3 % a year, half the growth from 2020, births × 0.8 with −1 % a year, the highest
-TCRE with land use falling by 20 % a year, a sink rate of 0.018 with −8 % a year, and the strongest weakening of the sinks from 1.0 °C; for the harvest the file's values and the highest loss with the highest
+TCRE with land use falling by 20 % a year, a sink rate of 0.018 with −8 % a year, the strongest weakening of the sinks from 1.0 °C, and methane falling by 10 % a year with nitrous oxide
+rising by 5 % and the fossil GWP of methane; for the harvest the file's values and the highest loss with the highest
 TCRE.
 
 A choice above the sliders switches to the model with energy (`scenarios/climate_energy.toml`,

@@ -121,6 +121,12 @@ pub struct LearnedSpec {
     /// of `series` divided by the unit of `per`.
     #[serde(default)]
     pub per: Option<PerSpec>,
+    /// Optional: the last year to learn from, for a series that ends before the year before the first
+    /// simulated year (e.g. a source that ends in 2023 for a run from 2025). The years end at `until`
+    /// or at the year before the first, whichever is earlier, so nothing from the first simulated year
+    /// on is ever read.
+    #[serde(default)]
+    pub until: Option<i32>,
     #[serde(default)]
     pub description: Option<String>,
 }
@@ -698,12 +704,17 @@ impl Model {
         Ok(())
     }
 
-    /// Learned values from the years `start - years` to `start - 1` of their series; nothing later.
+    /// Learned values from the `years` years up to `start - 1` (or up to `until`) of their series; nothing later.
     fn learn(&mut self, ctx: &mut Context, start: i32, regions: &[String]) -> Result<(), EngineError> {
         for k in 0..self.learned.len() {
             let (slot, years) = (self.learned[k].slot, self.learned[k].years);
             let spec = self.learned[k].spec.clone();
             let at = |m: String| error(&self.name, format!("learned '{}': {m}", self.names[slot]));
+            // The last year learned from: the year before the first, or an earlier `until`.
+            let end = match spec.until {
+                Some(until) => until.min(start - 1),
+                None => start - 1,
+            };
             let series = ctx.data(&spec.pack)?.series(&spec.series)?;
             let mut series_dim = Dim::parse(&series.unit).map_err(&at)?;
             // `per`: the values are divided by a second series of the same region and year.
@@ -728,7 +739,7 @@ impl Model {
             let mut values = Vec::with_capacity(regions.len());
             for region in regions {
                 let mut ys = Vec::with_capacity(years as usize);
-                for year in start - years as i32..start {
+                for year in end + 1 - years as i32..=end {
                     let mut y = series.get(region, year).map_err(|e| at(format!("series '{}': {e}", spec.series)))?;
                     if let (Some(per), Some(p)) = (&per, &spec.per) {
                         let d = per.get(region, year).map_err(|e| at(format!("series '{}': {e}", p.series)))?;

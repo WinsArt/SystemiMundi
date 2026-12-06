@@ -36,6 +36,8 @@ const CLIMATE_SETTINGS = [
   { key: "carbon", name: "climate_carbon", unit: "climate_intensity_unit", table: "modules.stock_flow.co2.constants.carbon_extra", field: "value", value: 0, min: -20, max: 5, step: 0.5, scale: 100, models: ["energy"] },
   // CO2 from land-use change of every country: extra change in % per year (the file has a share per year).
   { key: "land", name: "climate_land", unit: "climate_intensity_unit", table: "modules.stock_flow.co2.constants.land_use_change", field: "value", value: 0, min: -20, max: 5, step: 0.5, scale: 100 },
+  // Methane of every country (models/co2_gases.toml): extra change in % per year (the file has a share per year).
+  { key: "methane", name: "climate_methane", unit: "climate_intensity_unit", table: "modules.stock_flow.co2.constants.ch4_change", field: "value", value: 0, min: -10, max: 5, step: 0.5, scale: 100 },
   // Births of the engine's age-group model as a multiple of the UN projection (people of every country).
   { key: "births", name: "pop_factor_birth", unit: "pop_factor_unit", table: "modules.population_ages", field: "birth_rate_factor", value: 1, min: 0.5, max: 1.5, step: 0.05, scale: 1 },
   // Warming per 1000 Gt CO2 (TCRE) in degrees; the file has degrees per Gt. The IPCC's likely range.
@@ -352,6 +354,11 @@ function drawClimate() {
     (share >= 0
       ? t("climate_air_share", { y0, y1, share: fmt(100 * share), share0: fmt(100 * first(run, "airborne_share", y0)) })
       : t("climate_air_falls", { y1, peak: fmt(peak), yk: years[ppm.indexOf(peak)] }));
+  // Methane and nitrous oxide (models/co2_gases.toml): the warming they add since 2024 and the world's methane.
+  const methane = (y) => run.record.frames.find((f) => f.year === y).values[`${CLIMATE_MODEL}.ch4`].reduce((a, b) => a + b, 0);
+  warming +=
+    " " +
+    t("climate_gases_text", { y0, y1, g: (first(run, "gases_warming", y1) >= 0 ? "+" : "") + fmt(first(run, "gases_warming", y1), 2), m0: fmt(methane(y0) / 1e6), m1: fmt(methane(y1) / 1e6) });
   // The sinks weaken with the warming (models/co2_air.toml): their strength relative to 2014-2023.
   warming += " " + t("climate_sinks_text", { y1, s: fmt(100 * (1 - first(run, "sink_strength", y1))) });
   if (climate.whatif) warming += " " + t("climate_warming_file", { w: fmt(first(base, "warming", y1), 2) });

@@ -1,0 +1,12 @@
+# Time series of this pack (docs/data.md).
+[ch4]
+file = "gases.csv"
+column = "ch4"
+unit = "tCH4/year"
+description = "Methane emissions without land use, land-use change and forestry, tonnes of CH4 per year"
+
+[n2o]
+file = "gases.csv"
+column = "n2o"
+unit = "tN2O/year"
+description = "Nitrous oxide emissions without land use, land-use change and forestry, tonnes of N2O per year"

@@ -42,6 +42,8 @@ pub const UNITS: &[Unit] = &[
     Unit { id: "USD2017PPP/year", meaning: "constant 2017 international dollars per year (purchasing power parity)" },
     Unit { id: "tCO2/year", meaning: "tonnes of CO2 per year (emissions of a country)" },
     Unit { id: "tCO2/people/year", meaning: "tonnes of CO2 per person per year" },
+    Unit { id: "tCH4/year", meaning: "tonnes of methane per year (emissions of a country)" },
+    Unit { id: "tN2O/year", meaning: "tonnes of nitrous oxide per year (emissions of a country)" },
     Unit {
         id: "USD2021PPP/year",
         meaning: "constant 2021 international dollars per year (purchasing power parity, e.g. GDP)",

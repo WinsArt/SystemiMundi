@@ -108,7 +108,8 @@ fn a_learned_value_per_a_second_series_checks_its_unit() {
 
 #[test]
 fn warming_follows_the_summed_up_co2_of_the_world() {
-    // models/co2_warming.toml recalculated by hand with the same operations and in the same order.
+    // models/co2_warming.toml recalculated by hand with the same operations and in the same order;
+    // the warming of methane and nitrous oxide (`gases_warming`, tests/climate_gases.rs) is added last.
     let record = run("");
     let (tcre, t_per_gt, start, other, land_rest) = (0.00045, 1e9, 1.36, 1.73e9, 3.3e7);
     let mut since = 0.0;
@@ -116,7 +117,7 @@ fn warming_follows_the_summed_up_co2_of_the_world() {
     for f in &record.frames {
         let land = systemimundi_core::num::sum(&f.values["co2.land_use"]);
         let emitted = systemimundi_core::num::sum(&f.values["co2.co2"]) + other + land + land_rest;
-        let warming = start + tcre * (since + emitted * 1.0) / t_per_gt;
+        let warming = start + tcre * (since + emitted * 1.0) / t_per_gt + f.values["co2.gases_warming"][0];
         for (w, c) in f.values["co2.warming"].iter().zip(&f.values["co2.world_co2"]) {
             assert_eq!(w.to_bits(), warming.to_bits(), "warming in {}", f.year);
             assert_eq!(c.to_bits(), emitted.to_bits(), "world CO2 in {}", f.year);
@@ -124,8 +125,8 @@ fn warming_follows_the_summed_up_co2_of_the_world() {
         assert!(warming > last, "{}", f.year);
         (since, last) = (since + emitted, warming);
     }
-    // About 1.8 degrees in 2050 on the trends; less if CO2 per dollar falls faster.
-    assert!((1.7..1.95).contains(&last), "{last}");
+    // About 2 degrees in 2050 on the trends; less if CO2 per dollar falls faster.
+    assert!((1.8..2.1).contains(&last), "{last}");
     let faster = run("[modules.stock_flow.co2.constants.intensity_extra]\nvalue = -0.03\n");
     let lower = faster.frames.last().unwrap().values["co2.warming"][0];
     assert!(lower < last - 0.1, "{lower} vs {last}");

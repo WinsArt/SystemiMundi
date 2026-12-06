@@ -13,18 +13,21 @@ CO₂ = people × GDP per person × CO₂ per dollar of GDP
 More people and more prosperity raise emissions; a cleaner economy (less CO₂ per dollar) lowers them.
 With energy (EIA data) the identity has four factors, see "With energy" below.
 
-- Model: `models/co2_kaya.toml`; land use per country: `models/co2_land_use.toml`, warming from the
-  summed-up CO₂: `models/co2_warming.toml`, CO₂ in the air: `models/co2_air.toml` (forecast only, see
-  "Land use", "Warming" and "CO₂ in the air" below). Scenarios: `scenarios/climate_co2.toml` (2025–2050) and
+- Model: `models/co2_kaya.toml`; land use per country: `models/co2_land_use.toml`, methane and nitrous
+  oxide per country: `models/co2_gases.toml`, warming from the summed-up CO₂: `models/co2_warming.toml`,
+  CO₂ in the air: `models/co2_air.toml` (forecast only, see "Land use", "Other gases", "Warming" and "CO₂ in
+  the air" below). Scenarios: `scenarios/climate_co2.toml` (2025–2050) and
   `scenarios/climate_co2_backtest.toml` (backtest from 2000, or from 2010 with
   `--set start_year=2010 --set years=15`).
 - Data: `gcb_co2_2026` (Global Carbon Budget 2026, CO₂ from fossil fuels and cement, CC BY 4.0),
   `wdi_gdp_2026` (World Bank, GDP in constant 2021 international dollars, CC BY 4.0; profile `open` only
-  for now), `gcb_land_use_2026` (Global Carbon Budget 2026, land-use change, CC BY 4.0) and
+  for now), `gcb_land_use_2026` (Global Carbon Budget 2026, land-use change, CC BY 4.0),
+  `primap_gases_2024` (PRIMAP-hist v2.6, methane and nitrous oxide, CC BY 4.0) and
   `un_wpp_2024_population` ([data.md](data.md)). 177 countries with CO₂ and GDP in every
   year 1990–2024.
 - New in model files: a learned value can be learned from one series divided by another, e.g. GDP per
-  person: `per = { pack = "un_wpp_2024_population", series = "population" }` ([model_files.md](model_files.md)).
+  person: `per = { pack = "un_wpp_2024_population", series = "population" }`, and from a series that ends
+  earlier: `until = 2023` ([model_files.md](model_files.md)).
 - On the web page (build `open` only): section "Climate" with country, CO₂ or CO₂ per person, the warming
   of the world and sliders ([web.md](web.md)).
 - Formulas: [formulas/climate_co2.md](formulas/climate_co2.md). Assumptions:
@@ -87,24 +90,60 @@ Until 6 Dec 2026 land use was one fixed amount for the world, 4.1 Gt a year (Glo
 2014–2023). The 2026 budget gives more for the same years, 5.3 Gt; with the mean of 2020–2024 the start is
 4.45 Gt, close to the old value, and the warming of 2050 rose from 1.83 to 1.84 °C.
 
+## Other gases
+`models/co2_gases.toml`: methane (CH₄, mostly from cattle, rice, waste, coal, oil and gas) and nitrous
+oxide (N₂O, mostly from fertilised soils and manure) per country (pack `primap_gases_2024`, PRIMAP-hist
+v2.6, national totals without land use). Every country carries on the straight line through its emissions
+of 2014–2023, like GDP per person; the source ends in 2023, so the line is learned up to 2023
+(`until = 2023`) and carried one year on to 2024. A slider adds a yearly change by a share
+(`ch4_change`, `n2o_change`). Gases outside the 177 countries are constant (`ch4_rest` 7.55 Mt,
+`n2o_rest` 0.27 Mt a year).
+
+Both gases warm differently from CO₂. Methane lives about 12 years in the air: a steady amount keeps the
+warming it has caused nearly steady, a rising amount warms fast, a falling amount cools. GWP* (Smith,
+Cain and Allen 2021) turns this into CO₂-warming-equivalent emissions that the TCRE can sum up like CO₂:
+```
+methane: GWP100 × (0.28 × E + 85 years × yearly change of E)        nitrous oxide: GWP100 × E
+```
+with GWP100 = 27 for methane and 273 for nitrous oxide (IPCC AR6). Nitrous oxide lives about 110 years, so
+it counts like CO₂. The result goes into the warming (`gases_warming`), not into the CO₂ in the air.
+Other gases (F-gases, ozone) and aerosols (mostly from burning coal and oil, which cool) stay as in 2024.
+
+| | methane | nitrous oxide | CO₂-warming-equivalent | warming added by 2050 |
+|---|---|---|---|---|
+| 2023, PRIMAP-hist (world) | 317 Mt | 10.5 Mt | | |
+| 2025 (177 countries) | 316 Mt | 10.3 Mt | 10.7 Gt | |
+| 2050 on the trends | 378 Mt | 12.0 Mt | 11.9 Gt | 0.13 °C |
+| `ch4_change = −0.03` (3 % less methane a year) | 189 Mt | 12.0 Mt | −2.0 Gt | −0.07 °C |
+| `n2o_change = −0.03` | 378 Mt | 5.9 Mt | 10.2 Gt | 0.12 °C |
+
+Methane on the trend rises by 2.5 Mt a year, more than half of it in China (70 → 103 Mt), then Mexico and
+Pakistan; it falls in the USA, Canada and Nigeria. Six countries reach 0 before 2050 on their lines (the
+stock stops at 0). The rise counts much more than the amount. Cutting it by 3 % a year (about the Global Methane Pledge, 30 % less by 2030) lowers the
+warming of 2050 by 0.2 °C, as much as about 450 Gt less CO₂.
+
 ## Warming
 `models/co2_warming.toml` sums up the CO₂ of the whole world since the end of 2024 and turns it into
 degrees with the TCRE (transient climate response to cumulative CO₂ emissions): every 1000 Gt of CO₂ warm
 the Earth by about 0.45 °C (IPCC AR6, likely 0.27–0.63 °C). The whole world is the 177 countries plus a
 constant amount for the fossil CO₂ they do not cover, mostly ships and planes on international routes
 (1.73 Gt a year, Global Carbon Budget 2015–2024), plus the land use of the countries and the rest (see
-"Land use"). The start is the human-induced warming of 2024, 1.36 °C (Forster et al.
-2025), so the file only fits scenarios that start in 2025; the backtest does not include it.
+"Land use"). Methane and nitrous oxide add their warming (see "Other gases"). The start is the human-induced
+warming of 2024, 1.36 °C (Forster et al. 2025), so the file only fits scenarios that start in 2025; the
+backtest does not include it.
 
-| 2050 | CO₂ 2025–2050, whole world | warming over 1850–1900 |
+| 2050 | CO₂ 2025–2050, whole world | warming over 1850–1900 (of it methane and N₂O) |
 |---|---|---|
-| trends of 2015–2024 | 1060 Gt | 1.84 °C |
-| `intensity_extra = −0.03` | 772 Gt | 1.71 °C |
-| `growth_factor = 0` | 857 Gt | 1.75 °C |
-| births × 0.8 / × 1.2 | 1034 / 1085 Gt | 1.83 / 1.85 °C |
-| `land_use_change = −0.05` | 1007 Gt | 1.81 °C |
-| `land_use_change = −0.05` and `intensity_extra = −0.03` | 719 Gt | 1.68 °C |
-| trends, TCRE 0.27 / 0.63 °C per 1000 Gt | 1060 Gt | 1.65 / 2.03 °C |
+| trends of 2015–2024 | 1060 Gt | 1.97 °C (0.13) |
+| `intensity_extra = −0.03` | 772 Gt | 1.84 °C |
+| `growth_factor = 0` | 857 Gt | 1.88 °C |
+| births × 0.8 / × 1.2 | 1034 / 1085 Gt | 1.96 / 1.98 °C |
+| `land_use_change = −0.05` | 1007 Gt | 1.95 °C |
+| `land_use_change = −0.05` and `intensity_extra = −0.03` | 719 Gt | 1.82 °C |
+| `ch4_change = −0.03` | 1060 Gt | 1.77 °C (−0.07) |
+| trends, TCRE 0.27 / 0.63 °C per 1000 Gt | 1060 Gt | 1.73 / 2.22 °C (0.08 / 0.19) |
+
+Until 6 Dec 2026 the warming came from CO₂ alone, 1.84 °C in 2050 on the trends.
 
 Fewer births change the warming to 2050 hardly at all: the children born until then emit little before
 2050, and most CO₂ comes from how much each person emits. Even a fast fall of CO₂ only slows the warming: it stops only when the world's CO₂ is near zero.
@@ -183,10 +222,10 @@ systemimundi --data data run --scenario scenarios/climate_energy.toml --set modu
 | 2050, 175 countries | CO₂ | energy | warming | CO₂ in the air |
 |---|---|---|---|---|
 | 2025 (first year) | 36.2 Gt | 616 EJ | 1.38 °C | 425 ppm |
-| trends of 2015–2024 | 31.3 Gt | 594 EJ | 1.83 °C | 467 ppm |
-| cleaner energy, `carbon_extra = −0.03` | 14.1 Gt | 594 EJ | 1.71 °C | 436 ppm |
-| more efficiency, `efficiency_extra = −0.02` | 18.4 Gt | 348 EJ | 1.74 °C | 445 ppm |
-| both | 8.3 Gt | 348 EJ | 1.65 °C | 423 ppm |
+| trends of 2015–2024 | 31.3 Gt | 594 EJ | 1.97 °C | 467 ppm |
+| cleaner energy, `carbon_extra = −0.03` | 14.1 Gt | 594 EJ | 1.84 °C | 436 ppm |
+| more efficiency, `efficiency_extra = −0.02` | 18.4 Gt | 348 EJ | 1.88 °C | 445 ppm |
+| both | 8.3 Gt | 348 EJ | 1.79 °C | 423 ppm |
 
 On the trends the world uses about as much energy in 2050 as in 2025 (growth and efficiency cancel out),
 and CO₂ per unit of energy falls from 58.7 to 52.8 t per TJ. Germany: 54.2 → 45.9 t per TJ, 1.92 MJ per

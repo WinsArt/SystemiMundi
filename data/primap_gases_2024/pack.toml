@@ -1,0 +1,11 @@
+id = "primap_gases_2024"
+title = "Methane and nitrous oxide emissions by country, 1990-2023 (PRIMAP-hist v2.6)"
+source = "https://doi.org/10.5281/zenodo.13752654 (Zenodo, file Guetschow_et_al_2024a-PRIMAP-hist_v2.6_final_13-Sep-2024.csv, scenario HISTCR, category M.0.EL)"
+retrieved = "2026-12-06"
+license = "CC-BY-4.0"
+# Zenodo record of v2.6: "Climate Resource makes this data available CC BY 4.0 licence" (read 6 Dec 2026).
+# Later versions (v2.7) have another licence; this pack stays with v2.6.
+commercial = true
+share_alike = false
+attribution = "Guetschow, J.; Busch, D.; Pflueger, M. (2024): The PRIMAP-hist national historical emissions time series v2.6 (1750-2023). zenodo. https://doi.org/10.5281/zenodo.13752654 Licence: CC BY 4.0. Method: Guetschow, J.; Jeffery, L.; Gieseke, R.; Gebel, R.; Stevens, D.; Krapp, M.; Rocha, M. (2016): The PRIMAP-hist national historical emissions time series, Earth Syst. Sci. Data, 8, 571-603, https://doi.org/10.5194/essd-8-571-2016"
+notes = "Methane (CH4) and nitrous oxide (N2O) per country and year, national totals without land use, land-use change and forestry (category M.0.EL), scenario HISTCR (country-reported data first, third-party data where there is none). Converted from gigagrams to tonnes per year (exact decimals); the source gives three significant digits. Groups (EARTH, ANNEXI, ...) and ANT (former Netherlands Antilles) left out. Bermuda is not in the source and is written as 0 in every year, so the climate region sets are complete. Built with tools/make_primap_gases_pack.py."

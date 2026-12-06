@@ -450,6 +450,9 @@ const I18N = {
     climate_land: "Extra change of CO₂ from land use (clearing minus regrowth)",
     climate_country_land: "Land use (forests and other land cleared minus regrowth): {l0} million t CO₂ in {y0}, {l1} million t in {y1}.",
     climate_world_land: "Land use of these countries: {l0} billion t CO₂ in {y0}, {l1} billion t in {y1}.",
+    climate_methane: "Extra change of methane (cattle, rice, waste, coal, oil and gas)",
+    climate_gases_text:
+      "Methane and nitrous oxide since 2024 change the warming of {y1} by {g} °C (methane of these countries: {m0} million t in {y0}, {m1} million t in {y1}; other gases and aerosols as in 2024).",
     climate_heat: "Cereal yield lost per degree of warming",
     climate_heat_unit: "%",
     climate_country:

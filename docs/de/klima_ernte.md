@@ -27,8 +27,8 @@ systemimundi --data data run --scenario scenarios/food_climate.toml
 Beide Modelle müssen für dieselben Länder rechnen. Die 158 Länder sind die der CO₂-Menge
 (`gcb_co2_2026`, 177) mit Getreidefläche und -ertrag in jedem Jahr 2015–2024. Es fehlen 19 kleine Länder
 und Gebiete (z. B. Singapur, Bahrain, Malta, Hongkong); ihr CO₂ (0,145 Gt pro Jahr) kommt zu
-`other_fossil` und ihre Landnutzung (0,015 Gt) zu `land_use_rest` hinzu, sodass das CO₂ der Welt fast
-gleich bleibt. Die Erwärmung 2050 weicht von
+`other_fossil`, ihre Landnutzung (0,015 Gt) zu `land_use_rest` und ihr Methan und Lachgas zu `ch4_rest`
+(8,52 Mt) und `n2o_rest` (0,287 Mt) hinzu, sodass der Ausstoß der Welt fast gleich bleibt. Die Erwärmung 2050 weicht von
 `climate_co2.toml` um weniger als 0,001 °C ab (Test `climate_harvest.rs`). Das Getreide ist aus 2015–2024
 gelernt (in `food_cereals.toml` aus 2014–2023), die Trends weichen also etwas von den Nahrungsseiten ab.
 
@@ -36,12 +36,13 @@ gelernt (in `food_cereals.toml` aus 2014–2023), die Trends weichen also etwas 
 | 2050, 158 Länder | Getreide | weniger als der Trend |
 |---|---|---|
 | Trend von 2015–2024, keine weitere Erwärmung | 3,96 Mrd. t | – |
-| Erwärmung 1,84 °C, Verlust 6 % je Grad | 3,84 Mrd. t | 2,9 % |
-| Verlust 3 % / 8 % je Grad | 3,90 / 3,81 Mrd. t | 1,4 % / 3,8 % |
+| Erwärmung 1,97 °C, Verlust 6 % je Grad | 3,81 Mrd. t | 3,7 % |
+| Verlust 3 % / 8 % je Grad | 3,88 / 3,76 Mrd. t | 1,8 % / 4,9 % |
 
 Der Verlust ist klein gegen das Wachstum des Trends (3,13 Mrd. t im Jahr 2025), weil die Vorausschau bis
-2050 nur 0,47 °C hinzufügt. Er trifft jedes Land mit demselben Anteil; 112 Mio. t sind etwa das Getreide,
-das 300 Millionen Menschen in einem Jahr essen.
+2050 nur 0,61 °C hinzufügt (0,13 °C davon aus Methan und Lachgas). Er trifft jedes Land mit demselben
+Anteil; 145 Mio. t sind etwa das Getreide, das 390 Millionen Menschen in einem Jahr essen. Mit CO₂ allein
+(bis 6. Dez. 2026) waren es 3,84 Mrd. t.
 
 ## Grenzen
 - Ein Anteil für alle Getreide und alle Länder; in Wirklichkeit verliert Mais mehr als Reis, und heiße
@@ -50,6 +51,6 @@ das 300 Millionen Menschen in einem Jahr essen.
   des Verlusts ausgleichen; `heat_loss = 0` steht für „alles ausgeglichen“.
 - Der Ertragstrend 2015–2024 enthält schon die Erwärmung dieser Jahre (etwa 0,25 °C je Jahrzehnt); nur
   die Erwärmung über 2024 zählt. Da der Trend weitergeht, steckt die Wirkung der bisherigen
-  Erwärmungsgeschwindigkeit im Trend, und der Verlust wird teilweise doppelt gezählt; bei 0,47 °C ist der
+  Erwärmungsgeschwindigkeit im Trend, und der Verlust wird teilweise doppelt gezählt; bei 0,61 °C ist der
   Fehler klein.
 - Keine Dürren, Fluten oder Hitzewellen einzelner Jahre; die Erwärmung ist eine glatte Linie.

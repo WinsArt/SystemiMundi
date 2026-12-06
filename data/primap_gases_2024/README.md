@@ -1,0 +1,28 @@
+# Methane and nitrous oxide by country, 1990–2023 (PRIMAP-hist v2.6)
+
+| Series | Unit | Meaning |
+|---|---|---|
+| `ch4` | tCH4/year | methane emissions, national total without land use, land-use change and forestry |
+| `n2o` | tN2O/year | nitrous oxide emissions, the same |
+
+- **Source:** `Guetschow_et_al_2024a-PRIMAP-hist_v2.6_final_13-Sep-2024.csv` of PRIMAP-hist v2.6
+  (Zenodo, https://doi.org/10.5281/zenodo.13752654), scenario `HISTCR` (country-reported data first,
+  third-party data such as EDGAR and FAOSTAT where a country reports none), category `M.0.EL`.
+- **Use:** the climate model, other greenhouse gases ([../../docs/climate_co2.md](../../docs/climate_co2.md)).
+- **Values:** gigagrams (thousand tonnes) per year converted to tonnes per year, exact decimals. The file
+  gives three significant digits. Methane mostly comes from cattle, rice, waste, coal, oil and gas;
+  nitrous oxide mostly from fertilised soils and manure. In 2023 the countries sum up to 317 Mt CH4 and
+  10.5 Mt N2O (PRIMAP's world total: 317 and 10.5 Mt).
+- **Countries:** ISO codes of the source; the groups (EARTH, ANNEXI, NONANNEXI, AOSIS, BASIC, EU27BX,
+  LDC, UMBRELLA) and ANT (the former Netherlands Antilles) are left out. 205 countries from the source.
+- **Written as 0:** Bermuda is in the climate region sets but not in the source. It is written as 0 in
+  every year, so the climate model can learn a value for every country of its set; the engine never
+  fills in a missing value itself.
+- **Region set:** `regions.csv` lists all 206 countries of the file (both gases in every year 1990–2023).
+- **Version:** v2.6 is the last version under CC BY 4.0; later versions have another licence.
+
+## Source and licence
+Guetschow, J.; Busch, D.; Pflueger, M. (2024): The PRIMAP-hist national historical emissions time series
+v2.6 (1750-2023). zenodo. https://doi.org/10.5281/zenodo.13752654. Licence: CC BY 4.0 (see `LICENSE`).
+Method: Guetschow et al. 2016, Earth Syst. Sci. Data 8, 571–603, https://doi.org/10.5194/essd-8-571-2016.
+Built with `tools/make_primap_gases_pack.py`.
