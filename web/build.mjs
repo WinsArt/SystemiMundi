@@ -14,7 +14,7 @@ import { execFileSync } from "node:child_process";
 import { mkdirSync, readFileSync, writeFileSync } from "node:fs";
 import path from "node:path";
 import { fileURLToPath } from "node:url";
-import { readPacks } from "./packs.mjs";
+import { readModels, readPacks } from "./packs.mjs";
 
 const root = path.resolve(path.dirname(fileURLToPath(import.meta.url)), "..");
 const web = path.join(root, "web");
@@ -69,6 +69,8 @@ for (const [id, files] of Object.entries(allPacks)) {
   packFolders[id] = files;
 }
 const packs = JSON.stringify(packFolders);
+// The model files scenarios include (models/, docs/model_files.md), read like the command line reads them.
+const models = JSON.stringify(readModels(path.join(root, "models")));
 const wasmBase64 = readFileSync(path.join(pkg, "systemimundi_wasm_bg.wasm")).toString("base64");
 const data =
   `const SCENARIO = ${JSON.stringify(scenario)};\n` +
@@ -84,6 +86,7 @@ const data =
   `const MARKET_SCENARIO = ${JSON.stringify(marketScenario)};\n` +
   `const PROFILE = ${JSON.stringify(profile)};\n` +
   `const PACKS =${JSON.stringify(packs)};\n` +
+  `const MODELS = ${JSON.stringify(models)};\n` +
   `const WASM_BASE64 = "${wasmBase64}";\n`;
 
 // 3. Put everything into index.html. "</script" inside a script would end it early.

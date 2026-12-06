@@ -148,7 +148,10 @@ for (const [i, expected] of reference.compare500.entries()) {
 
 // 5. Data packs: the page gets the files of data/ built in (web/packs.mjs); the CLI reads data/.
 // Population of all countries 1950-2100, and shorter runs.
-const { readPacks } = await import(pathToFileURL(path.join(root, "web/packs.mjs")).href);
+const { readPacks, readModels } = await import(pathToFileURL(path.join(root, "web/packs.mjs")).href);
+// The command line reads packs and model files from these folders, the browser gets their texts.
+const folders = ["--data", path.join(root, "data"), "--models", path.join(root, "models")];
+wasm.load_models(JSON.stringify(readModels(path.join(root, "models"))));
 const packs = JSON.stringify(readPacks(path.join(root, "data")));
 // The page loads the packs once (load_packs) and then calls the *_loaded functions; every run below
 // is checked both ways: packs passed as text, and packs loaded once.
@@ -163,7 +166,7 @@ const popText = readFileSync(popFile, "utf8");
 for (const sets of [[], ["start_year=1950", "years=151"], ["start_year=2000", "years=5"]]) {
   expectSameBoth(
     `run with data ${sets.join(" ")}`,
-    cliOutput(["--data", path.join(root, "data"), "run", "--scenario", popFile, "--format", "json", ...setArgs(sets)]),
+    cliOutput([...folders, "run", "--scenario", popFile, "--format", "json", ...setArgs(sets)]),
     () => wasm.run_with_data(popText, overridesToml(sets), packs),
     () => wasm.run_loaded(popText, overridesToml(sets)),
   );
@@ -185,7 +188,7 @@ for (const sets of [
 ]) {
   expectSameBoth(
     `population model ${sets.join(" ")}`,
-    cliOutput(["--data", path.join(root, "data"), "run", "--scenario", modelFile, "--format", "json", ...setArgs(sets)]),
+    cliOutput([...folders, "run", "--scenario", modelFile, "--format", "json", ...setArgs(sets)]),
     () => wasm.run_with_data(modelText, overridesToml(sets), packs),
     () => wasm.run_loaded(modelText, overridesToml(sets)),
   );
@@ -206,7 +209,7 @@ for (const sets of [
 ]) {
   expectSameBoth(
     `population model file ${sets.join(" ")}`,
-    cliOutput(["--data", path.join(root, "data"), "run", "--scenario", fileModelFile, "--format", "json", ...setArgs(sets)]),
+    cliOutput([...folders, "run", "--scenario", fileModelFile, "--format", "json", ...setArgs(sets)]),
     () => wasm.run_with_data(fileModelText, overridesToml(sets), packs),
     () => wasm.run_loaded(fileModelText, overridesToml(sets)),
   );
@@ -228,7 +231,7 @@ for (const sets of [
 ]) {
   expectSameBoth(
     `age-group model ${sets.join(" ")}`,
-    cliOutput(["--data", path.join(root, "data"), "run", "--scenario", agesFile, "--format", "json", ...setArgs(sets)]),
+    cliOutput([...folders, "run", "--scenario", agesFile, "--format", "json", ...setArgs(sets)]),
     () => wasm.run_with_data(agesText, overridesToml(sets), packs),
     () => wasm.run_loaded(agesText, overridesToml(sets)),
   );
@@ -248,7 +251,7 @@ for (const sets of [
 ]) {
   expectSameBoth(
     `backtest ${sets.join(" ")}`,
-    cliOutput(["--data", path.join(root, "data"), "backtest", "--scenario", backtestFile, "--format", "json", ...setArgs(sets)]),
+    cliOutput([...folders, "backtest", "--scenario", backtestFile, "--format", "json", ...setArgs(sets)]),
     () => wasm.backtest(backtestText, overridesToml(sets), packs),
     () => wasm.backtest_loaded(backtestText, overridesToml(sets)),
   );
@@ -278,7 +281,7 @@ const cerealsText = readFileSync(cerealsFile, "utf8");
 for (const sets of [[], ["start_year=2001", "years=23"], ["start_year=1981", "years=43"]]) {
   expectSameBoth(
     `cereal backtest ${sets.join(" ")}`,
-    cliOutput(["--data", path.join(root, "data"), "backtest", "--scenario", cerealsFile, "--format", "json", ...setArgs(sets)]),
+    cliOutput([...folders, "backtest", "--scenario", cerealsFile, "--format", "json", ...setArgs(sets)]),
     () => wasm.backtest(cerealsText, overridesToml(sets), packs),
     () => wasm.backtest_loaded(cerealsText, overridesToml(sets)),
   );
@@ -291,14 +294,14 @@ for (const sets of [[], ["start_year=1981", "years=43", ...learnedYears(20)], ["
   if (sets.length) {
     expectSameBoth(
       `cereal backtest ${sets.join(" ")}`,
-      cliOutput(["--data", path.join(root, "data"), "backtest", "--scenario", cerealsFile, "--format", "json", ...setArgs(sets)]),
+      cliOutput([...folders, "backtest", "--scenario", cerealsFile, "--format", "json", ...setArgs(sets)]),
       () => wasm.backtest(cerealsText, overridesToml(sets), packs),
       () => wasm.backtest_loaded(cerealsText, overridesToml(sets)),
     );
   }
   expectSameBoth(
     `cereal backtest scenario as a run ${sets.join(" ")}`,
-    cliOutput(["--data", path.join(root, "data"), "run", "--scenario", cerealsFile, "--format", "json", ...setArgs(sets)]),
+    cliOutput([...folders, "run", "--scenario", cerealsFile, "--format", "json", ...setArgs(sets)]),
     () => wasm.run_with_data(cerealsText, overridesToml(sets), packs),
     () => wasm.run_loaded(cerealsText, overridesToml(sets)),
   );
@@ -312,7 +315,7 @@ const editedFile = path.join(root, "target", "check_my_cereals_backtest.toml");
 writeFileSync(editedFile, editedText);
 expectSameBoth(
   "cereal backtest with a changed model",
-  cliOutput(["--data", path.join(root, "data"), "backtest", "--scenario", editedFile, "--format", "json"]),
+  cliOutput([...folders, "backtest", "--scenario", editedFile, "--format", "json"]),
   () => wasm.backtest(editedText, "", packs),
   () => wasm.backtest_loaded(editedText, ""),
 );
@@ -320,7 +323,7 @@ const forecastFile = path.join(root, "scenarios/food_cereals.toml");
 const forecastText = readFileSync(forecastFile, "utf8");
 expectSameBoth(
   "cereal forecast to 2050",
-  cliOutput(["--data", path.join(root, "data"), "run", "--scenario", forecastFile, "--format", "json"]),
+  cliOutput([...folders, "run", "--scenario", forecastFile, "--format", "json"]),
   () => wasm.run_with_data(forecastText, "", packs),
   () => wasm.run_loaded(forecastText, ""),
 );
@@ -330,7 +333,7 @@ const foodPopText = readFileSync(foodPopFile, "utf8");
 for (const sets of [[], ["modules.population_ages.birth_rate_factor=0.8", "modules.population_ages.migration_factor=0"]]) {
   expectSameBoth(
     `cereals per person with the population model ${sets.join(" ") || "(factors 1)"}`,
-    cliOutput(["--data", path.join(root, "data"), "run", "--scenario", foodPopFile, "--format", "json", ...setArgs(sets)]),
+    cliOutput([...folders, "run", "--scenario", foodPopFile, "--format", "json", ...setArgs(sets)]),
     () => wasm.run_with_data(foodPopText, overridesToml(sets), packs),
     () => wasm.run_loaded(foodPopText, overridesToml(sets)),
   );
@@ -345,7 +348,7 @@ for (const sets of [
 ]) {
   expectSameBoth(
     `food balance ${sets.join(" ") || "(factors 1)"}`,
-    cliOutput(["--data", path.join(root, "data"), "run", "--scenario", balanceFile, "--format", "json", ...setArgs(sets)]),
+    cliOutput([...folders, "run", "--scenario", balanceFile, "--format", "json", ...setArgs(sets)]),
     () => wasm.run_with_data(balanceText, overridesToml(sets), packs),
     () => wasm.run_loaded(balanceText, overridesToml(sets)),
   );
@@ -361,7 +364,7 @@ for (const sets of [
 ]) {
   expectSameBoth(
     `food market ${sets.join(" ") || "(factors 1)"}`,
-    cliOutput(["--data", path.join(root, "data"), "run", "--scenario", marketFile, "--format", "json", ...setArgs(sets)]),
+    cliOutput([...folders, "run", "--scenario", marketFile, "--format", "json", ...setArgs(sets)]),
     () => wasm.run_with_data(marketText, overridesToml(sets), packs),
     () => wasm.run_loaded(marketText, overridesToml(sets)),
   );
@@ -370,7 +373,7 @@ for (const sets of [
 // Water with real data (docs/water_sectors.md): the values of a country, and the water model run with
 // them as the web page does it (mean, spread, groups and the table `sectors` as `--set` entries).
 for (const region of ["EGY", "DEU", "IND", "SAU"]) {
-  const native = cliOutput(["--data", path.join(root, "data"), "water-sectors", "--region", region]);
+  const native = cliOutput([...folders, "water-sectors", "--region", region]);
   expectSameBoth(
     `water sectors ${region}`,
     native,
@@ -419,7 +422,7 @@ for (const region of ["EGY", "DEU", "IND", "SAU"]) {
     const harvestPath = path.join(root, "scenarios/water_harvest_egypt.toml");
     expectSame(
       `water and harvest ${region}: page settings`,
-      cliOutput(["--data", path.join(root, "data"), "run", "--scenario", harvestPath, "--format", "json", ...setArgs(harvestSets)]),
+      cliOutput([...folders, "run", "--scenario", harvestPath, "--format", "json", ...setArgs(harvestSets)]),
       wasm.run_loaded(readFileSync(harvestPath, "utf8"), overridesToml(harvestSets)),
     );
   }
@@ -440,7 +443,7 @@ for (const rule of ["council", "lottery"]) {
 rule = "${rule}"`;
   expectSameBoth(
     `water and harvest: Egypt, ${rule}`,
-    cliOutput(["--data", path.join(root, "data"), "run", "--scenario", harvestFile, "--rule", rule, "--format", "json"]),
+    cliOutput([...folders, "run", "--scenario", harvestFile, "--rule", rule, "--format", "json"]),
     () => wasm.run_with_data(harvestText, ruleToml, packs),
     () => wasm.run_loaded(harvestText, ruleToml),
   );

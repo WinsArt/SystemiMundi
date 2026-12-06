@@ -15,6 +15,8 @@ Person halten kann?**
   Bevölkerungsmodells.
 - Webseite: Abschnitt „Is there enough to eat?“, „Trade: world market“ ([web.md](web.md)).
 - Neu in Modelldateien: `total(name)`, die Summe über alle Regionen ([modelldateien.md](modelldateien.md)).
+- Der Markt selbst ist die Modelldatei `models/cereal_world_market.toml`; das Szenario bindet sie
+  zusammen mit `cereal_harvest` und `cereal_balance` ein.
 - Daten wie in der Ernährungsbilanz, dazu `un_wpp_2024_population` für die Menschen von 2014–2023.
 - Formeln: [formeln/weltmarkt.md](formeln/weltmarkt.md). Annahmen:
   [annahmen/weltmarkt.md](annahmen/weltmarkt.md).

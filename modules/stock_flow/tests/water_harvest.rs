@@ -8,6 +8,13 @@ use systemimundi_core::{Catalog, ModuleRegistry, Profile, Scenario};
 
 const EGYPT: &str = include_str!("../../../scenarios/water_harvest_egypt.toml");
 
+/// Reads a scenario with the model files of `models/` put in (docs/model_files.md).
+fn load(text: &str) -> Result<Scenario, systemimundi_core::EngineError> {
+    let dir = Path::new(env!("CARGO_MANIFEST_DIR")).join("../../models");
+    let models = systemimundi_core::models::read_dir(&dir).unwrap();
+    Scenario::from_toml_with_models(text, &toml::Table::new(), &models)
+}
+
 fn registry() -> ModuleRegistry {
     let mut r = ModuleRegistry::new();
     r.register(systemimundi_stock_flow::MODULE_ID, systemimundi_stock_flow::factory);
@@ -20,7 +27,7 @@ fn catalog() -> Catalog {
 }
 
 fn run(text: &str) -> systemimundi_core::Record {
-    let scenario = Scenario::from_toml(text).unwrap();
+    let scenario = load(text).unwrap();
     let mut engine = scenario.build_engine_with_data(&registry(), &catalog()).unwrap();
     engine.run_to_end().unwrap();
     engine.record().clone()
@@ -73,7 +80,7 @@ fn with_enough_water_the_harvest_is_the_trend() {
 #[test]
 fn an_unknown_group_is_an_error_that_names_the_groups() {
     let text = EGYPT.replace("element = \"Agriculture\"", "element = \"Farmers\"");
-    let scenario = Scenario::from_toml(&text).unwrap();
+    let scenario = load(&text).unwrap();
     // The first values are read when the engine is built (initial state), so building fails.
     let message = scenario.build_engine_with_data(&registry(), &catalog()).err().unwrap().to_string();
     assert!(message.contains("'water.supply_ratio' has no element 'Farmers'"), "{message}");

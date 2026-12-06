@@ -11,8 +11,10 @@ function start() {
   wasm_bindgen.initSync({ module: bytes });
   // The engine keeps the built-in packs from here on; every calculation uses them without copying
   // and reading the 6 MB of texts again. An error shows up at the first calculation.
+  // The same for the model files that scenarios include (models/, docs/model_files.md).
   try {
     wasm_bindgen.load_packs(PACKS);
+    wasm_bindgen.load_models(MODELS);
   } catch (e) {
     lastError = e && e.message ? e.message : String(e);
   }

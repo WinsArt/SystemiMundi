@@ -13,9 +13,9 @@ precedence = "aggregate"
 SPDX-FileCopyrightText = "2026 WinsArt and SystemiMundi contributors"
 SPDX-License-Identifier = "Apache-2.0"
 
-# Documentation, teaching material and scenario files.
+# Documentation, teaching material, scenario and model files.
 [[annotations]]
-path = ["docs/**", "scenarios/**", "README.md", "README.de.md", "PLAN.md", "CLAUDE.md", "CONTRIBUTING.md", "CONTRIBUTING.de.md"]
+path = ["docs/**", "scenarios/**", "models/**", "README.md", "README.de.md", "PLAN.md", "CLAUDE.md", "CONTRIBUTING.md", "CONTRIBUTING.de.md"]
 precedence = "aggregate"
 SPDX-FileCopyrightText = "2026 WinsArt and SystemiMundi contributors"
 SPDX-License-Identifier = "CC-BY-4.0"

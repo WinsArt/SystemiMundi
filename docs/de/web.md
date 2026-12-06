@@ -21,6 +21,7 @@ Text raus (Ergebnis als JSON).
 | `data_table(pakete, paket, datei)` | eine CSV-Datei eines Pakets als `{header, rows}` | – |
 | `historical_states(pakete)` | die geprüfte Tabelle der historischen Staaten | – |
 | `load_packs(pakete)` | behält die Pakete in der Engine; gibt ihre Anzahl zurück | – |
+| `load_models(modelle)` | behält die Modelldateien aus `models/` (JSON `{Name: Text}`), die Szenarien einbinden ([modelldateien.md](modelldateien.md)); alle Funktionen nutzen sie; gibt ihre Anzahl zurück | `--models models` |
 | `run_loaded`, `backtest_loaded`, `data_table_loaded`, `historical_states_loaded`, `historical_sums_loaded`, `borders_sums_loaded` | dasselbe wie die Funktionen oben, mit den Paketen aus `load_packs` (ohne das Argument `pakete`) | wie oben |
 
 `pakete` ist ein JSON-Text `{ "<paket-id>": { "<dateiname>": "<text>" } }` mit den Dateien aus `data/`.

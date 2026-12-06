@@ -14,6 +14,8 @@ It asks: **is there enough grain in the world for every country to keep its supp
   population model.
 - Web page: section "Is there enough to eat?", "Trade: world market" ([web.md](web.md)).
 - New in model files: `total(name)`, the sum over all regions ([model_files.md](model_files.md)).
+- The market itself is the model file `models/cereal_world_market.toml`; the scenario includes it
+  together with `cereal_harvest` and `cereal_balance`.
 - Data as in the food balance, plus `un_wpp_2024_population` for the people of 2014–2023.
 - Formulas: [formulas/food_market.md](formulas/food_market.md). Assumptions:
   [assumptions/food_market.md](assumptions/food_market.md).

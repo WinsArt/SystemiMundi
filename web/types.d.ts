@@ -21,6 +21,8 @@ declare const MARKET_SCENARIO: string;
 declare const PROFILE: string;
 /** All built-in data packs as JSON text: {pack id: {file name: text}}. */
 declare const PACKS: string;
+/** The model files of models/ as JSON text: {name: text} (docs/model_files.md). */
+declare const MODELS: string;
 declare const WASM_BASE64: string;
 
 /** The engine, from wasm-bindgen ("no-modules" target). Every function returns JSON text or throws. */
@@ -28,6 +30,7 @@ declare const wasm_bindgen: {
   initSync(options: { module: Uint8Array }): void;
   version(): string;
   load_packs(packs: string): number;
+  load_models(models: string): number;
   run(scenario: string, overrides: string): string;
   run_loaded(scenario: string, overrides: string): string;
   assumptions(scenario: string, overrides: string): string;

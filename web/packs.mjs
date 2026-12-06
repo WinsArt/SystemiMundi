@@ -21,3 +21,15 @@ export function readPacks(dataDir) {
   }
   return packs;
 }
+
+// Reads the model files of models/ the same way the command line does (core: models::read_dir):
+// every *.toml file. Result: { "<name without .toml>": "<text>" } (docs/model_files.md).
+export function readModels(modelsDir) {
+  const models = {};
+  if (!existsSync(modelsDir)) return models;
+  for (const name of readdirSync(modelsDir)) {
+    const file = path.join(modelsDir, name);
+    if (name.endsWith(".toml") && statSync(file).isFile()) models[name.slice(0, -5)] = readFileSync(file, "utf8");
+  }
+  return models;
+}

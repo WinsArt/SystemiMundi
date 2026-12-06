@@ -22,6 +22,7 @@ use crate::backtest::{self, BacktestSpec};
 use crate::data::{Catalog, Profile};
 use crate::engine::{Engine, EngineBuilder};
 use crate::error::EngineError;
+use crate::models::{self, Models};
 use crate::module::Module;
 
 /// Scenario file format understood by this version of the engine.
@@ -81,7 +82,21 @@ impl Scenario {
     /// The command line (`--seed`, `--rule`, `--set`) and the browser use this same function,
     /// so both see exactly the same scenario.
     pub fn from_toml_with_overrides(text: &str, overrides: &toml::Table) -> Result<Scenario, EngineError> {
+        Scenario::from_toml_with_models(text, overrides, &Models::new())
+    }
+
+    /// Like [`Scenario::from_toml_with_overrides`], for scenarios that include model files
+    /// (`include = [...]` in a module section, see [`crate::models`]). The included files are put in
+    /// first, then the overrides, so `--set` also changes included values.
+    pub fn from_toml_with_models(
+        text: &str,
+        overrides: &toml::Table,
+        models: &Models,
+    ) -> Result<Scenario, EngineError> {
         let mut table: toml::Table = toml::from_str(text).map_err(|e| EngineError::Scenario(e.to_string()))?;
+        if let Some(toml::Value::Table(modules)) = table.get_mut("modules") {
+            models::expand(modules, models)?;
+        }
         merge(&mut table, overrides);
         let scenario: Scenario =
             toml::Value::Table(table).try_into().map_err(|e: toml::de::Error| EngineError::Scenario(e.to_string()))?;

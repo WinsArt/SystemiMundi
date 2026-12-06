@@ -18,6 +18,8 @@ Jahren davor?**
   Bevölkerungsmodell der Engine, dessen Faktoren sich ändern lassen: [nahrung_bevoelkerung.md](nahrung_bevoelkerung.md))
   und `scenarios/food_balance.toml` (dasselbe in der Ernährungsbilanz: Handel, Verwendung und
   Nahrungsenergie je Person: [ernaehrungsbilanz.md](ernaehrungsbilanz.md)).
+- Das Erntemodell selbst ist `models/cereal_harvest.toml`; die Szenarien der Fortschreibung binden es
+  ein, statt es zu kopieren ([modelldateien.md](modelldateien.md), „Modelldateien, die Szenarien einbinden“).
 - Auf der Webseite (nur Bau `open`): Abschnitt „Food“ mit Land, Startjahr und Zahl der Lernjahre
   zur Wahl ([web.md](web.md)).
 - Formeln: [formeln/getreide.md](formeln/getreide.md). Annahmen: [annahmen/getreide.md](annahmen/getreide.md).

@@ -21,6 +21,7 @@ as JSON).
 | `data_table(packs, pack, file)` | one CSV file of a pack as `{header, rows}` | – |
 | `historical_states(packs)` | the checked table of historical states | – |
 | `load_packs(packs)` | keeps the packs in the engine; returns their number | – |
+| `load_models(models)` | keeps the model files of `models/` (JSON `{name: text}`) that scenarios include ([model_files.md](model_files.md)); every function uses them; returns their number | `--models models` |
 | `run_loaded`, `backtest_loaded`, `data_table_loaded`, `historical_states_loaded`, `historical_sums_loaded`, `borders_sums_loaded` | the same as the functions above, with the packs given to `load_packs` (without the `packs` argument) | as above |
 
 `packs` is a JSON text `{ "<pack id>": { "<file name>": "<text>" } }` with the files of `data/`.
