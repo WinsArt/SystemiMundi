@@ -180,6 +180,7 @@ Mixed-up units are a classic source of silent errors. Proposal: **checked, never
   | `GtCO2/year`, `ppm`, `K` | emissions, concentration, temperature difference |
   | `USD2017PPP/year` | money in constant 2017 international dollars (purchasing power parity) |
   | `tCO2/year`, `tCO2/people/year` | CO₂ emissions of a country, per person |
+  | `tCH4/year`, `tN2O/year` | methane and nitrous oxide emissions of a country |
   | `USD2021PPP/year`, `USD2021PPP/people/year` | GDP in constant 2021 international dollars (purchasing power parity), per person |
   | `tCO2/USD2021PPP` | CO₂ per dollar of GDP (carbon intensity) |
   | `MJ/USD2021PPP` | energy per dollar of GDP (energy intensity) |

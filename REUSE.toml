@@ -110,3 +110,10 @@ path = ["data/wdi_gdp_2026/**"]
 precedence = "aggregate"
 SPDX-FileCopyrightText = "2026 World Bank, adapted by SystemiMundi contributors"
 SPDX-License-Identifier = "CC-BY-4.0"
+
+# Adapted from PRIMAP-hist v2.6 (data/primap_gases_2024/README.md, tools/make_primap_gases_pack.py).
+[[annotations]]
+path = ["data/primap_gases_2024/**"]
+precedence = "aggregate"
+SPDX-FileCopyrightText = "2024 Johannes Guetschow, Daniel Busch, Mika Pflueger, adapted by SystemiMundi contributors"
+SPDX-License-Identifier = "CC-BY-4.0"

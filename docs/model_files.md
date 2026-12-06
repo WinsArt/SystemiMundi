@@ -21,7 +21,7 @@ writes (`grain.store`).
 |---|---|---|
 | `constants` | every number of the model, with unit, range and source; listed as assumptions | `need = { value = 0.25, unit = "t/people/year", range = [0.15, 0.35], source = "..." }` |
 | `data` | a series of a data pack: the value of the simulated year, or with `year = "previous"` of the year before | `un_births = { pack = "un_wpp_2024_population", series = "births", unit = "people/year" }` |
-| `learned` | a value learned from a series of a data pack in the years before the first simulated year: `last`, `mean`, `slope` (per year) or `trend_end` (the trend line in the year before the first); nothing later is read. With `per = { pack, series }` the series is first divided by a second one, year by year (e.g. GDP per person) | `yield_gain = { pack = "fao_cereals_2025", series = "cereal_yield", unit = "t/ha/year", method = "slope", years = 10 }` |
+| `learned` | a value learned from a series of a data pack in the years before the first simulated year: `last`, `mean`, `slope` (per year) or `trend_end` (the trend line in the year before the first); nothing later is read. With `per = { pack, series }` the series is first divided by a second one, year by year (e.g. GDP per person). With `until = <year>` the years end at that year or at the year before the first, whichever is earlier: for a source that ends before the year before the first | `yield_gain = { pack = "fao_cereals_2025", series = "cereal_yield", unit = "t/ha/year", method = "slope", years = 10 }` |
 | `reads` | a variable of another module: this year (that module runs first) or with `year = "previous"` the year before (for feedback loops); with `element = "<label>"` only one element of a variable with groups, the same value for every region ([water_harvest.md](water_harvest.md)) | `people = { variable = "population.total", unit = "people" }` |
 | `auxiliaries` | a value calculated with a formula; internal unless `write = true` | `wanted = { unit = "t/year", formula = "need * people" }` |
 | `flows` | an amount per year, calculated with a formula | `eaten = { unit = "t/year", formula = "min(wanted, store / dt + harvest)" }` |
@@ -149,7 +149,8 @@ The model files in `models/`:
 | `co2_kaya` | CO₂ with the Kaya identity ([climate_co2.md](climate_co2.md)); needs `people` | `climate_co2`, `climate_co2_backtest` |
 | `co2_kaya_energy` | CO₂ with the Kaya identity including energy (energy per dollar, CO₂ per energy); needs `people` | `climate_energy`, `climate_energy_backtest` |
 | `co2_land_use` | CO₂ from land-use change per country (mean of three bookkeeping models, then a yearly share) | `climate_co2`, `climate_energy`, `food_climate` |
-| `co2_warming` | warming from the summed-up CO₂ of the world (TCRE); needs `co2` and `co2_land_use`, start in 2025 | `climate_co2`, `climate_energy`, `food_climate` |
+| `co2_gases` | methane and nitrous oxide per country (line of 2014–2023, learned with `until = 2023`) as CO₂-warming-equivalent emissions (GWP*) | `climate_co2`, `climate_energy`, `food_climate` |
+| `co2_warming` | warming from the summed-up CO₂ of the world (TCRE) and from methane and nitrous oxide; needs `co2`, `co2_land_use` and `co2_gases`, start in 2025 | `climate_co2`, `climate_energy`, `food_climate` |
 | `co2_air` | CO₂ in the air as a stock with ocean and land sinks that weaken with warming; needs `co2_warming` | `climate_co2`, `food_climate` |
 
 The rules, in this order:

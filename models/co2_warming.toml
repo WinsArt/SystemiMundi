@@ -2,10 +2,12 @@
 # is summed up, and every 1000 Gt of CO2 adds about 0.45 degrees (TCRE, IPCC AR6). The countries of the
 # region set give `co2` (co2_kaya) and `land_use` with `land_use_rest` (co2_land_use); fossil CO2 they do
 # not cover (ships and planes on international routes, countries outside the set) is a constant amount
-# per year. Only CO2: other gases, aerosols and the slow answer of the oceans are left out.
+# per year. Methane and nitrous oxide come as CO2-warming-equivalent emissions (`gases_world`, co2_gases)
+# and add to the warming the same way, but not to the CO2 in the air. Other gases and aerosols stay as
+# in 2024.
 # `warming_start` is the human-induced warming of 2024, so a scenario that includes this file must start
-# in 2025. Scenarios include it after co2_kaya and co2_land_use:
-#   include = ["co2_kaya", "co2_land_use", "co2_warming"]
+# in 2025. Scenarios include it after co2_kaya, co2_land_use and co2_gases:
+#   include = ["co2_kaya", "co2_land_use", "co2_gases", "co2_warming"]
 per_region = true
 
 [constants]
@@ -19,8 +21,10 @@ emitted_start = { value = 0.0, unit = "tCO2", range = [0.0, 0.0], source = "defi
 emitted = { unit = "tCO2/year", formula = "total(co2) + other_fossil + total(land_use) + land_use_rest", write = false, description = "CO2 emitted in the whole world during the year" }
 
 [stocks]
+gases_since = { unit = "tCO2", initial = "emitted_start", change = "gases_world", write = false, description = "Methane and nitrous oxide since the end of 2024 as CO2-warming-equivalent emissions, at the end of the year" }
 emitted_since = { unit = "tCO2", initial = "emitted_start", change = "emitted", write = false, description = "CO2 emitted since the end of 2024, at the end of the year" }
 
 [auxiliaries]
 world_co2 = { unit = "tCO2/year", formula = "emitted", write = true, description = "CO2 of the whole world in the year: fossil CO2 of the countries of the set, bunker fuels and other countries, and land use (the same for every country)" }
-warming = { unit = "K", formula = "warming_start + tcre * (emitted_since + emitted * dt) / t_per_gt", write = true, description = "Human-induced warming at the end of the year relative to 1850-1900, from CO2 alone (the same for every country)" }
+gases_warming = { unit = "K", formula = "tcre * (gases_since + gases_world * dt) / t_per_gt", write = true, description = "Warming added by methane and nitrous oxide since the end of 2024 (the same for every country)" }
+warming = { unit = "K", formula = "warming_start + tcre * (emitted_since + emitted * dt) / t_per_gt + gases_warming", write = true, description = "Human-induced warming at the end of the year relative to 1850-1900: from CO2, methane and nitrous oxide; other gases and aerosols as in 2024 (the same for every country)" }

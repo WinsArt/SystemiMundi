@@ -21,7 +21,7 @@ Variablen, die es schreibt (`grain.store`).
 |---|---|---|
 | `constants` | jede Zahl des Modells, mit Einheit, Bereich und Quelle; erscheint als Annahme | `need = { value = 0.25, unit = "t/people/year", range = [0.15, 0.35], source = "..." }` |
 | `data` | eine Zeitreihe eines Datenpakets: Wert des simulierten Jahres, mit `year = "previous"` des Vorjahres | `un_births = { pack = "un_wpp_2024_population", series = "births", unit = "people/year" }` |
-| `learned` | ein Wert, gelernt aus einer Zeitreihe eines Datenpakets in den Jahren vor dem ersten simulierten Jahr: `last`, `mean`, `slope` (pro Jahr) oder `trend_end` (die Trendgerade im Jahr vor dem ersten); nichts Späteres wird gelesen. Mit `per = { pack, series }` wird die Zeitreihe vorher Jahr für Jahr durch eine zweite geteilt (z. B. BIP je Person) | `yield_gain = { pack = "fao_cereals_2025", series = "cereal_yield", unit = "t/ha/year", method = "slope", years = 10 }` |
+| `learned` | ein Wert, gelernt aus einer Zeitreihe eines Datenpakets in den Jahren vor dem ersten simulierten Jahr: `last`, `mean`, `slope` (pro Jahr) oder `trend_end` (die Trendgerade im Jahr vor dem ersten); nichts Späteres wird gelesen. Mit `per = { pack, series }` wird die Zeitreihe vorher Jahr für Jahr durch eine zweite geteilt (z. B. BIP je Person). Mit `until = <Jahr>` enden die Jahre in diesem Jahr oder im Jahr vor dem ersten, je nachdem, was früher ist: für eine Quelle, die vor dem Jahr vor dem ersten endet | `yield_gain = { pack = "fao_cereals_2025", series = "cereal_yield", unit = "t/ha/year", method = "slope", years = 10 }` |
 | `reads` | eine Variable eines anderen Moduls: dieses Jahr (das Modul rechnet vorher) oder mit `year = "previous"` das Vorjahr (für Rückkopplungen); mit `element = "<Name>"` nur ein Element einer Variable mit Gruppen, derselbe Wert für jede Region ([wasser_ernte.md](wasser_ernte.md)) | `people = { variable = "population.total", unit = "people" }` |
 | `auxiliaries` | Hilfsgröße mit Formel; nur intern, außer mit `write = true` | `wanted = { unit = "t/year", formula = "need * people" }` |
 | `flows` | Menge pro Jahr, mit Formel | `eaten = { unit = "t/year", formula = "min(wanted, store / dt + harvest)" }` |
@@ -153,7 +153,8 @@ Die Modelldateien in `models/`:
 | `co2_kaya` | CO₂ mit der Kaya-Identität ([klima_co2.md](klima_co2.md)); braucht `people` | `climate_co2`, `climate_co2_backtest` |
 | `co2_kaya_energy` | CO₂ mit der Kaya-Identität mit Energie (Energie je Dollar, CO₂ je Energie); braucht `people` | `climate_energy`, `climate_energy_backtest` |
 | `co2_land_use` | CO₂ aus Landnutzungsänderung je Land (Mittel dreier Buchhaltungsmodelle, dann ein jährlicher Anteil) | `climate_co2`, `climate_energy`, `food_climate` |
-| `co2_warming` | Erwärmung aus dem aufsummierten CO₂ der Welt (TCRE); braucht `co2` und `co2_land_use`, Start 2025 | `climate_co2`, `climate_energy`, `food_climate` |
+| `co2_gases` | Methan und Lachgas je Land (Gerade von 2014–2023, gelernt mit `until = 2023`) als CO₂-erwärmungsgleicher Ausstoß (GWP*) | `climate_co2`, `climate_energy`, `food_climate` |
+| `co2_warming` | Erwärmung aus dem aufsummierten CO₂ der Welt (TCRE) und aus Methan und Lachgas; braucht `co2`, `co2_land_use` und `co2_gases`, Start 2025 | `climate_co2`, `climate_energy`, `food_climate` |
 | `co2_air` | CO₂ in der Luft als Bestand mit Senken in Ozean und Land, die mit Erwärmung schwächer werden; braucht `co2_warming` | `climate_co2`, `food_climate` |
 
 Die Regeln, in dieser Reihenfolge:

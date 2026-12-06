@@ -63,7 +63,7 @@ des CO₂ je Dollar und kein Wachstum ergeben weniger CO₂; beide Rückwärtste
 für die Welt und das mittlere Land näher als die naive Vorhersage; ein gelernter Wert, geteilt durch eine
 Reihe in der falschen Einheit, wird abgelehnt; CO₂ der Welt und Erwärmung werden aus dem CO₂ der Länder
 von Hand nachgerechnet, bitgenau; mit dem Altersgruppen-Modell der Engine (alle Faktoren 1) sind CO₂ und
-Erwärmung bitgleich zu einem Lauf mit der UN-Reihe, weniger Geburten ergeben weniger; CO₂ in der Luft, die Stärke der Senken (schwächer mit Erwärmung), Aufnahme und Anteil in der Luft werden bitgenau nachgerechnet, Senken, die nicht schwächer werden, lassen weniger CO₂ in der Luft,
+Erwärmung bitgleich zu einem Lauf mit der UN-Reihe, weniger Geburten ergeben weniger; CO₂ in der Luft, die Stärke der Senken (schwächer mit Erwärmung), Aufnahme und Anteil in der Luft werden bitgenau nachgerechnet, Senken, die nicht schwächer werden, lassen weniger CO₂ in der Luft, Methan und Lachgas von 177 Ländern werden bitgenau aus dem Paket nachgerechnet (Geraden gelernt bis 2023 mit `until`; ein späteres `until` endet trotzdem im Jahr vor dem ersten), ihr CO₂-erwärmungsgleicher Ausstoß (GWP*) kommt bitgenau zur Erwärmung hinzu und lässt das CO₂ in der Luft unverändert, weniger Methan senkt die Erwärmung (`climate_gases.rs`),
 2025 liegt weniger als 1 ppm neben der Messung der NOAA, der Anteil sinkt mit sinkenden Emissionen, und die
 Konzentration erreicht vor 2050 ihren Höchststand, wenn CO₂ schnell sinkt (`climate_co2.rs`). Mit Energie: BIP, CO₂ je Person,
 CO₂ je Dollar und Energie je Person werden aus den geschriebenen Werten bitgenau nachgerechnet, für 175

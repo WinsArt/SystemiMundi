@@ -24,7 +24,16 @@ Model: [../climate_co2.md](../climate_co2.md), formulas: [../formulas/climate_co
 | land use outside the 177 countries (`land_use_rest`) | 0.033 Gt per year, constant, range 0–0.1 | Global Carbon Budget 2026 v0.1: Global minus the 177 countries, mean of the three models 2020–2024 |
 | Aruba, Bermuda, Hong Kong, Macao | land use 0 | not in the source (no land-use data of their own, almost no land); written as 0 in the pack so every country of the set has a value |
 | `land_use_models` | 3 | the number of bookkeeping models in the mean |
-| only CO₂ after 2024 | other gases and aerosols unchanged in their effect | a first step; TCRE is defined for CO₂ |
+| methane and nitrous oxide per country (`co2_gases`) | national totals without land use, PRIMAP-hist v2.6, scenario HISTCR | CC BY 4.0; country-reported data first, third-party data (EDGAR, FAOSTAT) where a country reports none; v2.7 has another licence |
+| their path | the straight line through 2014–2023 per country (learned up to 2023, carried one year on to 2024), never below 0 | as GDP per person; the source ends in 2023 |
+| `ch4_change`, `n2o_change` | 0 per year, range −0.2 to +0.05 | scenario choice: extra yearly change as a share, e.g. −0.03 for 3 % less a year |
+| GWP100 of methane (`gwp_ch4`) | 27.0, range 27.0–29.8 | IPCC AR6 WG1 Table 7.15: 27.0 non-fossil, 29.8 fossil methane; about two thirds of human methane come from farming and waste, a third from coal, oil and gas |
+| GWP100 of nitrous oxide (`gwp_n2o`) | 273, range 155–391 | IPCC AR6 WG1 Table 7.15: 273 ± 118 |
+| methane as warming-equivalent (GWP*) | 0.28 × amount + 85 years × yearly change, times GWP100 | Smith, Cain and Allen 2021, npj Climate and Atmospheric Science 4, 19: E* = GWP100 (4.53 E(t) − 4.25 E(t−20)); the 20-year difference as 20 × the yearly change holds for smooth paths, which the model has |
+| nitrous oxide as warming-equivalent | GWP100 × amount | lives about 110 years, so it counts like CO₂ |
+| gases outside the 177 countries (`ch4_rest`, `n2o_rest`) | 7.55 Mt CH₄ and 0.269 Mt N₂O per year, constant | PRIMAP-hist v2.6: EARTH minus the 177 countries, mean 2019–2023 |
+| Bermuda | methane and nitrous oxide 0 | not in the source; written as 0 in the pack so every country of the set has a value |
+| other gases and aerosols after 2024 | unchanged in their effect | F-gases are about 2 % of greenhouse gases; less aerosol (cleaner air) would add warming, more would cool; not modelled yet |
 | CO₂ in the air 2024 (`ppm_start`) | 422.79 ppm | NOAA Global Monitoring Laboratory, global annual mean (co2_annmean_gl.txt, version 2026-11; uncertainty 0.09 ppm) |
 | CO₂ before industry (`ppm_preindustrial`) | 278 ppm, range 275–281 | Global Carbon Budget 2024 after Gulev et al. 2021: about 278 ppm in 1750 |
 | sink rate (`sink_rate`) | 0.022 per year, range 0.018–0.026 | calibrated: ocean 2.9 and land 3.2 GtC per year in 2014–2023 (Global Carbon Budget 2024, ± 0.4 and ± 0.9) divided by the CO₂ above 278 ppm, mean of NOAA 2014–2023 408.65 ppm = 130.65 ppm = 277.5 GtC; the range follows the uncertainty of the sinks |
