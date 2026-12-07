@@ -5,8 +5,8 @@
 The fourth coupled model. It asks: **how does the warming of the CO₂ forecast change the water of every
 country by 2050?** In one scenario the CO₂ model ([climate_co2.md](climate_co2.md)) warms the Earth, and a
 water model reads the warming of the same year: every degree above the warming of 2024 changes the
-renewable water of every country, through its rain and through evaporation. With the withdrawal of 2022
-the water stress follows ([water_sectors.md](water_sectors.md)). The same model gives the chance of a
+renewable water of every country, through its rain and through evaporation. The withdrawal of 2022 grows
+with the people and the GDP of the same year (see [Withdrawal](#withdrawal)), and the water stress follows ([water_sectors.md](water_sectors.md)). The same model gives the chance of a
 drought year in every country (see [Droughts](#droughts)). One direction only: the water does not
 change the CO₂.
 
@@ -58,18 +58,43 @@ differs from `climate_co2.toml` by less than 0.001 °C (test `climate_water.rs`)
 | file values | 2.03 °C | 92 | 14 → 14 | −9.9 % | +6.1 % | −12.9 % |
 | `runoff_elasticity` 1 / 3 | 2.03 °C | 134 / 80 | 14 → 15 / 14 | −6.7 / −13.2 % | +1.6 / +10.5 % | −8.3 / −17.5 % |
 | `runoff_heat` −0.02 / −0.06 | 2.03 °C | 74 / 117 | 14 → 14 | −8.2 / −11.7 % | +7.5 / +4.7 % | −11.1 / −14.8 % |
-| cleaner air, `so2_change = −0.05` | 2.32 °C | 92 | 14 → 15 | −14.2 % | +8.7 % | −18.5 % |
+| cleaner air, `so2_change = −0.05` | 2.32 °C | 92 | 14 → 14 | −14.2 % | +8.7 % | −18.5 % |
 | less CO₂, `intensity_extra = −0.03` | 1.90 °C | 92 | 14 → 14 | −8.0 % | +4.9 % | −10.5 % |
 
 The Mediterranean dries: Tunisia, Portugal, Malta, Lebanon, Spain and Morocco lose 10–13 % of their
-renewable water by 2050; Tunisia's water stress rises from 99 % to 113 %, Spain's from 43 % to 48 %,
-Egypt's from 141 % to 145 %. South Asia gets wetter: India +6 %, its water stress 66 % → 63 %. The
+renewable water by 2050; Tunisia's water stress rises from 99 % to 108 %, Spain's from 44 % to 45 %,
+Egypt's from 143 % to 156 %. South Asia gets wetter: India +6 %, its water stress 67 % → 63 %. The
 deserts of the Arabian Peninsula and the Sahel get much more water in percent (Oman +32 %), because a
 little more rain is much compared to almost none; there, the model is least reliable (see Limits).
 
-The number of countries above 100 % hardly changes by 2050: those that cross (Tunisia, with cleaner air
-also Barbados) are few, and Oman falls below. The water stress was already above 100 % in 14 countries
+The number of countries above 100 % hardly changes by 2050: those that cross (Tunisia) are few, and Oman
+falls below. The water stress was already above 100 % in 14 countries
 in 2022; the warming makes most of the others drier, but by a tenth, not by half.
+
+## Withdrawal
+The withdrawal of 2022 is split by the shares of its sectors (World Bank WDI from FAO AQUASTAT): water for
+households grows with the people of the engine's population model, water for industry (with the cooling of
+power plants) with the GDP of the CO₂ model, and both need about 1 % less water every year for the same
+use (Wada et al. 2016, Water Futures and Solutions: 0.3–1.2 % a year, in the middle-of-the-road scenario
+0.6–1.1 %). Water for agriculture stays as in 2022, like the cereal area of the harvest models.
+
+```
+withdrawal of the year = agriculture + industry × GDP / GDP of 2022 × efficiency + households × people / people of 2022 × efficiency
+```
+
+| 2050, 152 countries | countries whose withdrawal grows | median change | Tunisia | Egypt | Germany |
+|---|---|---|---|---|---|
+| file values | 87 | +1.2 % | 99 → 108 % | 143 → 156 % | 35 → 28 % |
+| withdrawal as in 2022, `withdrawal_growth = 0` | 0 | 0 % | 99 → 113 % | 141 → 145 % | 35 → 36 % |
+| slow saving, `water_saving = −0.003` | 131 | +8.2 % | 99 → 113 % | 143 → 164 % | 35 → 33 % |
+| fast saving, `water_saving = −0.012` | 77 | +0.3 % | 99 → 107 % | 143 → 154 % | 35 → 26 % |
+| fewer births, `birth_rate_factor = 0.8` | 76 | +0.4 % | 99 → 106 % | 143 → 152 % | 35 → 26 % |
+
+The last three columns are the water stress of 2025 → 2050. The withdrawal grows most where many people are
+added and the economy grows fast: the Democratic Republic of the Congo and the Central African Republic
++67–69 %, Angola, Côte d'Ivoire and Benin +42–44 %, Nigeria +13 %, the USA +11 %, Egypt +7 %. Germany uses
+23 % less, because saving outruns its slow growth. Tunisia withdraws 4 % less (mostly agriculture, which
+stays), so its stress rises less than with the withdrawal of 2022.
 
 ## Droughts
 A drought year is a year in which the drought index SPEI-12 (standardized precipitation evapotranspiration
@@ -120,8 +145,9 @@ almost one in two. South Asia stays as it is (India 11 %).
   the models agree on the sign in many places but not everywhere (the median hides the spread).
 - **Runoff sensitivities** are those of large river basins (Tang and Lettenmaier 2012), used for every
   country; in deserts a few millimetres more rain give a large share but little water.
-- **Withdrawal stays as in 2022**: no growth of people, farms and industry, no saving and no
-  desalination. The water stress is the World Bank's (FAO AQUASTAT) and often older than 2022
+- **Withdrawal**: agriculture stays as in 2022 (no new irrigation); households and industry grow
+  in proportion to people and GDP, with the same saving for every country; that water per person rises with
+  income in poor countries is left out; no desalination. The water stress is the World Bank's (FAO AQUASTAT) and often older than 2022
   ([water_sectors.md](water_sectors.md)).
-- **No feedback**: less water and more droughts do not change the harvest here (that is [water_harvest.md](water_harvest.md),
-  for one country) and nothing changes the CO₂.
+- **No feedback**: less water and more droughts do not change the harvest here (that is
+  [climate_water_harvest.md](climate_water_harvest.md)), and nothing changes the CO₂.

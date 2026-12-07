@@ -55,6 +55,9 @@ const CLIMATE_SETTINGS = [
   { key: "heat", name: "climate_heat", unit: "climate_heat_unit", table: "modules.stock_flow.cereals.constants.heat_scale", field: "value", value: 100, min: 0, max: 150, step: 10, scale: 100, harvestOnly: true },
   // How strongly the runoff follows the precipitation (runoff change / precipitation change, 1-3). Only in the
   // water scenario.
+  // Change of the water needed per dollar and per person each year, in % (the file has a share per year). Only in
+  // the water scenarios.
+  { key: "saving", name: "climate_saving", unit: "climate_intensity_unit", table: "modules.stock_flow.freshwater.constants.water_saving", field: "value", value: -1, min: -3, max: 0, step: 0.1, scale: 100, waterOnly: true },
   { key: "runoff", name: "climate_runoff", unit: "climate_runoff_unit", table: "modules.stock_flow.freshwater.constants.runoff_elasticity", field: "value", value: 2, min: 1, max: 3, step: 0.1, scale: 1, waterOnly: true },
 ];
 const climateValues = Object.fromEntries(CLIMATE_SETTINGS.map((s) => [s.key, s.value]));
@@ -456,6 +459,7 @@ function drawClimate() {
     n: factors.length,
     w: fmt(first(wr, "warming", y1), 2),
     less: factors.filter((f) => f < 1).length,
+    grow: waterAt(wr, "withdrawal_factor", y1).filter((f) => f > 1).length,
     o0: over(wr, y0),
     o1: over(wr, y1),
   });
@@ -464,12 +468,14 @@ function drawClimate() {
   const wi = waterIds.indexOf(id);
   if (wi >= 0) {
     const change = 100 * (factors[wi] - 1);
+    const use = 100 * (waterAt(wr, "withdrawal_factor", y1)[wi] - 1);
     water +=
       " " +
       t("climate_water_country", {
         name: climate.names[id],
         y1,
         c: (change >= 0 ? "+" : "") + fmt(change, 1),
+        u: (use >= 0 ? "+" : "") + fmt(use, 1),
         s0: fmt(waterAt(wr, "water_stress", y0)[wi]),
         s1: fmt(waterAt(wr, "water_stress", y1)[wi]),
       });

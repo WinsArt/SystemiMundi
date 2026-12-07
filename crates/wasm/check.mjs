@@ -436,6 +436,8 @@ for (const sets of [
   [],
   ["modules.stock_flow.freshwater.constants.runoff_elasticity.value=3", "modules.stock_flow.freshwater.constants.runoff_heat.value=-0.06", "modules.stock_flow.co2.constants.so2_change.value=-0.1"],
   ["modules.stock_flow.freshwater.constants.drought_threshold.value=-1.5", "modules.stock_flow.freshwater.constants.spei_spread.value=1.2"],
+  ["modules.stock_flow.freshwater.constants.water_saving.value=-0.003", "modules.population_ages.birth_rate_factor=1.2", "modules.stock_flow.co2.constants.growth_factor.value=1.5"],
+  ["modules.stock_flow.freshwater.constants.withdrawal_growth.value=0"],
 ]) {
   expectSameBoth(
     `climate and water ${sets.join(" ") || "(file values)"}`,

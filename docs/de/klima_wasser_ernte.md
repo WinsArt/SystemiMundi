@@ -44,12 +44,14 @@ Ertrag = Trendertrag × Hitzefaktor × Bewässerungsfaktor × Dürrefaktor
 ## Ergebnisse (6. Dez. 2026)
 | 2050, 140 Länder | Erwärmung | Welt (Mrd. t) | unter dem Trend | nur Hitze | nur Dürren | nur Bewässerung | Ägypten | Marokko | Spanien | Indien |
 |---|---|---|---|---|---|---|---|---|---|---|
-| Werte der Datei | 2,03 °C | 3,67 | −4,3 % | −3,84 % | −0,46 % | −0,02 % | −8,6 % | −6,5 % | −5,7 % | −2,9 % |
-| `drought_loss` 0,05 / 0,15 | 2,03 °C | 3,68 / 3,66 | −4,1 / −4,5 % | −3,84 % | −0,23 / −0,70 % | −0,02 % | −7,5 / −9,7 % | −5,3 / −7,8 % | −4,9 / −6,5 % | −3,0 / −2,9 % |
-| `ky = 1.25` | 2,03 °C | 3,67 | −4,3 % | −3,84 % | −0,46 % | −0,02 % | −9,2 % | −6,5 % | −5,7 % | −2,9 % |
-| halbe Hitzeverluste, `heat_scale = 0.5` | 2,03 °C | 3,74 | −2,4 % | −1,92 % | −0,46 % | −0,02 % | −6,7 % | −4,6 % | −3,7 % | −1,4 % |
-| saubere Luft, `so2_change = −0.05` | 2,32 °C | 3,60 | −6,2 % | −5,49 % | −0,68 % | −0,03 % | −11,5 % | −9,1 % | −8,2 % | −4,2 % |
-| weniger CO₂, `intensity_extra = −0.03` | 1,90 °C | 3,70 | −3,5 % | −3,11 % | −0,37 % | −0,02 % | −7,2 % | −5,4 % | −4,6 % | −2,4 % |
+| Werte der Datei | 2,03 °C | 3,67 | −4,3 % | −3,84 % | −0,46 % | −0,06 % | −14,5 % | −6,5 % | −5,7 % | −2,9 % |
+| `drought_loss` 0,05 / 0,15 | 2,03 °C | 3,68 / 3,66 | −4,1 / −4,6 % | −3,84 % | −0,23 / −0,70 % | −0,06 % | −13,5 / −15,5 % | −5,3 / −7,8 % | −4,9 / −6,5 % | −3,0 / −2,9 % |
+| `ky = 1.25` | 2,03 °C | 3,67 | −4,4 % | −3,84 % | −0,46 % | −0,08 % | −16,6 % | −6,5 % | −5,7 % | −2,9 % |
+| halbe Hitzeverluste, `heat_scale = 0.5` | 2,03 °C | 3,74 | −2,4 % | −1,92 % | −0,46 % | −0,06 % | −12,8 % | −4,6 % | −3,7 % | −1,4 % |
+| Entnahme wie 2022, `withdrawal_growth = 0` | 2,03 °C | 3,67 | −4,3 % | −3,84 % | −0,46 % | −0,02 % | −8,6 % | −6,5 % | −5,7 % | −2,9 % |
+| langsames Wassersparen, `water_saving = −0.003` | 2,03 °C | 3,67 | −4,4 % | −3,84 % | −0,46 % | −0,10 % | −18,6 % | −6,5 % | −5,7 % | −2,9 % |
+| saubere Luft, `so2_change = −0.05` | 2,32 °C | 3,60 | −6,2 % | −5,49 % | −0,68 % | −0,07 % | −17,2 % | −9,1 % | −8,2 % | −4,2 % |
+| weniger CO₂, `intensity_extra = −0.03` | 1,90 °C | 3,70 | −3,5 % | −3,11 % | −0,37 % | −0,06 % | −13,2 % | −5,4 % | −4,6 % | −2,4 % |
 
 „Nur“: die Welternte mit nur diesem Faktor, gegen den Trend. Der Trend beträgt 3,83 Mrd. t (Kap Verde,
 dessen Ertragstrend 0 ist, zählt mit 0).
@@ -57,20 +59,25 @@ dessen Ertragstrend 0 ist, zählt mit 0).
 - **Hitze kostet am meisten, überall.** Sie nimmt 3,8 der 4,3 % der Welt.
 - **Dürren fügen ein Zehntel hinzu.** Weltweit 0,5 %, aber in Nordafrika und im Nahen Osten 2–3 % (Marokko,
   Tunesien, Algerien, Jordanien, Saudi-Arabien, Ägypten), wo die Dürre-Wahrscheinlichkeit am stärksten steigt.
-- **Wassermangel trifft wenige Länder hart.** Nur 5 Länder haben 2050 zu wenig Bewässerungswasser (Ägypten,
-  Jordanien, Algerien, Tunesien, Libyen): Ihr erneuerbares Wasser sinkt, während sie schon mehr entnehmen.
-  Ägypten, dessen Ackerland zu 95 % bewässert ist, verliert dadurch 2,5 %; mit Hitze und Dürren 8,6 %, mit
-  Jordanien (8,7 %) am meisten von allen 140 Ländern. Für die Welt sind es 0,02 %.
+- **Wassermangel trifft wenige Länder hart.** Nur 6 Länder haben 2050 zu wenig Bewässerungswasser (Ägypten,
+  Jordanien, Turkmenistan, Algerien, Libyen, Tunesien): Sie entnehmen schon mehr als ihr erneuerbares Wasser,
+  und ihre Städte und Industrie entnehmen mehr, während das Wasser sinkt ([klima_wasser.md](klima_wasser.md),
+  „Entnahme“). Ägypten, dessen Ackerland zu 95 % bewässert ist, verliert dadurch 8,8 %; mit Hitze und Dürren
+  14,5 %, am meisten von allen 140 Ländern, danach Jordanien (10,2 %). Für die Welt sind es 0,06 %. Mit der
+  Entnahme wie 2022 verlöre Ägypten 8,6 %; mit langsamem Wassersparen (0,3 % pro Jahr) 18,6 %, und 10 Länder
+  hätten zu wenig Bewässerungswasser.
 
 ## Grenzen
 - **Wie in den drei Modellen, die es verbindet**: Landesmittel, Pattern Scaling, Verluste je Grad ohne
-  Anpassung, Entnahme wie 2022 ([klima_ernte.md](klima_ernte.md), [klima_wasser.md](klima_wasser.md),
+  Anpassung, Landwirtschaft entnimmt wie 2022 ([klima_ernte.md](klima_ernte.md), [klima_wasser.md](klima_wasser.md),
   [wasser_ernte.md](wasser_ernte.md)).
 - **Hitze und Dürre zählen vielleicht doppelt.** Zhao u. a. 2017 enthalten Studien, deren warme Jahre auch
   trocken waren; Lesk u. a. 2016 trennen Dürren von Hitzewellen, aber beide kommen oft zusammen. Die Summe
   ist vielleicht etwas zu groß.
 - **Der Dürreindex übertreibt in Wüsten** ([klima_wasser.md](klima_wasser.md)): Die Dürreverluste von
   Ägypten, Libyen und den Golfstaaten sind eher Obergrenzen.
+- **Mangel wird gleich verteilt.** Deckt das erneuerbare Wasser die Entnahme nicht mehr, bekommt jeder Sektor
+  denselben Anteil weniger; die Bauern bekommen vielleicht weniger als die Städte (oder mehr).
 - **Bewässerungswasser fehlt erst über 100 % Wasserstress.** Ein Land bei 80 % kann in trockenen Gegenden
   und Jahreszeiten schon Wasser fehlen; ein Land bei 140 % kann mit Wiederverwendung und fossilem
   Grundwasser auskommen, solange sein Wasser nicht sinkt. Das Modell zählt nur die Änderung gegenüber 2022.

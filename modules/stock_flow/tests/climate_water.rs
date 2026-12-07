@@ -71,7 +71,7 @@ fn the_water_changes_with_the_warming_of_the_same_year() {
         for (i, r) in labels.iter().enumerate() {
             let factor = f64::max(0.0, 1.0 + per_k[i] * (warming - 1.36));
             assert_eq!(f.values["freshwater.water_factor"][i].to_bits(), factor.to_bits(), "{r} {}", f.year);
-            let s = stress.get(r, 2022).unwrap() / factor;
+            let s = stress.get(r, 2022).unwrap() * f.values["freshwater.withdrawal_factor"][i] / factor;
             assert_eq!(f.values["freshwater.water_stress"][i].to_bits(), s.to_bits(), "{r} {}", f.year);
         }
     }
@@ -88,9 +88,40 @@ fn the_water_changes_with_the_warming_of_the_same_year() {
 }
 
 #[test]
+fn the_withdrawal_grows_with_people_and_gdp_and_saves_one_percent_a_year() {
+    let record = run(COUPLED, "");
+    let catalog = catalog();
+    let sectors = catalog.get("wdi_water_sectors_2026", Profile::Open).unwrap();
+    let share = |series: &str, r: &str| sectors.series(series).unwrap().get(r, 2022).unwrap();
+    let gdp = catalog.get("wdi_gdp_2026", Profile::Open).unwrap().series("gdp").unwrap();
+    let people = catalog.get("un_wpp_2024_population", Profile::Open).unwrap().series("population").unwrap();
+    let labels = &record.variables.iter().find(|v| v.id == "freshwater.withdrawal_factor").unwrap().labels;
+    // Efficiency: 1 in 2024, 1 % less every year (stock and flow as the engine computes them).
+    let mut level = 1.0_f64;
+    for f in &record.frames {
+        let saving = -0.01 * level;
+        let efficiency = level + saving * 1.0;
+        for (i, r) in labels.iter().enumerate() {
+            let (a, n, d) = (share("water_agriculture", r), share("water_industry", r), share("water_domestic", r));
+            // Same order as the formula: share * GDP / GDP of 2022 * efficiency.
+            let industry = n * f.values["co2.gdp"][i] / gdp.get(r, 2022).unwrap() * efficiency;
+            let domestic = d * f.values["population_ages.total"][i] / people.get(r, 2022).unwrap() * efficiency;
+            let factor = 1.0 + 1.0 * ((a + industry + domestic) / (a + n + d) - 1.0);
+            assert_eq!(f.values["freshwater.withdrawal_factor"][i].to_bits(), factor.to_bits(), "{r} {}", f.year);
+        }
+        level = f64::max(0.0, level + saving * 1.0);
+    }
+    // Germany uses less water in 2050 (few more people, saving faster than growth), Nigeria more.
+    let last = record.frames.last().unwrap();
+    let of = |id: &str| last.values["freshwater.withdrawal_factor"][labels.iter().position(|l| l == id).unwrap()];
+    assert!(of("DEU") < 0.9 && of("NGA") > 1.05, "{} {}", of("DEU"), of("NGA"));
+}
+
+#[test]
 fn without_any_sensitivity_the_water_stress_is_that_of_the_data() {
     let none = "[modules.stock_flow.freshwater.constants.runoff_elasticity]\nvalue = 0.0\n\
-                [modules.stock_flow.freshwater.constants.runoff_heat]\nvalue = 0.0\n";
+                [modules.stock_flow.freshwater.constants.runoff_heat]\nvalue = 0.0\n\
+                [modules.stock_flow.freshwater.constants.withdrawal_growth]\nvalue = 0.0\n";
     let record = run(COUPLED, none);
     let stress = catalog().get("wdi_water_sectors_2026", Profile::Open).unwrap().series("water_stress").unwrap();
     let labels = &record.variables.iter().find(|v| v.id == "freshwater.water_stress").unwrap().labels;

@@ -321,10 +321,12 @@ trend; the text adds the loss of the chosen country; one more slider sets the sh
 not made up (`heat_scale`, 0–150 %, the file holds the share) and
 changes only this run, the other sliders change both runs. Then the water (`scenarios/water_climate.toml`,
 [climate_water.md](climate_water.md)): how many of 152 countries have less renewable water in 2050 and how
-many withdraw more than their renewable water in 2025 and 2050, and how many have drought years more
-often and how many more than one year in three; for the chosen country its change of water, its water
-stress and its chance of a drought year; one more slider sets how strongly runoff follows rain (`runoff_elasticity`, 1–3) and
-changes only this run. Then the harvest with water and droughts (`scenarios/food_water_climate.toml`,
+many withdraw more than their renewable water in 2025 and 2050, in how many the withdrawal grows (with
+people and GDP), and how many have drought years more
+often and how many more than one year in three; for the chosen country its change of water and of
+withdrawal, its water stress and its chance of a drought year; two more sliders set the yearly change of the water
+needed per dollar and per person (`water_saving`, −3 to 0 % a year) and how strongly runoff follows rain
+(`runoff_elasticity`, 1–3); they change only the water runs. Then the harvest with water and droughts (`scenarios/food_water_climate.toml`,
 [climate_water_harvest.md](climate_water_harvest.md)): cereals of 140 countries in 2050 below the trend,
 and how much of it the heat, the drought years and the missing irrigation water each cost alone (how many
 countries lack irrigation water); for the chosen country its three losses; the sliders of the harvest and
@@ -333,7 +335,8 @@ file's values, −3 % a year, half the growth from 2020, births × 0.8 with −1
 TCRE with land use falling by 20 % a year, a sink rate of 0.018 with −8 % a year, the strongest weakening of the sinks from 1.0 °C, and methane falling by 10 % a year with nitrous oxide
 rising by 5 % and the fossil GWP of methane, and SO₂ falling by 8 % a year with the strongest aerosol effect
 and F-gases falling by 5 % a year; for the harvest the file's values and 150 % of the losses with a maize loss of 10 % and the highest
-TCRE; for the water the file's values, the strongest runoff sensitivities with SO₂ falling by 10 % a year, and severe droughts (threshold −1.5) with a spread of 1.2; for the harvest with water and droughts the
+TCRE; for the water the file's values, the strongest runoff sensitivities with SO₂ falling by 10 % a year, severe droughts (threshold −1.5) with a spread of 1.2, slow water saving with more births and faster growth,
+and the withdrawal of 2022; for the harvest with water and droughts the
 file's values and ky 1.25 with 15 % drought loss, runoff elasticity 3 and SO₂ falling by 10 % a year.
 
 A choice above the sliders switches to the model with energy (`scenarios/climate_energy.toml`,

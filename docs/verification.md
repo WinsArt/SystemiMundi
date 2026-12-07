@@ -44,7 +44,8 @@ climate scenario; two models that read each other in the same year are refused (
 [climate_harvest.md](climate_harvest.md)). Climate and water coupled: the 152 countries are exactly the CO₂
 countries with water and CMIP6 data; the water factor and the water stress are recalculated by hand from the
 warming of the same year and the packs, bit for bit; Spain and Morocco get drier, India wetter; with no
-sensitivity the water stress equals the data bit for bit; the mean drought index and the chance of a
+sensitivity and growth of the withdrawal the water stress equals the data bit for bit; the withdrawal factor
+(households with the people, industry with the GDP, 1 % saving a year) is recalculated bit for bit; the mean drought index and the chance of a
 drought year are recalculated bit for bit, most countries get drought years more often, a threshold of −2
 lowers every chance and leaves the water unchanged; the warming is within 0.01 °C of the climate
 scenario (`climate_water.rs`, [climate_water.md](climate_water.md)). Climate, water and harvest coupled:

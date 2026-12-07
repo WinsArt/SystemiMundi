@@ -43,12 +43,14 @@ yield = trend yield × heat factor × irrigation factor × drought factor
 ## Results (6 Dec 2026)
 | 2050, 140 countries | warming | world (bn t) | below trend | heat alone | droughts alone | irrigation alone | Egypt | Morocco | Spain | India |
 |---|---|---|---|---|---|---|---|---|---|---|
-| file values | 2.03 °C | 3.67 | −4.3 % | −3.84 % | −0.46 % | −0.02 % | −8.6 % | −6.5 % | −5.7 % | −2.9 % |
-| `drought_loss` 0.05 / 0.15 | 2.03 °C | 3.68 / 3.66 | −4.1 / −4.5 % | −3.84 % | −0.23 / −0.70 % | −0.02 % | −7.5 / −9.7 % | −5.3 / −7.8 % | −4.9 / −6.5 % | −3.0 / −2.9 % |
-| `ky = 1.25` | 2.03 °C | 3.67 | −4.3 % | −3.84 % | −0.46 % | −0.02 % | −9.2 % | −6.5 % | −5.7 % | −2.9 % |
-| half the heat losses, `heat_scale = 0.5` | 2.03 °C | 3.74 | −2.4 % | −1.92 % | −0.46 % | −0.02 % | −6.7 % | −4.6 % | −3.7 % | −1.4 % |
-| cleaner air, `so2_change = −0.05` | 2.32 °C | 3.60 | −6.2 % | −5.49 % | −0.68 % | −0.03 % | −11.5 % | −9.1 % | −8.2 % | −4.2 % |
-| less CO₂, `intensity_extra = −0.03` | 1.90 °C | 3.70 | −3.5 % | −3.11 % | −0.37 % | −0.02 % | −7.2 % | −5.4 % | −4.6 % | −2.4 % |
+| file values | 2.03 °C | 3.67 | −4.3 % | −3.84 % | −0.46 % | −0.06 % | −14.5 % | −6.5 % | −5.7 % | −2.9 % |
+| `drought_loss` 0.05 / 0.15 | 2.03 °C | 3.68 / 3.66 | −4.1 / −4.6 % | −3.84 % | −0.23 / −0.70 % | −0.06 % | −13.5 / −15.5 % | −5.3 / −7.8 % | −4.9 / −6.5 % | −3.0 / −2.9 % |
+| `ky = 1.25` | 2.03 °C | 3.67 | −4.4 % | −3.84 % | −0.46 % | −0.08 % | −16.6 % | −6.5 % | −5.7 % | −2.9 % |
+| half the heat losses, `heat_scale = 0.5` | 2.03 °C | 3.74 | −2.4 % | −1.92 % | −0.46 % | −0.06 % | −12.8 % | −4.6 % | −3.7 % | −1.4 % |
+| withdrawal as in 2022, `withdrawal_growth = 0` | 2.03 °C | 3.67 | −4.3 % | −3.84 % | −0.46 % | −0.02 % | −8.6 % | −6.5 % | −5.7 % | −2.9 % |
+| slow water saving, `water_saving = −0.003` | 2.03 °C | 3.67 | −4.4 % | −3.84 % | −0.46 % | −0.10 % | −18.6 % | −6.5 % | −5.7 % | −2.9 % |
+| cleaner air, `so2_change = −0.05` | 2.32 °C | 3.60 | −6.2 % | −5.49 % | −0.68 % | −0.07 % | −17.2 % | −9.1 % | −8.2 % | −4.2 % |
+| less CO₂, `intensity_extra = −0.03` | 1.90 °C | 3.70 | −3.5 % | −3.11 % | −0.37 % | −0.06 % | −13.2 % | −5.4 % | −4.6 % | −2.4 % |
 
 "Alone": the world harvest with only that factor, against the trend. The trend is 3.83 bn t (Cape Verde,
 whose yield trend is 0, counts with 0).
@@ -56,20 +58,25 @@ whose yield trend is 0, counts with 0).
 - **Heat costs most, everywhere.** It takes 3.8 of the 4.3 % of the world.
 - **Droughts add a tenth.** Worldwide 0.5 %, but in North Africa and the Middle East 2–3 % (Morocco,
   Tunisia, Algeria, Jordan, Saudi Arabia, Egypt), where the drought chance rises most.
-- **Water shortage hits few countries hard.** Only 5 countries lack irrigation water in 2050 (Egypt,
-  Jordan, Algeria, Tunisia, Libya): their renewable water falls while they already withdraw more than it.
-  Egypt, with 95 % of its cropland irrigated, loses 2.5 % to it; together with heat and droughts 8.6 %, the
-  most of all 140 countries with Jordan (8.7 %). For the world it is 0.02 %.
+- **Water shortage hits few countries hard.** Only 6 countries lack irrigation water in 2050 (Egypt,
+  Jordan, Turkmenistan, Algeria, Libya, Tunisia): they already withdraw more than their renewable water, and
+  their towns and industry withdraw more while the water falls ([climate_water.md](climate_water.md),
+  "Withdrawal"). Egypt, with 95 % of its cropland irrigated, loses 8.8 % to it; together with heat and
+  droughts 14.5 %, the most of all 140 countries, then Jordan (10.2 %). For the world it is 0.06 %. With the
+  withdrawal as in 2022 Egypt would lose 8.6 %; with slow water saving (0.3 % a year) 18.6 %, and 10
+  countries would lack irrigation water.
 
 ## Limits
 - **As in the three models it joins**: country means, pattern scaling, losses per degree without
-  adaptation, withdrawal as in 2022 ([climate_harvest.md](climate_harvest.md),
+  adaptation, agriculture withdraws as in 2022 ([climate_harvest.md](climate_harvest.md),
   [climate_water.md](climate_water.md), [water_harvest.md](water_harvest.md)).
 - **Heat and drought may count twice.** Zhao et al. 2017 include studies whose warm years were also dry;
   Lesk et al. 2016 separate droughts from heat waves, but the two often come together. The sum may be a
   little too large.
 - **The drought index overstates deserts** ([climate_water.md](climate_water.md)): the drought losses of
   Egypt, Libya and the Gulf states are rather upper bounds.
+- **Shortage is shared evenly.** When the renewable water no longer covers the withdrawal, every sector
+  gets the same share less; farmers may get less than towns (or more).
 - **Irrigation water is missing only above 100 % water stress.** A country at 80 % may already lack water
   in dry regions and seasons; a country at 140 % may get by with reuse and fossil groundwater as long as its
   water does not fall. The model counts only the change against 2022.
