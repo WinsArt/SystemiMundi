@@ -369,6 +369,74 @@ const I18N = {
     poverty_world:
       "The {n} countries in {year}: {poor} million people below $3.00 a day ({pDiff} million against the file " +
       "values), {diet} million cannot afford a healthy diet ({dDiff} million).",
+    h_finance: "What if? Public debt",
+    hint_finance:
+      "How much does the state owe, as a share of GDP? Every year the debt grows by its effective rate (the real " +
+      "interest and other changes of the debt, the median of 2014–2023) and shrinks against a growing GDP; a primary " +
+      "surplus (revenue above spending without interest) pays some of it off. The primary balance starts as in 2023 " +
+      "and rises a little as the debt rises. GDP from the growth model. Unlike the IMF, the model assumes no plans to " +
+      "save. IMF data.",
+    finance_primary: "Primary balance",
+    finance_primary_unit: "% of GDP more than 2023",
+    finance_rate: "Interest rate",
+    finance_rate_unit: "percentage points more",
+    finance_reaction: "Saving when debt rises",
+    finance_reaction_unit: "% of GDP per 100 % debt",
+    finance_country:
+      "{name}: debt {dFrom} % of GDP in {first}, {dTo} % in {year}. Primary balance in {first}: {pFrom} % of GDP; " +
+      "{steady} % would keep the debt steady.",
+    finance_none: "{name}: no IMF debt data for every year 2003–2024, or not in the growth model.",
+    finance_world:
+      "The {n} countries in {year}: debt {debt} % of their GDP together ({diff} points against the file values); " +
+      "{over} countries above 100 %.",
+    h_sea: "What if? Sea level",
+    hint_sea:
+      "How high will the sea rise? As in the semi-empirical model of Rahmstorf (2007), the sea level rises the faster, " +
+      "the warmer the world is; the strength is fitted to satellite measurements 1993–2024. The warming comes from the " +
+      "climate model. The ice sheets of Greenland and Antarctica may melt faster than so far: that is the first slider. " +
+      "For every country: the people living 5 metres or less above sea level (share of 2015, people of the population model).",
+    sea_ice: "Extra melt of the ice sheets",
+    sea_ice_unit: "mm a year",
+    sea_country: "{name}: {low} million people live 5 metres or less above sea level in {year} ({share} % of the people).",
+    sea_none: "{name}: not in the climate model.",
+    sea_world:
+      "The sea in {year}: {rise} cm higher than in 2024 ({since} cm higher than in 1993), rising {rate} mm a year; warming " +
+      "{warming} °C. The {n} countries: {low} million people 5 metres or less above sea level.",
+    h_forest: "What if? Forests and species",
+    hint_forest:
+      "How much forest will there be? Every country keeps the yearly change of its forest area of 2014–2023 (FAO); the " +
+      "first slider makes it faster or turns it around, the second plants new forest. Species as a view: with less forest " +
+      "than in 1993, a country may lose part of its forest species in the long run (species-area relationship, " +
+      "species ∝ area^0.25). That is a risk over decades, not a count of species dying out.",
+    forest_change: "Change of the forest area",
+    forest_change_unit: "× 2014–2023",
+    forest_planting: "New forest planted",
+    forest_planting_unit: "% of the land a year",
+    forest_country:
+      "{name}: forest on {sFrom} % of the land in {first}, {sTo} % in {year} ({vs} % of the forest of 1993); " +
+      "forest species at risk in the long run: {rFrom} % in {first}, {rTo} % in {year}.",
+    forest_none: "{name}: no FAO forest area for every year 1993–2023, or no forest in 1993.",
+    forest_world:
+      "The {n} countries in {year}: {area} million km² of forest ({diff} against the file values); {risk} countries " +
+      "with more than 5 % of their forest species at risk.",
+    h_fish: "What if? Fish",
+    hint_fish:
+      "How much fish will there be? Wild catch has hardly changed since the 1990s: the seas give no more, and more than a third " +
+      "of the fish stocks are overfished (FAO). Every country keeps its catch of 2024; the first slider changes it, e.g. " +
+      "less catch so that stocks can recover. Aquaculture (fish farms, mussels, shrimp, seaweed) grows: every country " +
+      "keeps its yearly change of 2015–2024; the second slider makes it faster or slower. Fish per person is what a " +
+      "country produces, not what its people eat.",
+    fish_catch: "Wild catch",
+    fish_catch_unit: "× 2024",
+    fish_farm: "Growth of aquaculture",
+    fish_farm_unit: "× 2015–2024",
+    fish_country:
+      "{name}: {pFrom} kg of fish per person in {first}, {pTo} kg in {year}; in {year} wild catch {capture} thousand t, " +
+      "aquaculture {aTo} thousand t ({aFrom} in {first}), {share} % farmed.",
+    fish_none: "{name}: no FAO catch and aquaculture for every year 2004–2024.",
+    fish_world:
+      "The {n} countries in {year}: {total} million t of fish ({diff} against the file values), {share} % farmed, " +
+      "{perPerson} kg per person.",
     h_urban: "What if? Towns and cities",
     hint_urban:
       "How many people live in towns and cities? As in the UN projections, urban people grow faster than rural " +

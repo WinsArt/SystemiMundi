@@ -1,0 +1,21 @@
+# Backtest of the forest model (docs/forest.md): it learns the trend of 2004-2013 only and simulates 2014-2023;
+# compared with the forest area FAO published (docs/backtest.md). FAO data via the World Bank: profile `open` only.
+format_version = 1
+name = "Forest backtest: learns 2004-2013 and simulates 2014-2023 (FAO via World Bank WDI)"
+description = "Forest area of 201 countries 2014-2023 from the trend of 2004-2013, to compare with the forest area FAO published."
+seed = 1
+years = 10
+start_year = 2014
+
+[regions]
+set = "wdi_forest_2026"
+
+# Compared after the run with the forest area FAO published (docs/backtest.md).
+[backtest]
+variable = "forest.forest"
+pack = "wdi_forest_2026"
+series = "forest"
+
+[modules.stock_flow.forest]
+description = "Forest area with the trend of the ten years before the first, and the forest species at risk."
+include = ["forest_species"]

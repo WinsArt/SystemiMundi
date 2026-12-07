@@ -80,6 +80,14 @@ const povertyScenario = read(root, "scenarios", "poverty_economy.toml");
 const conflictScenario = read(root, "scenarios", "conflict_displacement.toml");
 // Urbanization: urban share with the urban-rural growth difference (docs/urban.md).
 const urbanScenario = read(root, "scenarios", "urban_population.toml");
+// Public finances: public debt with the growth model (docs/finance.md).
+const financeScenario = read(root, "scenarios", "finance_debt.toml");
+// Sea level: global mean sea level from the warming, people near sea level (docs/sea_level.md).
+const seaScenario = read(root, "scenarios", "climate_sea_level.toml");
+// Forests and biodiversity: forest area and species at risk (docs/forest.md).
+const forestScenario = read(root, "scenarios", "forest_species.toml");
+// Fisheries and aquaculture: wild catch, farmed fish and fish per person (docs/fishery.md).
+const fishScenario = read(root, "scenarios", "fish_production.toml");
 // All packs of data/, read like the command line reads them. Only packs whose licence allows
 // redistribution belong in data/ (docs/data.md); their attribution is shown on the page.
 // A commercial build leaves out every pack with `commercial = false` (NC licences, docs/data.md rule 5).
@@ -122,6 +130,10 @@ const data =
   `const POVERTY_SCENARIO = ${JSON.stringify(povertyScenario)};\n` +
   `const CONFLICT_SCENARIO = ${JSON.stringify(conflictScenario)};\n` +
   `const URBAN_SCENARIO = ${JSON.stringify(urbanScenario)};\n` +
+  `const FINANCE_SCENARIO = ${JSON.stringify(financeScenario)};\n` +
+  `const SEA_SCENARIO = ${JSON.stringify(seaScenario)};\n` +
+  `const FOREST_SCENARIO = ${JSON.stringify(forestScenario)};\n` +
+  `const FISH_SCENARIO = ${JSON.stringify(fishScenario)};\n` +
   `const PROFILE = ${JSON.stringify(profile)};\n` +
   `const PACKS =${JSON.stringify(packs)};\n` +
   `const MODELS = ${JSON.stringify(models)};\n` +

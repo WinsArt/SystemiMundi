@@ -284,6 +284,36 @@ Ernährung, das mittlere Einkommen und den Gini-Index 2024 und 2050; eine zweite
 unter 3,00 Dollar am Tag und ohne bezahlbare gesunde Ernährung 2050 und den Unterschied zu den Werten der
 Datei. Die Expertenansicht zeigt den Terminal-Befehl.
 
+**What if? Public debt.** Nur im Bau mit Profil `open` (Paket `imf_weo_fiscal_2026`). Vier Schieberegler
+rechnen `scenarios/finance_debt.toml` ([staatsfinanzen.md](staatsfinanzen.md)) von 2024 bis 2050 für 129 Länder:
+der Primärsaldo (−5 bis +5 % des BIP gegenüber 2023), der Zinssatz (−3 bis +5 Prozentpunkte), wie stark
+Regierungen sparen, wenn die Schuld steigt (0–10 % des BIP je 100 % Schuld), und das zusätzliche
+Produktivitätswachstum des Wachstumsmodells. Eine Zeile nennt für das gewählte Land die Schuld 2024 und 2050,
+den Primärsaldo 2024 und den Saldo, der die Schuld gleich halten würde; eine zweite die Schuld aller 129 Länder
+zusammen in % ihres BIP und wie viele über 100 % liegen. Die Expertenansicht zeigt den Terminal-Befehl.
+
+**What if? Sea level.** Nur im Bau mit Profil `open` (Pakete `wdi_coast_2026`, `wdi_gdp_2026`). Zwei
+Schieberegler rechnen `scenarios/climate_sea_level.toml` ([meeresspiegel.md](meeresspiegel.md)) von 2025 bis 2050
+für 177 Länder: das zusätzliche Schmelzen der Eisschilde (0–20 mm im Jahr) und die zusätzliche Änderung von CO₂ je
+Dollar des Klimamodells. Eine Zeile nennt für das gewählte Land die Menschen, die 2050 höchstens 5 Meter über dem
+Meeresspiegel leben; eine zweite den Anstieg des Meeres seit 2024 und seit 1993, seinen jährlichen Anstieg und die
+Erwärmung 2050 sowie die Menschen nahe am Meeresspiegel aller 177 Länder. Die Expertenansicht zeigt den
+Terminal-Befehl.
+
+**What if? Forests and species.** Nur im Bau mit Profil `open` (Paket `wdi_forest_2026`). Zwei Schieberegler
+rechnen `scenarios/forest_species.toml` ([wald.md](wald.md)) von 2024 bis 2050 für 201 Länder: die Änderung der
+Waldfläche (−1 bis 2 × die jährliche Änderung von 2014–2023) und neu gepflanzter Wald (0–1 % des Landes im
+Jahr). Eine Zeile nennt für das gewählte Land den Wald in % des Landes und den Anteil seiner Waldarten, der
+langfristig in Gefahr ist; eine zweite den Wald aller 201 Länder und wie viele mehr als 5 % ihrer Waldarten in
+Gefahr haben. Die Expertenansicht zeigt den Terminal-Befehl.
+
+**What if? Fish.** Nur im Bau mit Profil `open` (Paket `wdi_fish_2026`). Zwei Schieberegler rechnen
+`scenarios/fish_production.toml` ([fischerei.md](fischerei.md)) von 2025 bis 2050 für 204 Länder: den Wildfang
+(0–1,5 × der Fang von 2024) und das Wachstum der Aquakultur (−1 bis 3 × die jährliche Änderung von 2015–2024).
+Eine Zeile nennt für das gewählte Land den erzeugten Fisch je Person, Wildfang und Aquakultur und den
+gezüchteten Anteil; eine zweite den Fisch aller 204 Länder, den gezüchteten Anteil und den Fisch je Person. Die
+Expertenansicht zeigt den Terminal-Befehl.
+
 **What if? Towns and cities.** Nur im Bau mit Profil `open` (Paket `wdi_urban_2026`). Ein Schieberegler rechnet
 `scenarios/urban_population.toml` ([verstaedterung.md](verstaedterung.md)) von 2025 bis 2050 für 204 Länder: das
 Tempo der Verstädterung (0–3 × der Wachstumsunterschied Stadt–Land von 2015–2024). Eine Zeile nennt für das

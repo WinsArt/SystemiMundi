@@ -1,0 +1,14 @@
+International Monetary Fund (IMF): Copyright and Usage, section "The Use of IMF Data"
+https://www.imf.org/en/about/copyright-and-terms (effective 11 October 2024; read 7 December 2026)
+
+The terms are not copied here; the page above is the only valid text. This file only points to it and notes,
+in our own words, what the project relied on when it read the page (no legal review):
+
+- The section covers published statistical data of the IMF, among them the World Economic Outlook database.
+- Such data may be downloaded, extracted, copied, adapted, published and distributed, on conditions that
+  include: the IMF is named as the source with the database and a link; the data are not altered so that
+  their nature or accuracy changes, and a material transformation is stated with the source; whoever passes
+  the data on takes reasonable steps to make its users follow these terms.
+- For commercial reuse the IMF asks to be contacted for permission. The data of this repository under these
+  terms are therefore for the profile `open` only (pack.toml: commercial = false).
+- The IMF provides the data "as is", without warranty.

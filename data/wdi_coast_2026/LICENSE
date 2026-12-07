@@ -1,0 +1,10 @@
+SPDX-License-Identifier: CC-BY-4.0
+Creative Commons Attribution 4.0 International: https://creativecommons.org/licenses/by/4.0/legalcode
+Full text: LICENSES/CC-BY-4.0.txt in the repository root.
+
+Source: World Bank, World Development Indicators, retrieved 7 December 2026: Population living in areas where
+elevation is below 5 meters (% of total population) (EN.POP.EL5M.ZS) and Land area where elevation is below 5
+meters (% of total land area) (AG.LND.EL5M.ZS); both from CIESIN (Columbia University) and CIDR (City
+University of New York), Low Elevation Coastal Zone (LECZ) Urban-Rural Population and Land Area Estimates,
+Version 3. The data was adapted (countries selected, two indicators in one file; see pack.toml and README.md).
+The World Bank, CIESIN and CIDR do not endorse this project or its results.

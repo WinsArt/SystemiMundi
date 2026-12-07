@@ -1,0 +1,33 @@
+# Forests and biodiversity (docs/forest.md, docs/formulas/forest.md): the forest area of every country changes
+# by the yearly change of the ten years before the first (slope of a straight line through the FAO forest area,
+# via World Bank WDI, tools/make_wdi_forest_pack.py), times `change_factor`, plus extra planting. It never falls
+# below 0 or rises above the land area of the country.
+# Biodiversity as a view: the species-area relationship S = c x A^z (Arrhenius 1921) says how many of the forest
+# species of 1993 a country could keep in the long run with the forest it has. The loss does not happen at once
+# (an "extinction debt"); the model gives the share at risk, not species that die out in a given year.
+per_region = true
+
+[learned]
+forest_start = { pack = "wdi_forest_2026", series = "forest", unit = "ha", method = "last", description = "Forest area in the year before the first" }
+forest_gain = { pack = "wdi_forest_2026", series = "forest", unit = "ha/year", method = "slope", years = 10, description = "Yearly change of the forest area: slope of the ten years before the first" }
+forest_ref = { pack = "wdi_forest_2026", series = "forest", unit = "ha", method = "last", until = 1993, description = "Forest area in 1993, the first year with values for all countries of the set" }
+land = { pack = "wdi_forest_2026", series = "land", unit = "ha", method = "last", description = "Land area in the year before the first" }
+
+[constants]
+change_factor = { value = 1.0, unit = "1", range = [-1.0, 2.0], source = "scenario choice; 1 = the forest area changes as in the ten years before the first, 0 = it stays, -1 = the change turns around (docs/assumptions/forest.md)", description = "Yearly change of the forest area as a multiple of the ten years before the first" }
+planting = { value = 0.0, unit = "1/year", range = [0.0, 0.01], source = "scenario choice; 0 = no extra planting; e.g. 0.002 for new forest on 0.2 % of the land area every year (docs/assumptions/forest.md)", description = "Extra new forest every year, as a share of the land area" }
+z = { value = 0.25, unit = "1", range = [0.15, 0.35], source = "exponent of the species-area relationship S = c x A^z (Arrhenius 1921); values of 0.15-0.35 are common, 0.25 is the usual middle (docs/assumptions/forest.md)", description = "Exponent of the species-area relationship" }
+smallest = { value = 0.000001, unit = "1", range = [0.000001, 0.000001], source = "definition: keeps the logarithm finite if a country loses all its forest", description = "Smallest forest share of 1993 used in the species-area relationship" }
+hundred = { value = 100.0, unit = "%", range = [100.0, 100.0], source = "definition: a share of 1 is 100 %", description = "Percent in a share of 1" }
+
+[flows]
+forest_change = { unit = "ha/year", formula = "max(0 - forest_level / dt, min((land - forest_level) / dt, forest_gain * change_factor + planting * land))", write = false, description = "Change of the forest area during the year: the trend times the factor plus planting, so that the forest stays between 0 and the land area" }
+
+[stocks]
+forest_level = { unit = "ha", initial = "forest_start", change = "forest_change", nonnegative = true, write = false, description = "Forest area at the start of the year" }
+
+[auxiliaries]
+forest = { unit = "ha", formula = "forest_level + forest_change * dt", write = true, description = "Forest area at the end of the year" }
+forest_share = { unit = "%", formula = "forest / land * hundred", write = true, description = "Forest as % of the land area" }
+forest_vs_1993 = { unit = "1", formula = "forest / forest_ref", write = true, description = "Forest area relative to 1993" }
+species_at_risk = { unit = "1", formula = "max(0, 1 - exp(z * ln(max(smallest, forest / forest_ref))))", write = true, description = "Share of the forest species of 1993 the country may lose in the long run with this forest (species-area relationship; 0 if there is at least as much forest as in 1993)" }

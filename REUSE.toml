@@ -154,6 +154,35 @@ precedence = "aggregate"
 SPDX-FileCopyrightText = "2026 The World Bank (World Development Indicators; UN IGME, UN WPP, WHO/UNICEF JMP), adapted by SystemiMundi contributors"
 SPDX-License-Identifier = "CC-BY-4.0"
 
+# Adapted from the World Bank World Development Indicators (data/wdi_coast_2026/README.md, tools/make_wdi_coast_pack.py).
+[[annotations]]
+path = ["data/wdi_coast_2026/**"]
+precedence = "aggregate"
+SPDX-FileCopyrightText = "2026 The World Bank (World Development Indicators; CIESIN and CIDR, LECZ v3), adapted by SystemiMundi contributors"
+SPDX-License-Identifier = "CC-BY-4.0"
+
+# Adapted from the World Bank World Development Indicators (data/wdi_forest_2026/README.md, tools/make_wdi_forest_pack.py).
+[[annotations]]
+path = ["data/wdi_forest_2026/**"]
+precedence = "aggregate"
+SPDX-FileCopyrightText = "2026 The World Bank (World Development Indicators; FAO Global Forest Resources Assessment), adapted by SystemiMundi contributors"
+SPDX-License-Identifier = "CC-BY-4.0"
+
+# Adapted from the World Bank World Development Indicators (data/wdi_fish_2026/README.md, tools/make_wdi_fish_pack.py).
+[[annotations]]
+path = ["data/wdi_fish_2026/**"]
+precedence = "aggregate"
+SPDX-FileCopyrightText = "2026 The World Bank (World Development Indicators; FAO FishStat), adapted by SystemiMundi contributors"
+SPDX-License-Identifier = "CC-BY-4.0"
+
+# Adapted from the IMF World Economic Outlook (data/imf_weo_fiscal_2026/README.md, tools/make_imf_weo_pack.py);
+# IMF terms for data, pointer and notes in LICENSES/.
+[[annotations]]
+path = ["data/imf_weo_fiscal_2026/**"]
+precedence = "aggregate"
+SPDX-FileCopyrightText = "2026 International Monetary Fund (World Economic Outlook Database), adapted by SystemiMundi contributors"
+SPDX-License-Identifier = "LicenseRef-IMF-Data"
+
 # Adapted from the World Bank World Development Indicators (data/wdi_urban_2026/README.md, tools/make_wdi_urban_pack.py).
 [[annotations]]
 path = ["data/wdi_urban_2026/**"]

@@ -90,6 +90,20 @@ lässt die übrigen Länder bitgleich und senkt die Zahlen nur, mehr Rückkehr s
 und Landbevölkerung werden mit der gelernten Steigung von ln(Stadt / Land) bitgenau nachgerechnet; mit Tempo 0
 bleibt der Anteil bitgleich bei dem von 2024, schneller geht weiter in dieselbe Richtung; das erste Jahr des
 Rückwärtstests folgt bitgenau aus 2004–2013 (`urban.rs`, [verstaedterung.md](verstaedterung.md)).
+Staatsfinanzen: Die Regionen sind die 129 Länder des IWF-Pakets; Zinssatz, Primärsaldo, stabiler Saldo und
+Schuld werden für jedes Jahr mit dem Median-Zinssatz und dem BIP-Wachstum des Wachstumsmodells bitgenau
+nachgerechnet, auch im Rückwärtstest aus 2004–2013; Sparen senkt die Schuld jedes Landes, ein höherer Zinssatz
+erhöht sie (`finance.rs`, [staatsfinanzen.md](staatsfinanzen.md)). Meeresspiegel: Anstiegsrate, Anstieg seit 2024
+und seit 1993 und die Menschen nahe am Meeresspiegel werden aus der Erwärmung und den Menschen der anderen Modelle
+für alle 177 Länder bitgenau nachgerechnet; der Anstieg ist in jedem Land gleich; 5 mm im Jahr mehr Schmelzen
+ergeben bis 2050 13 cm mehr und lassen Erwärmung und Menschen bitgleich (`sea_level.rs`,
+[meeresspiegel.md](meeresspiegel.md)). Wälder: Die Regionen sind die 201 Länder des Waldpakets; Wald, Anteil,
+Wald gegenüber 1993 und Arten in Gefahr werden aus der Steigung der zehn Jahre vor dem ersten bitgenau
+nachgerechnet; mit Änderungsfaktor 0 bleibt jeder Wald wie im Jahr davor; der Rückwärtstest lernt nur bis 2013
+(`forest.rs`, [wald.md](wald.md)). Fisch: Die Regionen sind die 204 Länder des Fischpakets; Fang, Aquakultur,
+gezüchteter Anteil und Fisch je Person werden aus dem Paket und den Menschen des Bevölkerungsmodells bitgenau
+nachgerechnet; mit Zuchtfaktor 0 bleibt die Aquakultur wie 2024; der Rückwärtstest lernt nur bis 2013
+(`fishery.rs`, [fischerei.md](fischerei.md)).
 Bevölkerung und Nahrung gekoppelt: Mit allen Faktoren 1 ist Getreide
 je Person bitgleich zur Fortschreibung mit UN-Bevölkerung und wird aus dem Bevölkerungsmodell von Hand
 nachgerechnet; mit weniger Geburten bleibt die Ernte bitgleich, und jedes Land hat weniger Menschen und

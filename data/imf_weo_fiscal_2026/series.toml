@@ -1,0 +1,60 @@
+# Time series of this pack (docs/data.md). One value per country and year, 2000-2025, where published.
+[debt]
+file = "fiscal.csv"
+column = "debt"
+unit = "%"
+description = "General government gross debt, % of GDP (IMF WEO GGXWDG_NGDP)"
+
+[primary_balance]
+file = "fiscal.csv"
+column = "primary_balance"
+unit = "%"
+description = "General government primary balance (balance without interest), % of GDP (IMF WEO GGXONLB_NGDP)"
+
+[balance]
+file = "fiscal.csv"
+column = "balance"
+unit = "%"
+description = "General government net lending (+) or borrowing (-), % of GDP (IMF WEO GGXCNL_NGDP)"
+
+[revenue]
+file = "fiscal.csv"
+column = "revenue"
+unit = "%"
+description = "General government revenue, % of GDP (IMF WEO GGR_NGDP)"
+
+[spending]
+file = "fiscal.csv"
+column = "spending"
+unit = "%"
+description = "General government total expenditure, % of GDP (IMF WEO GGX_NGDP)"
+
+[real_growth]
+file = "fiscal.csv"
+column = "real_growth"
+unit = "%"
+description = "Growth of GDP at constant prices, % a year (IMF WEO NGDP_RPCH)"
+
+[interest]
+file = "fiscal.csv"
+column = "interest"
+unit = "%"
+description = "Net interest paid, % of GDP: primary balance minus overall balance (derived)"
+
+[debt_share]
+file = "fiscal.csv"
+column = "debt_share"
+unit = "1"
+description = "General government gross debt as a share of GDP: debt / 100 (derived)"
+
+[primary_share]
+file = "fiscal.csv"
+column = "primary_share"
+unit = "1/year"
+description = "Primary balance as a share of the GDP of the year: primary_balance / 100 (derived)"
+
+[effective_rate]
+file = "fiscal.csv"
+column = "effective_rate"
+unit = "1/year"
+description = "Real growth of the debt not explained by the primary balance: (b_t + p_t)(1 + g_t) / b_(t-1) - 1 (derived; real interest plus all other changes of the debt)"

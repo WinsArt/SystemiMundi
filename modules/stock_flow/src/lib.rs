@@ -109,7 +109,8 @@ pub struct LearnedSpec {
     pub series: String,
     /// The unit of the result: the unit of the series, or for `slope` the unit of the series per year.
     pub unit: String,
-    /// "last": the value of the year before the first; "mean": the mean over `years`; "slope": the
+    /// "last": the value of the year before the first; "mean": the mean over `years`; "median": the
+    /// middle value over `years` (the mean of the two middle ones for an even number); "slope": the
     /// slope of the straight line through `years` (least squares, per year); "trend_end": the value of
     /// that line in the year before the first.
     pub method: String,
@@ -387,12 +388,14 @@ impl Model {
             let years = match (l.method.as_str(), l.years) {
                 ("last", None | Some(1)) => 1,
                 ("last", Some(_)) => return Err(at("`last` uses one year; leave out `years`")),
-                ("mean", Some(k @ 1..=50)) | ("slope" | "trend_end", Some(k @ 2..=50)) => k,
-                ("mean" | "slope" | "trend_end", _) => {
-                    return Err(at("`years` must be 1–50 for a mean and 2–50 for a line"));
+                ("mean" | "median", Some(k @ 1..=50)) | ("slope" | "trend_end", Some(k @ 2..=50)) => k,
+                ("mean" | "median" | "slope" | "trend_end", _) => {
+                    return Err(at("`years` must be 1–50 for a mean or median and 2–50 for a line"));
                 }
                 (other, _) => {
-                    return Err(at(&format!("method \"{other}\": use \"last\", \"mean\", \"slope\" or \"trend_end\"")));
+                    return Err(at(&format!(
+                        "method \"{other}\": use \"last\", \"mean\", \"median\", \"slope\" or \"trend_end\""
+                    )));
                 }
             };
             let dim = unit(element, &l.unit)?;
@@ -828,7 +831,8 @@ impl Model {
     }
 }
 
-/// One learned value from the values of consecutive years (oldest first). For a line, the years are
+/// One learned value from the values of consecutive years (oldest first). The median sorts a copy
+/// (total order, so the result never depends on the order of equal values). For a line, the years are
 /// numbered 0, 1, … and the least-squares slope is Σ(x − x̄)(y − ȳ) / Σ(x − x̄)², summed left to right.
 fn learn_value(method: &str, ys: &[f64]) -> f64 {
     let k = ys.len();
@@ -836,6 +840,11 @@ fn learn_value(method: &str, ys: &[f64]) -> f64 {
     match method {
         "last" => ys[k - 1],
         "mean" => mean,
+        "median" => {
+            let mut sorted = ys.to_vec();
+            sorted.sort_by(f64::total_cmp);
+            if k % 2 == 1 { sorted[k / 2] } else { (sorted[k / 2 - 1] + sorted[k / 2]) / 2.0 }
+        }
         _ => {
             let x_mean = (k - 1) as f64 / 2.0;
             let dx: Vec<f64> = (0..k).map(|j| j as f64 - x_mean).collect();
@@ -992,5 +1001,8 @@ mod tests {
         // A straight line is found exactly.
         assert_eq!(learn_value("slope", &[3.0, 5.0, 7.0, 9.0]), 2.0);
         assert_eq!(learn_value("trend_end", &[3.0, 5.0, 7.0, 9.0]), 9.0);
+        // The median: the middle value, or the mean of the two middle ones.
+        assert_eq!(learn_value("median", &[5.0, 1.0, 4.0]), 4.0);
+        assert_eq!(learn_value("median", &[5.0, 1.0, 4.0, 2.0]), 3.0);
     }
 }

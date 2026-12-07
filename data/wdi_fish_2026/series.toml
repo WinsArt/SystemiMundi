@@ -1,0 +1,18 @@
+# Time series of this pack (docs/data.md). One value per country and year, 1960-2024, where published.
+[capture]
+file = "fish.csv"
+column = "capture"
+unit = "t/year"
+description = "Capture fisheries production: wild fish and other aquatic animals caught, live weight, tonnes per year (FAO; World Bank WDI ER.FSH.CAPT.MT)"
+
+[aquaculture]
+file = "fish.csv"
+column = "aquaculture"
+unit = "t/year"
+description = "Aquaculture production: farmed fish, molluscs, crustaceans and aquatic plants, tonnes per year (FAO; World Bank WDI ER.FSH.AQUA.MT)"
+
+[fish]
+file = "fish.csv"
+column = "fish"
+unit = "t/year"
+description = "Capture plus aquaculture, tonnes per year (derived)"

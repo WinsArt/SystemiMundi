@@ -142,6 +142,10 @@ function loadPopulation() {
   loadPoverty();
   loadConflict();
   loadUrban();
+  loadFinance();
+  loadSea();
+  loadForest();
+  loadFish();
   runPopModel();
 }
 
@@ -618,6 +622,479 @@ function drawPoverty(id, name) {
   $("poverty-text").textContent = text;
 }
 
+// ---- Public finances: public debt with the growth model ---------------------------------------------
+// The engine runs scenarios/finance_debt.toml (FINANCE_SCENARIO, models/economy_growth.toml and
+// models/finance_debt.toml) from 2024 to 2050 (docs/finance.md). Not in the commercial build (IMF pack).
+const FINANCE_FILE = "scenarios/finance_debt.toml";
+const FINANCE_KEYS = [
+  { key: "finance.constants.primary_extra", name: "finance_primary", unit: "finance_primary_unit", min: -5, max: 5, step: 0.5, scale: 100 },
+  { key: "finance.constants.rate_extra", name: "finance_rate", unit: "finance_rate_unit", min: -3, max: 5, step: 0.5, scale: 100 },
+  { key: "finance.constants.reaction", name: "finance_reaction", unit: "finance_reaction_unit", min: 0, max: 10, step: 0.5, scale: 100 },
+  { key: "economy.constants.tfp_extra", name: "eco_tfp", unit: "eco_tfp_unit", min: -2, max: 2, step: 0.1, scale: 100 },
+];
+/** @type {Record<string, number>} */
+const financeValues = {
+  "finance.constants.primary_extra": 0,
+  "finance.constants.rate_extra": 0,
+  "finance.constants.reaction": 1,
+  "economy.constants.tfp_extra": 0,
+};
+/** @type {{ base: RunReport | null, run: RunReport | null }} */
+const finance = { base: null, run: null };
+
+function financeSets() {
+  return FINANCE_KEYS.map((k) => `modules.stock_flow.${k.key}.value=${tomlNumber(financeValues[k.key] / k.scale)}`);
+}
+
+function financeOverrides() {
+  return FINANCE_KEYS.map((k) => `[modules.stock_flow.${k.key}]\nvalue = ${tomlNumber(financeValues[k.key] / k.scale)}\n`).join(
+    "",
+  );
+}
+
+function loadFinance() {
+  try {
+    finance.base = JSON.parse(wasm_bindgen.run_loaded(FINANCE_SCENARIO, ""));
+  } catch (_) {
+    return; // pack not built in (commercial build): no part
+  }
+  finance.run = finance.base;
+  $("finance").hidden = false;
+  const box = $("finance-controls");
+  let pending = false;
+  for (const k of FINANCE_KEYS) {
+    const control = sliderControl(box, {
+      id: "finance_" + k.key.replace(/\./g, "_"),
+      name: t(k.name),
+      unit: t(k.unit),
+      min: k.min,
+      max: k.max,
+      step: k.step,
+      value: financeValues[k.key],
+      meta: null,
+      onChange: (v) => {
+        if (!Number.isFinite(v) || v < k.min || v > k.max) return control.set(financeValues[k.key]);
+        financeValues[k.key] = v;
+        if (pending) return;
+        pending = true;
+        requestAnimationFrame(() => {
+          pending = false;
+          try {
+            finance.run = JSON.parse(wasm_bindgen.run_loaded(FINANCE_SCENARIO, financeOverrides()));
+          } catch (e) {
+            lastError = e && e.message ? e.message : String(e);
+            showError();
+            finance.run = null;
+          }
+          if (population) drawFinance($("pop-country").value, population.names[$("pop-country").value]);
+        });
+      },
+    });
+  }
+}
+
+/**
+ * Debt of all countries together as a share of their GDP, in %, in the last year of a run.
+ * @param {RunReport} r
+ */
+function financeWorld(r) {
+  const end = r.record.frames[r.record.frames.length - 1].values;
+  const gdp = end["economy.gdp"], debt = end["finance.debt_share"];
+  let owed = 0, total = 0;
+  for (let j = 0; j < debt.length; j++) {
+    owed += debt[j] * gdp[j];
+    total += gdp[j];
+  }
+  return (100 * owed) / total;
+}
+
+/**
+ * @param {string} id
+ * @param {string} name
+ */
+function drawFinance(id, name) {
+  if (!finance.base) return;
+  $("finance-command").textContent =
+    `systemimundi --data data run --scenario ${FINANCE_FILE} --format csv` + financeSets().map((s) => ` --set ${s}`).join("");
+  const run = finance.run;
+  if (!run) {
+    $("finance-text").textContent = "";
+    return;
+  }
+  const frames = run.record.frames;
+  const start = frames[0].values, end = frames[frames.length - 1].values;
+  const year = frames[frames.length - 1].year, first = frames[0].year;
+  const labels = run.record.variables.find((v) => v.id === "finance.debt_share").labels;
+  const i = labels.indexOf(id);
+  let text = "";
+  if (i < 0) {
+    text = t("finance_none", { name });
+  } else {
+    text = t("finance_country", {
+      name,
+      first,
+      year,
+      dFrom: fmt(start["finance.debt_percent"][i], 0),
+      dTo: fmt(end["finance.debt_percent"][i], 0),
+      pFrom: fmt(100 * start["finance.primary_balance"][i], 1),
+      steady: fmt(100 * start["finance.steady_balance"][i], 1),
+    });
+  }
+  const debt = financeWorld(run), diff = debt - financeWorld(/** @type {RunReport} */ (finance.base));
+  const rounded = fmt(Math.abs(diff), 0);
+  text +=
+    " " +
+    t("finance_world", {
+      n: labels.length,
+      year,
+      debt: fmt(debt, 0),
+      diff: (rounded === fmt(0, 0) ? "" : diff > 0 ? "+" : "−") + rounded,
+      over: end["finance.debt_percent"].filter((x) => x > 100).length,
+    });
+  $("finance-text").textContent = text;
+}
+
+// ---- Sea level: global mean sea level from the warming, people near sea level -------------------------
+// The engine runs scenarios/climate_sea_level.toml (SEA_SCENARIO, the climate model and models/sea_level.toml)
+// from 2025 to 2050 (docs/sea_level.md). Not in the commercial build (World Bank packs).
+const SEA_FILE = "scenarios/climate_sea_level.toml";
+const SEA_KEYS = [
+  { key: "sea.constants.ice_extra", name: "sea_ice", unit: "sea_ice_unit", min: 0, max: 20, step: 1, scale: 1000 },
+  { key: "co2.constants.intensity_extra", name: "climate_intensity", unit: "climate_intensity_unit", min: -10, max: 5, step: 0.5, scale: 100 },
+];
+/** @type {Record<string, number>} */
+const seaValues = {
+  "sea.constants.ice_extra": 0,
+  "co2.constants.intensity_extra": 0,
+};
+/** @type {{ base: RunReport | null, run: RunReport | null }} */
+const sea = { base: null, run: null };
+
+function seaSets() {
+  return SEA_KEYS.map((k) => `modules.stock_flow.${k.key}.value=${tomlNumber(seaValues[k.key] / k.scale)}`);
+}
+
+function seaOverrides() {
+  return SEA_KEYS.map((k) => `[modules.stock_flow.${k.key}]\nvalue = ${tomlNumber(seaValues[k.key] / k.scale)}\n`).join("");
+}
+
+function loadSea() {
+  try {
+    sea.base = JSON.parse(wasm_bindgen.run_loaded(SEA_SCENARIO, ""));
+  } catch (_) {
+    return; // packs not built in (commercial build): no part
+  }
+  sea.run = sea.base;
+  $("sea").hidden = false;
+  const box = $("sea-controls");
+  let pending = false;
+  for (const k of SEA_KEYS) {
+    const control = sliderControl(box, {
+      id: "sea_" + k.key.replace(/\./g, "_"),
+      name: t(k.name),
+      unit: t(k.unit),
+      min: k.min,
+      max: k.max,
+      step: k.step,
+      value: seaValues[k.key],
+      meta: null,
+      onChange: (v) => {
+        if (!Number.isFinite(v) || v < k.min || v > k.max) return control.set(seaValues[k.key]);
+        seaValues[k.key] = v;
+        if (pending) return;
+        pending = true;
+        requestAnimationFrame(() => {
+          pending = false;
+          try {
+            sea.run = JSON.parse(wasm_bindgen.run_loaded(SEA_SCENARIO, seaOverrides()));
+          } catch (e) {
+            lastError = e && e.message ? e.message : String(e);
+            showError();
+            sea.run = null;
+          }
+          if (population) drawSea($("pop-country").value, population.names[$("pop-country").value]);
+        });
+      },
+    });
+  }
+}
+
+/**
+ * @param {string} id
+ * @param {string} name
+ */
+function drawSea(id, name) {
+  if (!sea.base) return;
+  $("sea-command").textContent =
+    `systemimundi --data data run --scenario ${SEA_FILE} --format csv` + seaSets().map((s) => ` --set ${s}`).join("");
+  const run = sea.run;
+  if (!run) {
+    $("sea-text").textContent = "";
+    return;
+  }
+  const frames = run.record.frames;
+  const end = frames[frames.length - 1].values;
+  const year = frames[frames.length - 1].year;
+  const labels = run.record.variables.find((v) => v.id === "sea.low_people").labels;
+  const i = labels.indexOf(id);
+  let text = "";
+  if (i < 0) {
+    text = t("sea_none", { name });
+  } else {
+    const low = end["sea.low_people"][i];
+    text = t("sea_country", {
+      name,
+      year,
+      low: fmt(low / 1e6, 1),
+      share: fmt((100 * low) / end["population_ages.total"][i], 1),
+    });
+  }
+  text +=
+    " " +
+    t("sea_world", {
+      year,
+      rise: fmt(100 * end["sea.sea_rise"][0], 1),
+      since: fmt(100 * end["sea.sea_rise_1993"][0], 1),
+      rate: fmt(1000 * end["sea.rise_rate"][0], 1),
+      warming: fmt(end["co2.warming"][0], 2),
+      n: labels.length,
+      low: fmt(end["sea.low_people"].reduce((x, y) => x + y, 0) / 1e6, 0),
+    });
+  $("sea-text").textContent = text;
+}
+
+// ---- Forests and biodiversity: forest area and species at risk -----------------------------------------
+// The engine runs scenarios/forest_species.toml (FOREST_SCENARIO, models/forest_species.toml) from 2024 to 2050
+// (docs/forest.md). Not in the commercial build (FAO values via the World Bank, profile open).
+const FOREST_FILE = "scenarios/forest_species.toml";
+const FOREST_KEYS = [
+  { key: "forest.constants.change_factor", name: "forest_change", unit: "forest_change_unit", min: -1, max: 2, step: 0.1, scale: 1 },
+  { key: "forest.constants.planting", name: "forest_planting", unit: "forest_planting_unit", min: 0, max: 1, step: 0.05, scale: 100 },
+];
+/** @type {Record<string, number>} */
+const forestValues = {
+  "forest.constants.change_factor": 1,
+  "forest.constants.planting": 0,
+};
+/** @type {{ base: RunReport | null, run: RunReport | null }} */
+const forest = { base: null, run: null };
+
+function forestSets() {
+  return FOREST_KEYS.map((k) => `modules.stock_flow.${k.key}.value=${tomlNumber(forestValues[k.key] / k.scale)}`);
+}
+
+function forestOverrides() {
+  return FOREST_KEYS.map((k) => `[modules.stock_flow.${k.key}]\nvalue = ${tomlNumber(forestValues[k.key] / k.scale)}\n`).join(
+    "",
+  );
+}
+
+function loadForest() {
+  try {
+    forest.base = JSON.parse(wasm_bindgen.run_loaded(FOREST_SCENARIO, ""));
+  } catch (_) {
+    return; // pack not built in (commercial build): no part
+  }
+  forest.run = forest.base;
+  $("forest").hidden = false;
+  const box = $("forest-controls");
+  let pending = false;
+  for (const k of FOREST_KEYS) {
+    const control = sliderControl(box, {
+      id: "forest_" + k.key.replace(/\./g, "_"),
+      name: t(k.name),
+      unit: t(k.unit),
+      min: k.min,
+      max: k.max,
+      step: k.step,
+      value: forestValues[k.key],
+      meta: null,
+      onChange: (v) => {
+        if (!Number.isFinite(v) || v < k.min || v > k.max) return control.set(forestValues[k.key]);
+        forestValues[k.key] = v;
+        if (pending) return;
+        pending = true;
+        requestAnimationFrame(() => {
+          pending = false;
+          try {
+            forest.run = JSON.parse(wasm_bindgen.run_loaded(FOREST_SCENARIO, forestOverrides()));
+          } catch (e) {
+            lastError = e && e.message ? e.message : String(e);
+            showError();
+            forest.run = null;
+          }
+          if (population) drawForest($("pop-country").value, population.names[$("pop-country").value]);
+        });
+      },
+    });
+  }
+}
+
+/**
+ * @param {string} id
+ * @param {string} name
+ */
+function drawForest(id, name) {
+  if (!forest.base) return;
+  $("forest-command").textContent =
+    `systemimundi --data data run --scenario ${FOREST_FILE} --format csv` + forestSets().map((s) => ` --set ${s}`).join("");
+  const run = forest.run;
+  if (!run) {
+    $("forest-text").textContent = "";
+    return;
+  }
+  const frames = run.record.frames;
+  const start = frames[0].values, end = frames[frames.length - 1].values;
+  const year = frames[frames.length - 1].year, first = frames[0].year;
+  const labels = run.record.variables.find((v) => v.id === "forest.forest").labels;
+  const i = labels.indexOf(id);
+  let text = "";
+  if (i < 0) {
+    text = t("forest_none", { name });
+  } else {
+    text = t("forest_country", {
+      name,
+      first,
+      year,
+      sFrom: fmt(start["forest.forest_share"][i], 1),
+      sTo: fmt(end["forest.forest_share"][i], 1),
+      vs: fmt(100 * end["forest.forest_vs_1993"][i], 0),
+      rFrom: fmt(100 * start["forest.species_at_risk"][i], 1),
+      rTo: fmt(100 * end["forest.species_at_risk"][i], 1),
+    });
+  }
+  const total = (/** @type {RunReport} */ r) =>
+    r.record.frames[r.record.frames.length - 1].values["forest.forest"].reduce((x, y) => x + y, 0) / 1e8;
+  const area = total(run), diff = area - total(/** @type {RunReport} */ (forest.base));
+  const rounded = fmt(Math.abs(diff), 2);
+  text +=
+    " " +
+    t("forest_world", {
+      n: labels.length,
+      year,
+      area: fmt(area, 2),
+      diff: (rounded === fmt(0, 2) ? "±" : diff > 0 ? "+" : "−") + rounded,
+      risk: end["forest.species_at_risk"].filter((x) => x > 0.05).length,
+    });
+  $("forest-text").textContent = text;
+}
+
+// ---- Fisheries and aquaculture: wild catch, farmed fish and fish per person -----------------------------
+// The engine runs scenarios/fish_production.toml (FISH_SCENARIO, models/fish_production.toml) from 2025 to 2050
+// (docs/fishery.md). Not in the commercial build (FAO values via the World Bank, profile open).
+const FISH_FILE = "scenarios/fish_production.toml";
+const FISH_KEYS = [
+  { key: "fish.constants.catch_factor", name: "fish_catch", unit: "fish_catch_unit", min: 0, max: 1.5, step: 0.05 },
+  { key: "fish.constants.farm_factor", name: "fish_farm", unit: "fish_farm_unit", min: -1, max: 3, step: 0.1 },
+];
+/** @type {Record<string, number>} */
+const fishValues = {
+  "fish.constants.catch_factor": 1,
+  "fish.constants.farm_factor": 1,
+};
+/** @type {{ base: RunReport | null, run: RunReport | null }} */
+const fish = { base: null, run: null };
+
+function fishSets() {
+  return FISH_KEYS.map((k) => `modules.stock_flow.${k.key}.value=${tomlNumber(fishValues[k.key])}`);
+}
+
+function fishOverrides() {
+  return FISH_KEYS.map((k) => `[modules.stock_flow.${k.key}]\nvalue = ${tomlNumber(fishValues[k.key])}\n`).join("");
+}
+
+function loadFish() {
+  try {
+    fish.base = JSON.parse(wasm_bindgen.run_loaded(FISH_SCENARIO, ""));
+  } catch (_) {
+    return; // pack not built in (commercial build): no part
+  }
+  fish.run = fish.base;
+  $("fish").hidden = false;
+  const box = $("fish-controls");
+  let pending = false;
+  for (const k of FISH_KEYS) {
+    const control = sliderControl(box, {
+      id: "fish_" + k.key.replace(/\./g, "_"),
+      name: t(k.name),
+      unit: t(k.unit),
+      min: k.min,
+      max: k.max,
+      step: k.step,
+      value: fishValues[k.key],
+      meta: null,
+      onChange: (v) => {
+        if (!Number.isFinite(v) || v < k.min || v > k.max) return control.set(fishValues[k.key]);
+        fishValues[k.key] = v;
+        if (pending) return;
+        pending = true;
+        requestAnimationFrame(() => {
+          pending = false;
+          try {
+            fish.run = JSON.parse(wasm_bindgen.run_loaded(FISH_SCENARIO, fishOverrides()));
+          } catch (e) {
+            lastError = e && e.message ? e.message : String(e);
+            showError();
+            fish.run = null;
+          }
+          if (population) drawFish($("pop-country").value, population.names[$("pop-country").value]);
+        });
+      },
+    });
+  }
+}
+
+/**
+ * @param {string} id
+ * @param {string} name
+ */
+function drawFish(id, name) {
+  if (!fish.base) return;
+  $("fish-command").textContent =
+    `systemimundi --data data run --scenario ${FISH_FILE} --format csv` + fishSets().map((s) => ` --set ${s}`).join("");
+  const run = fish.run;
+  if (!run) {
+    $("fish-text").textContent = "";
+    return;
+  }
+  const frames = run.record.frames;
+  const start = frames[0].values, end = frames[frames.length - 1].values;
+  const year = frames[frames.length - 1].year, first = frames[0].year;
+  const labels = run.record.variables.find((v) => v.id === "fish.fish").labels;
+  const i = labels.indexOf(id);
+  let text = "";
+  if (i < 0) {
+    text = t("fish_none", { name });
+  } else {
+    text = t("fish_country", {
+      name,
+      first,
+      year,
+      pFrom: fmt(start["fish.fish_per_person"][i], 1),
+      pTo: fmt(end["fish.fish_per_person"][i], 1),
+      capture: fmt(end["fish.capture"][i] / 1e3, 1),
+      aFrom: fmt(start["fish.aquaculture"][i] / 1e3, 1),
+      aTo: fmt(end["fish.aquaculture"][i] / 1e3, 1),
+      share: fmt(end["fish.farm_share"][i], 0),
+    });
+  }
+  const sumOf = (/** @type {number[]} */ xs) => xs.reduce((x, y) => x + y, 0);
+  const total = (/** @type {RunReport} */ r) => sumOf(r.record.frames[r.record.frames.length - 1].values["fish.fish"]) / 1e6;
+  const tonnes = total(run), diff = tonnes - total(/** @type {RunReport} */ (fish.base));
+  const rounded = fmt(Math.abs(diff), 1);
+  text +=
+    " " +
+    t("fish_world", {
+      n: labels.length,
+      year,
+      total: fmt(tonnes, 1),
+      diff: (rounded === fmt(0, 1) ? "±" : diff > 0 ? "+" : "−") + rounded,
+      share: fmt((100 * sumOf(end["fish.aquaculture"])) / 1e6 / tonnes, 0),
+      perPerson: fmt((tonnes * 1e9) / sumOf(end["population_ages.total"]), 1),
+    });
+  $("fish-text").textContent = text;
+}
+
 // ---- Urbanization: urban share with the urban-rural growth difference ------------------------------
 // The engine runs scenarios/urban_population.toml (URBAN_SCENARIO, models/urban_share.toml) from 2025 to
 // 2050 (docs/urban.md). Not in the commercial build (World Bank pack, profile open).
@@ -938,6 +1415,10 @@ function drawPopulation() {
   drawPoverty(id, name);
   drawConflict(id, name);
   drawUrban(id, name);
+  drawFinance(id, name);
+  drawSea(id, name);
+  drawForest(id, name);
+  drawFish(id, name);
   drawHistory(id, name);
   drawBacktest(id);
 

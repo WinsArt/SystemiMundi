@@ -581,6 +581,91 @@ expectSameBoth(
   () => wasm.backtest(urbanBacktestText, "", packs),
   () => wasm.backtest_loaded(urbanBacktestText, ""),
 );
+// Public finances (docs/finance.md): public debt with the growth model, and its backtest.
+const financeFile = path.join(root, "scenarios/finance_debt.toml");
+const financeText = readFileSync(financeFile, "utf8");
+for (const sets of [
+  [],
+  [
+    "modules.stock_flow.finance.constants.primary_extra.value=0.01",
+    "modules.stock_flow.finance.constants.rate_extra.value=0.005",
+    "modules.stock_flow.finance.constants.reaction.value=0.04",
+    "modules.stock_flow.economy.constants.tfp_extra.value=-0.005",
+  ],
+]) {
+  expectSameBoth(
+    `finance ${sets.join(" ") || "(file values)"}`,
+    cliOutput([...folders, "run", "--scenario", financeFile, "--format", "json", ...setArgs(sets)]),
+    () => wasm.run_with_data(financeText, overridesToml(sets), packs),
+    () => wasm.run_loaded(financeText, overridesToml(sets)),
+  );
+}
+const financeBacktestFile = path.join(root, "scenarios/finance_backtest.toml");
+const financeBacktestText = readFileSync(financeBacktestFile, "utf8");
+expectSameBoth(
+  "finance backtest",
+  cliOutput([...folders, "backtest", "--scenario", financeBacktestFile, "--format", "json"]),
+  () => wasm.backtest(financeBacktestText, "", packs),
+  () => wasm.backtest_loaded(financeBacktestText, ""),
+);
+// Forests and biodiversity (docs/forest.md): forest area and species at risk, and the backtest.
+const forestFile = path.join(root, "scenarios/forest_species.toml");
+const forestText = readFileSync(forestFile, "utf8");
+for (const sets of [
+  [],
+  ["modules.stock_flow.forest.constants.change_factor.value=-0.5", "modules.stock_flow.forest.constants.planting.value=0.003"],
+]) {
+  expectSameBoth(
+    `forest ${sets.join(" ") || "(file values)"}`,
+    cliOutput([...folders, "run", "--scenario", forestFile, "--format", "json", ...setArgs(sets)]),
+    () => wasm.run_with_data(forestText, overridesToml(sets), packs),
+    () => wasm.run_loaded(forestText, overridesToml(sets)),
+  );
+}
+const forestBacktestFile = path.join(root, "scenarios/forest_backtest.toml");
+const forestBacktestText = readFileSync(forestBacktestFile, "utf8");
+expectSameBoth(
+  "forest backtest",
+  cliOutput([...folders, "backtest", "--scenario", forestBacktestFile, "--format", "json"]),
+  () => wasm.backtest(forestBacktestText, "", packs),
+  () => wasm.backtest_loaded(forestBacktestText, ""),
+);
+// Fisheries and aquaculture (docs/fishery.md): wild catch, aquaculture and fish per person, and the backtest.
+const fishFile = path.join(root, "scenarios/fish_production.toml");
+const fishText = readFileSync(fishFile, "utf8");
+for (const sets of [
+  [],
+  ["modules.stock_flow.fish.constants.catch_factor.value=0.7", "modules.stock_flow.fish.constants.farm_factor.value=-0.5"],
+]) {
+  expectSameBoth(
+    `fish ${sets.join(" ") || "(file values)"}`,
+    cliOutput([...folders, "run", "--scenario", fishFile, "--format", "json", ...setArgs(sets)]),
+    () => wasm.run_with_data(fishText, overridesToml(sets), packs),
+    () => wasm.run_loaded(fishText, overridesToml(sets)),
+  );
+}
+const fishBacktestFile = path.join(root, "scenarios/fish_backtest.toml");
+const fishBacktestText = readFileSync(fishBacktestFile, "utf8");
+expectSameBoth(
+  "fish backtest",
+  cliOutput([...folders, "backtest", "--scenario", fishBacktestFile, "--format", "json"]),
+  () => wasm.backtest(fishBacktestText, "", packs),
+  () => wasm.backtest_loaded(fishBacktestText, ""),
+);
+// Sea level (docs/sea_level.md): global mean sea level from the warming, people near sea level.
+const seaFile = path.join(root, "scenarios/climate_sea_level.toml");
+const seaText = readFileSync(seaFile, "utf8");
+for (const sets of [
+  [],
+  ["modules.stock_flow.sea.constants.ice_extra.value=0.007", "modules.stock_flow.co2.constants.intensity_extra.value=-0.04"],
+]) {
+  expectSameBoth(
+    `sea level ${sets.join(" ") || "(file values)"}`,
+    cliOutput([...folders, "run", "--scenario", seaFile, "--format", "json", ...setArgs(sets)]),
+    () => wasm.run_with_data(seaText, overridesToml(sets), packs),
+    () => wasm.run_loaded(seaText, overridesToml(sets)),
+  );
+}
 // Climate, water and harvest coupled (docs/climate_water_harvest.md): heat, missing irrigation water and droughts.
 const climateFullFile = path.join(root, "scenarios/food_water_climate.toml");
 const climateFullText = readFileSync(climateFullFile, "utf8");

@@ -83,7 +83,20 @@ countries with a war leaves the other countries bit-identical and only lowers th
 them too (`conflict.rs`, [conflict.md](conflict.md)). Urbanization: the regions are the 204 countries of the
 urban pack; the urban share, urban and rural people are recalculated bit for bit with the learned slope of
 ln(urban / rural); with speed 0 the share stays at that of 2024 bit for bit, faster goes further the same way;
-the backtest's first year follows bit for bit from 2004–2013 (`urban.rs`, [urban.md](urban.md)). Population
+the backtest's first year follows bit for bit from 2004–2013 (`urban.rs`, [urban.md](urban.md)). Public
+finances: the regions are the 129 countries of the IMF pack; rate, primary balance, steady balance and debt
+are recalculated bit for bit for every year with the median rate and the GDP growth of the growth model, also
+in the backtest from 2004–2013; saving lowers the debt of every country and a higher rate raises it
+(`finance.rs`, [finance.md](finance.md)). Sea level: rate, rise since 2024 and since 1993 and the people near
+sea level are recalculated bit for bit from the warming and the people the other models wrote, for all 177
+countries; the rise is the same in every country; 5 mm a year more melt adds 13 cm by 2050 and leaves warming
+and people bit-identical (`sea_level.rs`, [sea_level.md](sea_level.md)). Forests: the regions are the 201 countries of the forest
+pack; forest, share, forest against 1993 and species at risk are recalculated bit for bit from the slope of the
+ten years before the first; with change factor 0 every forest stays as in the year before; the backtest learns
+only until 2013 (`forest.rs`, [forest.md](forest.md)). Fish: the regions are the 204 countries of the fish
+pack; catch, aquaculture, share farmed and fish per person are recalculated bit for bit from the pack and the
+people of the population model; with farm factor 0 aquaculture stays as in 2024; the backtest learns only until
+2013 (`fishery.rs`, [fishery.md](fishery.md)). Population
 and food coupled: with all factors 1 cereals per person equal the UN-based forecast bit for bit and are
 recalculated by hand from the population model; with fewer births the harvest stays bit-identical and
 every country has fewer people and at least as much per person (`food_population.rs`,

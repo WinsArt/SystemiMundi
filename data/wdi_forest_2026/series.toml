@@ -1,0 +1,12 @@
+# Time series of this pack (docs/data.md). One value per country and year, 1990-2023, where published.
+[forest]
+file = "forest.csv"
+column = "forest"
+unit = "ha"
+description = "Forest area, hectares (FAO; World Bank WDI AG.LND.FRST.K2, square kilometres x 100)"
+
+[land]
+file = "forest.csv"
+column = "land"
+unit = "ha"
+description = "Land area, hectares (FAO; World Bank WDI AG.LND.TOTL.K2, square kilometres x 100)"

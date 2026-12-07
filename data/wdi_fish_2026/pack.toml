@@ -1,0 +1,11 @@
+id = "wdi_fish_2026"
+title = "Capture fisheries and aquaculture production by country, 1960-2024 (World Bank WDI: FAO)"
+source = "https://data.worldbank.org/indicator/ER.FSH.CAPT.MT and https://data.worldbank.org/indicator/ER.FSH.AQUA.MT (World Development Indicators; JSON from api.worldbank.org)"
+retrieved = "2026-12-07"
+license = "CC-BY-4.0"
+# World Bank metadata of ER.FSH.CAPT.MT and ER.FSH.AQUA.MT (read 7 Dec 2026): License_Type CC BY-4.0; source
+# FAO. Values from FAO: open profile only, like the FAO packs and wdi_forest_2026 (docs/data.md).
+commercial = false
+share_alike = false
+attribution = "World Bank, World Development Indicators: Capture fisheries production (ER.FSH.CAPT.MT) and Aquaculture production (ER.FSH.AQUA.MT) (FAO), retrieved 7 December 2026, CC BY 4.0."
+notes = "fish.csv: capture, aquaculture and their sum fish in tonnes per year for every country and year 1960-2024 where published. regions.csv: the 204 countries with both values in every year 2004-2024 and fish above 0 in each of these years. Built with tools/make_wdi_fish_pack.py."

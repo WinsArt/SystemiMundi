@@ -265,6 +265,35 @@ Gini index in 2024 and 2050; a second line the people of all 122 countries below
 affordable healthy diet in 2050, and the difference to the file values. The expert view shows the terminal
 command.
 
+**What if? Public debt.** Only in the build with profile `open` (pack `imf_weo_fiscal_2026`). Four sliders run
+`scenarios/finance_debt.toml` ([finance.md](finance.md)) from 2024 to 2050 for 129 countries: the primary
+balance (−5 to +5 % of GDP against 2023), the interest rate (−3 to +5 percentage points), how strongly
+governments save when the debt rises (0–10 % of GDP per 100 % of debt) and the extra growth of productivity
+of the growth model. A line gives, for the chosen country, the debt in 2024 and 2050, the primary balance of
+2024 and the balance that would keep the debt steady; a second line the debt of all 129 countries together
+in % of their GDP and how many are above 100 %. The expert view shows the terminal command.
+
+**What if? Sea level.** Only in the build with profile `open` (packs `wdi_coast_2026`, `wdi_gdp_2026`). Two
+sliders run `scenarios/climate_sea_level.toml` ([sea_level.md](sea_level.md)) from 2025 to 2050 for 177
+countries: the extra melt of the ice sheets (0–20 mm a year) and the extra change of CO₂ per dollar of the
+climate model. A line gives, for the chosen country, the people living 5 metres or less above sea level in
+2050; a second line the rise of the sea since 2024 and since 1993, its yearly rise and the warming in 2050, and
+the people near sea level of all 177 countries. The expert view shows the terminal command.
+
+**What if? Forests and species.** Only in the build with profile `open` (pack `wdi_forest_2026`). Two sliders
+run `scenarios/forest_species.toml` ([forest.md](forest.md)) from 2024 to 2050 for 201 countries: the change
+of the forest area (−1 to 2 × the yearly change of 2014–2023) and new forest planted (0–1 % of the land a
+year). A line gives, for the chosen country, the forest in % of the land and the share of its forest species
+at risk in the long run; a second line the forest of all 201 countries and how many have more than 5 % of
+their forest species at risk. The expert view shows the terminal command.
+
+**What if? Fish.** Only in the build with profile `open` (pack `wdi_fish_2026`). Two sliders run
+`scenarios/fish_production.toml` ([fishery.md](fishery.md)) from 2025 to 2050 for 204 countries: the wild catch
+(0–1.5 × the catch of 2024) and the growth of aquaculture (−1 to 3 × the yearly change of 2015–2024). A line
+gives, for the chosen country, the fish produced per person, the wild catch and aquaculture and the share
+farmed; a second line the fish of all 204 countries, the share farmed and the fish per person. The expert view
+shows the terminal command.
+
 **What if? Towns and cities.** Only in the build with profile `open` (pack `wdi_urban_2026`). One slider runs
 `scenarios/urban_population.toml` ([urban.md](urban.md)) from 2025 to 2050 for 204 countries: the speed of
 urbanization (0–3 × the urban-rural growth difference of 2015–2024). A line gives, for the chosen country, the
