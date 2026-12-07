@@ -1,0 +1,10 @@
+SPDX-License-Identifier: CC-BY-4.0
+Creative Commons Attribution 4.0 International: https://creativecommons.org/licenses/by/4.0/legalcode
+Full text: LICENSES/CC-BY-4.0.txt in the repository root.
+
+Source: World Bank, World Development Indicators, retrieved 6 December 2026: Mortality rate, under-5
+(SH.DYN.MORT; UN Inter-agency Group for Child Mortality Estimation), Life expectancy at birth
+(SP.DYN.LE00.IN; UN World Population Prospects), People using at least basic drinking water services
+(SH.H2O.BASW.ZS) and People using at least basic sanitation services (SH.STA.BASS.ZS; WHO/UNICEF Joint
+Monitoring Programme). The data was adapted (countries selected and combined in one file; see pack.toml and
+README.md). The World Bank, UN agencies, WHO and UNICEF do not endorse this project or its results.

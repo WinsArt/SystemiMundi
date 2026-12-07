@@ -1,0 +1,12 @@
+id = "wdi_health_2026"
+title = "Under-five mortality, life expectancy and basic drinking water and sanitation by country, 1990-2024 (World Bank WDI: UN IGME, UN WPP, WHO/UNICEF JMP)"
+source = "https://data.worldbank.org/indicator/SH.DYN.MORT, SP.DYN.LE00.IN, SH.H2O.BASW.ZS, SH.STA.BASS.ZS (World Development Indicators; CSV downloads from api.worldbank.org)"
+retrieved = "2026-12-06"
+license = "CC-BY-4.0"
+# World Bank metadata of the four indicators (read 6 Dec 2026): License_Type CC BY-4.0. Sources: UN
+# Inter-agency Group for Child Mortality Estimation, UN World Population Prospects, WHO/UNICEF Joint
+# Monitoring Programme. Like the other WDI packs: open profile only for now, until the owner decides otherwise.
+commercial = false
+share_alike = false
+attribution = "World Bank, World Development Indicators: Mortality rate, under-5 (SH.DYN.MORT; UN IGME), Life expectancy at birth (SP.DYN.LE00.IN; UN WPP), People using at least basic drinking water services (SH.H2O.BASW.ZS) and basic sanitation services (SH.STA.BASS.ZS; WHO/UNICEF JMP), retrieved 6 December 2026, CC BY 4.0."
+notes = "health.csv: values as published for every country and year 1990-2024 where given. regions.csv: the countries of the growth model (pack pwt_11_0) with under-five mortality, life expectancy and basic sanitation in every year 2014-2023 (133). Countries matched by ISO alpha-3 code; aggregates left out. tools/make_wdi_health_pack.py also fits the effect of income and sanitation (constants of models/health_mortality.toml)."

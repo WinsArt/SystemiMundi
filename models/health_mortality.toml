@@ -1,0 +1,49 @@
+# Health (docs/health.md, docs/formulas/health.md): under-five mortality and life expectancy of a country
+# change with its income and with the share of people who have basic sanitation (toilets that keep human
+# waste away from people). Fitted over 133 countries (World Bank WDI: UN IGME, UN WPP, WHO/UNICEF JMP,
+# means 2014-2023; tools/make_wdi_health_pack.py):
+#   ln(under-five mortality) = level - 0.617 x ln(GDP per person) - 0.0129 x sanitation (%)
+#   life expectancy          = level + 3.34 x ln(GDP per person) + 0.134 x sanitation (%)
+# Every country keeps its own level and moves with the change of its income and sanitation since the year
+# before the first, plus the yearly shift that income and sanitation did not explain in 2014-2023 (medicine,
+# vaccines, health care). Sanitation grows as in 2014-2023 times `sanitation_factor`, up to 100 %.
+# The scenario gives the GDP per person (economy model) and the births:
+#   [modules.stock_flow.health.reads]
+#   gdp_per_person = { variable = "economy.gdp_per_person", unit = "USD2021PPP/people/year" }
+#   births = { variable = "population_ages.births", unit = "people/year" }
+per_region = true
+
+[learned]
+mortality_start = { pack = "wdi_health_2026", series = "child_mortality", unit = "per1000births", method = "last", years = 1, description = "Under-five mortality in the year before the first" }
+life_start = { pack = "wdi_health_2026", series = "life_expectancy", unit = "year", method = "last", years = 1, description = "Life expectancy at birth in the year before the first" }
+sanitation_start = { pack = "wdi_health_2026", series = "sanitation_basic", unit = "%", method = "last", years = 1, description = "People with at least basic sanitation in the year before the first" }
+sanitation_gain = { pack = "wdi_health_2026", series = "sanitation_basic", unit = "%/year", method = "slope", years = 10, description = "Change of the share with basic sanitation per year: slope of the calibration years" }
+gdp_pp_start = { pack = "wdi_gdp_2026", series = "gdp", per = { pack = "un_wpp_2024_population", series = "population" }, unit = "USD2021PPP/people/year", method = "last", years = 1, description = "GDP per person in the year before the first" }
+
+[constants]
+mortality_income = { value = -0.6172, unit = "1", range = [-0.9, -0.2], source = "fitted: ln(under-five mortality) against ln(GDP per person) and basic sanitation, means 2014-2023 of 133 countries, least squares, R2 0.85 (tools/make_wdi_health_pack.py); a long-run cross-country effect, larger than within one decade of one country (docs/assumptions/health.md)", description = "Change of ln(under-five mortality) per change of ln(GDP per person)" }
+mortality_sanitation = { value = -0.01289, unit = "1/%", range = [-0.03, 0.0], source = "fitted with mortality_income (tools/make_wdi_health_pack.py): 10 percentage points more people with basic sanitation, 12 % lower under-five mortality at the same income (docs/assumptions/health.md)", description = "Change of ln(under-five mortality) per percentage point of basic sanitation" }
+mortality_shift = { value = -0.00739, unit = "1/year", range = [-0.03, 0.0], source = "mean over the 133 countries of the change of ln(under-five mortality) 2014-2023 not explained by the change of income and sanitation, per year (tools/make_wdi_health_pack.py): medicine, vaccines, health care (docs/assumptions/health.md)", description = "Yearly change of ln(under-five mortality) at the same income and sanitation" }
+life_income = { value = 3.34, unit = "year", range = [1.0, 6.0], source = "fitted: life expectancy against ln(GDP per person) and basic sanitation, means 2014-2023 of 133 countries, least squares, R2 0.83 (tools/make_wdi_health_pack.py) (docs/assumptions/health.md)", description = "Years of life expectancy per change of ln(GDP per person)" }
+life_sanitation = { value = 0.1342, unit = "year/%", range = [0.0, 0.3], source = "fitted with life_income (tools/make_wdi_health_pack.py): 10 percentage points more people with basic sanitation, 1.3 years more life expectancy at the same income (docs/assumptions/health.md)", description = "Years of life expectancy per percentage point of basic sanitation" }
+life_shift = { value = 0.1063, unit = "year/year", range = [0.0, 0.3], source = "mean over the 133 countries of the change of life expectancy 2014-2023 not explained by the change of income and sanitation, per year (tools/make_wdi_health_pack.py); lowered by Covid-19 in 2020-2022 (docs/assumptions/health.md)", description = "Yearly change of life expectancy at the same income and sanitation" }
+sanitation_factor = { value = 1.0, unit = "1", range = [0.0, 5.0], source = "scenario choice; 1 = basic sanitation spreads as fast as in 2014-2023, 0 = it stays as it is (docs/assumptions/health.md)", description = "Spread of basic sanitation as a multiple of 2014-2023" }
+full_access = { value = 100.0, unit = "%", range = [100.0, 100.0], source = "definition: everybody has basic sanitation", description = "Highest share with basic sanitation" }
+per_thousand = { value = 1000.0, unit = "per1000births", range = [1000.0, 1000.0], source = "definition: mortality is given per 1000 live births", description = "Live births per 1000 live births" }
+
+[flows]
+sanitation_change = { unit = "%/year", formula = "min(sanitation_factor * max(0, sanitation_gain), (full_access - sanitation_level) / dt)", write = false, description = "Change of the share with basic sanitation during the year, up to 100 %" }
+mortality_drift = { unit = "1/year", formula = "mortality_shift", write = false, description = "Yearly shift of ln(under-five mortality)" }
+life_drift = { unit = "year/year", formula = "life_shift", write = false, description = "Yearly shift of life expectancy" }
+
+[stocks]
+sanitation_level = { unit = "%", initial = "sanitation_start", change = "sanitation_change", nonnegative = true, write = false, description = "Share with basic sanitation at the end of the year" }
+mortality_shift_level = { unit = "1", initial = "0", change = "mortality_drift", write = false, description = "Shift of ln(under-five mortality) since the year before the first, at the end of the year" }
+life_shift_level = { unit = "year", initial = "life_start - life_start", change = "life_drift", write = false, description = "Shift of life expectancy since the year before the first, at the end of the year" }
+
+[auxiliaries]
+sanitation = { unit = "%", formula = "sanitation_level + sanitation_change * dt", write = true, description = "People with at least basic sanitation in the year" }
+income_change = { unit = "1", formula = "ln(gdp_per_person / gdp_pp_start)", write = false, description = "Change of ln(GDP per person) since the year before the first" }
+child_mortality = { unit = "per1000births", formula = "mortality_start * exp(mortality_income * income_change + mortality_sanitation * (sanitation - sanitation_start) + mortality_shift_level + mortality_drift * dt)", write = true, description = "Under-five mortality of the year: children dying before the age of five per 1000 live births" }
+life_expectancy = { unit = "year", formula = "life_start + life_income * income_change + life_sanitation * (sanitation - sanitation_start) + life_shift_level + life_drift * dt", write = true, description = "Life expectancy at birth of the year" }
+child_deaths = { unit = "people/year", formula = "child_mortality * births / per_thousand", write = true, description = "Children of the births of the year who die before the age of five" }

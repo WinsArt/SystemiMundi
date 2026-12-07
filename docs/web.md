@@ -249,6 +249,13 @@ for the chosen country, the GDP per person in 2024 and 2050 with its growth per 
 line the GDP of the 140 countries. The expert view shows the terminal command; the source line names the
 Penn World Table and the World Bank.
 
+**What if? Health: child mortality and life expectancy.** Only in the build with profile `open` (packs
+`wdi_gdp_2026`, `wdi_health_2026`). Two sliders run `scenarios/health_economy.toml` ([health.md](health.md)) from
+2024 to 2050 for 133 countries: the spread of basic sanitation (0–5 × that of 2014–2023) and an extra growth of
+productivity (−2 to +2 % per year). A line gives, for the chosen country, under-five mortality, life expectancy
+and basic sanitation in 2024 and 2050; a second line the children who die before the age of five in 2024–2050
+and the difference to the file values. The expert view shows the terminal command.
+
 ### Whose water? Real countries in the water model
 Only in the build with profile `open` (pack `wdi_water_sectors_2026`; [water_sectors.md](water_sectors.md)).
 Above the rules a list chooses between the invented example and 166 countries. For a country the engine

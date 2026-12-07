@@ -337,6 +337,21 @@ const I18N = {
       "Research and development: {research} % of GDP.",
     eco_none: "{name}: not in the Penn World Table with every value 2003–2023, or no GDP of the World Bank.",
     eco_world: "The {n} countries: GDP {from} trillion USD in {first}, {to} trillion USD in {year} ({growth} per year).",
+    h_health: "What if? Health: child mortality and life expectancy",
+    hint_health:
+      "Children survive more often and people live longer where incomes are higher and more people have basic " +
+      "sanitation (toilets that keep human waste away from people); across 133 countries these two explain 85 % of " +
+      "the differences in child mortality. Each country keeps its own level and moves with its income (from the " +
+      "growth model above) and its sanitation, which spreads as fast as in 2014–2023. The first slider changes " +
+      "that speed, the second the growth of productivity.",
+    health_sanitation: "Spread of sanitation",
+    health_country:
+      "{name}: {mFrom} of 1000 children died before the age of five in {first}, {mTo} in {year}; life expectancy " +
+      "{lFrom} → {lTo} years; basic sanitation {sFrom} % → {sTo} %.",
+    health_none: "{name}: no child mortality, life expectancy or sanitation in every year 2014–2023, or not in the growth model.",
+    health_world:
+      "The {n} countries: {deaths} million children die before the age of five in {first}–{year} ({diff} million " +
+      "against the file values).",
     h_education: "What if? Schooling of young women",
     hint_education:
       "Women with more schooling have fewer children. The UN projection already expects schooling to keep " +

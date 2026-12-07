@@ -74,7 +74,11 @@ Wirtschaftsdaten nach 2013 (bitgenau gleich ohne diese Zeilen), schlägt die nai
 Welt-BIP 2023 um −1,2 %, weniger als die Gerade (−3,6 %) (`economy.rs`, [wirtschaft.md](wirtschaft.md)).
 Forschung: Mit der FuE von 2014–2023 ist jeder Wert bitgleich zum Wachstumsmodell; FuE-Anteil und
 Produktivität werden mit 1,5-facher FuE bitgenau nachgerechnet; verdoppeln nur die USA ihre FuE, gewinnt jedes
-andere Land weniger als die USA und ohne Spillover nichts (`research.rs`, [forschung.md](forschung.md)). Bevölkerung und Nahrung gekoppelt: Mit allen Faktoren 1 ist Getreide
+andere Land weniger als die USA und ohne Spillover nichts (`research.rs`, [forschung.md](forschung.md)).
+Gesundheit: Die Regionen sind die 133 Länder des Gesundheitspakets; Kindersterblichkeit, Lebenserwartung und
+gestorbene Kinder werden bitgenau aus den Paketen sowie BIP je Person und Geburten des Jahres nachgerechnet;
+schnellere Sanitärversorgung oder schnelleres Wachstum senken die Sterblichkeit in jedem Land (`health.rs`,
+[gesundheit.md](gesundheit.md)). Bevölkerung und Nahrung gekoppelt: Mit allen Faktoren 1 ist Getreide
 je Person bitgleich zur Fortschreibung mit UN-Bevölkerung und wird aus dem Bevölkerungsmodell von Hand
 nachgerechnet; mit weniger Geburten bleibt die Ernte bitgleich, und jedes Land hat weniger Menschen und
 mindestens so viel je Person (`food_population.rs`, [nahrung_bevoelkerung.md](nahrung_bevoelkerung.md)).

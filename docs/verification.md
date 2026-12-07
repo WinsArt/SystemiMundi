@@ -70,7 +70,9 @@ misses the world GDP of 2023 by −1.2 %, less than the straight line (−3.6 %)
 [economy.md](economy.md)). Research: with the R&D of 2014–2023 every value equals the growth model bit for bit;
 the R&D share and the productivity are recalculated bit for bit with 1.5 × the R&D; if only the USA doubles its
 R&D every other country gains less than the USA, and nothing without spillovers (`research.rs`,
-[research.md](research.md)). Population
+[research.md](research.md)). Health: the regions are the 133 countries of the health pack; child mortality,
+life expectancy and child deaths are recalculated bit for bit from the packs and the GDP per person and births
+of the year; faster sanitation or growth lowers mortality in every country (`health.rs`, [health.md](health.md)). Population
 and food coupled: with all factors 1 cereals per person equal the UN-based forecast bit for bit and are
 recalculated by hand from the population model; with fewer births the harvest stays bit-identical and
 every country has fewer people and at least as much per person (`food_population.rs`,
