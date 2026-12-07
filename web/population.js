@@ -143,6 +143,7 @@ function loadPopulation() {
   loadConflict();
   loadUrban();
   loadFinance();
+  loadSea();
   runPopModel();
 }
 
@@ -751,6 +752,115 @@ function drawFinance(id, name) {
   $("finance-text").textContent = text;
 }
 
+// ---- Sea level: global mean sea level from the warming, people near sea level -------------------------
+// The engine runs scenarios/climate_sea_level.toml (SEA_SCENARIO, the climate model and models/sea_level.toml)
+// from 2025 to 2050 (docs/sea_level.md). Not in the commercial build (World Bank packs).
+const SEA_FILE = "scenarios/climate_sea_level.toml";
+const SEA_KEYS = [
+  { key: "sea.constants.ice_extra", name: "sea_ice", unit: "sea_ice_unit", min: 0, max: 20, step: 1, scale: 1000 },
+  { key: "co2.constants.intensity_extra", name: "climate_intensity", unit: "climate_intensity_unit", min: -10, max: 5, step: 0.5, scale: 100 },
+];
+/** @type {Record<string, number>} */
+const seaValues = {
+  "sea.constants.ice_extra": 0,
+  "co2.constants.intensity_extra": 0,
+};
+/** @type {{ base: RunReport | null, run: RunReport | null }} */
+const sea = { base: null, run: null };
+
+function seaSets() {
+  return SEA_KEYS.map((k) => `modules.stock_flow.${k.key}.value=${tomlNumber(seaValues[k.key] / k.scale)}`);
+}
+
+function seaOverrides() {
+  return SEA_KEYS.map((k) => `[modules.stock_flow.${k.key}]\nvalue = ${tomlNumber(seaValues[k.key] / k.scale)}\n`).join("");
+}
+
+function loadSea() {
+  try {
+    sea.base = JSON.parse(wasm_bindgen.run_loaded(SEA_SCENARIO, ""));
+  } catch (_) {
+    return; // packs not built in (commercial build): no part
+  }
+  sea.run = sea.base;
+  $("sea").hidden = false;
+  const box = $("sea-controls");
+  let pending = false;
+  for (const k of SEA_KEYS) {
+    const control = sliderControl(box, {
+      id: "sea_" + k.key.replace(/\./g, "_"),
+      name: t(k.name),
+      unit: t(k.unit),
+      min: k.min,
+      max: k.max,
+      step: k.step,
+      value: seaValues[k.key],
+      meta: null,
+      onChange: (v) => {
+        if (!Number.isFinite(v) || v < k.min || v > k.max) return control.set(seaValues[k.key]);
+        seaValues[k.key] = v;
+        if (pending) return;
+        pending = true;
+        requestAnimationFrame(() => {
+          pending = false;
+          try {
+            sea.run = JSON.parse(wasm_bindgen.run_loaded(SEA_SCENARIO, seaOverrides()));
+          } catch (e) {
+            lastError = e && e.message ? e.message : String(e);
+            showError();
+            sea.run = null;
+          }
+          if (population) drawSea($("pop-country").value, population.names[$("pop-country").value]);
+        });
+      },
+    });
+  }
+}
+
+/**
+ * @param {string} id
+ * @param {string} name
+ */
+function drawSea(id, name) {
+  if (!sea.base) return;
+  $("sea-command").textContent =
+    `systemimundi --data data run --scenario ${SEA_FILE} --format csv` + seaSets().map((s) => ` --set ${s}`).join("");
+  const run = sea.run;
+  if (!run) {
+    $("sea-text").textContent = "";
+    return;
+  }
+  const frames = run.record.frames;
+  const end = frames[frames.length - 1].values;
+  const year = frames[frames.length - 1].year;
+  const labels = run.record.variables.find((v) => v.id === "sea.low_people").labels;
+  const i = labels.indexOf(id);
+  let text = "";
+  if (i < 0) {
+    text = t("sea_none", { name });
+  } else {
+    const low = end["sea.low_people"][i];
+    text = t("sea_country", {
+      name,
+      year,
+      low: fmt(low / 1e6, 1),
+      share: fmt((100 * low) / end["population_ages.total"][i], 1),
+    });
+  }
+  text +=
+    " " +
+    t("sea_world", {
+      year,
+      rise: fmt(100 * end["sea.sea_rise"][0], 1),
+      since: fmt(100 * end["sea.sea_rise_1993"][0], 1),
+      rate: fmt(1000 * end["sea.rise_rate"][0], 1),
+      warming: fmt(end["co2.warming"][0], 2),
+      n: labels.length,
+      low: fmt(end["sea.low_people"].reduce((x, y) => x + y, 0) / 1e6, 0),
+    });
+  $("sea-text").textContent = text;
+}
+
 // ---- Urbanization: urban share with the urban-rural growth difference ------------------------------
 // The engine runs scenarios/urban_population.toml (URBAN_SCENARIO, models/urban_share.toml) from 2025 to
 // 2050 (docs/urban.md). Not in the commercial build (World Bank pack, profile open).
@@ -1072,6 +1182,7 @@ function drawPopulation() {
   drawConflict(id, name);
   drawUrban(id, name);
   drawFinance(id, name);
+  drawSea(id, name);
   drawHistory(id, name);
   drawBacktest(id);
 

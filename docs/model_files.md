@@ -161,6 +161,7 @@ The model files in `models/`:
 | `economy_growth` | GDP from capital, workers aged 15–64, skills and productivity (Solow, Penn World Table; [economy.md](economy.md)); needs `people`, `young`, `older` | `economy_growth`, `economy_backtest`, `economy_research` |
 | `health_mortality` | under-five mortality and life expectancy with income and basic sanitation ([health.md](health.md)); needs `gdp_per_person` and `births` | `health_economy` |
 | `finance_debt` | public debt as a share of GDP with the effective rate, the primary balance and a fiscal reaction ([finance.md](finance.md)); needs `gdp_growth` | `finance_debt`, `finance_backtest` |
+| `sea_level` | global mean sea level from the warming (semi-empirical), people 5 m or less above sea level ([sea_level.md](sea_level.md)); needs `warming`, `people` | `climate_sea_level` |
 | `urban_share` | urban share with the urban-rural growth difference, urban and rural people ([urban.md](urban.md)); needs `people` | `urban_population`, `urban_backtest` |
 | `conflict_displacement` | refugees and asylum-seekers from and in every country: flight and returns of 2015–2024, wars as a view ([conflict.md](conflict.md)); needs `people` | `conflict_displacement` |
 | `poverty_income` | log-normal incomes, extreme poverty and the affordability of a healthy diet ([poverty.md](poverty.md)); needs `gdp_per_person` and `people` | `poverty_economy` |

@@ -1,0 +1,12 @@
+# Time series of this pack (docs/data.md). One value per country for 1990, 2000 and 2015.
+[low_people]
+file = "coast.csv"
+column = "low_people"
+unit = "%"
+description = "People living where the land is 5 metres or less above sea level, % of the population (CIESIN LECZ v3)"
+
+[low_land]
+file = "coast.csv"
+column = "low_land"
+unit = "%"
+description = "Land 5 metres or less above sea level, % of the land area (CIESIN LECZ v3)"

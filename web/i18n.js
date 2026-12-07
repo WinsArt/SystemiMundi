@@ -389,6 +389,19 @@ const I18N = {
     finance_world:
       "The {n} countries in {year}: debt {debt} % of their GDP together ({diff} points against the file values); " +
       "{over} countries above 100 %.",
+    h_sea: "What if? Sea level",
+    hint_sea:
+      "How high will the sea rise? As in the semi-empirical model of Rahmstorf (2007), the sea level rises the faster, " +
+      "the warmer the world is; the strength is fitted to satellite measurements 1993–2024. The warming comes from the " +
+      "climate model. The ice sheets of Greenland and Antarctica may melt faster than so far: that is the first slider. " +
+      "For every country: the people living 5 metres or less above sea level (share of 2015, people of the population model).",
+    sea_ice: "Extra melt of the ice sheets",
+    sea_ice_unit: "mm a year",
+    sea_country: "{name}: {low} million people live 5 metres or less above sea level in {year} ({share} % of the people).",
+    sea_none: "{name}: not in the climate model.",
+    sea_world:
+      "The sea in {year}: {rise} cm higher than in 2024 ({since} cm higher than in 1993), rising {rate} mm a year; warming " +
+      "{warming} °C. The {n} countries: {low} million people 5 metres or less above sea level.",
     h_urban: "What if? Towns and cities",
     hint_urban:
       "How many people live in towns and cities? As in the UN projections, urban people grow faster than rural " +

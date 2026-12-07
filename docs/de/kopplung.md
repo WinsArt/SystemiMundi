@@ -195,6 +195,7 @@ umgerechnet.**
   | `MJ/USD2021PPP` | Energie je Dollar BIP (Energieintensität) |
   | `tCO2/TJ` | CO₂ je Energieeinheit (Kohlenstoffintensität der Energie) |
   | `GJ/people/year` | Energie je Person |
+  | `m`, `m/year` | Meter, Meter pro Jahr (Anstieg des Meeresspiegels) |
   | `1/year` | Anteil je Jahr (Wachstums- oder Abschreibungsrate) |
   | `year` | Jahre (z. B. Kapital je BIP, Lebenserwartung) |
   | `per1000births` | Sterbefälle je 1000 Lebendgeburten (Kindersterblichkeit unter 5 Jahren) |

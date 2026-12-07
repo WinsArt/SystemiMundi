@@ -1,0 +1,34 @@
+# Sea level (docs/sea_level.md, docs/formulas/sea_level.md): the global mean sea level rises the faster, the
+# warmer the world is (semi-empirical model, Rahmstorf 2007):
+#   rate of rise = sensitivity x (warming - t0) + extra rate of the ice sheets
+# with the warming of the climate model. Sensitivity and t0 are fitted to the sea level measured by satellites
+# 1993-2024 and the global temperature (NOAA; tools/fit_sea_level.py). The sea level is the same for every
+# country. For every country the model also gives the people living 5 metres or less above sea level, with
+# their share of 2015 (CIESIN LECZ v3 via World Bank WDI) and the people of the population model.
+# The scenario gives the warming and the people:
+#   [modules.stock_flow.sea.reads]
+#   warming = { variable = "co2.warming", unit = "K" }
+#   people = { variable = "population_ages.total", unit = "people" }
+per_region = true
+
+[learned]
+low_share_start = { pack = "wdi_coast_2026", series = "low_people", unit = "%", method = "last", until = 2015, description = "People living 5 metres or less above sea level, % of the population, in 2015" }
+
+[constants]
+sensitivity = { value = 0.003358, unit = "m/year/K", range = [0.002, 0.0056], source = "fit to the global mean sea level measured by satellite altimetry 1993-2024 (NOAA Laboratory for Satellite Altimetry) and the global temperature (NOAA NCEI NOAAGlobalTemp) with tools/fit_sea_level.py: 3.36 mm/year per K; Rahmstorf (2007, Science 315, 368-370) found 3.4 mm/year per K for 1880-2001. Range: scenario choice (docs/assumptions/sea_level.md)", description = "Rise of the sea level per year for every kelvin of warming above t0" }
+t0 = { value = -0.0758, unit = "K", range = [-0.5, 0.5], source = "same fit as sensitivity (tools/fit_sea_level.py): warming relative to 1850-1900 at which the sea level would stay still (docs/assumptions/sea_level.md)", description = "Warming at which the sea level would stay as it is" }
+ice_extra = { value = 0.0, unit = "m/year", range = [0.0, 0.02], source = "scenario choice; 0 = the ice sheets of Greenland and Antarctica react to warming as in 1993-2024; e.g. 0.005 for 5 mm a year more from their faster loss (docs/assumptions/sea_level.md)", description = "Extra yearly rise from a faster loss of the ice sheets" }
+rise_start = { value = 0.0, unit = "m", range = [0.0, 0.0], source = "definition: the rise is counted from the end of 2024, where the warming of the climate model starts", description = "Rise of the sea level since the end of 2024, at the start" }
+since_1993 = { value = 0.1013, unit = "m", range = [0.09, 0.11], source = "NOAA Laboratory for Satellite Altimetry: mean sea level of 2024 minus that of 1993 (tools/fit_sea_level.py) (docs/assumptions/sea_level.md)", description = "Rise of the sea level from 1993 to 2024" }
+hundred = { value = 100.0, unit = "%", range = [100.0, 100.0], source = "definition: a share of 1 is 100 %", description = "Percent in a share of 1" }
+
+[flows]
+rise_rate = { unit = "m/year", formula = "sensitivity * (warming - t0) + ice_extra", write = true, description = "Rise of the global mean sea level during the year (the same for every country)" }
+
+[stocks]
+rise_level = { unit = "m", initial = "rise_start", change = "rise_rate", write = false, description = "Rise of the sea level since the end of 2024, at the start of the year" }
+
+[auxiliaries]
+sea_rise = { unit = "m", formula = "rise_level + rise_rate * dt", write = true, description = "Rise of the global mean sea level since the end of 2024, at the end of the year (the same for every country)" }
+sea_rise_1993 = { unit = "m", formula = "since_1993 + sea_rise", write = true, description = "Rise of the global mean sea level since 1993, at the end of the year (the same for every country)" }
+low_people = { unit = "people", formula = "low_share_start / hundred * people", write = true, description = "People living 5 metres or less above sea level: the share of 2015 times the people of the year" }

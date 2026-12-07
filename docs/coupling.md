@@ -186,6 +186,7 @@ Mixed-up units are a classic source of silent errors. Proposal: **checked, never
   | `MJ/USD2021PPP` | energy per dollar of GDP (energy intensity) |
   | `tCO2/TJ` | CO₂ per unit of energy (carbon intensity of energy) |
   | `GJ/people/year` | energy per person |
+  | `m`, `m/year` | metres, metres per year (rise of the sea level) |
   | `1/year` | share per year (growth or depreciation rate) |
   | `year` | years (e.g. capital per GDP, life expectancy) |
   | `per1000births` | deaths per 1000 live births (under-five mortality) |

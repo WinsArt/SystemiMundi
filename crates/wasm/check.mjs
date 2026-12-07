@@ -608,6 +608,20 @@ expectSameBoth(
   () => wasm.backtest(financeBacktestText, "", packs),
   () => wasm.backtest_loaded(financeBacktestText, ""),
 );
+// Sea level (docs/sea_level.md): global mean sea level from the warming, people near sea level.
+const seaFile = path.join(root, "scenarios/climate_sea_level.toml");
+const seaText = readFileSync(seaFile, "utf8");
+for (const sets of [
+  [],
+  ["modules.stock_flow.sea.constants.ice_extra.value=0.007", "modules.stock_flow.co2.constants.intensity_extra.value=-0.04"],
+]) {
+  expectSameBoth(
+    `sea level ${sets.join(" ") || "(file values)"}`,
+    cliOutput([...folders, "run", "--scenario", seaFile, "--format", "json", ...setArgs(sets)]),
+    () => wasm.run_with_data(seaText, overridesToml(sets), packs),
+    () => wasm.run_loaded(seaText, overridesToml(sets)),
+  );
+}
 // Climate, water and harvest coupled (docs/climate_water_harvest.md): heat, missing irrigation water and droughts.
 const climateFullFile = path.join(root, "scenarios/food_water_climate.toml");
 const climateFullText = readFileSync(climateFullFile, "utf8");
