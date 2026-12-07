@@ -72,7 +72,12 @@ the R&D share and the productivity are recalculated bit for bit with 1.5 × the 
 R&D every other country gains less than the USA, and nothing without spillovers (`research.rs`,
 [research.md](research.md)). Health: the regions are the 133 countries of the health pack; child mortality,
 life expectancy and child deaths are recalculated bit for bit from the packs and the GDP per person and births
-of the year; faster sanitation or growth lowers mortality in every country (`health.rs`, [health.md](health.md)). Population
+of the year; faster sanitation or growth lowers mortality in every country (`health.rs`, [health.md](health.md)). Poverty:
+the regions are the 122 countries of the PIP pack; mean and median income, the shares below the poverty line
+and the food line, the people in them and the Gini index are recalculated bit for bit from the packs and the
+GDP per person of the year; a smaller spread keeps the mean bit for bit and lowers the Gini index, dearer food
+raises the share without a healthy diet, faster growth lowers poverty in every country (`poverty.rs`,
+[poverty.md](poverty.md)). Population
 and food coupled: with all factors 1 cereals per person equal the UN-based forecast bit for bit and are
 recalculated by hand from the population model; with fewer births the harvest stays bit-identical and
 every country has fewer people and at least as much per person (`food_population.rs`,

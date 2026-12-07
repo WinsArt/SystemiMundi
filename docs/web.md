@@ -256,6 +256,15 @@ productivity (−2 to +2 % per year). A line gives, for the chosen country, unde
 and basic sanitation in 2024 and 2050; a second line the children who die before the age of five in 2024–2050
 and the difference to the file values. The expert view shows the terminal command.
 
+**What if? Poverty and a healthy diet.** Only in the build with profile `open` (packs `wdi_gdp_2026`,
+`wb_pip_2026`). Three sliders run `scenarios/poverty_economy.toml` ([poverty.md](poverty.md)) from 2024 to 2050
+for 122 countries: the spread of incomes (0.7–1.3 × that of 2023, same mean), the price of a healthy diet
+(0.5–2 × that of 2021) and an extra growth of productivity (−2 to +2 % per year). A line gives, for the chosen
+country, the share below $3.00 a day, the share who cannot afford a healthy diet, the average income and the
+Gini index in 2024 and 2050; a second line the people of all 122 countries below $3.00 a day and without an
+affordable healthy diet in 2050, and the difference to the file values. The expert view shows the terminal
+command.
+
 ### Whose water? Real countries in the water model
 Only in the build with profile `open` (pack `wdi_water_sectors_2026`; [water_sectors.md](water_sectors.md)).
 Above the rules a list chooses between the invented example and 166 countries. For a country the engine

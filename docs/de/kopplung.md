@@ -198,6 +198,7 @@ umgerechnet.**
   | `1/year` | Anteil je Jahr (Wachstums- oder Abschreibungsrate) |
   | `year` | Jahre (z. B. Kapital je BIP, Lebenserwartung) |
   | `per1000births` | Sterbefälle je 1000 Lebendgeburten (Kindersterblichkeit unter 5 Jahren) |
+  | `USD2021PPP/people/day` | internationale Dollar von 2021 je Person und Tag (Einkommen oder Konsum der Haushalte, Weltbank PIP) |
   | `USD2021` | konstante US-Dollar von 2021 zu nationalen Preisen (z. B. Kapitalstock) |
   | `USD2021/year` | konstante US-Dollar von 2021 zu nationalen Preisen je Jahr (z. B. BIP für Wachstumsraten) |
   | `points` | Punktwert 0–100 (Lehrmodelle) |

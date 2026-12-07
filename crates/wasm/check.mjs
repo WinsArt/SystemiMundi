@@ -521,6 +521,21 @@ for (const sets of [
     () => wasm.run_loaded(healthText, overridesToml(sets)),
   );
 }
+// Poverty (docs/poverty.md): incomes, extreme poverty and the affordability of a healthy diet.
+const povertyFile = path.join(root, "scenarios/poverty_economy.toml");
+const povertyText = readFileSync(povertyFile, "utf8");
+for (const sets of [
+  [],
+  ["modules.stock_flow.poverty.constants.spread_factor.value=0.9", "modules.stock_flow.economy.constants.tfp_extra.value=0.005"],
+  ["modules.stock_flow.poverty.constants.food_price_factor.value=1.3", "modules.population_ages.birth_rate_factor=0.8"],
+]) {
+  expectSameBoth(
+    `poverty ${sets.join(" ") || "(file values)"}`,
+    cliOutput([...folders, "run", "--scenario", povertyFile, "--format", "json", ...setArgs(sets)]),
+    () => wasm.run_with_data(povertyText, overridesToml(sets), packs),
+    () => wasm.run_loaded(povertyText, overridesToml(sets)),
+  );
+}
 const economyBacktestFile = path.join(root, "scenarios/economy_backtest.toml");
 const economyBacktestText = readFileSync(economyBacktestFile, "utf8");
 expectSameBoth(

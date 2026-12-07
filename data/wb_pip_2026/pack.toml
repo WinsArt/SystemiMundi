@@ -1,0 +1,13 @@
+id = "wb_pip_2026"
+title = "Income, poverty and the affordability of a healthy diet by country, 1990-2025 (World Bank PIP and Food Prices for Nutrition)"
+source = "https://pip.worldbank.org (Poverty and Inequality Platform, release 20260922, 2021 PPP; lineup estimates from api.worldbank.org/pip/v1) and https://www.worldbank.org/foodpricesfornutrition (Food Prices for Nutrition 5.0, series CoHD_PPP and CoHD_headcount from api.worldbank.org/v2/sources/88)"
+retrieved = "2026-12-06"
+license = "CC-BY-4.0"
+# World Bank Data Catalog (read 6 Dec 2026): PIP (dataset 0063646) and Food Prices for Nutrition (dataset
+# 0061222) under Creative Commons Attribution 4.0; the PIP series in WDI (SI.POV.DDAY, SI.POV.GINI,
+# SI.SPR.PCAP) have License_Type CC BY-4.0. Like the other World Bank packs: open profile only for now,
+# until the owner decides otherwise.
+commercial = false
+share_alike = false
+attribution = "World Bank, Poverty and Inequality Platform (version 20260922, 2021 PPP), and World Bank, Food Prices for Nutrition DataHub 5.0 (cost and affordability of a healthy diet), retrieved 6 December 2026, CC BY 4.0."
+notes = "poverty.csv: PIP lineup estimates (national) 1990-2025 as published: mean and median income or consumption per person per day, shares below $3.00 and $8.30 a day (published share x 100), consumption flag; income_spread = sqrt(2 ln(mean/median)) (log-normal); FPN cost of a healthy diet and share who cannot afford it 2017-2025 as published; food_line (2023 only) derived with the log-normal distribution of 2021, poverty_line_fit (2023 only) with that of 2023. regions.csv: the 122 countries of the growth model (pack pwt_11_0) with mean, median and spread in 2021 and 2023 and an affordability share in 2021. Built with tools/make_wb_pip_pack.py."

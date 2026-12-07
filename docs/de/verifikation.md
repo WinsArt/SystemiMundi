@@ -78,7 +78,12 @@ andere Land weniger als die USA und ohne Spillover nichts (`research.rs`, [forsc
 Gesundheit: Die Regionen sind die 133 Länder des Gesundheitspakets; Kindersterblichkeit, Lebenserwartung und
 gestorbene Kinder werden bitgenau aus den Paketen sowie BIP je Person und Geburten des Jahres nachgerechnet;
 schnellere Sanitärversorgung oder schnelleres Wachstum senken die Sterblichkeit in jedem Land (`health.rs`,
-[gesundheit.md](gesundheit.md)). Bevölkerung und Nahrung gekoppelt: Mit allen Faktoren 1 ist Getreide
+[gesundheit.md](gesundheit.md)). Armut: Die Regionen sind die 122 Länder des PIP-Pakets; mittleres und
+medianes Einkommen, die Anteile unter Armuts- und Ernährungsgrenze, die Menschen darin und der Gini-Index
+werden bitgenau aus den Paketen und dem BIP je Person des Jahres nachgerechnet; eine kleinere Streuung hält
+den Mittelwert bitgleich und senkt den Gini-Index, teurere Lebensmittel heben den Anteil ohne gesunde
+Ernährung, schnelleres Wachstum senkt die Armut in jedem Land (`poverty.rs`, [armut.md](armut.md)).
+Bevölkerung und Nahrung gekoppelt: Mit allen Faktoren 1 ist Getreide
 je Person bitgleich zur Fortschreibung mit UN-Bevölkerung und wird aus dem Bevölkerungsmodell von Hand
 nachgerechnet; mit weniger Geburten bleibt die Ernte bitgleich, und jedes Land hat weniger Menschen und
 mindestens so viel je Person (`food_population.rs`, [nahrung_bevoelkerung.md](nahrung_bevoelkerung.md)).

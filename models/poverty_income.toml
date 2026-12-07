@@ -1,0 +1,44 @@
+# Poverty (docs/poverty.md, docs/formulas/poverty.md): how many people of a country live on less than
+# $3.00 a day, and how many cannot afford a healthy diet, as incomes grow with the economy. Incomes of
+# every country follow a log-normal distribution with the mean and spread of 2023 (World Bank PIP,
+# tools/make_wb_pip_pack.py); the poverty line and the food line of every country are the lines at which
+# this distribution gives the published shares (2023 and 2021):
+#   share below a line = normal(ln(line / median income) / spread)
+#   median income      = mean income x exp(-spread x spread / 2)
+# The mean income grows with GDP per person, as in the PIP lineup: 70 % of the growth for countries whose
+# surveys measure consumption, all of it for those that measure income. A healthy diet is not affordable
+# below the food line of the country (from the share who could not afford it in 2021, Food Prices for
+# Nutrition), times the food price factor.
+# The scenario gives the GDP per person (economy model) and the people:
+#   [modules.stock_flow.poverty.reads]
+#   gdp_per_person = { variable = "economy.gdp_per_person", unit = "USD2021PPP/people/year" }
+#   people = { variable = "population_ages.total", unit = "people" }
+per_region = true
+
+[learned]
+mean_start = { pack = "wb_pip_2026", series = "mean_income", unit = "USD2021PPP/people/day", method = "last", years = 1, description = "Mean income or consumption per person per day in the year before the first (PIP)" }
+spread_start = { pack = "wb_pip_2026", series = "income_spread", unit = "1", method = "last", years = 1, description = "Spread of the log-normal income distribution in the year before the first" }
+consumption = { pack = "wb_pip_2026", series = "consumption", unit = "1", method = "last", years = 1, description = "1 if the survey measures consumption, 0 if income (year before the first)" }
+poverty_line = { pack = "wb_pip_2026", series = "poverty_line_fit", unit = "USD2021PPP/people/day", method = "last", years = 1, description = "Line in the log-normal distribution that gives the published share below $3.00 a day (World Bank international poverty line, 2021 PPP) in the year before the first" }
+food_line = { pack = "wb_pip_2026", series = "food_line", unit = "USD2021PPP/people/day", method = "last", years = 1, description = "Income per person per day below which a healthy diet is not affordable (derived from 2021)" }
+gdp_pp_start = { pack = "wdi_gdp_2026", series = "gdp", per = { pack = "un_wpp_2024_population", series = "population" }, unit = "USD2021PPP/people/year", method = "last", years = 1, description = "GDP per person in the year before the first" }
+
+[constants]
+pass_consumption = { value = 0.7, unit = "1", range = [0.5, 1.0], source = "World Bank PIP methodology handbook (edition 2026-09), section 5.1: passthrough rate 0.7 for consumption aggregates (docs/assumptions/poverty.md)", description = "Share of the growth of GDP per person that reaches the mean consumption of the surveys" }
+pass_income = { value = 1.0, unit = "1", range = [0.5, 1.0], source = "World Bank PIP methodology handbook (edition 2026-09), section 5.1: passthrough 1 for income aggregates (docs/assumptions/poverty.md)", description = "Share of the growth of GDP per person that reaches the mean income of the surveys" }
+spread_factor = { value = 1.0, unit = "1", range = [0.7, 1.3], source = "scenario choice; 1 = income spread as in 2023, below 1 = more equal (same mean income) (docs/assumptions/poverty.md)", description = "Spread of incomes as a multiple of 2023" }
+food_price_factor = { value = 1.0, unit = "1", range = [0.5, 2.0], source = "scenario choice; 1 = real food prices as in 2021, 1.3 = a healthy diet costs 30 % more compared with incomes (docs/assumptions/poverty.md)", description = "Real price of a healthy diet as a multiple of 2021" }
+root_two = { value = 1.4142135623730951, unit = "1", range = [1.4142135623730951, 1.4142135623730951], source = "mathematics: the square root of 2, for the Gini index of a log-normal distribution (docs/formulas/poverty.md)", description = "Square root of 2" }
+
+[auxiliaries]
+pass_through = { unit = "1", formula = "consumption * pass_consumption + (1 - consumption) * pass_income", write = false, description = "Share of the growth of GDP per person that reaches the mean income of the surveys" }
+income_change = { unit = "1", formula = "ln(gdp_per_person / gdp_pp_start)", write = false, description = "Change of ln(GDP per person) since the year before the first" }
+mean_income = { unit = "USD2021PPP/people/day", formula = "mean_start * exp(pass_through * income_change)", write = true, description = "Mean income or consumption per person per day" }
+spread = { unit = "1", formula = "spread_start * spread_factor", write = false, description = "Spread of the log-normal income distribution" }
+median_income = { unit = "USD2021PPP/people/day", formula = "mean_income * exp(-(spread * spread) / (1 + 1))", write = true, description = "Median income or consumption per person per day: half of the people have less" }
+poverty_share = { unit = "1", formula = "normal(ln(poverty_line / median_income) / spread)", write = true, description = "Share of the people living on less than $3.00 a day" }
+poor_people = { unit = "people", formula = "poverty_share * people", write = true, description = "People living on less than $3.00 a day" }
+food_cost_line = { unit = "USD2021PPP/people/day", formula = "food_line * food_price_factor", write = false, description = "Income below which a healthy diet is not affordable, with the food price factor" }
+diet_unaffordable_share = { unit = "1", formula = "normal(ln(food_cost_line / median_income) / spread)", write = true, description = "Share of the people who cannot afford a healthy diet" }
+diet_unaffordable_people = { unit = "people", formula = "diet_unaffordable_share * people", write = true, description = "People who cannot afford a healthy diet" }
+gini = { unit = "1", formula = "normal(spread / root_two) * (1 + 1) - 1", write = true, description = "Gini index of the log-normal income distribution (0 = all equal, 1 = one has all)" }

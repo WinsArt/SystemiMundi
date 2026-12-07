@@ -1,0 +1,9 @@
+SPDX-License-Identifier: CC-BY-4.0
+Creative Commons Attribution 4.0 International: https://creativecommons.org/licenses/by/4.0/legalcode
+Full text: LICENSES/CC-BY-4.0.txt in the repository root.
+
+Source: World Bank, Poverty and Inequality Platform (pip.worldbank.org), version 20260922, 2021 PPP, lineup
+estimates; and World Bank, Food Prices for Nutrition DataHub 5.0 (cost and affordability of a healthy
+diet); both retrieved 6 December 2026. The data was adapted (national estimates selected, shares given in
+%, a log-normal spread and a food line derived, combined in one file; see pack.toml and README.md). The
+World Bank does not endorse this project or its results.

@@ -139,6 +139,7 @@ function loadPopulation() {
   runEducation();
   loadEconomy();
   loadHealth();
+  loadPoverty();
   runPopModel();
 }
 
@@ -489,6 +490,132 @@ function drawHealth(id, name) {
   $("health-text").textContent = text;
 }
 
+// ---- Poverty: incomes, extreme poverty and the affordability of a healthy diet -----------------------
+// The engine runs scenarios/poverty_economy.toml (POVERTY_SCENARIO, models/economy_growth.toml and
+// models/poverty_income.toml) from 2024 to 2050 (docs/poverty.md). Not in the commercial build (World Bank packs).
+const POVERTY_FILE = "scenarios/poverty_economy.toml";
+const POVERTY_KEYS = [
+  { key: "poverty.constants.spread_factor", name: "poverty_spread", unit: "poverty_spread_unit", min: 0.7, max: 1.3, step: 0.05, scale: 1 },
+  { key: "poverty.constants.food_price_factor", name: "poverty_food", unit: "poverty_food_unit", min: 0.5, max: 2, step: 0.1, scale: 1 },
+  { key: "economy.constants.tfp_extra", name: "eco_tfp", unit: "eco_tfp_unit", min: -2, max: 2, step: 0.1, scale: 100 },
+];
+/** @type {Record<string, number>} */
+const povertyValues = {
+  "poverty.constants.spread_factor": 1,
+  "poverty.constants.food_price_factor": 1,
+  "economy.constants.tfp_extra": 0,
+};
+/** @type {{ base: RunReport | null, run: RunReport | null }} */
+const poverty = { base: null, run: null };
+
+function povertySets() {
+  return POVERTY_KEYS.map((k) => `modules.stock_flow.${k.key}.value=${tomlNumber(povertyValues[k.key] / k.scale)}`);
+}
+
+function povertyOverrides() {
+  return POVERTY_KEYS.map((k) => `[modules.stock_flow.${k.key}]\nvalue = ${tomlNumber(povertyValues[k.key] / k.scale)}\n`).join(
+    "",
+  );
+}
+
+function loadPoverty() {
+  try {
+    poverty.base = JSON.parse(wasm_bindgen.run_loaded(POVERTY_SCENARIO, ""));
+  } catch (_) {
+    return; // packs not built in (commercial build): no part
+  }
+  poverty.run = poverty.base;
+  $("poverty").hidden = false;
+  const box = $("poverty-controls");
+  let pending = false;
+  for (const k of POVERTY_KEYS) {
+    const control = sliderControl(box, {
+      id: "poverty_" + k.key.replace(/\./g, "_"),
+      name: t(k.name),
+      unit: t(k.unit),
+      min: k.min,
+      max: k.max,
+      step: k.step,
+      value: povertyValues[k.key],
+      meta: null,
+      onChange: (v) => {
+        if (!Number.isFinite(v) || v < k.min || v > k.max) return control.set(povertyValues[k.key]);
+        povertyValues[k.key] = v;
+        if (pending) return;
+        pending = true;
+        requestAnimationFrame(() => {
+          pending = false;
+          try {
+            poverty.run = JSON.parse(wasm_bindgen.run_loaded(POVERTY_SCENARIO, povertyOverrides()));
+          } catch (e) {
+            lastError = e && e.message ? e.message : String(e);
+            showError();
+            poverty.run = null;
+          }
+          if (population) drawPoverty($("pop-country").value, population.names[$("pop-country").value]);
+        });
+      },
+    });
+  }
+}
+
+/**
+ * @param {string} id
+ * @param {string} name
+ */
+function drawPoverty(id, name) {
+  if (!poverty.base) return;
+  $("poverty-command").textContent =
+    `systemimundi --data data run --scenario ${POVERTY_FILE} --format csv` + povertySets().map((s) => ` --set ${s}`).join("");
+  const run = poverty.run;
+  if (!run) {
+    $("poverty-text").textContent = "";
+    return;
+  }
+  const frames = run.record.frames;
+  const start = frames[0].values, end = frames[frames.length - 1].values;
+  const year = frames[frames.length - 1].year, first = frames[0].year;
+  const labels = run.record.variables.find((v) => v.id === "poverty.poverty_share").labels;
+  const i = labels.indexOf(id);
+  let text = "";
+  if (i < 0) {
+    text = t("poverty_none", { name });
+  } else {
+    text = t("poverty_country", {
+      name,
+      first,
+      year,
+      pFrom: fmt(100 * start["poverty.poverty_share"][i], 1),
+      pTo: fmt(100 * end["poverty.poverty_share"][i], 1),
+      dFrom: fmt(100 * start["poverty.diet_unaffordable_share"][i], 1),
+      dTo: fmt(100 * end["poverty.diet_unaffordable_share"][i], 1),
+      iFrom: fmt(start["poverty.mean_income"][i], 1),
+      iTo: fmt(end["poverty.mean_income"][i], 1),
+      gFrom: fmt(start["poverty.gini"][i], 2),
+      gTo: fmt(end["poverty.gini"][i], 2),
+    });
+  }
+  const last = (/** @type {RunReport} */ r, /** @type {string} */ v) =>
+    r.record.frames[r.record.frames.length - 1].values[v].reduce((x, y) => x + y, 0);
+  const base = /** @type {RunReport} */ (poverty.base);
+  const signed = (/** @type {number} */ x) => {
+    const rounded = fmt(Math.abs(x) / 1e6);
+    return (rounded === fmt(0) ? "" : x > 0 ? "+" : "−") + rounded;
+  };
+  const poor = last(run, "poverty.poor_people"), diet = last(run, "poverty.diet_unaffordable_people");
+  text +=
+    " " +
+    t("poverty_world", {
+      n: labels.length,
+      year,
+      poor: fmt(poor / 1e6),
+      pDiff: signed(poor - last(base, "poverty.poor_people")),
+      diet: fmt(diet / 1e6),
+      dDiff: signed(diet - last(base, "poverty.diet_unaffordable_people")),
+    });
+  $("poverty-text").textContent = text;
+}
+
 function drawPopulation() {
   if (!population) return;
   const id = $("pop-country").value;
@@ -592,6 +719,7 @@ function drawPopulation() {
   drawEducation(id, name);
   drawEconomy(id, name);
   drawHealth(id, name);
+  drawPoverty(id, name);
   drawHistory(id, name);
   drawBacktest(id);
 

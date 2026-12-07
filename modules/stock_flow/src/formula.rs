@@ -41,6 +41,8 @@ pub enum Expr {
     If(Box<Condition>, Box<Expr>, Box<Expr>),
     Exp(Box<Expr>),
     Ln(Box<Expr>),
+    /// `normal(x)`: the share of a standard normal distribution below `x` (0 to 1).
+    Normal(Box<Expr>),
     /// `total(name)`: the sum over all regions of a name (and, once resolved, its slot).
     Total(String, usize),
 }
@@ -228,6 +230,7 @@ impl Parser {
                     }
                     "exp" => Expr::Exp(self.sum()?.into()),
                     "ln" => Expr::Ln(self.sum()?.into()),
+                    "normal" => Expr::Normal(self.sum()?.into()),
                     "total" => match (self.next(), self.peek()) {
                         (Some(Token::Name(inner)), Some(Token::Symbol(')'))) => Expr::Total(inner, 0),
                         _ => return Err("total(...) takes one name, e.g. total(surplus)".into()),
@@ -245,7 +248,11 @@ impl Parser {
                         let b = self.sum()?;
                         Expr::If(Condition { left, op, right }.into(), a.into(), b.into())
                     }
-                    other => return Err(format!("unknown function '{other}' (known: min, max, if, exp, ln, total)")),
+                    other => {
+                        return Err(format!(
+                            "unknown function '{other}' (known: min, max, if, exp, ln, normal, total)"
+                        ));
+                    }
                 };
                 self.expect(')')?;
                 Ok(expr)
@@ -274,7 +281,7 @@ impl Expr {
         f(self);
         match self {
             Expr::Zero | Expr::One | Expr::Name(..) | Expr::Total(..) => {}
-            Expr::Neg(a) | Expr::Exp(a) | Expr::Ln(a) => a.visit(f),
+            Expr::Neg(a) | Expr::Exp(a) | Expr::Ln(a) | Expr::Normal(a) => a.visit(f),
             Expr::Add(a, b)
             | Expr::Sub(a, b)
             | Expr::Mul(a, b)
@@ -301,7 +308,7 @@ impl Expr {
                 *slot = slot_of(name).ok_or_else(|| format!("'{name}' is not a name of this model"))?;
                 Ok(())
             }
-            Expr::Neg(a) | Expr::Exp(a) | Expr::Ln(a) => a.resolve(slot_of),
+            Expr::Neg(a) | Expr::Exp(a) | Expr::Ln(a) | Expr::Normal(a) => a.resolve(slot_of),
             Expr::Add(a, b)
             | Expr::Sub(a, b)
             | Expr::Mul(a, b)
@@ -370,10 +377,14 @@ impl Expr {
                 same(c.left.unit_inner(unit_of)?, c.right.unit_inner(unit_of)?, "a comparison")?;
                 same(a.unit_inner(unit_of)?, b.unit_inner(unit_of)?, "if(...)")?
             }
-            Expr::Exp(a) | Expr::Ln(a) => {
+            Expr::Exp(a) | Expr::Ln(a) | Expr::Normal(a) => {
                 let inner = a.unit_inner(unit_of)?.dim();
                 if !inner.is_none() {
-                    let f = if matches!(self, Expr::Exp(_)) { "exp" } else { "ln" };
+                    let f = match self {
+                        Expr::Exp(_) => "exp",
+                        Expr::Ln(_) => "ln",
+                        _ => "normal",
+                    };
                     return Err(format!("{f}(...) needs a value without unit, got {inner}"));
                 }
                 Unit::Is(Dim::none())
@@ -410,6 +421,8 @@ impl Expr {
             Expr::Max(a, b) => js_max(a.eval(slots, i, n), b.eval(slots, i, n)),
             Expr::Exp(a) => libm::exp(a.eval(slots, i, n)),
             Expr::Ln(a) => libm::log(a.eval(slots, i, n)),
+            // Standard normal distribution: share below x = erfc(-x / sqrt(2)) / 2 (docs/model_files.md).
+            Expr::Normal(a) => 0.5 * libm::erfc(-a.eval(slots, i, n) * std::f64::consts::FRAC_1_SQRT_2),
             Expr::If(c, a, b) => {
                 let (l, r) = (c.left.eval(slots, i, n), c.right.eval(slots, i, n));
                 let holds = match c.op {
@@ -467,6 +480,9 @@ mod tests {
         assert_eq!(calc("if(c >= 0, a, b / 0)"), f64::INFINITY);
         assert_eq!(calc("if(a == a, 1, 0)"), 1.0);
         assert_eq!(calc("exp(0) + ln(1)"), 1.0);
+        assert_eq!(calc("normal(0)"), 0.5);
+        assert!((calc("normal(1)") - 0.841_344_746_068_542_9).abs() < 1e-15);
+        assert_eq!(calc("normal(1) + normal(-1)"), 1.0);
         assert_eq!(calc("a * 1 + 0"), 6.0);
         assert_eq!(calc("max(0 / 0, a)").to_bits(), f64::NAN.to_bits()); // NaN wins as in JavaScript
     }
@@ -513,6 +529,7 @@ mod tests {
         assert!(unit("harvest + store").unwrap_err().contains("t/year and t"));
         assert!(unit("if(store > harvest, 1, 0)").is_err());
         assert!(unit("exp(store)").is_err());
+        assert!(unit("normal(store)").is_err());
         assert_eq!(unit("exp(harvest * dt / store)").unwrap(), "1");
         assert!(unit("harvest + 1").is_err());
     }
