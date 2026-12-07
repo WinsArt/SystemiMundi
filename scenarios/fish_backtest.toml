@@ -1,0 +1,33 @@
+# Backtest of the fish model (docs/fishery.md): it learns 2004-2013 only and simulates 2014-2023; the wild catch
+# and aquaculture together are compared with what FAO published (docs/backtest.md). FAO data via the World Bank:
+# profile `open` only. The people come from the population model as in scenarios/fish_production.toml; they do
+# not change the compared variable.
+format_version = 1
+name = "Fish backtest: learns 2004-2013 and simulates 2014-2023 (FAO via World Bank WDI)"
+description = "Wild catch plus aquaculture of 204 countries 2014-2023 from 2004-2013, to compare with the production FAO published."
+seed = 1
+years = 10
+start_year = 2014
+
+[regions]
+set = "wdi_fish_2026"
+
+# Compared after the run with the fish FAO published (docs/backtest.md).
+[backtest]
+variable = "fish.fish"
+pack = "wdi_fish_2026"
+series = "fish"
+
+[modules.population_ages]
+age_pack = "un_wpp_2024_ages"
+pack = "un_wpp_2024_population"
+birth_rate_factor = 1.0
+death_rate_factor = 1.0
+migration_factor = 1.0
+
+[modules.stock_flow.fish]
+description = "Wild catch of the year before the first, aquaculture with the trend of the ten years before, fish per person."
+include = ["fish_production"]
+
+[modules.stock_flow.fish.reads]
+people = { variable = "population_ages.total", unit = "people" }

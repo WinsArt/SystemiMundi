@@ -419,6 +419,24 @@ const I18N = {
     forest_world:
       "The {n} countries in {year}: {area} million km² of forest ({diff} against the file values); {risk} countries " +
       "with more than 5 % of their forest species at risk.",
+    h_fish: "What if? Fish",
+    hint_fish:
+      "How much fish will there be? Wild catch has hardly changed since the 1990s: the seas give no more, and more than a third " +
+      "of the fish stocks are overfished (FAO). Every country keeps its catch of 2024; the first slider changes it, e.g. " +
+      "less catch so that stocks can recover. Aquaculture (fish farms, mussels, shrimp, seaweed) grows: every country " +
+      "keeps its yearly change of 2015–2024; the second slider makes it faster or slower. Fish per person is what a " +
+      "country produces, not what its people eat.",
+    fish_catch: "Wild catch",
+    fish_catch_unit: "× 2024",
+    fish_farm: "Growth of aquaculture",
+    fish_farm_unit: "× 2015–2024",
+    fish_country:
+      "{name}: {pFrom} kg of fish per person in {first}, {pTo} kg in {year}; in {year} wild catch {capture} thousand t, " +
+      "aquaculture {aTo} thousand t ({aFrom} in {first}), {share} % farmed.",
+    fish_none: "{name}: no FAO catch and aquaculture for every year 2004–2024.",
+    fish_world:
+      "The {n} countries in {year}: {total} million t of fish ({diff} against the file values), {share} % farmed, " +
+      "{perPerson} kg per person.",
     h_urban: "What if? Towns and cities",
     hint_urban:
       "How many people live in towns and cities? As in the UN projections, urban people grow faster than rural " +

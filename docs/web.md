@@ -287,6 +287,13 @@ year). A line gives, for the chosen country, the forest in % of the land and the
 at risk in the long run; a second line the forest of all 201 countries and how many have more than 5 % of
 their forest species at risk. The expert view shows the terminal command.
 
+**What if? Fish.** Only in the build with profile `open` (pack `wdi_fish_2026`). Two sliders run
+`scenarios/fish_production.toml` ([fishery.md](fishery.md)) from 2025 to 2050 for 204 countries: the wild catch
+(0–1.5 × the catch of 2024) and the growth of aquaculture (−1 to 3 × the yearly change of 2015–2024). A line
+gives, for the chosen country, the fish produced per person, the wild catch and aquaculture and the share
+farmed; a second line the fish of all 204 countries, the share farmed and the fish per person. The expert view
+shows the terminal command.
+
 **What if? Towns and cities.** Only in the build with profile `open` (pack `wdi_urban_2026`). One slider runs
 `scenarios/urban_population.toml` ([urban.md](urban.md)) from 2025 to 2050 for 204 countries: the speed of
 urbanization (0–3 × the urban-rural growth difference of 2015–2024). A line gives, for the chosen country, the

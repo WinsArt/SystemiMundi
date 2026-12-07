@@ -1,0 +1,30 @@
+# Fisheries and aquaculture (docs/fishery.md): wild catch of 2024, aquaculture with the trend of
+# 2015-2024, and fish produced per person with the people of the population model. Change a value to ask
+# "what if":
+#   systemimundi --data data run --scenario scenarios/fish_production.toml --set modules.stock_flow.fish.constants.catch_factor.value=0.8
+#   systemimundi --data data run --scenario scenarios/fish_production.toml --set modules.stock_flow.fish.constants.farm_factor.value=0
+# FAO data via the World Bank: profile `open` only (pack wdi_fish_2026).
+format_version = 1
+name = "Fisheries and aquaculture: fish by country (FAO via World Bank WDI; UN WPP 2024)"
+description = "Wild catch, aquaculture and fish per person of 204 countries 2025-2050, with the catch of 2024 and the trend of aquaculture of 2015-2024."
+seed = 1
+years = 26
+start_year = 2025
+
+# The 204 countries with catch and aquaculture in every year 2004-2024.
+[regions]
+set = "wdi_fish_2026"
+
+[modules.population_ages]
+age_pack = "un_wpp_2024_ages"
+pack = "un_wpp_2024_population"
+birth_rate_factor = 1.0
+death_rate_factor = 1.0
+migration_factor = 1.0
+
+[modules.stock_flow.fish]
+description = "Wild catch of the year before the first, aquaculture with the trend of the ten years before, fish per person."
+include = ["fish_production"]
+
+[modules.stock_flow.fish.reads]
+people = { variable = "population_ages.total", unit = "people" }
