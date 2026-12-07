@@ -1,0 +1,12 @@
+id = "wdi_coast_2026"
+title = "People and land 5 metres or less above sea level, by country, 1990, 2000 and 2015 (World Bank WDI: CIESIN LECZ v3)"
+source = "https://data.worldbank.org/indicator/EN.POP.EL5M.ZS and https://data.worldbank.org/indicator/AG.LND.EL5M.ZS (World Development Indicators; JSON from api.worldbank.org)"
+retrieved = "2026-12-07"
+license = "CC-BY-4.0"
+# World Bank metadata of EN.POP.EL5M.ZS (read 7 Dec 2026): License_Type CC BY-4.0; source CIESIN and CIDR, Low
+# Elevation Coastal Zone (LECZ) Urban-Rural Population and Land Area Estimates, Version 3. Like the other WDI
+# packs: open profile only for now, until the owner decides otherwise.
+commercial = false
+share_alike = false
+attribution = "World Bank, World Development Indicators: Population living in areas where elevation is below 5 meters (EN.POP.EL5M.ZS) and Land area where elevation is below 5 meters (AG.LND.EL5M.ZS) (CIESIN and CIDR, LECZ Urban-Rural Population and Land Area Estimates, Version 3), retrieved 7 December 2026, CC BY 4.0."
+notes = "coast.csv: low_people (% of the population living 5 m or less above sea level) and low_land (% of the land area 5 m or less above sea level) as published for 1990, 2000 and 2015. regions.csv: the 215 countries with both values in 2015. Built with tools/make_wdi_coast_pack.py."

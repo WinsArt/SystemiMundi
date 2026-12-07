@@ -93,7 +93,11 @@ Rückwärtstests folgt bitgenau aus 2004–2013 (`urban.rs`, [verstaedterung.md]
 Staatsfinanzen: Die Regionen sind die 129 Länder des IWF-Pakets; Zinssatz, Primärsaldo, stabiler Saldo und
 Schuld werden für jedes Jahr mit dem Median-Zinssatz und dem BIP-Wachstum des Wachstumsmodells bitgenau
 nachgerechnet, auch im Rückwärtstest aus 2004–2013; Sparen senkt die Schuld jedes Landes, ein höherer Zinssatz
-erhöht sie (`finance.rs`, [staatsfinanzen.md](staatsfinanzen.md)).
+erhöht sie (`finance.rs`, [staatsfinanzen.md](staatsfinanzen.md)). Meeresspiegel: Anstiegsrate, Anstieg seit 2024
+und seit 1993 und die Menschen nahe am Meeresspiegel werden aus der Erwärmung und den Menschen der anderen Modelle
+für alle 177 Länder bitgenau nachgerechnet; der Anstieg ist in jedem Land gleich; 5 mm im Jahr mehr Schmelzen
+ergeben bis 2050 13 cm mehr und lassen Erwärmung und Menschen bitgleich (`sea_level.rs`,
+[meeresspiegel.md](meeresspiegel.md)).
 Bevölkerung und Nahrung gekoppelt: Mit allen Faktoren 1 ist Getreide
 je Person bitgleich zur Fortschreibung mit UN-Bevölkerung und wird aus dem Bevölkerungsmodell von Hand
 nachgerechnet; mit weniger Geburten bleibt die Ernte bitgleich, und jedes Land hat weniger Menschen und

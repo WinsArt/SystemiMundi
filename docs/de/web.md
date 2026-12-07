@@ -292,6 +292,14 @@ Produktivitätswachstum des Wachstumsmodells. Eine Zeile nennt für das gewählt
 den Primärsaldo 2024 und den Saldo, der die Schuld gleich halten würde; eine zweite die Schuld aller 129 Länder
 zusammen in % ihres BIP und wie viele über 100 % liegen. Die Expertenansicht zeigt den Terminal-Befehl.
 
+**What if? Sea level.** Nur im Bau mit Profil `open` (Pakete `wdi_coast_2026`, `wdi_gdp_2026`). Zwei
+Schieberegler rechnen `scenarios/climate_sea_level.toml` ([meeresspiegel.md](meeresspiegel.md)) von 2025 bis 2050
+für 177 Länder: das zusätzliche Schmelzen der Eisschilde (0–20 mm im Jahr) und die zusätzliche Änderung von CO₂ je
+Dollar des Klimamodells. Eine Zeile nennt für das gewählte Land die Menschen, die 2050 höchstens 5 Meter über dem
+Meeresspiegel leben; eine zweite den Anstieg des Meeres seit 2024 und seit 1993, seinen jährlichen Anstieg und die
+Erwärmung 2050 sowie die Menschen nahe am Meeresspiegel aller 177 Länder. Die Expertenansicht zeigt den
+Terminal-Befehl.
+
 **What if? Towns and cities.** Nur im Bau mit Profil `open` (Paket `wdi_urban_2026`). Ein Schieberegler rechnet
 `scenarios/urban_population.toml` ([verstaedterung.md](verstaedterung.md)) von 2025 bis 2050 für 204 Länder: das
 Tempo der Verstädterung (0–3 × der Wachstumsunterschied Stadt–Land von 2015–2024). Eine Zeile nennt für das

@@ -30,6 +30,7 @@ declare const POVERTY_SCENARIO: string;
 declare const CONFLICT_SCENARIO: string;
 declare const URBAN_SCENARIO: string;
 declare const FINANCE_SCENARIO: string;
+declare const SEA_SCENARIO: string;
 /** Licence profile of the build: "open" or "commercial" (web/build.mjs). */
 declare const PROFILE: string;
 /** All built-in data packs as JSON text: {pack id: {file name: text}}. */

@@ -1,0 +1,38 @@
+# Sea level (docs/sea_level.md): the global mean sea level rises with the warming of the climate model
+# (docs/climate_co2.md), and every country has people living 5 metres or less above sea level. Change a value to
+# ask "what if":
+#   systemimundi --data data run --scenario scenarios/climate_sea_level.toml --set modules.stock_flow.sea.constants.ice_extra.value=0.005
+#   systemimundi --data data run --scenario scenarios/climate_sea_level.toml --set modules.stock_flow.co2.constants.intensity_extra.value=-0.03
+# Data: packs gcb_co2_2026 (CC BY 4.0), wdi_gdp_2026 and wdi_coast_2026 (profile `open` only for now),
+# un_wpp_2024_population, un_wpp_2024_ages and the other packs of the climate model.
+format_version = 1
+name = "Sea level with the warming of the climate model (NOAA satellite altimetry fit; World Bank WDI: CIESIN LECZ v3; Global Carbon Budget 2026)"
+description = "Rise of the global mean sea level 2025-2050 from the warming of the climate model, and the people of 177 countries living 5 metres or less above sea level."
+seed = 1
+years = 26
+start_year = 2025
+
+[regions]
+set = "gcb_co2_2026"
+
+[modules.population_ages]
+age_pack = "un_wpp_2024_ages"
+pack = "un_wpp_2024_population"
+birth_rate_factor = 1.0
+death_rate_factor = 1.0
+migration_factor = 1.0
+
+[modules.stock_flow.co2]
+description = "CO2 per country with the Kaya identity: people, GDP per person, CO2 per dollar of GDP."
+include = ["co2_kaya", "co2_land_use", "co2_gases", "co2_aerosols", "co2_warming", "co2_air"]
+
+[modules.stock_flow.co2.reads]
+people = { variable = "population_ages.total", unit = "people" }
+
+[modules.stock_flow.sea]
+description = "Global mean sea level from the warming, and the people living 5 metres or less above sea level."
+include = ["sea_level"]
+
+[modules.stock_flow.sea.reads]
+warming = { variable = "co2.warming", unit = "K" }
+people = { variable = "population_ages.total", unit = "people" }
