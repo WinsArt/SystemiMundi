@@ -86,7 +86,10 @@ Ernährung, schnelleres Wachstum senkt die Armut in jedem Land (`poverty.rs`, [a
 Konflikte: Flucht, Rückkehr, Menschen im Ausland (gleich dem Bestand des nächsten Jahres), aufgenommene
 Menschen und Kampftote werden für alle 237 Länder bitgenau nachgerechnet; Frieden in den Ländern mit Krieg
 lässt die übrigen Länder bitgleich und senkt die Zahlen nur, mehr Rückkehr senkt sie ebenfalls (`conflict.rs`,
-[konflikt.md](konflikt.md)).
+[konflikt.md](konflikt.md)). Verstädterung: Die Regionen sind die 204 Länder des Stadtpakets; Stadtanteil, Stadt-
+und Landbevölkerung werden mit der gelernten Steigung von ln(Stadt / Land) bitgenau nachgerechnet; mit Tempo 0
+bleibt der Anteil bitgleich bei dem von 2024, schneller geht weiter in dieselbe Richtung; das erste Jahr des
+Rückwärtstests folgt bitgenau aus 2004–2013 (`urban.rs`, [verstaedterung.md](verstaedterung.md)).
 Bevölkerung und Nahrung gekoppelt: Mit allen Faktoren 1 ist Getreide
 je Person bitgleich zur Fortschreibung mit UN-Bevölkerung und wird aus dem Bevölkerungsmodell von Hand
 nachgerechnet; mit weniger Geburten bleibt die Ernte bitgleich, und jedes Land hat weniger Menschen und

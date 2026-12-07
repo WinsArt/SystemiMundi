@@ -1,0 +1,33 @@
+# Urbanization backtest (docs/urban.md, docs/backtest.md): the model learns the urban-rural growth difference of
+# 2004-2013 and simulates 2014-2023; the published shares after the last census are UN estimates.
+#   systemimundi --data data backtest --scenario scenarios/urban_backtest.toml
+# World Bank data: profile `open` only (pack wdi_urban_2026).
+format_version = 1
+name = "Urbanization backtest: the urban share learns 2004-2013 and simulates 2014-2023 (World Bank WDI: UN World Urbanization Prospects)"
+description = "Urban share of 204 countries 2014-2023 from the urban-rural growth difference of 2004-2013, to compare with the published shares."
+seed = 1
+years = 10
+start_year = 2014
+
+# The 204 countries with an urban share between 0 and 100 % in every year 2004-2024.
+[regions]
+set = "wdi_urban_2026"
+
+[backtest]
+variable = "urban.urban_percent"
+pack = "wdi_urban_2026"
+series = "urban_share"
+
+[modules.population_ages]
+age_pack = "un_wpp_2024_ages"
+pack = "un_wpp_2024_population"
+birth_rate_factor = 1.0
+death_rate_factor = 1.0
+migration_factor = 1.0
+
+[modules.stock_flow.urban]
+description = "Urban share of 204 countries 2014-2023 from the urban-rural growth difference of 2004-2013, to compare with the published shares."
+include = ["urban_share"]
+
+[modules.stock_flow.urban.reads]
+people = { variable = "population_ages.total", unit = "people" }

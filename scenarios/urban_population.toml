@@ -1,0 +1,29 @@
+# Urbanization (docs/urban.md): the share of the people in towns and cities in every country, with the
+# urban-rural growth difference of 2015-2024 and the people of the population model. Change a value to ask
+# "what if":
+#   systemimundi --data data run --scenario scenarios/urban_population.toml --set modules.stock_flow.urban.constants.speed_factor.value=0.5
+# World Bank data: profile `open` only (pack wdi_urban_2026).
+format_version = 1
+name = "Urbanization: urban and rural people by country (World Bank WDI: UN World Urbanization Prospects; UN WPP 2024)"
+description = "Urban share, urban and rural people of 204 countries 2025-2050, with the urban-rural growth difference of 2015-2024."
+seed = 1
+years = 26
+start_year = 2025
+
+# The 204 countries with an urban share between 0 and 100 % in every year 2004-2024.
+[regions]
+set = "wdi_urban_2026"
+
+[modules.population_ages]
+age_pack = "un_wpp_2024_ages"
+pack = "un_wpp_2024_population"
+birth_rate_factor = 1.0
+death_rate_factor = 1.0
+migration_factor = 1.0
+
+[modules.stock_flow.urban]
+description = "Urban share with the urban-rural growth difference of the ten years before the first, urban and rural people."
+include = ["urban_share"]
+
+[modules.stock_flow.urban.reads]
+people = { variable = "population_ages.total", unit = "people" }

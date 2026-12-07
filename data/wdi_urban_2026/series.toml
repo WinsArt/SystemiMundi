@@ -1,0 +1,12 @@
+# Time series of this pack (docs/data.md). One value per country and year, 1960-2025, where published.
+[urban_share]
+file = "urban.csv"
+column = "urban_share"
+unit = "%"
+description = "People living in urban areas, % of the population, national definitions (UN World Urbanization Prospects)"
+
+[urban_logit]
+file = "urban.csv"
+column = "urban_logit"
+unit = "1"
+description = "ln(urban share / rural share); its yearly change is the urban-rural growth difference (derived)"

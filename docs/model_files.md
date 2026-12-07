@@ -160,6 +160,7 @@ The model files in `models/`:
 | `livestock_meat` | meat per person with the income and the feed it needs ([livestock.md](livestock.md)); needs `people` | `food_livestock` |
 | `economy_growth` | GDP from capital, workers aged 15–64, skills and productivity (Solow, Penn World Table; [economy.md](economy.md)); needs `people`, `young`, `older` | `economy_growth`, `economy_backtest`, `economy_research` |
 | `health_mortality` | under-five mortality and life expectancy with income and basic sanitation ([health.md](health.md)); needs `gdp_per_person` and `births` | `health_economy` |
+| `urban_share` | urban share with the urban-rural growth difference, urban and rural people ([urban.md](urban.md)); needs `people` | `urban_population`, `urban_backtest` |
 | `conflict_displacement` | refugees and asylum-seekers from and in every country: flight and returns of 2015–2024, wars as a view ([conflict.md](conflict.md)); needs `people` | `conflict_displacement` |
 | `poverty_income` | log-normal incomes, extreme poverty and the affordability of a healthy diet ([poverty.md](poverty.md)); needs `gdp_per_person` and `people` | `poverty_economy` |
 | `research_productivity` | extra growth of productivity from extra R&D, at home and through spillovers ([research.md](research.md)); needs `economy_growth` in the same model and the scenario's `tfp_growth` | `economy_research` |

@@ -265,6 +265,12 @@ Gini index in 2024 and 2050; a second line the people of all 122 countries below
 affordable healthy diet in 2050, and the difference to the file values. The expert view shows the terminal
 command.
 
+**What if? Towns and cities.** Only in the build with profile `open` (pack `wdi_urban_2026`). One slider runs
+`scenarios/urban_population.toml` ([urban.md](urban.md)) from 2025 to 2050 for 204 countries: the speed of
+urbanization (0–3 × the urban-rural growth difference of 2015–2024). A line gives, for the chosen country, the
+urban share in 2025 and 2050 and the urban and rural people in 2050; a second line the urban and rural people of
+all 204 countries. The expert view shows the terminal command.
+
 **What if? Wars and refugees.** Only in the build with profile `open` (pack `unhcr_displacement_2026`). Three
 sliders run `scenarios/conflict_displacement.toml` ([conflict.md](conflict.md)) from 2025 to 2050 for 237
 countries: the wars of 2015–2024 (0–3 × as violent), the flight from the other countries (0–3 ×) and the returns

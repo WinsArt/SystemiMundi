@@ -559,6 +559,28 @@ expectSameBoth(
   () => wasm.backtest(economyBacktestText, "", packs),
   () => wasm.backtest_loaded(economyBacktestText, ""),
 );
+// Urbanization (docs/urban.md): urban share with the urban-rural growth difference, and its backtest.
+const urbanFile = path.join(root, "scenarios/urban_population.toml");
+const urbanText = readFileSync(urbanFile, "utf8");
+for (const sets of [
+  [],
+  ["modules.stock_flow.urban.constants.speed_factor.value=2", "modules.population_ages.birth_rate_factor=0.8"],
+]) {
+  expectSameBoth(
+    `urban ${sets.join(" ") || "(file values)"}`,
+    cliOutput([...folders, "run", "--scenario", urbanFile, "--format", "json", ...setArgs(sets)]),
+    () => wasm.run_with_data(urbanText, overridesToml(sets), packs),
+    () => wasm.run_loaded(urbanText, overridesToml(sets)),
+  );
+}
+const urbanBacktestFile = path.join(root, "scenarios/urban_backtest.toml");
+const urbanBacktestText = readFileSync(urbanBacktestFile, "utf8");
+expectSameBoth(
+  "urban backtest",
+  cliOutput([...folders, "backtest", "--scenario", urbanBacktestFile, "--format", "json"]),
+  () => wasm.backtest(urbanBacktestText, "", packs),
+  () => wasm.backtest_loaded(urbanBacktestText, ""),
+);
 // Climate, water and harvest coupled (docs/climate_water_harvest.md): heat, missing irrigation water and droughts.
 const climateFullFile = path.join(root, "scenarios/food_water_climate.toml");
 const climateFullText = readFileSync(climateFullFile, "utf8");

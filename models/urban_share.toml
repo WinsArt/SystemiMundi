@@ -1,0 +1,30 @@
+# Urbanization (docs/urban.md, docs/formulas/urban.md): the share of the people of a country who live in
+# towns and cities. As in the UN World Urbanization Prospects, the ratio of urban to rural people moves with
+# the urban-rural growth difference: ln(urban / rural) changes by the same amount every year. Here every
+# country keeps its change of the ten years before the first, times `speed_factor`. The share then follows
+# an S-curve that never reaches 0 or 100 %.
+# The scenario gives the people of every country:
+#   [modules.stock_flow.urban.reads]
+#   people = { variable = "population_ages.total", unit = "people" }
+per_region = true
+
+[learned]
+logit_start = { pack = "wdi_urban_2026", series = "urban_logit", unit = "1", method = "last", years = 1, description = "ln(urban share / rural share) in the year before the first" }
+logit_gain = { pack = "wdi_urban_2026", series = "urban_logit", unit = "1/year", method = "slope", years = 10, description = "Urban-rural growth difference: yearly change of ln(urban / rural), slope of the ten years before the first" }
+
+[constants]
+speed_factor = { value = 1.0, unit = "1", range = [0.0, 3.0], source = "scenario choice; 1 = towns and cities grow against the countryside as in the ten years before the first, 0 = the share stays (docs/assumptions/urban.md)", description = "Urban-rural growth difference as a multiple of the ten years before the first" }
+hundred = { value = 100.0, unit = "%", range = [100.0, 100.0], source = "definition: a share of 1 is 100 %", description = "Percent in a share of 1" }
+
+[flows]
+logit_change = { unit = "1/year", formula = "logit_gain * speed_factor", write = false, description = "Change of ln(urban / rural) during the year" }
+
+[stocks]
+logit_level = { unit = "1", initial = "logit_start", change = "logit_change", write = false, description = "ln(urban / rural) at the start of the year" }
+
+[auxiliaries]
+urban_rural = { unit = "1", formula = "exp(logit_level + logit_change * dt)", write = false, description = "Urban people per rural person at the end of the year" }
+urban_share = { unit = "1", formula = "urban_rural / (1 + urban_rural)", write = true, description = "Share of the people who live in urban areas" }
+urban_percent = { unit = "%", formula = "urban_share * hundred", write = true, description = "Share of the people who live in urban areas, in % (as the data)" }
+urban_people = { unit = "people", formula = "urban_share * people", write = true, description = "People who live in urban areas" }
+rural_people = { unit = "people", formula = "people - urban_people", write = true, description = "People who live in rural areas" }

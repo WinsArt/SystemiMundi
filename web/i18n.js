@@ -369,6 +369,21 @@ const I18N = {
     poverty_world:
       "The {n} countries in {year}: {poor} million people below $3.00 a day ({pDiff} million against the file " +
       "values), {diet} million cannot afford a healthy diet ({dDiff} million).",
+    h_urban: "What if? Towns and cities",
+    hint_urban:
+      "How many people live in towns and cities? As in the UN projections, urban people grow faster than rural " +
+      "people by the same margin every year; each country keeps its margin of 2015–2024, so the share follows an " +
+      "S-curve. The slider changes that margin (0 = the share stays as in 2024). People from the population model; " +
+      "each country uses its own definition of urban.",
+    urban_speed: "Speed of urbanization",
+    urban_unit: "× 2015–2024",
+    urban_country:
+      "{name}: {uFrom} % of the people live in towns and cities in {first}, {uTo} % in {year}; in {year} " +
+      "{urban} million in towns and cities, {rural} million in the countryside.",
+    urban_none: "{name}: no urban share between 0 and 100 % in every year 2004–2024 (e.g. city states).",
+    urban_world:
+      "The {n} countries in {year}: {urban} billion people in towns and cities ({share} %), {rural} billion in the " +
+      "countryside.",
     h_conflict: "What if? Wars and refugees",
     hint_conflict:
       "How many people live abroad as refugees or asylum-seekers, and where? Every country keeps the yearly flight " +
