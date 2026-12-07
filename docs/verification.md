@@ -90,7 +90,10 @@ in the backtest from 2004–2013; saving lowers the debt of every country and a 
 (`finance.rs`, [finance.md](finance.md)). Sea level: rate, rise since 2024 and since 1993 and the people near
 sea level are recalculated bit for bit from the warming and the people the other models wrote, for all 177
 countries; the rise is the same in every country; 5 mm a year more melt adds 13 cm by 2050 and leaves warming
-and people bit-identical (`sea_level.rs`, [sea_level.md](sea_level.md)). Population
+and people bit-identical (`sea_level.rs`, [sea_level.md](sea_level.md)). Forests: the regions are the 201 countries of the forest
+pack; forest, share, forest against 1993 and species at risk are recalculated bit for bit from the slope of the
+ten years before the first; with change factor 0 every forest stays as in the year before; the backtest learns
+only until 2013 (`forest.rs`, [forest.md](forest.md)). Population
 and food coupled: with all factors 1 cereals per person equal the UN-based forecast bit for bit and are
 recalculated by hand from the population model; with fewer births the harvest stays bit-identical and
 every country has fewer people and at least as much per person (`food_population.rs`,

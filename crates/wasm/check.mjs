@@ -608,6 +608,28 @@ expectSameBoth(
   () => wasm.backtest(financeBacktestText, "", packs),
   () => wasm.backtest_loaded(financeBacktestText, ""),
 );
+// Forests and biodiversity (docs/forest.md): forest area and species at risk, and the backtest.
+const forestFile = path.join(root, "scenarios/forest_species.toml");
+const forestText = readFileSync(forestFile, "utf8");
+for (const sets of [
+  [],
+  ["modules.stock_flow.forest.constants.change_factor.value=-0.5", "modules.stock_flow.forest.constants.planting.value=0.003"],
+]) {
+  expectSameBoth(
+    `forest ${sets.join(" ") || "(file values)"}`,
+    cliOutput([...folders, "run", "--scenario", forestFile, "--format", "json", ...setArgs(sets)]),
+    () => wasm.run_with_data(forestText, overridesToml(sets), packs),
+    () => wasm.run_loaded(forestText, overridesToml(sets)),
+  );
+}
+const forestBacktestFile = path.join(root, "scenarios/forest_backtest.toml");
+const forestBacktestText = readFileSync(forestBacktestFile, "utf8");
+expectSameBoth(
+  "forest backtest",
+  cliOutput([...folders, "backtest", "--scenario", forestBacktestFile, "--format", "json"]),
+  () => wasm.backtest(forestBacktestText, "", packs),
+  () => wasm.backtest_loaded(forestBacktestText, ""),
+);
 // Sea level (docs/sea_level.md): global mean sea level from the warming, people near sea level.
 const seaFile = path.join(root, "scenarios/climate_sea_level.toml");
 const seaText = readFileSync(seaFile, "utf8");

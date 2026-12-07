@@ -122,6 +122,6 @@ Länder schlechter: Zehn Jahre eines Landes sind eine kurze Grundlage für 33 Ja
   Beginn stehen in [annahmen/bevoelkerung.md](annahmen/bevoelkerung.md); keine wurde an den
   Testzeitraum angepasst.
 - **Bisher diese Größen:** die Bevölkerung, die Getreideernte mit einer Modelldatei
-  ([nahrung.md](nahrung.md)), CO₂ ([klima_co2.md](klima_co2.md)) das BIP ([wirtschaft.md](wirtschaft.md)) der Stadtanteil ([verstaedterung.md](verstaedterung.md)) und die
-  Staatsschuld ([staatsfinanzen.md](staatsfinanzen.md)). Andere Module bekommen einen eigenen Abschnitt `[backtest]`, sobald sie
+  ([nahrung.md](nahrung.md)), CO₂ ([klima_co2.md](klima_co2.md)) das BIP ([wirtschaft.md](wirtschaft.md)) der Stadtanteil ([verstaedterung.md](verstaedterung.md)), die
+  Staatsschuld ([staatsfinanzen.md](staatsfinanzen.md)) und die Waldfläche ([wald.md](wald.md)). Andere Module bekommen einen eigenen Abschnitt `[backtest]`, sobald sie
   echte Daten haben.

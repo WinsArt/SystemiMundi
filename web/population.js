@@ -144,6 +144,7 @@ function loadPopulation() {
   loadUrban();
   loadFinance();
   loadSea();
+  loadForest();
   runPopModel();
 }
 
@@ -861,6 +862,122 @@ function drawSea(id, name) {
   $("sea-text").textContent = text;
 }
 
+// ---- Forests and biodiversity: forest area and species at risk -----------------------------------------
+// The engine runs scenarios/forest_species.toml (FOREST_SCENARIO, models/forest_species.toml) from 2024 to 2050
+// (docs/forest.md). Not in the commercial build (FAO values via the World Bank, profile open).
+const FOREST_FILE = "scenarios/forest_species.toml";
+const FOREST_KEYS = [
+  { key: "forest.constants.change_factor", name: "forest_change", unit: "forest_change_unit", min: -1, max: 2, step: 0.1, scale: 1 },
+  { key: "forest.constants.planting", name: "forest_planting", unit: "forest_planting_unit", min: 0, max: 1, step: 0.05, scale: 100 },
+];
+/** @type {Record<string, number>} */
+const forestValues = {
+  "forest.constants.change_factor": 1,
+  "forest.constants.planting": 0,
+};
+/** @type {{ base: RunReport | null, run: RunReport | null }} */
+const forest = { base: null, run: null };
+
+function forestSets() {
+  return FOREST_KEYS.map((k) => `modules.stock_flow.${k.key}.value=${tomlNumber(forestValues[k.key] / k.scale)}`);
+}
+
+function forestOverrides() {
+  return FOREST_KEYS.map((k) => `[modules.stock_flow.${k.key}]\nvalue = ${tomlNumber(forestValues[k.key] / k.scale)}\n`).join(
+    "",
+  );
+}
+
+function loadForest() {
+  try {
+    forest.base = JSON.parse(wasm_bindgen.run_loaded(FOREST_SCENARIO, ""));
+  } catch (_) {
+    return; // pack not built in (commercial build): no part
+  }
+  forest.run = forest.base;
+  $("forest").hidden = false;
+  const box = $("forest-controls");
+  let pending = false;
+  for (const k of FOREST_KEYS) {
+    const control = sliderControl(box, {
+      id: "forest_" + k.key.replace(/\./g, "_"),
+      name: t(k.name),
+      unit: t(k.unit),
+      min: k.min,
+      max: k.max,
+      step: k.step,
+      value: forestValues[k.key],
+      meta: null,
+      onChange: (v) => {
+        if (!Number.isFinite(v) || v < k.min || v > k.max) return control.set(forestValues[k.key]);
+        forestValues[k.key] = v;
+        if (pending) return;
+        pending = true;
+        requestAnimationFrame(() => {
+          pending = false;
+          try {
+            forest.run = JSON.parse(wasm_bindgen.run_loaded(FOREST_SCENARIO, forestOverrides()));
+          } catch (e) {
+            lastError = e && e.message ? e.message : String(e);
+            showError();
+            forest.run = null;
+          }
+          if (population) drawForest($("pop-country").value, population.names[$("pop-country").value]);
+        });
+      },
+    });
+  }
+}
+
+/**
+ * @param {string} id
+ * @param {string} name
+ */
+function drawForest(id, name) {
+  if (!forest.base) return;
+  $("forest-command").textContent =
+    `systemimundi --data data run --scenario ${FOREST_FILE} --format csv` + forestSets().map((s) => ` --set ${s}`).join("");
+  const run = forest.run;
+  if (!run) {
+    $("forest-text").textContent = "";
+    return;
+  }
+  const frames = run.record.frames;
+  const start = frames[0].values, end = frames[frames.length - 1].values;
+  const year = frames[frames.length - 1].year, first = frames[0].year;
+  const labels = run.record.variables.find((v) => v.id === "forest.forest").labels;
+  const i = labels.indexOf(id);
+  let text = "";
+  if (i < 0) {
+    text = t("forest_none", { name });
+  } else {
+    text = t("forest_country", {
+      name,
+      first,
+      year,
+      sFrom: fmt(start["forest.forest_share"][i], 1),
+      sTo: fmt(end["forest.forest_share"][i], 1),
+      vs: fmt(100 * end["forest.forest_vs_1993"][i], 0),
+      rFrom: fmt(100 * start["forest.species_at_risk"][i], 1),
+      rTo: fmt(100 * end["forest.species_at_risk"][i], 1),
+    });
+  }
+  const total = (/** @type {RunReport} */ r) =>
+    r.record.frames[r.record.frames.length - 1].values["forest.forest"].reduce((x, y) => x + y, 0) / 1e8;
+  const area = total(run), diff = area - total(/** @type {RunReport} */ (forest.base));
+  const rounded = fmt(Math.abs(diff), 2);
+  text +=
+    " " +
+    t("forest_world", {
+      n: labels.length,
+      year,
+      area: fmt(area, 2),
+      diff: (rounded === fmt(0, 2) ? "±" : diff > 0 ? "+" : "−") + rounded,
+      risk: end["forest.species_at_risk"].filter((x) => x > 0.05).length,
+    });
+  $("forest-text").textContent = text;
+}
+
 // ---- Urbanization: urban share with the urban-rural growth difference ------------------------------
 // The engine runs scenarios/urban_population.toml (URBAN_SCENARIO, models/urban_share.toml) from 2025 to
 // 2050 (docs/urban.md). Not in the commercial build (World Bank pack, profile open).
@@ -1183,6 +1300,7 @@ function drawPopulation() {
   drawUrban(id, name);
   drawFinance(id, name);
   drawSea(id, name);
+  drawForest(id, name);
   drawHistory(id, name);
   drawBacktest(id);
 

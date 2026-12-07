@@ -1,0 +1,11 @@
+id = "wdi_forest_2026"
+title = "Forest area and land area by country, 1990-2023 (World Bank WDI: FAO)"
+source = "https://data.worldbank.org/indicator/AG.LND.FRST.K2 and https://data.worldbank.org/indicator/AG.LND.TOTL.K2 (World Development Indicators; JSON from api.worldbank.org)"
+retrieved = "2026-12-07"
+license = "CC-BY-4.0"
+# World Bank metadata of AG.LND.FRST.K2 and AG.LND.TOTL.K2 (read 7 Dec 2026): License_Type CC BY-4.0; source
+# FAOSTAT. Values from FAO: open profile only, like the FAO packs and wdi_water_sectors_2026 (docs/data.md).
+commercial = false
+share_alike = false
+attribution = "World Bank, World Development Indicators: Forest area (AG.LND.FRST.K2) and Land area (AG.LND.TOTL.K2) (FAO, FAOSTAT), retrieved 7 December 2026, CC BY 4.0."
+notes = "forest.csv: forest and land area in hectares (published square kilometres x 100, rounded to 4 decimals) for every country and year 1990-2023 where published. regions.csv: the 201 countries with forest above 0 in 1993 and both values in every year 1993-2023 (1993: first year with values for the former Soviet Union, Ethiopia and Eritrea). Built with tools/make_wdi_forest_pack.py."

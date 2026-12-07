@@ -1,0 +1,20 @@
+# Forests and biodiversity (docs/forest.md): the forest area of every country with the trend of 2014-2023, and
+# the share of the forest species of 1993 at risk in the long run (species-area relationship). Change a value to
+# ask "what if":
+#   systemimundi --data data run --scenario scenarios/forest_species.toml --set modules.stock_flow.forest.constants.change_factor.value=0
+#   systemimundi --data data run --scenario scenarios/forest_species.toml --set modules.stock_flow.forest.constants.planting.value=0.002
+# FAO data via the World Bank: profile `open` only (pack wdi_forest_2026).
+format_version = 1
+name = "Forests and biodiversity: forest area and species at risk by country (FAO via World Bank WDI)"
+description = "Forest area of 201 countries 2024-2050 with the trend of 2014-2023, and the share of the forest species of 1993 at risk in the long run."
+seed = 1
+years = 27
+start_year = 2024
+
+# The 201 countries with forest above 0 in 1993 and forest and land in every year 1993-2023.
+[regions]
+set = "wdi_forest_2026"
+
+[modules.stock_flow.forest]
+description = "Forest area with the trend of the ten years before the first, and the forest species at risk."
+include = ["forest_species"]

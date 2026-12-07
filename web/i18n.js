@@ -402,6 +402,23 @@ const I18N = {
     sea_world:
       "The sea in {year}: {rise} cm higher than in 2024 ({since} cm higher than in 1993), rising {rate} mm a year; warming " +
       "{warming} °C. The {n} countries: {low} million people 5 metres or less above sea level.",
+    h_forest: "What if? Forests and species",
+    hint_forest:
+      "How much forest will there be? Every country keeps the yearly change of its forest area of 2014–2023 (FAO); the " +
+      "first slider makes it faster or turns it around, the second plants new forest. Species as a view: with less forest " +
+      "than in 1993, a country may lose part of its forest species in the long run (species-area relationship, " +
+      "species ∝ area^0.25). That is a risk over decades, not a count of species dying out.",
+    forest_change: "Change of the forest area",
+    forest_change_unit: "× 2014–2023",
+    forest_planting: "New forest planted",
+    forest_planting_unit: "% of the land a year",
+    forest_country:
+      "{name}: forest on {sFrom} % of the land in {first}, {sTo} % in {year} ({vs} % of the forest of 1993); " +
+      "forest species at risk in the long run: {rFrom} % in {first}, {rTo} % in {year}.",
+    forest_none: "{name}: no FAO forest area for every year 1993–2023, or no forest in 1993.",
+    forest_world:
+      "The {n} countries in {year}: {area} million km² of forest ({diff} against the file values); {risk} countries " +
+      "with more than 5 % of their forest species at risk.",
     h_urban: "What if? Towns and cities",
     hint_urban:
       "How many people live in towns and cities? As in the UN projections, urban people grow faster than rural " +
