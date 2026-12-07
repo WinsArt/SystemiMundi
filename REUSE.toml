@@ -154,6 +154,13 @@ precedence = "aggregate"
 SPDX-FileCopyrightText = "2026 The World Bank (World Development Indicators; UN IGME, UN WPP, WHO/UNICEF JMP), adapted by SystemiMundi contributors"
 SPDX-License-Identifier = "CC-BY-4.0"
 
+# Adapted from the UNHCR Refugee Population Statistics Database and UCDP via the World Bank (data/unhcr_displacement_2026/README.md, tools/make_unhcr_pack.py).
+[[annotations]]
+path = ["data/unhcr_displacement_2026/**"]
+precedence = "aggregate"
+SPDX-FileCopyrightText = "2026 UNHCR (Refugee Population Statistics Database); Uppsala Conflict Data Program (via World Bank WDI), adapted by SystemiMundi contributors"
+SPDX-License-Identifier = "CC-BY-4.0"
+
 # Adapted from the World Bank Poverty and Inequality Platform and Food Prices for Nutrition (data/wb_pip_2026/README.md, tools/make_wb_pip_pack.py).
 [[annotations]]
 path = ["data/wb_pip_2026/**"]

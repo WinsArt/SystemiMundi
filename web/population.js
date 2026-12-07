@@ -140,6 +140,7 @@ function loadPopulation() {
   loadEconomy();
   loadHealth();
   loadPoverty();
+  loadConflict();
   runPopModel();
 }
 
@@ -616,6 +617,132 @@ function drawPoverty(id, name) {
   $("poverty-text").textContent = text;
 }
 
+// ---- Conflicts and displacement: refugees and asylum-seekers by country ---------------------------
+// The engine runs scenarios/conflict_displacement.toml (CONFLICT_SCENARIO, models/conflict_displacement.toml)
+// from 2025 to 2050 (docs/conflict.md). Not in the commercial build (UNHCR and UCDP pack, profile open).
+const CONFLICT_FILE = "scenarios/conflict_displacement.toml";
+const CONFLICT_KEYS = [
+  { key: "conflict.constants.war_factor", name: "conflict_war", min: 0, max: 3, step: 0.1 },
+  { key: "conflict.constants.other_factor", name: "conflict_other", min: 0, max: 3, step: 0.1 },
+  { key: "conflict.constants.return_factor", name: "conflict_return", min: 0, max: 5, step: 0.25 },
+];
+/** @type {Record<string, number>} */
+const conflictValues = {
+  "conflict.constants.war_factor": 1,
+  "conflict.constants.other_factor": 1,
+  "conflict.constants.return_factor": 1,
+};
+/** @type {{ base: RunReport | null, run: RunReport | null }} */
+const conflict = { base: null, run: null };
+
+function conflictSets() {
+  return CONFLICT_KEYS.map((k) => `modules.stock_flow.${k.key}.value=${tomlNumber(conflictValues[k.key])}`);
+}
+
+function conflictOverrides() {
+  return CONFLICT_KEYS.map((k) => `[modules.stock_flow.${k.key}]\nvalue = ${tomlNumber(conflictValues[k.key])}\n`).join("");
+}
+
+function loadConflict() {
+  try {
+    conflict.base = JSON.parse(wasm_bindgen.run_loaded(CONFLICT_SCENARIO, ""));
+  } catch (_) {
+    return; // packs not built in (commercial build): no part
+  }
+  conflict.run = conflict.base;
+  $("conflict").hidden = false;
+  const box = $("conflict-controls");
+  let pending = false;
+  for (const k of CONFLICT_KEYS) {
+    const control = sliderControl(box, {
+      id: "conflict_" + k.key.replace(/\./g, "_"),
+      name: t(k.name),
+      unit: t("conflict_unit"),
+      min: k.min,
+      max: k.max,
+      step: k.step,
+      value: conflictValues[k.key],
+      meta: null,
+      onChange: (v) => {
+        if (!Number.isFinite(v) || v < k.min || v > k.max) return control.set(conflictValues[k.key]);
+        conflictValues[k.key] = v;
+        if (pending) return;
+        pending = true;
+        requestAnimationFrame(() => {
+          pending = false;
+          try {
+            conflict.run = JSON.parse(wasm_bindgen.run_loaded(CONFLICT_SCENARIO, conflictOverrides()));
+          } catch (e) {
+            lastError = e && e.message ? e.message : String(e);
+            showError();
+            conflict.run = null;
+          }
+          if (population) drawConflict($("pop-country").value, population.names[$("pop-country").value]);
+        });
+      },
+    });
+  }
+}
+
+/**
+ * A number of people in millions from one million on, else in thousands.
+ * @param {number} x
+ */
+function peopleText(x) {
+  return x >= 1e6 ? t("conflict_million", { n: fmt(x / 1e6, 1) }) : t("conflict_thousand", { n: fmt(x / 1e3) });
+}
+
+/**
+ * @param {string} id
+ * @param {string} name
+ */
+function drawConflict(id, name) {
+  if (!conflict.base) return;
+  $("conflict-command").textContent =
+    `systemimundi --data data run --scenario ${CONFLICT_FILE} --format csv` + conflictSets().map((s) => ` --set ${s}`).join("");
+  const run = conflict.run;
+  if (!run) {
+    $("conflict-text").textContent = "";
+    return;
+  }
+  const frames = run.record.frames;
+  const start = frames[0].values, end = frames[frames.length - 1].values;
+  const year = frames[frames.length - 1].year, first = frames[0].year;
+  const labels = run.record.variables.find((v) => v.id === "conflict.displaced_abroad").labels;
+  const i = labels.indexOf(id);
+  let text = "";
+  if (i >= 0) {
+    text = t("conflict_country", {
+      name,
+      first,
+      year,
+      aFrom: peopleText(start["conflict.displaced_abroad"][i]),
+      aTo: peopleText(end["conflict.displaced_abroad"][i]),
+      aShare: fmt(100 * end["conflict.displaced_share"][i], 1),
+      hFrom: peopleText(start["conflict.hosted"][i]),
+      hTo: peopleText(end["conflict.hosted"][i]),
+      hShare: fmt(100 * end["conflict.hosted_share"][i], 1),
+    });
+    if (end["conflict.battle_deaths"][i] >= 1) {
+      text += " " + t("conflict_war_country", { deaths: fmt(end["conflict.battle_deaths"][i]) });
+    }
+    text += " ";
+  }
+  const last = (/** @type {RunReport} */ r, /** @type {string} */ v) =>
+    r.record.frames[r.record.frames.length - 1].values[v].reduce((x, y) => x + y, 0);
+  const abroad = last(run, "conflict.displaced_abroad");
+  const diff = abroad - last(/** @type {RunReport} */ (conflict.base), "conflict.displaced_abroad");
+  const rounded = fmt(Math.abs(diff) / 1e6, 1);
+  text += t("conflict_world", {
+    n: labels.length,
+    year,
+    abroad: fmt(abroad / 1e6, 1),
+    diff: (rounded === fmt(0, 1) ? "" : diff > 0 ? "+" : "−") + rounded,
+    deaths: fmt(last(run, "conflict.battle_deaths") / 1e3),
+  });
+  $("conflict-text").textContent = text;
+}
+
 function drawPopulation() {
   if (!population) return;
   const id = $("pop-country").value;
@@ -720,6 +847,7 @@ function drawPopulation() {
   drawEconomy(id, name);
   drawHealth(id, name);
   drawPoverty(id, name);
+  drawConflict(id, name);
   drawHistory(id, name);
   drawBacktest(id);
 

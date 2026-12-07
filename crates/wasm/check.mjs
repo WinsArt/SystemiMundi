@@ -536,6 +536,21 @@ for (const sets of [
     () => wasm.run_loaded(povertyText, overridesToml(sets)),
   );
 }
+// Conflicts and displacement (docs/conflict.md): refugees and asylum-seekers by country.
+const conflictFile = path.join(root, "scenarios/conflict_displacement.toml");
+const conflictText = readFileSync(conflictFile, "utf8");
+for (const sets of [
+  [],
+  ["modules.stock_flow.conflict.constants.war_factor.value=0", "modules.stock_flow.conflict.constants.return_factor.value=2"],
+  ["modules.stock_flow.conflict.constants.other_factor.value=2.5", "modules.population_ages.birth_rate_factor=0.8"],
+]) {
+  expectSameBoth(
+    `conflict ${sets.join(" ") || "(file values)"}`,
+    cliOutput([...folders, "run", "--scenario", conflictFile, "--format", "json", ...setArgs(sets)]),
+    () => wasm.run_with_data(conflictText, overridesToml(sets), packs),
+    () => wasm.run_loaded(conflictText, overridesToml(sets)),
+  );
+}
 const economyBacktestFile = path.join(root, "scenarios/economy_backtest.toml");
 const economyBacktestText = readFileSync(economyBacktestFile, "utf8");
 expectSameBoth(

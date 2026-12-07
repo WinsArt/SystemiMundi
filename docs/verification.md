@@ -77,7 +77,10 @@ the regions are the 122 countries of the PIP pack; mean and median income, the s
 and the food line, the people in them and the Gini index are recalculated bit for bit from the packs and the
 GDP per person of the year; a smaller spread keeps the mean bit for bit and lowers the Gini index, dearer food
 raises the share without a healthy diet, faster growth lowers poverty in every country (`poverty.rs`,
-[poverty.md](poverty.md)). Population
+[poverty.md](poverty.md)). Conflicts: flight, returns, the people abroad (equal to the stock of the next year),
+the hosted people and the battle deaths are recalculated bit for bit for all 237 countries; peace in the
+countries with a war leaves the other countries bit-identical and only lowers the numbers, more returns lower
+them too (`conflict.rs`, [conflict.md](conflict.md)). Population
 and food coupled: with all factors 1 cereals per person equal the UN-based forecast bit for bit and are
 recalculated by hand from the population model; with fewer births the harvest stays bit-identical and
 every country has fewer people and at least as much per person (`food_population.rs`,

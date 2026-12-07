@@ -83,6 +83,10 @@ medianes Einkommen, die Anteile unter Armuts- und Ernährungsgrenze, die Mensche
 werden bitgenau aus den Paketen und dem BIP je Person des Jahres nachgerechnet; eine kleinere Streuung hält
 den Mittelwert bitgleich und senkt den Gini-Index, teurere Lebensmittel heben den Anteil ohne gesunde
 Ernährung, schnelleres Wachstum senkt die Armut in jedem Land (`poverty.rs`, [armut.md](armut.md)).
+Konflikte: Flucht, Rückkehr, Menschen im Ausland (gleich dem Bestand des nächsten Jahres), aufgenommene
+Menschen und Kampftote werden für alle 237 Länder bitgenau nachgerechnet; Frieden in den Ländern mit Krieg
+lässt die übrigen Länder bitgleich und senkt die Zahlen nur, mehr Rückkehr senkt sie ebenfalls (`conflict.rs`,
+[konflikt.md](konflikt.md)).
 Bevölkerung und Nahrung gekoppelt: Mit allen Faktoren 1 ist Getreide
 je Person bitgleich zur Fortschreibung mit UN-Bevölkerung und wird aus dem Bevölkerungsmodell von Hand
 nachgerechnet; mit weniger Geburten bleibt die Ernte bitgleich, und jedes Land hat weniger Menschen und

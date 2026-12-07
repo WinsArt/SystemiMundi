@@ -284,6 +284,14 @@ Ernährung, das mittlere Einkommen und den Gini-Index 2024 und 2050; eine zweite
 unter 3,00 Dollar am Tag und ohne bezahlbare gesunde Ernährung 2050 und den Unterschied zu den Werten der
 Datei. Die Expertenansicht zeigt den Terminal-Befehl.
 
+**What if? Wars and refugees.** Nur im Bau mit Profil `open` (Paket `unhcr_displacement_2026`). Drei
+Schieberegler rechnen `scenarios/conflict_displacement.toml` ([konflikt.md](konflikt.md)) von 2025 bis 2050 für
+237 Länder: die Kriege von 2015–2024 (0–3 × so heftig), die Flucht aus den übrigen Ländern (0–3 ×) und die
+Rückkehr (0–5 × die von 2015–2024). Eine Zeile nennt für das gewählte Land die Geflüchteten und Asylsuchenden
+aus ihm und in ihm 2025 und 2050 mit ihrem Anteil an der Bevölkerung, bei einem Land mit Krieg die Kampftoten;
+eine zweite die Menschen im Ausland aller Länder 2050, den Unterschied zu den Werten der Datei und die
+Kampftoten. Die Expertenansicht zeigt den Terminal-Befehl.
+
 ### Whose water? Echte Länder im Wassermodell
 Nur im Bau mit Profil `open` (Paket `wdi_water_sectors_2026`; [wasser_sektoren.md](wasser_sektoren.md)).
 Über den Regeln wählt eine Liste zwischen dem erfundenen Beispiel und 166 Ländern. Für ein Land liest die

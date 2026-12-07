@@ -1,0 +1,15 @@
+id = "unhcr_displacement_2026"
+title = "Refugees and asylum-seekers by country of origin and of asylum, 1990-2024 (UNHCR), and battle-related deaths, 1989-2024 (UCDP via World Bank WDI)"
+source = "https://api.unhcr.org/population/v1/population/ (UNHCR Refugee Population Statistics Database, by country of origin and of asylum) and https://data.worldbank.org/indicator/VC.BTL.DETH (World Development Indicators; source UCDP Battle-Related Deaths Dataset, Uppsala University)"
+retrieved = "2026-12-06"
+license = "CC-BY-4.0"
+# UNHCR Terms of use for datasets (read 6 Dec 2026): datasets of the UNHCR Refugee Population Statistics
+# Database under CC BY 4.0, attribution "UNHCR Refugee Population Statistics Database", the URL of the terms
+# to be given with the data: https://www.unhcr.org/what-we-do/data-and-publications/data-and-statistics/terms-use-datasets
+# Only UNHCR's own figures are used (no third-party IDMC or UNRWA figures). World Bank metadata of
+# VC.BTL.DETH: License_Type CC BY-4.0; UCDP downloads page: "licensed under CC BY 4.0". Like the World Bank
+# packs: open profile only for now, until the owner decides otherwise.
+commercial = false
+share_alike = false
+attribution = "UNHCR Refugee Population Statistics Database (terms: https://www.unhcr.org/what-we-do/data-and-publications/data-and-statistics/terms-use-datasets), retrieved 6 December 2026, CC BY 4.0; Uppsala Conflict Data Program, UCDP Battle-Related Deaths Dataset, via World Bank, World Development Indicators (VC.BTL.DETH), retrieved 6 December 2026, CC BY 4.0."
+notes = "displacement.csv: UNHCR refugees, asylum-seekers and returned refugees by country of origin, refugees and asylum-seekers by country of asylum, 1990-2024 as published; UCDP battle-related deaths 1989-2024 as published (only countries and years with a conflict); displaced_abroad and hosted (refugees + asylum-seekers, 0 if not listed) for every country of data/countries/regions.csv; war, battle_deaths_mean and new_flight (2024 only) derived. Built with tools/make_unhcr_pack.py."

@@ -265,6 +265,14 @@ Gini index in 2024 and 2050; a second line the people of all 122 countries below
 affordable healthy diet in 2050, and the difference to the file values. The expert view shows the terminal
 command.
 
+**What if? Wars and refugees.** Only in the build with profile `open` (pack `unhcr_displacement_2026`). Three
+sliders run `scenarios/conflict_displacement.toml` ([conflict.md](conflict.md)) from 2025 to 2050 for 237
+countries: the wars of 2015–2024 (0–3 × as violent), the flight from the other countries (0–3 ×) and the returns
+(0–5 × those of 2015–2024). A line gives, for the chosen country, the refugees and asylum-seekers from it and in
+it in 2025 and 2050 with their share of its people, and for a country with a war its battle deaths; a second
+line the people abroad of all countries in 2050, the difference to the file values and the battle deaths. The
+expert view shows the terminal command.
+
 ### Whose water? Real countries in the water model
 Only in the build with profile `open` (pack `wdi_water_sectors_2026`; [water_sectors.md](water_sectors.md)).
 Above the rules a list chooses between the invented example and 166 countries. For a country the engine

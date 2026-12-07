@@ -1,0 +1,29 @@
+# Conflicts and displacement (docs/conflict.md): how many people live abroad as refugees or asylum-seekers,
+# from which countries and in which, if the flight and the returns of 2015-2024 go on, and if wars become
+# more or less violent. Change a value to ask "what if":
+#   systemimundi --data data run --scenario scenarios/conflict_displacement.toml --set modules.stock_flow.conflict.constants.war_factor.value=0
+#   systemimundi --data data run --scenario scenarios/conflict_displacement.toml --set modules.stock_flow.conflict.constants.return_factor.value=2
+# UNHCR and UCDP data: profile `open` only (pack unhcr_displacement_2026).
+format_version = 1
+name = "Conflicts and displacement: refugees and asylum-seekers by country (UNHCR, UCDP)"
+description = "Refugees and asylum-seekers from and in 237 countries 2025-2050, with the flight and returns of 2015-2024."
+seed = 1
+years = 26
+start_year = 2025
+
+[regions]
+set = "countries"
+
+[modules.population_ages]
+age_pack = "un_wpp_2024_ages"
+pack = "un_wpp_2024_population"
+birth_rate_factor = 1.0
+death_rate_factor = 1.0
+migration_factor = 1.0
+
+[modules.stock_flow.conflict]
+description = "Refugees and asylum-seekers from every country: flight and returns as in 2015-2024, wars as a view."
+include = ["conflict_displacement"]
+
+[modules.stock_flow.conflict.reads]
+people = { variable = "population_ages.total", unit = "people" }
