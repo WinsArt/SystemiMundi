@@ -66,7 +66,12 @@ ursächliche Wirkung ändert sich nichts (`education_population.rs`, [bildung.md
 des Fleischpakets, alle in der Ernährungsbilanz; Fleisch je Person, Futterfaktor, Futter und Nahrung werden
 bitgenau aus den Paketen und dem BIP je Person des Jahres nachgerechnet; die Ernte ist bitgleich die der
 Ernährungsbilanz; mit jährlich 2 % weniger Fleisch füttert jedes Land 2050 weniger und isst mehr Getreide
-(`food_livestock.rs`, [tierhaltung.md](tierhaltung.md)). Bevölkerung und Nahrung gekoppelt: Mit allen Faktoren 1 ist Getreide
+(`food_livestock.rs`, [tierhaltung.md](tierhaltung.md)). Wirtschaft: Die Regionen sind die 140 Länder des
+Pakets der Penn World Table; Kapital, Produktivität, Fähigkeiten, Arbeitskräfte, BIP-Index, BIP und BIP je
+Person werden bitgenau aus den Paketen und dem Bevölkerungsmodell nachgerechnet; mehr Investitionen oder
+Produktivität geben mehr BIP, kein Wachstum der Fähigkeiten weniger; der Rückwärtstest liest keine
+Wirtschaftsdaten nach 2013 (bitgenau gleich ohne diese Zeilen), schlägt die naive Vorhersage und verfehlt das
+Welt-BIP 2023 um −1,2 %, weniger als die Gerade (−3,6 %) (`economy.rs`, [wirtschaft.md](wirtschaft.md)). Bevölkerung und Nahrung gekoppelt: Mit allen Faktoren 1 ist Getreide
 je Person bitgleich zur Fortschreibung mit UN-Bevölkerung und wird aus dem Bevölkerungsmodell von Hand
 nachgerechnet; mit weniger Geburten bleibt die Ernte bitgleich, und jedes Land hat weniger Menschen und
 mindestens so viel je Person (`food_population.rs`, [nahrung_bevoelkerung.md](nahrung_bevoelkerung.md)).

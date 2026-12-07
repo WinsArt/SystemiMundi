@@ -153,6 +153,9 @@ The model files in `models/`:
 | `co2_gases` | methane and nitrous oxide per country (line of 2014–2023, learned with `until = 2023`) as CO₂-warming-equivalent emissions (GWP*) | `climate_co2`, `climate_energy`, `food_climate` |
 | `co2_warming` | warming from the summed-up CO₂ of the world (TCRE) and from methane and nitrous oxide; needs `co2`, `co2_land_use` and `co2_gases`, start in 2025 | `climate_co2`, `climate_energy`, `food_climate` |
 | `co2_air` | CO₂ in the air as a stock with ocean and land sinks that weaken with warming; needs `co2_warming` | `climate_co2`, `food_climate` |
+| `education_births` | births changed by the schooling of young women (Wittgenstein Centre), [education.md](education.md) | `education_population` |
+| `livestock_meat` | meat per person with the income and the feed it needs ([livestock.md](livestock.md)); needs `people` | `food_livestock` |
+| `economy_growth` | GDP from capital, workers aged 15–64, skills and productivity (Solow, Penn World Table; [economy.md](economy.md)); needs `people`, `young`, `older` | `economy_growth`, `economy_backtest` |
 
 The rules, in this order:
 1. The files of `include` are put together in the order of the list. Two files may not give the same

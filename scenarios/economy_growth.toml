@@ -1,0 +1,31 @@
+# GDP from capital, workers, skills and productivity (docs/economy.md): a Solow growth model per country,
+# calibrated with the Penn World Table 11.0 on 2014-2023. Change a value to ask "what if":
+#   systemimundi --data data run --scenario scenarios/economy_growth.toml --set modules.stock_flow.economy.constants.investment_factor.value=1.2
+#   systemimundi --data data run --scenario scenarios/economy_growth.toml --set modules.stock_flow.economy.constants.tfp_extra.value=0.005
+# World Bank data: profile `open` only (pack wdi_gdp_2026).
+format_version = 1
+name = "Economy: GDP from capital, workers, skills and productivity (Penn World Table 11.0, World Bank, UN WPP 2024)"
+description = "GDP of 140 countries 2024-2050 from a Solow growth model calibrated on 2014-2023, next to the straight line of GDP per person."
+seed = 1
+years = 27
+start_year = 2024
+
+# The 140 countries of the Penn World Table with all values in every year 2003-2023.
+[regions]
+set = "pwt_11_0"
+
+[modules.population_ages]
+age_pack = "un_wpp_2024_ages"
+pack = "un_wpp_2024_population"
+birth_rate_factor = 1.0
+death_rate_factor = 1.0
+migration_factor = 1.0
+
+[modules.stock_flow.economy]
+description = "GDP per country from capital, workers aged 15-64, their skills and productivity."
+include = ["economy_growth"]
+
+[modules.stock_flow.economy.reads]
+people = { variable = "population_ages.total", unit = "people" }
+young = { variable = "population_ages.age_15_49", unit = "people" }
+older = { variable = "population_ages.age_50_64", unit = "people" }

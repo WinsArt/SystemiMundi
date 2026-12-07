@@ -238,6 +238,15 @@ of women aged 20–39 with upper secondary education in 2050 (and on the middle 
 in 2050 and the people in 2100 against the middle path, and the world in 2100. The expert view shows the
 terminal command; the source line names the Wittgenstein Centre.
 
+**What if? Economy: capital, workers, skills, productivity.** Only in the build with profile `open` (pack
+`wdi_gdp_2026`). Three sliders run `scenarios/economy_growth.toml` ([economy.md](economy.md)) from 2024 to
+2050 for the 140 countries of the Penn World Table: the investment (0.5–1.5 × that of 2014–2023), an extra
+growth of productivity (−2 to +2 % per year) and the growth of skills (0–2 × that of 2014–2023). A line gives,
+for the chosen country, the GDP per person in 2024 and 2050 with its growth per year, the straight line of
+2014–2023 for comparison and how capital, workers, skills and productivity changed against 2023; a second
+line the GDP of the 140 countries. The expert view shows the terminal command; the source line names the
+Penn World Table.
+
 ### Whose water? Real countries in the water model
 Only in the build with profile `open` (pack `wdi_water_sectors_2026`; [water_sectors.md](water_sectors.md)).
 Above the rules a list chooses between the invented example and 166 countries. For a country the engine

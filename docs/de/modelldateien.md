@@ -157,6 +157,9 @@ Die Modelldateien in `models/`:
 | `co2_gases` | Methan und Lachgas je Land (Gerade von 2014–2023, gelernt mit `until = 2023`) als CO₂-erwärmungsgleicher Ausstoß (GWP*) | `climate_co2`, `climate_energy`, `food_climate` |
 | `co2_warming` | Erwärmung aus dem aufsummierten CO₂ der Welt (TCRE) und aus Methan und Lachgas; braucht `co2`, `co2_land_use` und `co2_gases`, Start 2025 | `climate_co2`, `climate_energy`, `food_climate` |
 | `co2_air` | CO₂ in der Luft als Bestand mit Senken in Ozean und Land, die mit Erwärmung schwächer werden; braucht `co2_warming` | `climate_co2`, `food_climate` |
+| `education_births` | Geburten, geändert durch die Schulbildung junger Frauen (Wittgenstein Centre), [bildung.md](bildung.md) | `education_population` |
+| `livestock_meat` | Fleisch je Person mit dem Einkommen und das Futter dafür ([tierhaltung.md](tierhaltung.md)); braucht `people` | `food_livestock` |
+| `economy_growth` | BIP aus Kapital, Arbeitskräften von 15–64 Jahren, Fähigkeiten und Produktivität (Solow, Penn World Table; [wirtschaft.md](wirtschaft.md)); braucht `people`, `young`, `older` | `economy_growth`, `economy_backtest` |
 
 Die Regeln, in dieser Reihenfolge:
 1. Die Dateien aus `include` werden in der Reihenfolge der Liste zusammengesetzt. Zwei Dateien dürfen
