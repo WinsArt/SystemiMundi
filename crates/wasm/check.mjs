@@ -608,6 +608,50 @@ expectSameBoth(
   () => wasm.backtest(financeBacktestText, "", packs),
   () => wasm.backtest_loaded(financeBacktestText, ""),
 );
+// Forests and biodiversity (docs/forest.md): forest area and species at risk, and the backtest.
+const forestFile = path.join(root, "scenarios/forest_species.toml");
+const forestText = readFileSync(forestFile, "utf8");
+for (const sets of [
+  [],
+  ["modules.stock_flow.forest.constants.change_factor.value=-0.5", "modules.stock_flow.forest.constants.planting.value=0.003"],
+]) {
+  expectSameBoth(
+    `forest ${sets.join(" ") || "(file values)"}`,
+    cliOutput([...folders, "run", "--scenario", forestFile, "--format", "json", ...setArgs(sets)]),
+    () => wasm.run_with_data(forestText, overridesToml(sets), packs),
+    () => wasm.run_loaded(forestText, overridesToml(sets)),
+  );
+}
+const forestBacktestFile = path.join(root, "scenarios/forest_backtest.toml");
+const forestBacktestText = readFileSync(forestBacktestFile, "utf8");
+expectSameBoth(
+  "forest backtest",
+  cliOutput([...folders, "backtest", "--scenario", forestBacktestFile, "--format", "json"]),
+  () => wasm.backtest(forestBacktestText, "", packs),
+  () => wasm.backtest_loaded(forestBacktestText, ""),
+);
+// Fisheries and aquaculture (docs/fishery.md): wild catch, aquaculture and fish per person, and the backtest.
+const fishFile = path.join(root, "scenarios/fish_production.toml");
+const fishText = readFileSync(fishFile, "utf8");
+for (const sets of [
+  [],
+  ["modules.stock_flow.fish.constants.catch_factor.value=0.7", "modules.stock_flow.fish.constants.farm_factor.value=-0.5"],
+]) {
+  expectSameBoth(
+    `fish ${sets.join(" ") || "(file values)"}`,
+    cliOutput([...folders, "run", "--scenario", fishFile, "--format", "json", ...setArgs(sets)]),
+    () => wasm.run_with_data(fishText, overridesToml(sets), packs),
+    () => wasm.run_loaded(fishText, overridesToml(sets)),
+  );
+}
+const fishBacktestFile = path.join(root, "scenarios/fish_backtest.toml");
+const fishBacktestText = readFileSync(fishBacktestFile, "utf8");
+expectSameBoth(
+  "fish backtest",
+  cliOutput([...folders, "backtest", "--scenario", fishBacktestFile, "--format", "json"]),
+  () => wasm.backtest(fishBacktestText, "", packs),
+  () => wasm.backtest_loaded(fishBacktestText, ""),
+);
 // Sea level (docs/sea_level.md): global mean sea level from the warming, people near sea level.
 const seaFile = path.join(root, "scenarios/climate_sea_level.toml");
 const seaText = readFileSync(seaFile, "utf8");

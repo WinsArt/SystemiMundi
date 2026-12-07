@@ -1,0 +1,39 @@
+# Fisheries and aquaculture (docs/fishery.md, docs/formulas/fishery.md): the fish a country catches in the wild
+# and farms, and how much that is per person.
+# - Wild catch has hardly changed in the world since the 1990s (about 90 million tonnes a year, FAO): the seas
+#   give no more. Every country keeps the catch of the year before the first, times `catch_factor`. (The mean
+#   of the ten years before was tried first; in the backtest it was further off: docs/fishery.md.)
+# - Aquaculture grows: every country keeps the yearly change of the ten years before the first (slope of a
+#   straight line through the FAO values, via World Bank WDI, tools/make_wdi_fish_pack.py), times
+#   `farm_factor`. It never falls below 0.
+# - Fish per person is production per person, not what people eat: part is exported or becomes fishmeal, and
+#   aquaculture includes aquatic plants.
+# The scenario gives the people of every country:
+#   [modules.stock_flow.fish.reads]
+#   people = { variable = "population_ages.total", unit = "people" }
+per_region = true
+
+[learned]
+capture_start = { pack = "wdi_fish_2026", series = "capture", unit = "t/year", method = "last", description = "Wild catch in the year before the first" }
+farm_start = { pack = "wdi_fish_2026", series = "aquaculture", unit = "t/year", method = "last", description = "Aquaculture in the year before the first" }
+farm_gain = { pack = "wdi_fish_2026", series = "aquaculture", unit = "t/year/year", method = "slope", years = 10, description = "Yearly change of aquaculture: slope of the ten years before the first" }
+
+[constants]
+catch_factor = { value = 1.0, unit = "1", range = [0.0, 1.5], source = "scenario choice; 1 = the wild catch stays as in the year before the first; e.g. 0.8 for a fifth less catch so that overfished stocks can recover (docs/assumptions/fishery.md)", description = "Wild catch as a multiple of the year before the first" }
+farm_factor = { value = 1.0, unit = "1", range = [-1.0, 3.0], source = "scenario choice; 1 = aquaculture changes as in the ten years before the first, 0 = it stays, -1 = the change turns around (docs/assumptions/fishery.md)", description = "Yearly change of aquaculture as a multiple of the ten years before the first" }
+kg_per_tonne = { value = 1000.0, unit = "kg/t", range = [1000.0, 1000.0], source = "definition of the tonne", description = "Kilograms per tonne" }
+smallest = { value = 0.001, unit = "t/year", range = [0.001, 0.001], source = "definition: one kilogram a year; keeps the share of aquaculture at 0 instead of 0/0 when a country has no fish left (no catch and no aquaculture)", description = "Smallest production used to divide by" }
+hundred = { value = 100.0, unit = "%", range = [100.0, 100.0], source = "definition: a share of 1 is 100 %", description = "Percent in a share of 1" }
+
+[flows]
+farm_change = { unit = "t/year/year", formula = "max(0 - farm_level / dt, farm_gain * farm_factor)", write = false, description = "Change of aquaculture during the year: the trend times the factor, so that aquaculture stays at or above 0" }
+
+[stocks]
+farm_level = { unit = "t/year", initial = "farm_start", change = "farm_change", nonnegative = true, write = false, description = "Aquaculture at the start of the year" }
+
+[auxiliaries]
+capture = { unit = "t/year", formula = "capture_start * catch_factor", write = true, description = "Wild catch, tonnes per year" }
+aquaculture = { unit = "t/year", formula = "farm_level + farm_change * dt", write = true, description = "Aquaculture (fish, molluscs, crustaceans, aquatic plants), tonnes per year" }
+fish = { unit = "t/year", formula = "capture + aquaculture", write = true, description = "Wild catch plus aquaculture, tonnes per year" }
+farm_share = { unit = "%", formula = "aquaculture / max(smallest, fish) * hundred", write = true, description = "Aquaculture as % of all fish produced" }
+fish_per_person = { unit = "kg/people/year", formula = "fish * kg_per_tonne / people", write = true, description = "Fish produced per person (production, not food eaten), kilograms per year" }
