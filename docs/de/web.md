@@ -307,6 +307,13 @@ Jahr). Eine Zeile nennt für das gewählte Land den Wald in % des Landes und den
 langfristig in Gefahr ist; eine zweite den Wald aller 201 Länder und wie viele mehr als 5 % ihrer Waldarten in
 Gefahr haben. Die Expertenansicht zeigt den Terminal-Befehl.
 
+**What if? Fish.** Nur im Bau mit Profil `open` (Paket `wdi_fish_2026`). Zwei Schieberegler rechnen
+`scenarios/fish_production.toml` ([fischerei.md](fischerei.md)) von 2025 bis 2050 für 204 Länder: den Wildfang
+(0–1,5 × der Fang von 2024) und das Wachstum der Aquakultur (−1 bis 3 × die jährliche Änderung von 2015–2024).
+Eine Zeile nennt für das gewählte Land den erzeugten Fisch je Person, Wildfang und Aquakultur und den
+gezüchteten Anteil; eine zweite den Fisch aller 204 Länder, den gezüchteten Anteil und den Fisch je Person. Die
+Expertenansicht zeigt den Terminal-Befehl.
+
 **What if? Towns and cities.** Nur im Bau mit Profil `open` (Paket `wdi_urban_2026`). Ein Schieberegler rechnet
 `scenarios/urban_population.toml` ([verstaedterung.md](verstaedterung.md)) von 2025 bis 2050 für 204 Länder: das
 Tempo der Verstädterung (0–3 × der Wachstumsunterschied Stadt–Land von 2015–2024). Eine Zeile nennt für das

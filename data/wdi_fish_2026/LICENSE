@@ -1,0 +1,8 @@
+SPDX-License-Identifier: CC-BY-4.0
+Creative Commons Attribution 4.0 International: https://creativecommons.org/licenses/by/4.0/legalcode
+Full text: LICENSES/CC-BY-4.0.txt in the repository root.
+
+Source: World Bank, World Development Indicators, retrieved 7 December 2026: Capture fisheries production
+(metric tons) (ER.FSH.CAPT.MT) and Aquaculture production (metric tons) (ER.FSH.AQUA.MT); both from the Food
+and Agriculture Organization of the United Nations (FAO). The data was adapted (countries selected, sum of both
+added; see pack.toml and README.md). The World Bank and FAO do not endorse this project or its results.

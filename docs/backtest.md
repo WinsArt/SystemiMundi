@@ -117,5 +117,5 @@ single countries: ten years of one country are a short base for 33 years.
   listed in [assumptions/population.md](assumptions/population.md); none was fitted to the test period.
 - **Variables so far:** population, cereal production with a model file ([food.md](food.md)), CO₂
   ([climate_co2.md](climate_co2.md)), GDP ([economy.md](economy.md)), the urban share ([urban.md](urban.md)), public debt
-  ([finance.md](finance.md)) and the forest area ([forest.md](forest.md)). Other modules get their own
+  ([finance.md](finance.md)), the forest area ([forest.md](forest.md)) and fish ([fishery.md](fishery.md)). Other modules get their own
   `[backtest]` section when they have real data.

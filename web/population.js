@@ -145,6 +145,7 @@ function loadPopulation() {
   loadFinance();
   loadSea();
   loadForest();
+  loadFish();
   runPopModel();
 }
 
@@ -978,6 +979,122 @@ function drawForest(id, name) {
   $("forest-text").textContent = text;
 }
 
+// ---- Fisheries and aquaculture: wild catch, farmed fish and fish per person -----------------------------
+// The engine runs scenarios/fish_production.toml (FISH_SCENARIO, models/fish_production.toml) from 2025 to 2050
+// (docs/fishery.md). Not in the commercial build (FAO values via the World Bank, profile open).
+const FISH_FILE = "scenarios/fish_production.toml";
+const FISH_KEYS = [
+  { key: "fish.constants.catch_factor", name: "fish_catch", unit: "fish_catch_unit", min: 0, max: 1.5, step: 0.05 },
+  { key: "fish.constants.farm_factor", name: "fish_farm", unit: "fish_farm_unit", min: -1, max: 3, step: 0.1 },
+];
+/** @type {Record<string, number>} */
+const fishValues = {
+  "fish.constants.catch_factor": 1,
+  "fish.constants.farm_factor": 1,
+};
+/** @type {{ base: RunReport | null, run: RunReport | null }} */
+const fish = { base: null, run: null };
+
+function fishSets() {
+  return FISH_KEYS.map((k) => `modules.stock_flow.${k.key}.value=${tomlNumber(fishValues[k.key])}`);
+}
+
+function fishOverrides() {
+  return FISH_KEYS.map((k) => `[modules.stock_flow.${k.key}]\nvalue = ${tomlNumber(fishValues[k.key])}\n`).join("");
+}
+
+function loadFish() {
+  try {
+    fish.base = JSON.parse(wasm_bindgen.run_loaded(FISH_SCENARIO, ""));
+  } catch (_) {
+    return; // pack not built in (commercial build): no part
+  }
+  fish.run = fish.base;
+  $("fish").hidden = false;
+  const box = $("fish-controls");
+  let pending = false;
+  for (const k of FISH_KEYS) {
+    const control = sliderControl(box, {
+      id: "fish_" + k.key.replace(/\./g, "_"),
+      name: t(k.name),
+      unit: t(k.unit),
+      min: k.min,
+      max: k.max,
+      step: k.step,
+      value: fishValues[k.key],
+      meta: null,
+      onChange: (v) => {
+        if (!Number.isFinite(v) || v < k.min || v > k.max) return control.set(fishValues[k.key]);
+        fishValues[k.key] = v;
+        if (pending) return;
+        pending = true;
+        requestAnimationFrame(() => {
+          pending = false;
+          try {
+            fish.run = JSON.parse(wasm_bindgen.run_loaded(FISH_SCENARIO, fishOverrides()));
+          } catch (e) {
+            lastError = e && e.message ? e.message : String(e);
+            showError();
+            fish.run = null;
+          }
+          if (population) drawFish($("pop-country").value, population.names[$("pop-country").value]);
+        });
+      },
+    });
+  }
+}
+
+/**
+ * @param {string} id
+ * @param {string} name
+ */
+function drawFish(id, name) {
+  if (!fish.base) return;
+  $("fish-command").textContent =
+    `systemimundi --data data run --scenario ${FISH_FILE} --format csv` + fishSets().map((s) => ` --set ${s}`).join("");
+  const run = fish.run;
+  if (!run) {
+    $("fish-text").textContent = "";
+    return;
+  }
+  const frames = run.record.frames;
+  const start = frames[0].values, end = frames[frames.length - 1].values;
+  const year = frames[frames.length - 1].year, first = frames[0].year;
+  const labels = run.record.variables.find((v) => v.id === "fish.fish").labels;
+  const i = labels.indexOf(id);
+  let text = "";
+  if (i < 0) {
+    text = t("fish_none", { name });
+  } else {
+    text = t("fish_country", {
+      name,
+      first,
+      year,
+      pFrom: fmt(start["fish.fish_per_person"][i], 1),
+      pTo: fmt(end["fish.fish_per_person"][i], 1),
+      capture: fmt(end["fish.capture"][i] / 1e3, 1),
+      aFrom: fmt(start["fish.aquaculture"][i] / 1e3, 1),
+      aTo: fmt(end["fish.aquaculture"][i] / 1e3, 1),
+      share: fmt(end["fish.farm_share"][i], 0),
+    });
+  }
+  const sumOf = (/** @type {number[]} */ xs) => xs.reduce((x, y) => x + y, 0);
+  const total = (/** @type {RunReport} */ r) => sumOf(r.record.frames[r.record.frames.length - 1].values["fish.fish"]) / 1e6;
+  const tonnes = total(run), diff = tonnes - total(/** @type {RunReport} */ (fish.base));
+  const rounded = fmt(Math.abs(diff), 1);
+  text +=
+    " " +
+    t("fish_world", {
+      n: labels.length,
+      year,
+      total: fmt(tonnes, 1),
+      diff: (rounded === fmt(0, 1) ? "±" : diff > 0 ? "+" : "−") + rounded,
+      share: fmt((100 * sumOf(end["fish.aquaculture"])) / 1e6 / tonnes, 0),
+      perPerson: fmt((tonnes * 1e9) / sumOf(end["population_ages.total"]), 1),
+    });
+  $("fish-text").textContent = text;
+}
+
 // ---- Urbanization: urban share with the urban-rural growth difference ------------------------------
 // The engine runs scenarios/urban_population.toml (URBAN_SCENARIO, models/urban_share.toml) from 2025 to
 // 2050 (docs/urban.md). Not in the commercial build (World Bank pack, profile open).
@@ -1301,6 +1418,7 @@ function drawPopulation() {
   drawFinance(id, name);
   drawSea(id, name);
   drawForest(id, name);
+  drawFish(id, name);
   drawHistory(id, name);
   drawBacktest(id);
 

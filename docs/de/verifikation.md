@@ -100,7 +100,10 @@ ergeben bis 2050 13 cm mehr und lassen Erwärmung und Menschen bitgleich (`sea_l
 [meeresspiegel.md](meeresspiegel.md)). Wälder: Die Regionen sind die 201 Länder des Waldpakets; Wald, Anteil,
 Wald gegenüber 1993 und Arten in Gefahr werden aus der Steigung der zehn Jahre vor dem ersten bitgenau
 nachgerechnet; mit Änderungsfaktor 0 bleibt jeder Wald wie im Jahr davor; der Rückwärtstest lernt nur bis 2013
-(`forest.rs`, [wald.md](wald.md)).
+(`forest.rs`, [wald.md](wald.md)). Fisch: Die Regionen sind die 204 Länder des Fischpakets; Fang, Aquakultur,
+gezüchteter Anteil und Fisch je Person werden aus dem Paket und den Menschen des Bevölkerungsmodells bitgenau
+nachgerechnet; mit Zuchtfaktor 0 bleibt die Aquakultur wie 2024; der Rückwärtstest lernt nur bis 2013
+(`fishery.rs`, [fischerei.md](fischerei.md)).
 Bevölkerung und Nahrung gekoppelt: Mit allen Faktoren 1 ist Getreide
 je Person bitgleich zur Fortschreibung mit UN-Bevölkerung und wird aus dem Bevölkerungsmodell von Hand
 nachgerechnet; mit weniger Geburten bleibt die Ernte bitgleich, und jedes Land hat weniger Menschen und
