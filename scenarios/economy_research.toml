@@ -1,0 +1,35 @@
+# Research and productivity (docs/research.md): the growth model of scenarios/economy_growth.toml with the
+# growth of productivity raised (or lowered) by a change of the spending on research and development.
+# With rd_factor 1 the results are those of economy_growth.toml bit for bit. Change a value to ask "what if":
+#   systemimundi --data data run --scenario scenarios/economy_research.toml --set modules.stock_flow.economy.constants.rd_factor.value=1.5
+# World Bank data: profile `open` only (packs wdi_gdp_2026, wdi_research_2026).
+format_version = 1
+name = "Research and productivity: R&D spending raises the growth of productivity (Penn World Table 11.0, World Bank, UNESCO UIS, UN WPP 2024)"
+description = "GDP of 140 countries 2024-2050 from the growth model, with productivity growing faster or slower when countries spend more or less on R&D than in 2014-2023, at home and through spillovers."
+seed = 1
+years = 27
+start_year = 2024
+
+# The 140 countries of the Penn World Table with all values in every year 2003-2023.
+[regions]
+set = "pwt_11_0"
+
+[modules.population_ages]
+age_pack = "un_wpp_2024_ages"
+pack = "un_wpp_2024_population"
+birth_rate_factor = 1.0
+death_rate_factor = 1.0
+migration_factor = 1.0
+
+[modules.stock_flow.economy]
+description = "GDP per country from capital, workers aged 15-64, their skills and productivity; productivity also grows with extra R&D."
+include = ["economy_growth", "research_productivity"]
+
+[modules.stock_flow.economy.reads]
+people = { variable = "population_ages.total", unit = "people" }
+young = { variable = "population_ages.age_15_49", unit = "people" }
+older = { variable = "population_ages.age_50_64", unit = "people" }
+
+# Productivity of economy_growth plus the gain from research.
+[modules.stock_flow.economy.auxiliaries]
+tfp_growth = { unit = "1/year", formula = "max(tfp_low, min(tfp_high, tfp_growth_mean)) + tfp_extra + research_gain", write = false, description = "Growth of productivity per year: the calibration years, kept between tfp_low and tfp_high, plus the extra growth and the gain from research" }

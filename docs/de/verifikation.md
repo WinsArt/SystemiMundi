@@ -71,7 +71,10 @@ Pakets der Penn World Table; Kapital, Produktivität, Fähigkeiten, Arbeitskräf
 Person werden bitgenau aus den Paketen und dem Bevölkerungsmodell nachgerechnet; mehr Investitionen oder
 Produktivität geben mehr BIP, kein Wachstum der Fähigkeiten weniger; der Rückwärtstest liest keine
 Wirtschaftsdaten nach 2013 (bitgenau gleich ohne diese Zeilen), schlägt die naive Vorhersage und verfehlt das
-Welt-BIP 2023 um −1,2 %, weniger als die Gerade (−3,6 %) (`economy.rs`, [wirtschaft.md](wirtschaft.md)). Bevölkerung und Nahrung gekoppelt: Mit allen Faktoren 1 ist Getreide
+Welt-BIP 2023 um −1,2 %, weniger als die Gerade (−3,6 %) (`economy.rs`, [wirtschaft.md](wirtschaft.md)).
+Forschung: Mit der FuE von 2014–2023 ist jeder Wert bitgleich zum Wachstumsmodell; FuE-Anteil und
+Produktivität werden mit 1,5-facher FuE bitgenau nachgerechnet; verdoppeln nur die USA ihre FuE, gewinnt jedes
+andere Land weniger als die USA und ohne Spillover nichts (`research.rs`, [forschung.md](forschung.md)). Bevölkerung und Nahrung gekoppelt: Mit allen Faktoren 1 ist Getreide
 je Person bitgleich zur Fortschreibung mit UN-Bevölkerung und wird aus dem Bevölkerungsmodell von Hand
 nachgerechnet; mit weniger Geburten bleibt die Ernte bitgleich, und jedes Land hat weniger Menschen und
 mindestens so viel je Person (`food_population.rs`, [nahrung_bevoelkerung.md](nahrung_bevoelkerung.md)).

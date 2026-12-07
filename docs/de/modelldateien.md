@@ -159,7 +159,8 @@ Die Modelldateien in `models/`:
 | `co2_air` | CO₂ in der Luft als Bestand mit Senken in Ozean und Land, die mit Erwärmung schwächer werden; braucht `co2_warming` | `climate_co2`, `food_climate` |
 | `education_births` | Geburten, geändert durch die Schulbildung junger Frauen (Wittgenstein Centre), [bildung.md](bildung.md) | `education_population` |
 | `livestock_meat` | Fleisch je Person mit dem Einkommen und das Futter dafür ([tierhaltung.md](tierhaltung.md)); braucht `people` | `food_livestock` |
-| `economy_growth` | BIP aus Kapital, Arbeitskräften von 15–64 Jahren, Fähigkeiten und Produktivität (Solow, Penn World Table; [wirtschaft.md](wirtschaft.md)); braucht `people`, `young`, `older` | `economy_growth`, `economy_backtest` |
+| `economy_growth` | BIP aus Kapital, Arbeitskräften von 15–64 Jahren, Fähigkeiten und Produktivität (Solow, Penn World Table; [wirtschaft.md](wirtschaft.md)); braucht `people`, `young`, `older` | `economy_growth`, `economy_backtest`, `economy_research` |
+| `research_productivity` | zusätzliches Produktivitätswachstum aus zusätzlicher FuE, im Land und über Spillover ([forschung.md](forschung.md)); braucht `economy_growth` im selben Modell und das `tfp_growth` des Szenarios | `economy_research` |
 
 Die Regeln, in dieser Reihenfolge:
 1. Die Dateien aus `include` werden in der Reihenfolge der Liste zusammengesetzt. Zwei Dateien dürfen

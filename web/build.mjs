@@ -69,8 +69,9 @@ const climateEnergyScenario = read(root, "scenarios", "climate_energy.toml");
 const educationScenario = read(root, "scenarios", "education_population.toml");
 // Meat and feed: income raises meat per person, the feed competes with food (docs/livestock.md).
 const livestockScenario = read(root, "scenarios", "food_livestock.toml");
-// Economy: GDP from capital, workers, skills and productivity (docs/economy.md).
-const economyScenario = read(root, "scenarios", "economy_growth.toml");
+// Economy: GDP from capital, workers, skills and productivity (docs/economy.md), with research
+// (docs/research.md); with the R&D of 2014-2023 it gives economy_growth.toml bit for bit.
+const economyScenario = read(root, "scenarios", "economy_research.toml");
 // All packs of data/, read like the command line reads them. Only packs whose licence allows
 // redistribution belong in data/ (docs/data.md); their attribution is shown on the page.
 // A commercial build leaves out every pack with `commercial = false` (NC licences, docs/data.md rule 5).

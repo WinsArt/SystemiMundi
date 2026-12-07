@@ -247,16 +247,18 @@ function drawEducation(id, name) {
 }
 
 // ---- Economy: GDP from capital, workers, skills and productivity -----------------------------------
-// The engine runs scenarios/economy_growth.toml (ECONOMY_SCENARIO, models/economy_growth.toml) from 2024
-// to 2050: a Solow growth model per country, calibrated with the Penn World Table on 2014-2023
-// (docs/economy.md). Not in the commercial build (World Bank GDP pack).
-const ECONOMY_FILE = "scenarios/economy_growth.toml";
+// The engine runs scenarios/economy_research.toml (ECONOMY_SCENARIO, models/economy_growth.toml and
+// models/research_productivity.toml) from 2024 to 2050: a Solow growth model per country, calibrated with
+// the Penn World Table on 2014-2023 (docs/economy.md), with productivity raised by extra R&D
+// (docs/research.md). Not in the commercial build (World Bank packs).
+const ECONOMY_FILE = "scenarios/economy_research.toml";
 const ECONOMY_KEYS = [
   { key: "investment_factor", name: "eco_invest", unit: "eco_invest_unit", min: 0.5, max: 1.5, step: 0.05, value: 1, scale: 1 },
   { key: "tfp_extra", name: "eco_tfp", unit: "eco_tfp_unit", min: -2, max: 2, step: 0.1, value: 0, scale: 100 },
   { key: "skill_factor", name: "eco_skills", unit: "eco_skills_unit", min: 0, max: 2, step: 0.1, value: 1, scale: 1 },
+  { key: "rd_factor", name: "eco_research", unit: "eco_research_unit", min: 0, max: 2, step: 0.1, value: 1, scale: 1 },
 ];
-const ecoValues = { investment_factor: 1, tfp_extra: 0, skill_factor: 1 };
+const ecoValues = { investment_factor: 1, tfp_extra: 0, skill_factor: 1, rd_factor: 1 };
 /** @type {{ base: RunReport | null, run: RunReport | null }} */
 const economy = { base: null, run: null };
 
@@ -335,7 +337,7 @@ function drawEconomy(id, name) {
   const year = frames[frames.length - 1].year, first = frames[0].year;
   const labels = run.record.variables.find((v) => v.id === "economy.gdp").labels;
   const yearly = (/** @type {number} */ a, /** @type {number} */ b) => {
-    const g = 100 * (Math.pow(b / a, 1 / (year - first)) - 1);
+    const g = Math.round(1000 * (Math.pow(b / a, 1 / (year - first)) - 1)) / 10; // % with one decimal
     return (g > 0 ? "+" : g < 0 ? "−" : "") + fmt(Math.abs(g), 1) + " %";
   };
   const i = labels.indexOf(id);
@@ -355,6 +357,7 @@ function drawEconomy(id, name) {
       labour: fmt(end["economy.labour"][i], 2),
       skills: fmt(end["economy.skills"][i], 2),
       tfp: fmt(end["economy.tfp"][i], 2),
+      research: fmt(100 * end["economy.rd_share"][i], 2),
     });
   }
   const total = (/** @type {Record<string, number[]>} */ v) => v["economy.gdp"].reduce((a, b) => a + b, 0);
