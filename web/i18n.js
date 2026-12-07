@@ -298,6 +298,22 @@ const I18N = {
     pop_world: "World population in 2100: {model} people with your factors, {un} in the UN projection ({diff}).",
     pop_world_same: "World population in 2100: {un} people, the same as the UN projection (all factors 1).",
     pop_country_model: "{name} in 2100 with your factors: {value} people.",
+    h_meat: "Meat and feed",
+    hint_meat:
+      "People eat more meat when their income rises, most where they eat little (a curve fitted over 127 countries). " +
+      "More meat needs more cereals as feed; here they come out of the cereals that would otherwise be food, with the " +
+      "harvest and the trade as above (fixed trade, 127 countries with meat data). The first slider changes meat per " +
+      "person every year beyond what the income gives (a change of diets), the second the growth of income.",
+    meat_diet: "Change of diets",
+    meat_diet_unit: "% per year",
+    meat_growth: "Growth of income",
+    meat_country:
+      "{name}: meat per person {from} kg in 2024, {to} kg in {year}; feed {feed} × that of 2014–2023; " +
+      "food energy {covered} % of the need in {year}.",
+    meat_none: "{name}: no meat data (FAOSTAT) or no GDP in every year 2014–2023.",
+    meat_world:
+      "The {n} countries eat {meat} million t of meat in {year} ({meatStart} million t in 2024) and feed {feed} million t " +
+      "of cereals; {below} countries are below the need ({belowBalance} with feed as a fixed share of the supply).",
     h_education: "What if? Schooling of young women",
     hint_education:
       "Women with more schooling have fewer children. The UN projection already expects schooling to keep " +

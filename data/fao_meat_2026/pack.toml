@@ -1,0 +1,11 @@
+id = "fao_meat_2026"
+title = "Meat: food supply per person, food and production by country, 2010-2024 (FAOSTAT Food Balances)"
+source = "https://www.fao.org/faostat/en/#data/FBS (bulk file FoodBalanceSheets_E_All_Data_(Normalized).zip, files dated 23 Nov 2026)"
+retrieved = "2026-12-06"
+license = "CC-BY-4.0"
+# FAO adds its own terms of use to CC BY 4.0, among them a restriction on use with the promotion of
+# commercial products. As for fao_cereals_2025 (owner's decision, 5 Dec 2026): open profile only.
+commercial = false
+share_alike = false
+attribution = "FAO. 2026. FAOSTAT: Food Balances (2010-). Accessed on 6 December 2026. https://www.fao.org/faostat/en/#data/FBS Licence: CC-BY-4.0."
+notes = "Item 2943 'Meat' (carcass weight): food supply per person, food and production (converted from 1000 t to t) and food energy; food supply per person of bovine meat (2731), mutton and goat (2732), pig meat (2733) and poultry (2734); food energy of all animal products (2941). Countries matched by M49 code; regions and historical units left out. The region set (regions.csv) lists the 127 countries of the food balance region set with meat per person, food and production above 0 and a GDP in every year 2014-2023. Built with tools/make_fao_meat_pack.py, which also fits the income curve of models/livestock_meat.toml."

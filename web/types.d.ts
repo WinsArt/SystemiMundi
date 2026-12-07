@@ -23,6 +23,7 @@ declare const CLIMATE_WATER_SCENARIO: string;
 declare const CLIMATE_FULL_SCENARIO: string;
 declare const CLIMATE_ENERGY_SCENARIO: string;
 declare const EDUCATION_SCENARIO: string;
+declare const LIVESTOCK_SCENARIO: string;
 /** Licence profile of the build: "open" or "commercial" (web/build.mjs). */
 declare const PROFILE: string;
 /** All built-in data packs as JSON text: {pack id: {file name: text}}. */

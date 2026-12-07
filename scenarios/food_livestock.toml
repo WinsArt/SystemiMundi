@@ -1,0 +1,50 @@
+# Meat and feed (docs/livestock.md): the food balance of scenarios/food_balance.toml, with the cereals fed to
+# animals growing with the meat people eat. Meat per person rises with the GDP per person along an income
+# curve fitted over 127 countries; the extra feed comes out of the cereals that would otherwise be food
+# (harvest and trade stay as in food_balance.toml). Change a value to ask "what if":
+#   systemimundi --data data run --scenario scenarios/food_livestock.toml --set modules.stock_flow.livestock.constants.diet_change.value=-0.02
+#   systemimundi --data data run --scenario scenarios/food_livestock.toml --set modules.stock_flow.livestock.constants.growth_factor.value=0
+# FAOSTAT and World Bank data: profile `open` only (packs fao_cereals_2025, fao_food_balances_2026,
+# fao_meat_2026, wdi_gdp_2026).
+format_version = 1
+name = "Meat and feed: income raises meat per person, feed competes with food (FAOSTAT, World Bank, UN WPP 2024)"
+description = "Meat per person, feed and cereal food of 127 countries 2024-2050: meat per person follows the GDP per person, the cereals fed to animals follow the meat, the rest of the cereals is food."
+seed = 1
+years = 27
+start_year = 2024
+
+# The 127 countries of the food balance region set with meat data and GDP in every year 2014-2023.
+[regions]
+set = "fao_meat_2026"
+
+[modules.population_ages]
+age_pack = "un_wpp_2024_ages"
+pack = "un_wpp_2024_population"
+birth_rate_factor = 1.0
+death_rate_factor = 1.0
+migration_factor = 1.0
+
+[modules.stock_flow.livestock]
+description = "Meat per person with the income, and the feed it needs relative to 2014-2023."
+include = ["livestock_meat"]
+
+[modules.stock_flow.livestock.reads]
+people = { variable = "population_ages.total", unit = "people" }
+
+[modules.stock_flow.cereals]
+description = "Cereal harvest, supply and use as in food_balance.toml, with the feed of the livestock model."
+include = ["cereal_harvest", "cereal_balance", "cereal_trade_fixed"]
+
+# The population and the feed factor of the same year (both run first).
+[modules.stock_flow.cereals.reads]
+people = { variable = "population_ages.total", unit = "people" }
+feed_factor = { variable = "livestock.feed_factor", unit = "1" }
+
+# Feed and food of models/cereal_balance.toml, replaced: the cereals for food and feed together keep their
+# share of the supply of 2014-2023; the feed is that of 2014-2023 times the change of the meat eaten (at
+# most all of it), the rest is food.
+[modules.stock_flow.cereals.auxiliaries]
+food_and_feed = { unit = "t/year", formula = "supply * (food_mean + feed_mean) / supply_mean", write = false, description = "Cereals used as food or feed: their share of the supply in the calibration years" }
+feed = { unit = "t/year", formula = "min(food_and_feed, feed_mean * feed_factor)", write = true, description = "Cereals used as feed: the feed of the calibration years times the change of the meat eaten" }
+feed_extra = { unit = "t/year", formula = "feed - supply * feed_mean / supply_mean", write = true, description = "Feed above (or below) the share of the supply of the calibration years (as in food_balance.toml)" }
+food = { unit = "t/year", formula = "food_and_feed - feed", write = true, description = "Cereals used as food: what is left of the food and feed share after the feed" }

@@ -72,6 +72,8 @@ function start() {
   buildMap();
   loadFood();
   loadBalance();
+  loadMeat();
+  if (balance) drawMeat($("balance-country").value);
   loadClimate();
 }
 
