@@ -1,15 +1,17 @@
 # Climate and water coupled (docs/climate_water.md): the CO2 of the climate model warms the Earth, and
 # every degree changes the renewable water of every country, through its precipitation (CMIP6 pattern per
-# degree, World Bank CCKP) and the higher evaporation of a warmer country; with the withdrawal of 2022 the
-# water stress follows. One direction only: the water does not change the CO2.
+# degree, World Bank CCKP) and the higher evaporation of a warmer country; the withdrawal of 2022 grows with
+# the people (households) and the GDP (industry) of the CO2 model, about 1 % more efficient every year, and
+# the water stress follows. One direction only: the water does not change the CO2.
 #   systemimundi --data data run --scenario scenarios/water_climate.toml
 #   systemimundi --data data run --scenario scenarios/water_climate.toml --set modules.stock_flow.freshwater.constants.runoff_elasticity.value=3
-# CO2: as scenarios/climate_co2.toml. Water stress: World Bank WDI (FAO AQUASTAT) of 2022.
+#   systemimundi --data data run --scenario scenarios/water_climate.toml --set modules.stock_flow.freshwater.constants.withdrawal_growth.value=0
+# CO2: as scenarios/climate_co2.toml. Water stress and withdrawal by sector: World Bank WDI (FAO AQUASTAT) of 2022.
 # Packs: gcb_co2_2026, gcb_land_use_2026, primap_gases_2024, ceds_so2_2025, un_wpp_2024_population,
 # un_wpp_2024_ages; wdi_gdp_2026, wdi_water_sectors_2026 and cckp_cmip6_2026 (profile `open` only).
 format_version = 1
 name = "Climate and water: warming changes the renewable water of every country (Global Carbon Budget, World Bank, CMIP6, UN WPP 2024)"
-description = "152 countries 2025-2050: CO2 with the Kaya identity, warming from CO2, other gases and aerosols, renewable water changed by the precipitation and evaporation of every degree, water stress with the withdrawal of 2022."
+description = "152 countries 2025-2050: CO2 with the Kaya identity, warming from CO2, other gases and aerosols, renewable water changed by the precipitation and evaporation of every degree, water stress with the withdrawal of 2022 grown with people and GDP."
 seed = 1
 years = 26
 start_year = 2025
@@ -79,3 +81,5 @@ include = ["water_climate"]
 
 [modules.stock_flow.freshwater.reads]
 warming = { variable = "co2.warming", unit = "K" }  # warming of the same year (the CO2 model runs first)
+gdp = { variable = "co2.gdp", unit = "USD2021PPP/year" }  # GDP of the same year (the CO2 model runs first)
+people = { variable = "population_ages.total", unit = "people" }

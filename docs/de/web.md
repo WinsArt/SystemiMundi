@@ -344,10 +344,12 @@ der Text nennt den Verlust des gewählten Landes; ein weiterer Regler stellt den
 der nicht ausgeglichen wird (`heat_scale`, 0–150 %, die Datei enthält den Anteil)
 und ändert nur diesen Lauf, die anderen Regler ändern beide Läufe. Danach das Wasser
 (`scenarios/water_climate.toml`, [klima_wasser.md](klima_wasser.md)): wie viele von 152 Ländern 2050 weniger
-erneuerbares Wasser haben und wie viele 2025 und 2050 mehr entnehmen als ihr erneuerbares Wasser, dazu wie
+erneuerbares Wasser haben und wie viele 2025 und 2050 mehr entnehmen als ihr erneuerbares Wasser, in wie
+vielen die Entnahme wächst (mit Menschen und BIP), dazu wie
 viele häufiger Dürrejahre haben und wie viele mehr als eines von drei Jahren; für das gewählte Land seine
-Wasseränderung, sein Wasserstress und seine Wahrscheinlichkeit eines Dürrejahres; ein weiterer Regler stellt ein, wie stark der
-Abfluss dem Regen folgt (`runoff_elasticity`, 1–3), und ändert nur diesen Lauf. Danach die Ernte mit Wasser und Dürren
+Änderung von Wasser und Entnahme, sein Wasserstress und seine Wahrscheinlichkeit eines Dürrejahres; zwei weitere
+Regler stellen die jährliche Änderung des Wassers je Dollar und je Person ein (`water_saving`, −3 bis 0 % pro
+Jahr) und wie stark der Abfluss dem Regen folgt (`runoff_elasticity`, 1–3); sie ändern nur die Wasserläufe. Danach die Ernte mit Wasser und Dürren
 (`scenarios/food_water_climate.toml`, [klima_wasser_ernte.md](klima_wasser_ernte.md)): Getreide von 140
 Ländern 2050 unter dem Trend, und wie viel davon Hitze, Dürrejahre und fehlendes Bewässerungswasser je für
 sich kosten (wie viele Länder zu wenig Bewässerungswasser haben); für das gewählte Land seine drei Verluste;
@@ -357,7 +359,8 @@ die Regler der Zeilen „Harvest“ und „Water“ ändern sie mit. Die Experte
 um 5 % steigt, und dem GWP von fossilem Methan sowie SO₂, das um 8 % pro Jahr fällt, mit der stärksten
 Aerosolwirkung und F-Gasen, die um 5 % pro Jahr fallen; für die Ernte die
 Werte der Datei und 150 % der Verluste mit 10 % Verlust bei Mais und der höchsten TCRE; für das Wasser die
-Werte der Datei, die stärksten Abfluss-Empfindlichkeiten mit SO₂, das um 10 % pro Jahr fällt, und schwere Dürren (Schwelle −1,5) mit einer Streuung von 1,2; für die Ernte mit Wasser und Dürren die
+Werte der Datei, die stärksten Abfluss-Empfindlichkeiten mit SO₂, das um 10 % pro Jahr fällt, schwere Dürren (Schwelle −1,5) mit einer Streuung von 1,2, langsames Wassersparen mit mehr Geburten und
+schnellerem Wachstum sowie die Entnahme von 2022; für die Ernte mit Wasser und Dürren die
 Werte der Datei und ky 1,25 mit 15 % Dürreverlust, Abfluss-Elastizität 3 und SO₂, das um 10 % pro Jahr fällt.
 
 Eine Auswahl über den Reglern wechselt zum Modell mit Energie (`scenarios/climate_energy.toml`,

@@ -48,7 +48,9 @@ Reis und Mais, Bangladesch weniger als die USA; mit `heat_scale = 0` ist die Ern
 (`climate_harvest.rs`, [klima_ernte.md](klima_ernte.md)). Klima und Wasser gekoppelt: Die 152 Länder sind genau
 die CO₂-Länder mit Wasser- und CMIP6-Daten; Wasserfaktor und Wasserstress werden aus der Erwärmung desselben
 Jahres und den Paketen von Hand nachgerechnet, bitgenau; Spanien und Marokko werden trockener, Indien
-feuchter; ohne Empfindlichkeit ist der Wasserstress bitgleich zu den Daten; der mittlere Dürreindex und die
+feuchter; ohne Empfindlichkeit und Wachstum der Entnahme ist der Wasserstress bitgleich zu den Daten; der
+Entnahmefaktor (Haushalte mit den Menschen, Industrie mit dem BIP, 1 % Sparen pro Jahr) wird bitgenau
+nachgerechnet; der mittlere Dürreindex und die
 Wahrscheinlichkeit eines Dürrejahres werden bitgenau nachgerechnet, die meisten Länder bekommen häufiger
 Dürrejahre, eine Schwelle von −2 senkt jede Wahrscheinlichkeit und lässt das Wasser gleich; die Erwärmung liegt weniger als
 0,01 °C am Klimaszenario (`climate_water.rs`, [klima_wasser.md](klima_wasser.md)). Klima, Wasser und Ernte

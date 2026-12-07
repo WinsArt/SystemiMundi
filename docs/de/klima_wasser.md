@@ -5,8 +5,8 @@
 Das vierte gekoppelte Modell. Es fragt: **Wie ändert die Erwärmung der CO₂-Vorausschau bis 2050 das Wasser
 jedes Landes?** In einem Szenario erwärmt das CO₂-Modell ([klima_co2.md](klima_co2.md)) die Erde, und ein
 Wassermodell liest die Erwärmung desselben Jahres: Jedes Grad über der Erwärmung von 2024 ändert das
-erneuerbare Wasser jedes Landes, über seinen Regen und über die Verdunstung. Mit der Entnahme von 2022
-folgt der Wasserstress ([wasser_sektoren.md](wasser_sektoren.md)). Dasselbe Modell gibt die
+erneuerbare Wasser jedes Landes, über seinen Regen und über die Verdunstung. Die Entnahme von 2022 wächst
+mit den Menschen und dem BIP desselben Jahres (siehe [Entnahme](#entnahme)), und es folgt der Wasserstress ([wasser_sektoren.md](wasser_sektoren.md)). Dasselbe Modell gibt die
 Wahrscheinlichkeit eines Dürrejahres in jedem Land (siehe [Dürren](#dürren)). Nur eine Richtung: Das Wasser ändert
 das CO₂ nicht.
 
@@ -59,19 +59,45 @@ Nordmazedonien, Brunei ohne Wasserdaten); ihr Ausstoß steckt in den Resten des 
 | Werte der Datei | 2,03 °C | 92 | 14 → 14 | −9,9 % | +6,1 % | −12,9 % |
 | `runoff_elasticity` 1 / 3 | 2,03 °C | 134 / 80 | 14 → 15 / 14 | −6,7 / −13,2 % | +1,6 / +10,5 % | −8,3 / −17,5 % |
 | `runoff_heat` −0.02 / −0.06 | 2,03 °C | 74 / 117 | 14 → 14 | −8,2 / −11,7 % | +7,5 / +4,7 % | −11,1 / −14,8 % |
-| sauberere Luft, `so2_change = −0.05` | 2,32 °C | 92 | 14 → 15 | −14,2 % | +8,7 % | −18,5 % |
+| sauberere Luft, `so2_change = −0.05` | 2,32 °C | 92 | 14 → 14 | −14,2 % | +8,7 % | −18,5 % |
 | weniger CO₂, `intensity_extra = −0.03` | 1,90 °C | 92 | 14 → 14 | −8,0 % | +4,9 % | −10,5 % |
 
 Der Mittelmeerraum trocknet aus: Tunesien, Portugal, Malta, Libanon, Spanien und Marokko verlieren bis 2050
-10–13 % ihres erneuerbaren Wassers; der Wasserstress Tunesiens steigt von 99 % auf 113 %, der Spaniens von
-43 % auf 48 %, der Ägyptens von 141 % auf 145 %. Südasien wird feuchter: Indien +6 %, sein Wasserstress
-66 % → 63 %. Die Wüsten der Arabischen Halbinsel und des Sahel bekommen in Prozent viel mehr Wasser (Oman
+10–13 % ihres erneuerbaren Wassers; der Wasserstress Tunesiens steigt von 99 % auf 108 %, der Spaniens von
+44 % auf 45 %, der Ägyptens von 143 % auf 156 %. Südasien wird feuchter: Indien +6 %, sein Wasserstress
+67 % → 63 %. Die Wüsten der Arabischen Halbinsel und des Sahel bekommen in Prozent viel mehr Wasser (Oman
 +32 %), weil ein wenig mehr Regen viel ist gegenüber fast keinem; dort ist das Modell am wenigsten
 verlässlich (siehe Grenzen).
 
-Die Zahl der Länder über 100 % ändert sich bis 2050 kaum: Wenige überschreiten die Grenze (Tunesien, mit
-sauberer Luft auch Barbados), und Oman fällt darunter. Der Wasserstress lag schon 2022 in 14 Ländern über
+Die Zahl der Länder über 100 % ändert sich bis 2050 kaum: Wenige überschreiten die Grenze (Tunesien), und
+Oman fällt darunter. Der Wasserstress lag schon 2022 in 14 Ländern über
 100 %; die Erwärmung macht die meisten anderen trockener, aber um ein Zehntel, nicht um die Hälfte.
+
+## Entnahme
+Die Entnahme von 2022 wird nach den Anteilen ihrer Sektoren aufgeteilt (Weltbank WDI aus FAO AQUASTAT):
+Wasser für Haushalte wächst mit den Menschen des Bevölkerungsmodells der Engine, Wasser für die Industrie
+(mit der Kühlung von Kraftwerken) mit dem BIP des CO₂-Modells, und beide brauchen jedes Jahr etwa 1 % weniger
+Wasser für denselben Zweck (Wada u. a. 2016, Water Futures and Solutions: 0,3–1,2 % pro Jahr, im mittleren
+Szenario 0,6–1,1 %). Wasser für die Landwirtschaft bleibt wie 2022, wie die Getreidefläche der Erntemodelle.
+
+```
+Entnahme des Jahres = Landwirtschaft + Industrie × BIP / BIP 2022 × Effizienz + Haushalte × Menschen / Menschen 2022 × Effizienz
+```
+
+| 2050, 152 Länder | Länder, deren Entnahme wächst | Änderung im Median | Tunesien | Ägypten | Deutschland |
+|---|---|---|---|---|---|
+| Werte der Datei | 87 | +1,2 % | 99 → 108 % | 143 → 156 % | 35 → 28 % |
+| Entnahme wie 2022, `withdrawal_growth = 0` | 0 | 0 % | 99 → 113 % | 141 → 145 % | 35 → 36 % |
+| langsames Sparen, `water_saving = −0.003` | 131 | +8,2 % | 99 → 113 % | 143 → 164 % | 35 → 33 % |
+| schnelles Sparen, `water_saving = −0.012` | 77 | +0,3 % | 99 → 107 % | 143 → 154 % | 35 → 26 % |
+| weniger Geburten, `birth_rate_factor = 0.8` | 76 | +0,4 % | 99 → 106 % | 143 → 152 % | 35 → 26 % |
+
+Die letzten drei Spalten sind der Wasserstress 2025 → 2050. Die Entnahme wächst am stärksten, wo viele
+Menschen hinzukommen und die Wirtschaft schnell wächst: Demokratische Republik Kongo und Zentralafrikanische
+Republik +67–69 %, Angola, Côte d'Ivoire und Benin +42–44 %, Nigeria +13 %, USA +11 %, Ägypten +7 %.
+Deutschland braucht 23 % weniger, weil das Sparen sein langsames Wachstum überholt. Tunesien entnimmt 4 %
+weniger (vor allem Landwirtschaft, die bleibt), daher steigt sein Wasserstress weniger als mit der Entnahme
+von 2022.
 
 ## Dürren
 Ein Dürrejahr ist ein Jahr, in dem der Dürreindex SPEI-12 (standardisierter Niederschlags-Verdunstungs-Index
@@ -125,8 +151,9 @@ von drei auf fast eines von zwei. Südasien bleibt, wie es ist (Indien 11 %).
   Streuung).
 - **Abfluss-Empfindlichkeiten** sind die großer Flusseinzugsgebiete (Tang und Lettenmaier 2012), für jedes
   Land verwendet; in Wüsten ergeben wenige Millimeter mehr Regen einen großen Anteil, aber wenig Wasser.
-- **Die Entnahme bleibt wie 2022**: kein Wachstum von Bevölkerung, Landwirtschaft und Industrie, kein
-  Sparen und keine Entsalzung. Der Wasserstress ist der der Weltbank (FAO AQUASTAT) und oft älter als 2022
+- **Entnahme**: Die Landwirtschaft bleibt wie 2022 (keine neue Bewässerung); Haushalte und Industrie
+  wachsen im Verhältnis zu Menschen und BIP, mit demselben Sparen für jedes Land; dass das Wasser je Person
+  in armen Ländern mit dem Einkommen steigt, fehlt; keine Entsalzung. Der Wasserstress ist der der Weltbank (FAO AQUASTAT) und oft älter als 2022
   ([wasser_sektoren.md](wasser_sektoren.md)).
-- **Keine Rückwirkung**: Weniger Wasser und mehr Dürren ändern hier die Ernte nicht (das ist [wasser_ernte.md](wasser_ernte.md),
-  für ein Land), und nichts ändert das CO₂.
+- **Keine Rückwirkung**: Weniger Wasser und mehr Dürren ändern hier die Ernte nicht (das ist
+  [klima_wasser_ernte.md](klima_wasser_ernte.md)), und nichts ändert das CO₂.
