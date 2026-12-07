@@ -1,0 +1,37 @@
+# Education of young women and births (docs/education.md, docs/formulas/education.md). Women with more
+# schooling have fewer children: in almost every country those with upper secondary education have far
+# fewer than those without schooling (Wittgenstein Centre, births per woman by education level). The
+# UN projection that drives the population model already expects schooling to keep spreading, about as
+# in the middle scenario SSP2 of the Wittgenstein Centre. This model asks: what if schooling spread
+# faster (SSP1) or stalled (SSP3)?
+#   - fertility_index: children per woman if every education level kept its births per woman of
+#     2020-2025, with the education of the women of the year (pack wic_education_2023, every country,
+#     SSP2): only the education changes it;
+#   - education_path chooses the scenario: 0 = SSP2 (as the UN projection), 1 = SSP1, -1 = SSP3, values
+#     between mix them. The WIC scenarios part in 2020; here the faster or stalled path starts in 2025:
+#     the gap to SSP2 of a year is that of WIC five years earlier (pack, 0 in 2025);
+#   - births change by the ratio of the chosen index to that of SSP2, times the share of the difference
+#     between education levels that schooling causes (causal_share).
+# The population model reads `education.birth_change` of the same year:
+#   [modules.population_ages]
+#   birth_change = "education.birth_change"
+per_region = true
+
+[data]
+upper_ssp2 = { pack = "wic_education_2023", series = "women_upper_secondary_ssp2", unit = "%" }
+upper_gap_ssp1 = { pack = "wic_education_2023", series = "upper_secondary_gap_ssp1", unit = "%" }
+upper_gap_ssp3 = { pack = "wic_education_2023", series = "upper_secondary_gap_ssp3", unit = "%" }
+index_ssp2 = { pack = "wic_education_2023", series = "fertility_index_ssp2", unit = "children/woman" }
+index_gap_ssp1 = { pack = "wic_education_2023", series = "fertility_gap_ssp1", unit = "children/woman" }
+index_gap_ssp3 = { pack = "wic_education_2023", series = "fertility_gap_ssp3", unit = "children/woman" }
+
+[constants]
+education_path = { value = 0.0, unit = "1", range = [-1.0, 1.0], source = "scenario choice: 0 = education of SSP2 (middle of the road, as expected by the UN projection), 1 = SSP1 (schooling spreads faster), -1 = SSP3 (the share of children going to school stays as it is); KC et al. 2024, IIASA WP-24-003 (docs/assumptions/education.md)", description = "Which education path the women follow" }
+causal_share = { value = 0.5, unit = "1", range = [0.0, 1.0], source = "assumption from the studies of school reforms: more schooling lowers the number of children, but less than the difference between education levels shows (Osili and Long 2008, Nigeria: one year of schooling about 0.26 fewer births before age 25; Breierova and Duflo 2004, Indonesia; Monstad et al. 2008, Norway: later births, about as many); WIC counts the whole difference (1); the middle (docs/assumptions/education.md)", description = "Share of the difference in births between education levels that schooling causes" }
+
+[auxiliaries]
+path_up = { unit = "1", formula = "max(0, education_path)", write = false, description = "Weight of SSP1" }
+path_down = { unit = "1", formula = "max(0, 0 - education_path)", write = false, description = "Weight of SSP3" }
+women_upper_secondary = { unit = "%", formula = "upper_ssp2 + path_up * upper_gap_ssp1 + path_down * upper_gap_ssp3", write = true, description = "Share of the women aged 20-39 with upper secondary or post-secondary education on the chosen path" }
+fertility_index = { unit = "children/woman", formula = "index_ssp2 + path_up * index_gap_ssp1 + path_down * index_gap_ssp3", write = true, description = "Children per woman at the births per education level of 2020-2025, with the education of the chosen path" }
+birth_change = { unit = "1", formula = "causal_share * (fertility_index / index_ssp2 - 1)", write = true, description = "Change of the births against the UN projection caused by the education of the women (0 = none)" }

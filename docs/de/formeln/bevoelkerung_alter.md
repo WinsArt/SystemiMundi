@@ -39,6 +39,9 @@ O_g(Y)  = O_g,UN(Y) · s_g(Y)                     derselbe Anteil der Gruppe wir
 M_g(Y)  = f_M · M_g,UN(Y)                        Wanderung in Menschen, nicht je Person
 P_g(Y0-1) = P_g,UN(Y0-1)                         Start: UN-Gruppen am Ende des Vorjahres
 ```
+Mit der Option `birth_change = "<Variable>"` werden die Geburten mit `1 + Änderung` dieser Variable eines
+anderen Moduls (je Land, dasselbe Jahr) multipliziert, mindestens 0 (z. B. `education.birth_change`,
+[bildung.md](bildung.md)); nicht gesetzt = keine Änderung.
 Die UN veröffentlichen keine Wanderung nach Alter; sie ergibt sich aus der Bilanz der UN-Zahlen:
 ```
 M_g,UN(Y) = P_g,UN(Y) − (P_g,UN(Y-1) + I_g,UN(Y) − D_g,UN(Y) − O_g,UN(Y))

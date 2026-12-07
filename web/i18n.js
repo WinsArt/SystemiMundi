@@ -298,6 +298,22 @@ const I18N = {
     pop_world: "World population in 2100: {model} people with your factors, {un} in the UN projection ({diff}).",
     pop_world_same: "World population in 2100: {un} people, the same as the UN projection (all factors 1).",
     pop_country_model: "{name} in 2100 with your factors: {value} people.",
+    h_education: "What if? Schooling of young women",
+    hint_education:
+      "Women with more schooling have fewer children. The UN projection already expects schooling to keep " +
+      "spreading as it did (the middle path of the Wittgenstein Centre, 0). Move the path to +1 for schooling " +
+      "that spreads faster, to −1 for schooling that stalls at today's share; from 2025 on. The second slider says " +
+      "how much of the difference in children between education levels schooling itself causes " +
+      "(studies of school reforms find less than the whole difference).",
+    edu_path: "Education path",
+    edu_path_unit: "−1 stalled · 0 middle · +1 faster",
+    edu_causal: "Share caused by schooling",
+    edu_causal_unit: "0–1",
+    edu_country:
+      "{name} in 2050: {upper} % of the women aged 20–39 with upper secondary education (middle path {upperBase} %), " +
+      "births {births} against the UN projection. In 2100: {people} people ({diff}).",
+    edu_none: "{name}: no education data (the Wittgenstein Centre covers 200 countries).",
+    edu_world: "World in 2100: {world} people ({diff} against the middle path, {base}).",
     pop_history_none:
       "Since 1990 this unit was not part of a larger state, as far as the table of historical states records it.",
     pop_history_item: "End of {years}: part of {state}.",

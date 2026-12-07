@@ -52,7 +52,13 @@ scenario (`climate_water.rs`, [climate_water.md](climate_water.md)). Climate, wa
 the 140 countries are those of the harvest and water scenarios with irrigation data in every year
 2014–2024; the irrigation supply, the irrigation, drought and heat factors and the yield are recalculated
 bit for bit from the values of the same year; without water and drought losses the yield is trend × heat
-bit for bit (`climate_water_harvest.rs`, [climate_water_harvest.md](climate_water_harvest.md)). Population
+bit for bit (`climate_water_harvest.rs`, [climate_water_harvest.md](climate_water_harvest.md)). Education
+and population coupled: the regions are the 200 countries of the Wittgenstein Centre pack; on the middle path
+the population, births and children equal those without the education model bit for bit; on the paths 1,
+−1 and 0.5 the education of the women, the fertility index and the change of the births are recalculated bit
+for bit from the pack, the paths start together in 2025, faster schooling gives fewer people and stalled
+schooling more in 2050 and 2100; without a causal effect nothing changes (`education_population.rs`,
+[education.md](education.md)). Population
 and food coupled: with all factors 1 cereals per person equal the UN-based forecast bit for bit and are
 recalculated by hand from the population model; with fewer births the harvest stays bit-identical and
 every country has fewer people and at least as much per person (`food_population.rs`,

@@ -230,6 +230,14 @@ follows the factors from 2024, and a line gives the world population in 2100 aga
 projection. All factors 1 equal the UN projection of every age group exactly. The expert view shows the
 matching terminal command.
 
+**What if? Schooling of young women.** Two sliders run `scenarios/education_population.toml`
+([education.md](education.md)) from 2025 to 2100 for the 200 countries of the Wittgenstein Centre: the
+education path (−1 stalled, 0 middle as the UN projection, +1 faster) and the share of the difference in
+births between education levels that schooling causes (0–1). A line gives, for the chosen country, the share
+of women aged 20–39 with upper secondary education in 2050 (and on the middle path), the change of the births
+in 2050 and the people in 2100 against the middle path, and the world in 2100. The expert view shows the
+terminal command; the source line names the Wittgenstein Centre.
+
 ### Whose water? Real countries in the water model
 Only in the build with profile `open` (pack `wdi_water_sectors_2026`; [water_sectors.md](water_sectors.md)).
 Above the rules a list chooses between the invented example and 166 countries. For a country the engine

@@ -57,7 +57,12 @@ Dürrejahre, eine Schwelle von −2 senkt jede Wahrscheinlichkeit und lässt das
 gekoppelt: Die 140 Länder sind die der Ernte- und Wasserszenarien mit Bewässerungsdaten in jedem Jahr
 2014–2024; Bewässerungsdeckung, Bewässerungs-, Dürre- und Hitzefaktor und der Ertrag werden bitgenau aus den
 Werten desselben Jahres nachgerechnet; ohne Wasser- und Dürreverluste ist der Ertrag bitgleich Trend × Hitze
-(`climate_water_harvest.rs`, [klima_wasser_ernte.md](klima_wasser_ernte.md)). Bevölkerung und Nahrung gekoppelt: Mit allen Faktoren 1 ist Getreide
+(`climate_water_harvest.rs`, [klima_wasser_ernte.md](klima_wasser_ernte.md)). Bildung und Bevölkerung gekoppelt:
+Die Regionen sind die 200 Länder des Wittgenstein-Pakets; auf dem Mittelweg sind Bevölkerung, Geburten und
+Kinder bitgleich zu denen ohne Bildungsmodell; auf den Pfaden 1, −1 und 0,5 werden die Bildung der Frauen,
+der Fruchtbarkeitsindex und die Änderung der Geburten bitgenau aus dem Paket nachgerechnet, die Pfade
+beginnen 2025 gemeinsam, schnellere Schulbildung ergibt 2050 und 2100 weniger Menschen, stockende mehr; ohne
+ursächliche Wirkung ändert sich nichts (`education_population.rs`, [bildung.md](bildung.md)). Bevölkerung und Nahrung gekoppelt: Mit allen Faktoren 1 ist Getreide
 je Person bitgleich zur Fortschreibung mit UN-Bevölkerung und wird aus dem Bevölkerungsmodell von Hand
 nachgerechnet; mit weniger Geburten bleibt die Ernte bitgleich, und jedes Land hat weniger Menschen und
 mindestens so viel je Person (`food_population.rs`, [nahrung_bevoelkerung.md](nahrung_bevoelkerung.md)).
