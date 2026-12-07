@@ -80,6 +80,8 @@ const povertyScenario = read(root, "scenarios", "poverty_economy.toml");
 const conflictScenario = read(root, "scenarios", "conflict_displacement.toml");
 // Urbanization: urban share with the urban-rural growth difference (docs/urban.md).
 const urbanScenario = read(root, "scenarios", "urban_population.toml");
+// Public finances: public debt with the growth model (docs/finance.md).
+const financeScenario = read(root, "scenarios", "finance_debt.toml");
 // All packs of data/, read like the command line reads them. Only packs whose licence allows
 // redistribution belong in data/ (docs/data.md); their attribution is shown on the page.
 // A commercial build leaves out every pack with `commercial = false` (NC licences, docs/data.md rule 5).
@@ -122,6 +124,7 @@ const data =
   `const POVERTY_SCENARIO = ${JSON.stringify(povertyScenario)};\n` +
   `const CONFLICT_SCENARIO = ${JSON.stringify(conflictScenario)};\n` +
   `const URBAN_SCENARIO = ${JSON.stringify(urbanScenario)};\n` +
+  `const FINANCE_SCENARIO = ${JSON.stringify(financeScenario)};\n` +
   `const PROFILE = ${JSON.stringify(profile)};\n` +
   `const PACKS =${JSON.stringify(packs)};\n` +
   `const MODELS = ${JSON.stringify(models)};\n` +

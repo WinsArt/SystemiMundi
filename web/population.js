@@ -142,6 +142,7 @@ function loadPopulation() {
   loadPoverty();
   loadConflict();
   loadUrban();
+  loadFinance();
   runPopModel();
 }
 
@@ -618,6 +619,138 @@ function drawPoverty(id, name) {
   $("poverty-text").textContent = text;
 }
 
+// ---- Public finances: public debt with the growth model ---------------------------------------------
+// The engine runs scenarios/finance_debt.toml (FINANCE_SCENARIO, models/economy_growth.toml and
+// models/finance_debt.toml) from 2024 to 2050 (docs/finance.md). Not in the commercial build (IMF pack).
+const FINANCE_FILE = "scenarios/finance_debt.toml";
+const FINANCE_KEYS = [
+  { key: "finance.constants.primary_extra", name: "finance_primary", unit: "finance_primary_unit", min: -5, max: 5, step: 0.5, scale: 100 },
+  { key: "finance.constants.rate_extra", name: "finance_rate", unit: "finance_rate_unit", min: -3, max: 5, step: 0.5, scale: 100 },
+  { key: "finance.constants.reaction", name: "finance_reaction", unit: "finance_reaction_unit", min: 0, max: 10, step: 0.5, scale: 100 },
+  { key: "economy.constants.tfp_extra", name: "eco_tfp", unit: "eco_tfp_unit", min: -2, max: 2, step: 0.1, scale: 100 },
+];
+/** @type {Record<string, number>} */
+const financeValues = {
+  "finance.constants.primary_extra": 0,
+  "finance.constants.rate_extra": 0,
+  "finance.constants.reaction": 1,
+  "economy.constants.tfp_extra": 0,
+};
+/** @type {{ base: RunReport | null, run: RunReport | null }} */
+const finance = { base: null, run: null };
+
+function financeSets() {
+  return FINANCE_KEYS.map((k) => `modules.stock_flow.${k.key}.value=${tomlNumber(financeValues[k.key] / k.scale)}`);
+}
+
+function financeOverrides() {
+  return FINANCE_KEYS.map((k) => `[modules.stock_flow.${k.key}]\nvalue = ${tomlNumber(financeValues[k.key] / k.scale)}\n`).join(
+    "",
+  );
+}
+
+function loadFinance() {
+  try {
+    finance.base = JSON.parse(wasm_bindgen.run_loaded(FINANCE_SCENARIO, ""));
+  } catch (_) {
+    return; // pack not built in (commercial build): no part
+  }
+  finance.run = finance.base;
+  $("finance").hidden = false;
+  const box = $("finance-controls");
+  let pending = false;
+  for (const k of FINANCE_KEYS) {
+    const control = sliderControl(box, {
+      id: "finance_" + k.key.replace(/\./g, "_"),
+      name: t(k.name),
+      unit: t(k.unit),
+      min: k.min,
+      max: k.max,
+      step: k.step,
+      value: financeValues[k.key],
+      meta: null,
+      onChange: (v) => {
+        if (!Number.isFinite(v) || v < k.min || v > k.max) return control.set(financeValues[k.key]);
+        financeValues[k.key] = v;
+        if (pending) return;
+        pending = true;
+        requestAnimationFrame(() => {
+          pending = false;
+          try {
+            finance.run = JSON.parse(wasm_bindgen.run_loaded(FINANCE_SCENARIO, financeOverrides()));
+          } catch (e) {
+            lastError = e && e.message ? e.message : String(e);
+            showError();
+            finance.run = null;
+          }
+          if (population) drawFinance($("pop-country").value, population.names[$("pop-country").value]);
+        });
+      },
+    });
+  }
+}
+
+/**
+ * Debt of all countries together as a share of their GDP, in %, in the last year of a run.
+ * @param {RunReport} r
+ */
+function financeWorld(r) {
+  const end = r.record.frames[r.record.frames.length - 1].values;
+  const gdp = end["economy.gdp"], debt = end["finance.debt_share"];
+  let owed = 0, total = 0;
+  for (let j = 0; j < debt.length; j++) {
+    owed += debt[j] * gdp[j];
+    total += gdp[j];
+  }
+  return (100 * owed) / total;
+}
+
+/**
+ * @param {string} id
+ * @param {string} name
+ */
+function drawFinance(id, name) {
+  if (!finance.base) return;
+  $("finance-command").textContent =
+    `systemimundi --data data run --scenario ${FINANCE_FILE} --format csv` + financeSets().map((s) => ` --set ${s}`).join("");
+  const run = finance.run;
+  if (!run) {
+    $("finance-text").textContent = "";
+    return;
+  }
+  const frames = run.record.frames;
+  const start = frames[0].values, end = frames[frames.length - 1].values;
+  const year = frames[frames.length - 1].year, first = frames[0].year;
+  const labels = run.record.variables.find((v) => v.id === "finance.debt_share").labels;
+  const i = labels.indexOf(id);
+  let text = "";
+  if (i < 0) {
+    text = t("finance_none", { name });
+  } else {
+    text = t("finance_country", {
+      name,
+      first,
+      year,
+      dFrom: fmt(start["finance.debt_percent"][i], 0),
+      dTo: fmt(end["finance.debt_percent"][i], 0),
+      pFrom: fmt(100 * start["finance.primary_balance"][i], 1),
+      steady: fmt(100 * start["finance.steady_balance"][i], 1),
+    });
+  }
+  const debt = financeWorld(run), diff = debt - financeWorld(/** @type {RunReport} */ (finance.base));
+  const rounded = fmt(Math.abs(diff), 0);
+  text +=
+    " " +
+    t("finance_world", {
+      n: labels.length,
+      year,
+      debt: fmt(debt, 0),
+      diff: (rounded === fmt(0, 0) ? "" : diff > 0 ? "+" : "−") + rounded,
+      over: end["finance.debt_percent"].filter((x) => x > 100).length,
+    });
+  $("finance-text").textContent = text;
+}
+
 // ---- Urbanization: urban share with the urban-rural growth difference ------------------------------
 // The engine runs scenarios/urban_population.toml (URBAN_SCENARIO, models/urban_share.toml) from 2025 to
 // 2050 (docs/urban.md). Not in the commercial build (World Bank pack, profile open).
@@ -938,6 +1071,7 @@ function drawPopulation() {
   drawPoverty(id, name);
   drawConflict(id, name);
   drawUrban(id, name);
+  drawFinance(id, name);
   drawHistory(id, name);
   drawBacktest(id);
 

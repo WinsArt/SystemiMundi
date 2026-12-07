@@ -581,6 +581,33 @@ expectSameBoth(
   () => wasm.backtest(urbanBacktestText, "", packs),
   () => wasm.backtest_loaded(urbanBacktestText, ""),
 );
+// Public finances (docs/finance.md): public debt with the growth model, and its backtest.
+const financeFile = path.join(root, "scenarios/finance_debt.toml");
+const financeText = readFileSync(financeFile, "utf8");
+for (const sets of [
+  [],
+  [
+    "modules.stock_flow.finance.constants.primary_extra.value=0.01",
+    "modules.stock_flow.finance.constants.rate_extra.value=0.005",
+    "modules.stock_flow.finance.constants.reaction.value=0.04",
+    "modules.stock_flow.economy.constants.tfp_extra.value=-0.005",
+  ],
+]) {
+  expectSameBoth(
+    `finance ${sets.join(" ") || "(file values)"}`,
+    cliOutput([...folders, "run", "--scenario", financeFile, "--format", "json", ...setArgs(sets)]),
+    () => wasm.run_with_data(financeText, overridesToml(sets), packs),
+    () => wasm.run_loaded(financeText, overridesToml(sets)),
+  );
+}
+const financeBacktestFile = path.join(root, "scenarios/finance_backtest.toml");
+const financeBacktestText = readFileSync(financeBacktestFile, "utf8");
+expectSameBoth(
+  "finance backtest",
+  cliOutput([...folders, "backtest", "--scenario", financeBacktestFile, "--format", "json"]),
+  () => wasm.backtest(financeBacktestText, "", packs),
+  () => wasm.backtest_loaded(financeBacktestText, ""),
+);
 // Climate, water and harvest coupled (docs/climate_water_harvest.md): heat, missing irrigation water and droughts.
 const climateFullFile = path.join(root, "scenarios/food_water_climate.toml");
 const climateFullText = readFileSync(climateFullFile, "utf8");

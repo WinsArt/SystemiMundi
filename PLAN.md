@@ -77,7 +77,7 @@ Sichtweise (stark / schwach / kein Effekt).
 | Meeresspiegel | Küstenbevölkerung und Ackerland (z. B. Bangladesch, Nildelta) | IPCC AR6 |
 | Wälder und Artenvielfalt | Landnutzung ↔ CO₂, Ackerflächen | FAO Forest Resources Assessment |
 | Fischerei und Aquakultur | Eiweiß neben Getreide und Fleisch | FAOSTAT Fishery |
-| Staatsfinanzen und Schulden | können Länder Anpassung bezahlen | IWF, Weltbank |
+| Staatsfinanzen und Schulden (erster Schritt erledigt) | können Länder Anpassung bezahlen. Erledigt: Paket `imf_weo_fiscal_2026` (IWF World Economic Outlook Okt. 2026, Datenbedingungen des IWF, nur `open`, 129 Länder), Modelldatei `finance_debt`, Szenarien `finance_debt` und `finance_backtest`, neue Lernmethode `median`: Schuldenquote mit wirksamem Zinssatz (Median 2014–2023, ±5 %), BIP-Wachstum des Wachstumsmodells, Primärsaldo von 2023 plus fiskalische Reaktion 0,01 (eigene Schätzung); 2050 zusammen 183 % des BIP (2023: 84 %), 58 Länder über 100 %; 2030 104 % (IWF mit Sparplänen 94 %); Rückwärtstest 2014–2023 je Land schlechter als Beibehalten (Median 43,5 % gegen 32,0 %), zusammen besser (−9,7 % gegen −25,4 %); Regler auf der Seite (docs/finance.md). Offen: Kopplung an Klimaanpassung und Katastrophen, Zinsen, die mit der Schuld steigen, Rückwirkung auf das Wachstum | IWF, Weltbank |
 | Regierungsführung | Konfliktrisiko, Umsetzung von Politik (nur als Sichtweise) | V-Dem (Lizenz prüfen) |
 | Naturkatastrophen | Überschwemmungen, Stürme → Ernte, BIP | EM-DAT (meist nur nichtkommerziell: höchstens Profil `open`) |
 

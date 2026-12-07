@@ -369,6 +369,26 @@ const I18N = {
     poverty_world:
       "The {n} countries in {year}: {poor} million people below $3.00 a day ({pDiff} million against the file " +
       "values), {diet} million cannot afford a healthy diet ({dDiff} million).",
+    h_finance: "What if? Public debt",
+    hint_finance:
+      "How much does the state owe, as a share of GDP? Every year the debt grows by its effective rate (the real " +
+      "interest and other changes of the debt, the median of 2014–2023) and shrinks against a growing GDP; a primary " +
+      "surplus (revenue above spending without interest) pays some of it off. The primary balance starts as in 2023 " +
+      "and rises a little as the debt rises. GDP from the growth model. Unlike the IMF, the model assumes no plans to " +
+      "save. IMF data.",
+    finance_primary: "Primary balance",
+    finance_primary_unit: "% of GDP more than 2023",
+    finance_rate: "Interest rate",
+    finance_rate_unit: "percentage points more",
+    finance_reaction: "Saving when debt rises",
+    finance_reaction_unit: "% of GDP per 100 % debt",
+    finance_country:
+      "{name}: debt {dFrom} % of GDP in {first}, {dTo} % in {year}. Primary balance in {first}: {pFrom} % of GDP; " +
+      "{steady} % would keep the debt steady.",
+    finance_none: "{name}: no IMF debt data for every year 2003–2024, or not in the growth model.",
+    finance_world:
+      "The {n} countries in {year}: debt {debt} % of their GDP together ({diff} points against the file values); " +
+      "{over} countries above 100 %.",
     h_urban: "What if? Towns and cities",
     hint_urban:
       "How many people live in towns and cities? As in the UN projections, urban people grow faster than rural " +

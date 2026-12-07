@@ -265,6 +265,14 @@ Gini index in 2024 and 2050; a second line the people of all 122 countries below
 affordable healthy diet in 2050, and the difference to the file values. The expert view shows the terminal
 command.
 
+**What if? Public debt.** Only in the build with profile `open` (pack `imf_weo_fiscal_2026`). Four sliders run
+`scenarios/finance_debt.toml` ([finance.md](finance.md)) from 2024 to 2050 for 129 countries: the primary
+balance (−5 to +5 % of GDP against 2023), the interest rate (−3 to +5 percentage points), how strongly
+governments save when the debt rises (0–10 % of GDP per 100 % of debt) and the extra growth of productivity
+of the growth model. A line gives, for the chosen country, the debt in 2024 and 2050, the primary balance of
+2024 and the balance that would keep the debt steady; a second line the debt of all 129 countries together
+in % of their GDP and how many are above 100 %. The expert view shows the terminal command.
+
 **What if? Towns and cities.** Only in the build with profile `open` (pack `wdi_urban_2026`). One slider runs
 `scenarios/urban_population.toml` ([urban.md](urban.md)) from 2025 to 2050 for 204 countries: the speed of
 urbanization (0–3 × the urban-rural growth difference of 2015–2024). A line gives, for the chosen country, the

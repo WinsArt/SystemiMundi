@@ -1,0 +1,10 @@
+SPDX-License-Identifier: LicenseRef-IMF-Data
+Terms of use of the publisher: IMF "Copyright and Usage", section "The Use of IMF Data",
+https://www.imf.org/en/about/copyright-and-terms (pointer and notes: LICENSES/LicenseRef-IMF-Data.txt in the
+repository root).
+
+Source: International Monetary Fund, World Economic Outlook Database, October 2026,
+https://data.imf.org/en/datasets/IMF.RES:WEO (retrieved 7 December 2026 through the IMF data API).
+The data was materially transformed: countries selected, percentages divided by 100, and the net interest
+and an effective yearly growth rate of the debt derived (see pack.toml and README.md). Commercial reuse
+needs the permission of the IMF. The IMF does not endorse this project or its results.

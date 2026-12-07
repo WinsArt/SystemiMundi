@@ -83,7 +83,11 @@ countries with a war leaves the other countries bit-identical and only lowers th
 them too (`conflict.rs`, [conflict.md](conflict.md)). Urbanization: the regions are the 204 countries of the
 urban pack; the urban share, urban and rural people are recalculated bit for bit with the learned slope of
 ln(urban / rural); with speed 0 the share stays at that of 2024 bit for bit, faster goes further the same way;
-the backtest's first year follows bit for bit from 2004–2013 (`urban.rs`, [urban.md](urban.md)). Population
+the backtest's first year follows bit for bit from 2004–2013 (`urban.rs`, [urban.md](urban.md)). Public
+finances: the regions are the 129 countries of the IMF pack; rate, primary balance, steady balance and debt
+are recalculated bit for bit for every year with the median rate and the GDP growth of the growth model, also
+in the backtest from 2004–2013; saving lowers the debt of every country and a higher rate raises it
+(`finance.rs`, [finance.md](finance.md)). Population
 and food coupled: with all factors 1 cereals per person equal the UN-based forecast bit for bit and are
 recalculated by hand from the population model; with fewer births the harvest stays bit-identical and
 every country has fewer people and at least as much per person (`food_population.rs`,

@@ -1,0 +1,39 @@
+# Public debt of every country (docs/finance.md, docs/formulas/finance.md): the debt of the general
+# government as a share of GDP. Each year the debt grows by its effective real rate and shrinks relative to
+# GDP as GDP grows; a primary surplus (revenue above spending without interest) pays some of it off:
+#   debt share (end of year) = debt share (start) x (1 + rate) / (1 + GDP growth) - primary balance.
+# - The effective rate is the median of the ten years before the first (IMF WEO, tools/make_imf_weo_pack.py):
+#   real interest plus all other changes of the debt, kept between rate_low and rate_high.
+# - The primary balance starts as in the year before the first and rises a little as the debt rises (a
+#   "fiscal reaction" as in Bohn 1998; the strength estimated from the IMF data of 2004-2023).
+# - GDP growth comes from the growth model (docs/economy.md).
+# The scenario gives the growth of GDP:
+#   [modules.stock_flow.finance.reads]
+#   gdp_growth = { variable = "economy.gdp_growth", unit = "1" }
+per_region = true
+
+[learned]
+debt_start = { pack = "imf_weo_fiscal_2026", series = "debt_share", unit = "1", method = "last", years = 1, description = "Gross debt of the general government as a share of GDP in the year before the first" }
+primary_start = { pack = "imf_weo_fiscal_2026", series = "primary_share", unit = "1/year", method = "last", years = 1, description = "Primary balance (+ surplus, - deficit) as a share of GDP in the year before the first" }
+rate_learned = { pack = "imf_weo_fiscal_2026", series = "effective_rate", unit = "1/year", method = "median", years = 10, description = "Effective real growth rate of the debt: median of the ten years before the first" }
+
+[constants]
+rate_low = { value = -0.05, unit = "1/year", range = [-0.1, 0.0], source = "choice: of the 129 countries 8 have a lower median effective rate 2014-2023 (10th percentile -3.1 %, median 2.2 %, IMF WEO October 2026); high inflation or debt relief of a decade is not carried on in full (docs/assumptions/finance.md)", description = "Lowest effective rate carried on" }
+rate_high = { value = 0.05, unit = "1/year", range = [0.0, 0.1], source = "choice: of the 129 countries 26 have a higher median effective rate 2014-2023 (90th percentile 8.8 %, median 2.2 %, IMF WEO October 2026); a decade of devaluations or bank rescues is not carried on in full (docs/assumptions/finance.md)", description = "Highest effective rate carried on" }
+rate_extra = { value = 0.0, unit = "1/year", range = [-0.03, 0.05], source = "scenario choice; 0 = as in the ten years before the first; e.g. 0.01 for interest rates one percentage point higher on all debt (docs/assumptions/finance.md)", description = "Extra effective rate on the debt" }
+primary_extra = { value = 0.0, unit = "1/year", range = [-0.05, 0.05], source = "scenario choice; 0 = the primary balance of the year before the first; e.g. 0.01 for a surplus 1 % of GDP higher (saving), -0.01 for spending 1 % of GDP more (docs/assumptions/finance.md)", description = "Change of the primary balance, share of GDP" }
+reaction = { value = 0.01, unit = "1/year", range = [0.0, 0.1], source = "own estimate from the IMF WEO October 2026 data of the 129 countries 2004-2023 without the crisis years 2009, 2020 and 2021: slope of the primary balance on the debt of the year before within each country (0.0105; 0.0065 with the crisis years); 0 = the primary balance never reacts (docs/assumptions/finance.md)", description = "Rise of the primary balance (share of GDP) per unit of debt share above the start" }
+hundred = { value = 100.0, unit = "%", range = [100.0, 100.0], source = "definition: a share of 1 is 100 %", description = "Percent in a share of 1" }
+
+[flows]
+debt_change = { unit = "1/year", formula = "debt_level * (rate - gdp_growth / dt) / (1 + gdp_growth) - primary_balance", write = false, description = "Change of the debt share during the year: growth by the rate, shrinking with GDP, minus the primary balance" }
+
+[stocks]
+debt_level = { unit = "1", initial = "debt_start", change = "debt_change", nonnegative = true, write = false, description = "Debt as a share of GDP at the start of the year" }
+
+[auxiliaries]
+rate = { unit = "1/year", formula = "max(rate_low, min(rate_high, rate_learned)) + rate_extra", write = true, description = "Effective real growth rate of the debt: learned, kept between rate_low and rate_high, plus the extra rate" }
+primary_balance = { unit = "1/year", formula = "primary_start + primary_extra + reaction * (debt_level - debt_start)", write = true, description = "Primary balance as a share of GDP (+ surplus, - deficit): that of the year before the first, the change of the scenario and the reaction to the debt" }
+steady_balance = { unit = "1/year", formula = "debt_level * (rate - gdp_growth / dt) / (1 + gdp_growth)", write = true, description = "Primary balance that would keep the debt share as it is this year" }
+debt_share = { unit = "1", formula = "max(0, debt_level + debt_change * dt)", write = true, description = "Gross debt of the general government as a share of GDP at the end of the year" }
+debt_percent = { unit = "%", formula = "debt_share * hundred", write = true, description = "Gross debt of the general government, % of GDP (as the data)" }

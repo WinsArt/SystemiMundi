@@ -284,6 +284,14 @@ Ernährung, das mittlere Einkommen und den Gini-Index 2024 und 2050; eine zweite
 unter 3,00 Dollar am Tag und ohne bezahlbare gesunde Ernährung 2050 und den Unterschied zu den Werten der
 Datei. Die Expertenansicht zeigt den Terminal-Befehl.
 
+**What if? Public debt.** Nur im Bau mit Profil `open` (Paket `imf_weo_fiscal_2026`). Vier Schieberegler
+rechnen `scenarios/finance_debt.toml` ([staatsfinanzen.md](staatsfinanzen.md)) von 2024 bis 2050 für 129 Länder:
+der Primärsaldo (−5 bis +5 % des BIP gegenüber 2023), der Zinssatz (−3 bis +5 Prozentpunkte), wie stark
+Regierungen sparen, wenn die Schuld steigt (0–10 % des BIP je 100 % Schuld), und das zusätzliche
+Produktivitätswachstum des Wachstumsmodells. Eine Zeile nennt für das gewählte Land die Schuld 2024 und 2050,
+den Primärsaldo 2024 und den Saldo, der die Schuld gleich halten würde; eine zweite die Schuld aller 129 Länder
+zusammen in % ihres BIP und wie viele über 100 % liegen. Die Expertenansicht zeigt den Terminal-Befehl.
+
 **What if? Towns and cities.** Nur im Bau mit Profil `open` (Paket `wdi_urban_2026`). Ein Schieberegler rechnet
 `scenarios/urban_population.toml` ([verstaedterung.md](verstaedterung.md)) von 2025 bis 2050 für 204 Länder: das
 Tempo der Verstädterung (0–3 × der Wachstumsunterschied Stadt–Land von 2015–2024). Eine Zeile nennt für das
