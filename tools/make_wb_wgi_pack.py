@@ -20,14 +20,15 @@
 #   (voice and accountability), `stability` (political stability and absence of violence), `effectiveness`
 #   (government effectiveness), `regulation` (regulatory quality), `rule_of_law`, `corruption` (control of
 #   corruption);
-# - regions.csv: the countries with a rule-of-law score in every year 2004-2024, in the order of
+# - regions.csv: the countries with a rule-of-law score in every year 2014-2024 (South Sudan from 2010), in the
+#   order of
 #   data/countries/regions.csv.
 import csv, hashlib, json, os, sys
 
 folder, out = sys.argv[1], sys.argv[2]
 PACK = 'wb_wgi_2026'
 FIRST, LAST = 1996, 2025
-NEEDED = range(2004, 2025)
+NEEDED = range(2014, 2025)
 SCORES = [('voice', 'VA'), ('stability', 'PV'), ('effectiveness', 'GE'), ('regulation', 'RQ'),
           ('rule_of_law', 'RL'), ('corruption', 'CC')]
 
@@ -61,4 +62,4 @@ with open(os.path.join(d, 'regions.csv'), 'w', encoding='utf-8', newline='') as 
     w.writerow(['id', 'name'])
     for iso in kept:
         w.writerow([iso, names[iso]])
-print(f'{len(kept)} countries with a rule-of-law score in every year 2004-2024')
+print(f'{len(kept)} countries with a rule-of-law score in every year 2014-2024')

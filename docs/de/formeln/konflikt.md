@@ -18,16 +18,18 @@ Annahmen: [../annahmen/konflikt.md](../annahmen/konflikt.md).
 
 ## Jedes Jahr
 ```
-flight            = new_flight × (war × war_factor + (1 − war) × other_factor)
+flight            = new_flight × (war × war_factor + (1 − war) × other_factor) × risk_factor
 returns           = return_rate × return_factor × abroad_level
 abroad_level      → abroad_level + flight − returns          (Bestand, nie unter 0)
 displaced_abroad  = max(0, abroad_level + flight × dt − returns × dt)
 hosted            = hosted_start × total(displaced_abroad) / total(abroad_start)
 displaced_share   = displaced_abroad / people
 hosted_share      = hosted / people
-battle_deaths     = deaths_mean × (war × war_factor + (1 − war))
+battle_deaths     = deaths_mean × (war × war_factor + (1 − war)) × risk_factor
 ```
 
+- `risk_factor` ist 1 (`models/conflict_steady.toml`) oder, in `scenarios/governance_conflict.toml`, die
+  Änderung der Wahrscheinlichkeit eines Kriegsjahres `governance.risk_ratio` ([regierungsfuehrung.md](regierungsfuehrung.md)).
 - `abroad_level` ist der Bestand am Jahresanfang, `displaced_abroad` sein Wert am Jahresende. Die Engine
   bewegt einen Bestand um einen Fluss nach dem anderen. Die Formel tut dasselbe, daher ist
   `displaced_abroad` bitgleich mit `abroad_level` des nächsten Jahres.

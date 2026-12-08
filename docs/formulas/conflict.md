@@ -18,16 +18,18 @@
 
 ## Each year
 ```
-flight            = new_flight × (war × war_factor + (1 − war) × other_factor)
+flight            = new_flight × (war × war_factor + (1 − war) × other_factor) × risk_factor
 returns           = return_rate × return_factor × abroad_level
 abroad_level      → abroad_level + flight − returns          (stock, never below 0)
 displaced_abroad  = max(0, abroad_level + flight × dt − returns × dt)
 hosted            = hosted_start × total(displaced_abroad) / total(abroad_start)
 displaced_share   = displaced_abroad / people
 hosted_share      = hosted / people
-battle_deaths     = deaths_mean × (war × war_factor + (1 − war))
+battle_deaths     = deaths_mean × (war × war_factor + (1 − war)) × risk_factor
 ```
 
+- `risk_factor` is 1 (`models/conflict_steady.toml`) or, in `scenarios/governance_conflict.toml`, the change
+  of the chance of a war year `governance.risk_ratio` ([governance.md](governance.md)).
 - `abroad_level` is the stock at the start of the year, and `displaced_abroad` is its value at the end of
   the year. The engine moves a stock by each flow in turn. The formula does the same, so `displaced_abroad`
   equals the next year's `abroad_level` bit for bit.

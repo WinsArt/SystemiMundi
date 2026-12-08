@@ -99,10 +99,12 @@ people of the population model; with farm factor 0 aquaculture stays as in 2024;
 2013 (`fishery.rs`, [fishery.md](fishery.md)). Disasters: the regions are those of the climate model;
 the expected displacements, per 1000 people and from the warming are recalculated bit for bit from the IDMC
 share, the people and the warming; without the warming term they follow the people only and the climate stays
-bit-identical; the backtest learns only until 2017 (`disaster.rs`, [disasters.md](disasters.md)). Governance: the regions are the 203 countries of the
+bit-identical; the backtest learns only until 2017 (`disaster.rs`, [disasters.md](disasters.md)). Governance: the regions are the 205 countries of the
 governance pack; score and chance of a war year are recalculated bit for bit, also when the score falls; without
 reform the score stays as in 2024; without the link every country has the chance at a score of 50
-(`governance.rs`, [governance.md](governance.md)). Population
+(`governance.rs`, [governance.md](governance.md)). Governance and conflicts: without reform the conflict model
+runs bit for bit as on its own for the 205 countries; with reform flight and battle deaths are those of the plain
+conflict model times the risk ratio, bit for bit, and fewer people are abroad (`governance_conflict.rs`). Population
 and food coupled: with all factors 1 cereals per person equal the UN-based forecast bit for bit and are
 recalculated by hand from the population model; with fewer births the harvest stays bit-identical and
 every country has fewer people and at least as much per person (`food_population.rs`,

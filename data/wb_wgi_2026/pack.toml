@@ -8,4 +8,4 @@ license = "CC-BY-4.0"
 commercial = false
 share_alike = false
 attribution = "World Bank, Worldwide Governance Indicators, 2025 revision (www.govindicators.org): governance scores 0-100, retrieved 8 December 2026, CC BY 4.0."
-notes = "governance.csv: the six governance scores (0-100, 100 = best) by country and year 1996-2025 where published (every second year until 2002). regions.csv: the 203 countries with a rule-of-law score in every year 2004-2024. Built with tools/make_wb_wgi_pack.py."
+notes = "governance.csv: the six governance scores (0-100, 100 = best) by country and year 1996-2025 where published (every second year until 2002). regions.csv: the 205 countries with a rule-of-law score in every year 2014-2024 (South Sudan from 2010). Built with tools/make_wb_wgi_pack.py."

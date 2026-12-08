@@ -170,9 +170,10 @@ Die Modelldateien in `models/`:
 | `fish_production` | Wildfang des Jahres vor dem ersten, Aquakultur mit dem Trend der zehn Jahre davor, Fisch je Person ([fischerei.md](fischerei.md)); braucht `people` | `fish_production`, `fish_backtest` |
 | `disaster_displacement` | erwartete neue Vertreibungen durch Katastrophen aus dem mittleren Anteil der zehn Jahre vor dem ersten, Menschen und Schutz ([naturkatastrophen.md](naturkatastrophen.md)); braucht `people` | `disaster_climate`, `disaster_backtest` |
 | `disaster_climate` | dasselbe mit der Erwärmung, nach `disaster_displacement` ([naturkatastrophen.md](naturkatastrophen.md)); braucht `warming`, `people` | `disaster_climate` |
-| `governance_war` | Rechtsstaatlichkeit mit wählbarer Reform und als Sichtweise die Wahrscheinlichkeit eines Kriegsjahres aus einer logistischen Anpassung ([regierungsfuehrung.md](regierungsfuehrung.md)); braucht nichts | `governance_war` |
+| `governance_war` | Rechtsstaatlichkeit mit wählbarer Reform und als Sichtweise die Wahrscheinlichkeit eines Kriegsjahres aus einer logistischen Anpassung ([regierungsfuehrung.md](regierungsfuehrung.md)); braucht nichts | `governance_war`, `governance_conflict` |
 | `urban_share` | Stadtanteil mit dem Wachstumsunterschied Stadt–Land, Stadt- und Landbevölkerung ([verstaedterung.md](verstaedterung.md)); braucht `people` | `urban_population`, `urban_backtest` |
-| `conflict_displacement` | Geflüchtete und Asylsuchende aus und in jedem Land: Flucht und Rückkehr wie 2015–2024, Kriege als Sichtweise ([konflikt.md](konflikt.md)); braucht `people` | `conflict_displacement` |
+| `conflict_displacement` | Geflüchtete und Asylsuchende aus und in jedem Land: Flucht und Rückkehr wie 2015–2024, Kriege als Sichtweise ([konflikt.md](konflikt.md)); braucht `people` und `risk_factor` | `conflict_displacement`, `governance_conflict` |
+| `conflict_steady` | setzt `risk_factor` auf 1, für das Konfliktmodell allein ([konflikt.md](konflikt.md)); braucht nichts | `conflict_displacement` |
 | `poverty_income` | log-normale Einkommen, extreme Armut und ob gesunde Ernährung bezahlbar ist ([armut.md](armut.md)); braucht `gdp_per_person` und `people` | `poverty_economy` |
 | `research_productivity` | zusätzliches Produktivitätswachstum aus zusätzlicher FuE, im Land und über Spillover ([forschung.md](forschung.md)); braucht `economy_growth` im selben Modell und das `tfp_growth` des Szenarios | `economy_research` |
 

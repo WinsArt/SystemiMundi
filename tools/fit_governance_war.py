@@ -88,9 +88,11 @@ def slope(v):
     return sum((k - xm) * (y - ym) for k, y in enumerate(v)) / sum((k - xm) ** 2 for k in range(n))
 
 
+complete = [i for i in ids if all((i, y) in score for y in range(2004, 2024))]
 errors = {}
 for factor in (1.0, 0.0):
     errors[factor] = statistics.median(
         abs(score[(i, 2013)] + factor * slope([score[(i, y)] for y in range(2004, 2014)]) * 10 - score[(i, 2023)])
-        / score[(i, 2023)] * 100 for i in ids)
-print(f'score in 2023 from 2004-2013: median error with the trend {errors[1.0]:.1f} %, keeping 2013 {errors[0.0]:.1f} %')
+        / score[(i, 2023)] * 100 for i in complete)
+print(f'score in 2023 from 2004-2013 ({len(complete)} countries with every year): median error with the trend '
+      f'{errors[1.0]:.1f} %, keeping 2013 {errors[0.0]:.1f} %')

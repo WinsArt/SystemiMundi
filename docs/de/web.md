@@ -322,11 +322,12 @@ durch Katastrophen im Jahr, je 1000 Menschen und durch die Erwärmung; eine zwei
 Erwärmung. Die Expertenansicht zeigt den Terminal-Befehl.
 
 **What if? Rule of law and war.** Nur im Bau mit Profil `open` (Paket `wb_wgi_2026`). Zwei Schieberegler rechnen
-`scenarios/governance_war.toml` ([regierungsfuehrung.md](regierungsfuehrung.md)) von 2025 bis 2050 für 203 Länder:
+`scenarios/governance_conflict.toml` ([regierungsfuehrung.md](regierungsfuehrung.md)) von 2025 bis 2050 für 205 Länder:
 die jährliche Änderung der Rechtsstaatlichkeit (−1 bis 1 Punkte) und die Stärke der Verbindung zwischen
 Rechtsstaatlichkeit und Krieg (0–1,5). Eine Zeile nennt für das gewählte Land den Wert und die Wahrscheinlichkeit
-eines Kriegsjahres; eine zweite die erwarteten Kriegsjahre aller 203 Länder und wie viele über 10 % liegen. Die
-Expertenansicht zeigt den Terminal-Befehl.
+eines Kriegsjahres; eine zweite die erwarteten Kriegsjahre aller 205 Länder und wie viele über 10 % liegen. Beide
+Zeilen nennen dazu die Menschen im Ausland und die Kampftoten des Konfliktmodells, die sich mit der
+Wahrscheinlichkeit ändern. Die Expertenansicht zeigt den Terminal-Befehl.
 
 **What if? Towns and cities.** Nur im Bau mit Profil `open` (Paket `wdi_urban_2026`). Ein Schieberegler rechnet
 `scenarios/urban_population.toml` ([verstaedterung.md](verstaedterung.md)) von 2025 bis 2050 für 204 Länder: das

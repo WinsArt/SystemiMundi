@@ -71,7 +71,9 @@ nicht. Mit den Reglern lassen sie sich ausprobieren.
 
 ## Grenzen
 - **Kriege werden nicht erklärt.** Das Modell führt die Kriege von 2015–2024 fort oder beendet sie. Es
-  beginnt keine neuen und weiß nicht, wo der nächste sein wird.
+  beginnt keine neuen und weiß nicht, wo der nächste sein wird. Gekoppelt mit der Rechtsstaatlichkeit
+  (`scenarios/governance_conflict.toml`, [regierungsfuehrung.md](regierungsfuehrung.md)) ändern sich Flucht und
+  Kampftote mit der Wahrscheinlichkeit eines Kriegsjahres, aber nur, wo es 2015–2024 Flucht oder Krieg gab.
 - **Eine Rückkehrrate für die ganze Welt.** In Wirklichkeit kehren Menschen zurück, wenn ein Krieg endet,
   auf einmal (Syrien 2025), oder nie.
 - **Aufnahmeländer behalten ihren Anteil.** In Wirklichkeit gehen neue Geflüchtete meist in Nachbarländer;

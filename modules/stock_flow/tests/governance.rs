@@ -49,9 +49,12 @@ fn check_bit_for_bit(record: &Record, reform: f64, link: f64) {
             let v = |id: &str| f.values[id][i];
             let change = (0.0 - level / 1.0).max(((100.0 - level) / 1.0).min(reform));
             let rule = level + change * 1.0;
-            let risk = 1.0 / (1.0 + libm::exp(0.0 - (-3.7541 + link * -0.13649 * (rule - 50.0))));
+            let risk = 1.0 / (1.0 + libm::exp(0.0 - (-3.7411 + link * -0.13353 * (rule - 50.0))));
             assert_eq!(v("governance.rule_of_law").to_bits(), rule.to_bits(), "{r} {}", f.year);
             assert_eq!(v("governance.war_risk").to_bits(), risk.to_bits(), "{r} {}", f.year);
+            let start = score(&catalog, r, 2024);
+            let risk_start = 1.0 / (1.0 + libm::exp(0.0 - (-3.7411 + link * -0.13353 * (start - 50.0))));
+            assert_eq!(v("governance.risk_ratio").to_bits(), (risk / risk_start).to_bits(), "{r} {}", f.year);
             assert!((0.0..=100.0).contains(&rule), "{r} {}", f.year);
             level = 0.0f64.max(level + change * 1.0);
         }
@@ -63,7 +66,7 @@ fn the_regions_are_the_countries_of_the_governance_pack() {
     let catalog = catalog();
     let file = catalog.get("wb_wgi_2026", Profile::Open).unwrap().file("regions.csv").unwrap();
     let ids: Vec<String> = file.lines().skip(1).map(|l| l.split(',').next().unwrap().to_string()).collect();
-    assert_eq!(ids.len(), 203);
+    assert_eq!(ids.len(), 205);
     let record = run("");
     assert_eq!(labels(&record, "governance.rule_of_law"), ids.as_slice());
     assert_eq!(record.frames[0].year, 2025);
@@ -97,6 +100,6 @@ fn without_reform_the_score_stays_and_without_link_every_country_has_the_same_ch
 value = 0.0
 ");
     let risks = &flat.frames[0].values["governance.war_risk"];
-    let at_50 = 1.0 / (1.0 + libm::exp(0.0 - -3.7541));
+    let at_50 = 1.0 / (1.0 + libm::exp(0.0 - -3.7411));
     assert!(risks.iter().all(|x| x.to_bits() == at_50.to_bits()));
 }

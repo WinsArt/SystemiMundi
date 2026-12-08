@@ -302,10 +302,11 @@ by disasters a year, per 1000 people and from the warming; a second line those o
 warming. The expert view shows the terminal command.
 
 **What if? Rule of law and war.** Only in the build with profile `open` (pack `wb_wgi_2026`). Two sliders run
-`scenarios/governance_war.toml` ([governance.md](governance.md)) from 2025 to 2050 for 203 countries: the yearly
+`scenarios/governance_conflict.toml` ([governance.md](governance.md)) from 2025 to 2050 for 205 countries: the yearly
 change of the rule-of-law score (−1 to 1 points) and the strength of the link between rule of law and war (0–1.5).
 A line gives, for the chosen country, the score and the chance of a war year; a second line the expected war
-years of all 203 countries and how many have a chance above 10 %. The expert view shows the terminal command.
+years of all 205 countries and how many have a chance above 10 %. Both lines add the people abroad and the battle
+deaths of the conflict model, which change with the chance. The expert view shows the terminal command.
 
 **What if? Towns and cities.** Only in the build with profile `open` (pack `wdi_urban_2026`). One slider runs
 `scenarios/urban_population.toml` ([urban.md](urban.md)) from 2025 to 2050 for 204 countries: the speed of

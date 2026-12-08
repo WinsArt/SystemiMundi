@@ -5,12 +5,12 @@
 # World Bank data: profile `open` only (pack wb_wgi_2026).
 format_version = 1
 name = "Governance: rule of law and the chance of a war year by country (World Bank WGI; UCDP fit)"
-description = "Rule-of-law score of 203 countries 2025-2050 from 2024 with an optional reform, and the chance of a war year as a view."
+description = "Rule-of-law score of 205 countries 2025-2050 from 2024 with an optional reform, and the chance of a war year as a view."
 seed = 1
 years = 26
 start_year = 2025
 
-# The 203 countries with a rule-of-law score in every year 2004-2024.
+# The 205 countries with a rule-of-law score in every year 2014-2024.
 [regions]
 set = "wb_wgi_2026"
 

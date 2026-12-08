@@ -1216,10 +1216,11 @@ function drawDisaster(id, name) {
   $("disaster-text").textContent = text;
 }
 
-// ---- Governance: rule of law and, as a view, the chance of a war year --------------------------------
-// The engine runs scenarios/governance_war.toml (GOVERNANCE_SCENARIO, models/governance_war.toml) from 2025 to
-// 2050 (docs/governance.md). Not in the commercial build (World Bank pack, profile open).
-const GOVERNANCE_FILE = "scenarios/governance_war.toml";
+// ---- Governance: rule of law, the chance of a war year and with it refugees and battle deaths ----------
+// The engine runs scenarios/governance_conflict.toml (GOVERNANCE_SCENARIO, models/governance_war.toml and
+// models/conflict_displacement.toml) from 2025 to 2050 (docs/governance.md). Not in the commercial build (World
+// Bank pack, profile open).
+const GOVERNANCE_FILE = "scenarios/governance_conflict.toml";
 const GOVERNANCE_KEYS = [
   { key: "governance.constants.reform", name: "gov_reform", unit: "gov_reform_unit", min: -1, max: 1, step: 0.1 },
   { key: "governance.constants.link", name: "gov_link", unit: "gov_link_unit", min: 0, max: 1.5, step: 0.1 },
@@ -1315,6 +1316,13 @@ function drawGovernance(id, name) {
       rFrom: fmt(100 * start["governance.war_risk"][i], 1),
       rTo: fmt(100 * end["governance.war_risk"][i], 1),
     });
+    text +=
+      " " +
+      t("gov_conflict_country", {
+        year,
+        abroad: peopleText(end["conflict.displaced_abroad"][i]),
+        deaths: fmt(end["conflict.battle_deaths"][i]),
+      });
   }
   const sumOf = (/** @type {number[]} */ xs) => xs.reduce((x, y) => x + y, 0);
   const wars = (/** @type {RunReport} */ r) => sumOf(r.record.frames[r.record.frames.length - 1].values["governance.war_risk"]);
@@ -1328,6 +1336,18 @@ function drawGovernance(id, name) {
       wars: fmt(expected, 1),
       diff: (rounded === fmt(0, 1) ? "±" : diff > 0 ? "+" : "−") + rounded,
       high: end["governance.war_risk"].filter((x) => x > 0.1).length,
+    });
+  const last = (/** @type {RunReport} */ r, /** @type {string} */ v) =>
+    sumOf(r.record.frames[r.record.frames.length - 1].values[v]);
+  const abroad = last(run, "conflict.displaced_abroad");
+  const away = abroad - last(/** @type {RunReport} */ (governance.base), "conflict.displaced_abroad");
+  const millions = fmt(Math.abs(away) / 1e6, 1);
+  text +=
+    " " +
+    t("gov_conflict_world", {
+      abroad: fmt(abroad / 1e6, 1),
+      diff: (millions === fmt(0, 1) ? "±" : away > 0 ? "+" : "−") + millions,
+      deaths: fmt(last(run, "conflict.battle_deaths") / 1e3),
     });
   $("governance-text").textContent = text;
 }

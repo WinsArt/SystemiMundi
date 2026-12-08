@@ -15,7 +15,8 @@
   into one score per dimension. The score runs from 0 to 100 (100 = best); since the 2025 revision it is an
   absolute scale, so a country can rise without another falling.
 - **Years:** 1996–2025; until 2002 every second year.
-- **Countries:** `regions.csv` lists the 203 countries with a rule-of-law score in every year 2004–2024.
+- **Countries:** `regions.csv` lists the 205 countries with a rule-of-law score in every year 2014–2024
+  (South Sudan has scores from 2010).
 
 ## Source and licence
 World Bank, Worldwide Governance Indicators, retrieved 8 December 2026, CC BY 4.0 (see `LICENSE`). Profile
