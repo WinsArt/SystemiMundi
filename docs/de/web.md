@@ -314,6 +314,13 @@ Eine Zeile nennt für das gewählte Land den erzeugten Fisch je Person, Wildfang
 gezüchteten Anteil; eine zweite den Fisch aller 204 Länder, den gezüchteten Anteil und den Fisch je Person. Die
 Expertenansicht zeigt den Terminal-Befehl.
 
+**What if? Natural disasters.** Nur im Bau mit Profil `open` (Pakete `wdi_disaster_2026`, `wdi_gdp_2026`).
+Zwei Schieberegler rechnen `scenarios/disaster_climate.toml` ([naturkatastrophen.md](naturkatastrophen.md)) von
+2025 bis 2050 für 177 Länder: den Anteil der Vertreibungen, den Schutz erspart (0–90 %), und die Zunahme der
+Vertreibungen je Grad Erwärmung (0–30 %). Eine Zeile nennt für das gewählte Land die erwarteten Vertreibungen
+durch Katastrophen im Jahr, je 1000 Menschen und durch die Erwärmung; eine zweite die aller 177 Länder und die
+Erwärmung. Die Expertenansicht zeigt den Terminal-Befehl.
+
 **What if? Towns and cities.** Nur im Bau mit Profil `open` (Paket `wdi_urban_2026`). Ein Schieberegler rechnet
 `scenarios/urban_population.toml` ([verstaedterung.md](verstaedterung.md)) von 2025 bis 2050 für 204 Länder: das
 Tempo der Verstädterung (0–3 × der Wachstumsunterschied Stadt–Land von 2015–2024). Eine Zeile nennt für das

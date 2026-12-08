@@ -294,6 +294,13 @@ gives, for the chosen country, the fish produced per person, the wild catch and 
 farmed; a second line the fish of all 204 countries, the share farmed and the fish per person. The expert view
 shows the terminal command.
 
+**What if? Natural disasters.** Only in the build with profile `open` (packs `wdi_disaster_2026`,
+`wdi_gdp_2026`). Two sliders run `scenarios/disaster_climate.toml` ([disasters.md](disasters.md)) from 2025 to
+2050 for 177 countries: the share of the displacements avoided by protection (0–90 %) and the growth of the
+displacements per degree of warming (0–30 %). A line gives, for the chosen country, the expected displacements
+by disasters a year, per 1000 people and from the warming; a second line those of all 177 countries and the
+warming. The expert view shows the terminal command.
+
 **What if? Towns and cities.** Only in the build with profile `open` (pack `wdi_urban_2026`). One slider runs
 `scenarios/urban_population.toml` ([urban.md](urban.md)) from 2025 to 2050 for 204 countries: the speed of
 urbanization (0–3 × the urban-rural growth difference of 2015–2024). A line gives, for the chosen country, the

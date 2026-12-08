@@ -1,0 +1,11 @@
+id = "wdi_disaster_2026"
+title = "New internal displacements associated with disasters by country, 2008-2023 (World Bank WDI: IDMC)"
+source = "https://data.worldbank.org/indicator/VC.IDP.NWDS (World Development Indicators; JSON from api.worldbank.org)"
+retrieved = "2026-12-07"
+license = "CC-BY-4.0"
+# World Bank metadata of VC.IDP.NWDS (read 7 Dec 2026): License_Type CC BY-4.0; source Internal Displacement
+# Monitoring Centre (IDMC). Open profile only for now, like wdi_gdp_2026 and the other WDI packs (docs/data.md).
+commercial = false
+share_alike = false
+attribution = "World Bank, World Development Indicators: Internally displaced persons, new displacement associated with disasters (VC.IDP.NWDS) (Internal Displacement Monitoring Centre, IDMC), retrieved 7 December 2026, CC BY 4.0."
+notes = "disaster.csv: new internal displacements associated with disasters, number of cases a year, for every country of data/countries/regions.csv and every year 2008-2023: displaced as published (empty where nothing is published), displaced_all with 0 where nothing is published. regions.csv: the 198 countries with at least one published value. Built with tools/make_wdi_disaster_pack.py."

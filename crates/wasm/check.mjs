@@ -652,6 +652,29 @@ expectSameBoth(
   () => wasm.backtest(fishBacktestText, "", packs),
   () => wasm.backtest_loaded(fishBacktestText, ""),
 );
+// Natural disasters (docs/disasters.md): expected displacements with people, protection and warming, and the
+// backtest.
+const disasterFile = path.join(root, "scenarios/disaster_climate.toml");
+const disasterText = readFileSync(disasterFile, "utf8");
+for (const sets of [
+  [],
+  ["modules.stock_flow.disaster.constants.protection.value=0.4", "modules.stock_flow.disaster.constants.weather_per_kelvin.value=0.2"],
+]) {
+  expectSameBoth(
+    `disaster ${sets.join(" ") || "(file values)"}`,
+    cliOutput([...folders, "run", "--scenario", disasterFile, "--format", "json", ...setArgs(sets)]),
+    () => wasm.run_with_data(disasterText, overridesToml(sets), packs),
+    () => wasm.run_loaded(disasterText, overridesToml(sets)),
+  );
+}
+const disasterBacktestFile = path.join(root, "scenarios/disaster_backtest.toml");
+const disasterBacktestText = readFileSync(disasterBacktestFile, "utf8");
+expectSameBoth(
+  "disaster backtest",
+  cliOutput([...folders, "backtest", "--scenario", disasterBacktestFile, "--format", "json"]),
+  () => wasm.backtest(disasterBacktestText, "", packs),
+  () => wasm.backtest_loaded(disasterBacktestText, ""),
+);
 // Sea level (docs/sea_level.md): global mean sea level from the warming, people near sea level.
 const seaFile = path.join(root, "scenarios/climate_sea_level.toml");
 const seaText = readFileSync(seaFile, "utf8");

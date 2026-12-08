@@ -1,0 +1,34 @@
+# Backtest of the disaster model (docs/disasters.md): it learns the mean share of 2008-2017 only and gives the
+# expected displacements of 2018-2023, compared with what IDMC published (docs/backtest.md). Without the climate
+# model (it starts in 2025), so with the climate of the learning years. Disasters come at random; the backtest
+# shows how far a single year lies from the expected value. World Bank data: profile `open` only.
+format_version = 1
+name = "Disaster backtest: learns 2008-2017 and gives 2018-2023 (World Bank WDI: IDMC)"
+description = "Expected new displacements by disasters of 198 countries 2018-2023 from the mean share of 2008-2017, to compare with the displacements IDMC published."
+seed = 1
+years = 6
+start_year = 2018
+
+[regions]
+set = "wdi_disaster_2026"
+
+# Compared after the run with the displacements IDMC published (docs/backtest.md); countries with a year
+# without recorded displacement 2017-2023 are left out (an error in % of 0 does not exist).
+[backtest]
+variable = "disaster.displaced_same_climate"
+pack = "wdi_disaster_2026"
+series = "displaced_all"
+
+[modules.population_ages]
+age_pack = "un_wpp_2024_ages"
+pack = "un_wpp_2024_population"
+birth_rate_factor = 1.0
+death_rate_factor = 1.0
+migration_factor = 1.0
+
+[modules.stock_flow.disaster]
+description = "Expected displacements by disasters: mean share of the ten years before the first, people and protection."
+include = ["disaster_displacement"]
+
+[modules.stock_flow.disaster.reads]
+people = { variable = "population_ages.total", unit = "people" }

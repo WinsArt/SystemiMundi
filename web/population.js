@@ -146,6 +146,7 @@ function loadPopulation() {
   loadSea();
   loadForest();
   loadFish();
+  loadDisaster();
   runPopModel();
 }
 
@@ -1095,6 +1096,125 @@ function drawFish(id, name) {
   $("fish-text").textContent = text;
 }
 
+// ---- Natural disasters: expected displacements with people, protection and warming -------------------
+// The engine runs scenarios/disaster_climate.toml (DISASTER_SCENARIO, models/disaster_displacement.toml and
+// models/disaster_climate.toml) from 2025 to 2050 (docs/disasters.md). Not in the commercial build (World Bank
+// packs, profile open).
+const DISASTER_FILE = "scenarios/disaster_climate.toml";
+const DISASTER_KEYS = [
+  { key: "disaster.constants.protection", name: "disaster_protection", unit: "disaster_protection_unit", min: 0, max: 90, step: 5, scale: 100 },
+  { key: "disaster.constants.weather_per_kelvin", name: "disaster_weather", unit: "disaster_weather_unit", min: 0, max: 30, step: 1, scale: 100 },
+];
+/** @type {Record<string, number>} */
+const disasterValues = {
+  "disaster.constants.protection": 0,
+  "disaster.constants.weather_per_kelvin": 7,
+};
+/** @type {{ base: RunReport | null, run: RunReport | null }} */
+const disaster = { base: null, run: null };
+
+function disasterSets() {
+  return DISASTER_KEYS.map((k) => `modules.stock_flow.${k.key}.value=${tomlNumber(disasterValues[k.key] / k.scale)}`);
+}
+
+function disasterOverrides() {
+  return DISASTER_KEYS.map(
+    (k) => `[modules.stock_flow.${k.key}]\nvalue = ${tomlNumber(disasterValues[k.key] / k.scale)}\n`,
+  ).join("");
+}
+
+function loadDisaster() {
+  try {
+    disaster.base = JSON.parse(wasm_bindgen.run_loaded(DISASTER_SCENARIO, ""));
+  } catch (_) {
+    return; // pack not built in (commercial build): no part
+  }
+  disaster.run = disaster.base;
+  $("disaster").hidden = false;
+  const box = $("disaster-controls");
+  let pending = false;
+  for (const k of DISASTER_KEYS) {
+    const control = sliderControl(box, {
+      id: "disaster_" + k.key.replace(/\./g, "_"),
+      name: t(k.name),
+      unit: t(k.unit),
+      min: k.min,
+      max: k.max,
+      step: k.step,
+      value: disasterValues[k.key],
+      meta: null,
+      onChange: (v) => {
+        if (!Number.isFinite(v) || v < k.min || v > k.max) return control.set(disasterValues[k.key]);
+        disasterValues[k.key] = v;
+        if (pending) return;
+        pending = true;
+        requestAnimationFrame(() => {
+          pending = false;
+          try {
+            disaster.run = JSON.parse(wasm_bindgen.run_loaded(DISASTER_SCENARIO, disasterOverrides()));
+          } catch (e) {
+            lastError = e && e.message ? e.message : String(e);
+            showError();
+            disaster.run = null;
+          }
+          if (population) drawDisaster($("pop-country").value, population.names[$("pop-country").value]);
+        });
+      },
+    });
+  }
+}
+
+/**
+ * @param {string} id
+ * @param {string} name
+ */
+function drawDisaster(id, name) {
+  if (!disaster.base) return;
+  $("disaster-command").textContent =
+    `systemimundi --data data run --scenario ${DISASTER_FILE} --format csv` +
+    disasterSets().map((s) => ` --set ${s}`).join("");
+  const run = disaster.run;
+  if (!run) {
+    $("disaster-text").textContent = "";
+    return;
+  }
+  const frames = run.record.frames;
+  const start = frames[0].values, end = frames[frames.length - 1].values;
+  const year = frames[frames.length - 1].year, first = frames[0].year;
+  const labels = run.record.variables.find((v) => v.id === "disaster.displaced").labels;
+  const i = labels.indexOf(id);
+  let text = "";
+  if (i < 0) {
+    text = t("disaster_none", { name });
+  } else {
+    text = t("disaster_country", {
+      name,
+      first,
+      year,
+      from: fmt(start["disaster.displaced"][i] / 1e3, 1),
+      to: fmt(end["disaster.displaced"][i] / 1e3, 1),
+      per: fmt(end["disaster.displaced_per_1000"][i], 1),
+      extra: fmt(end["disaster.climate_extra"][i] / 1e3, 1),
+    });
+  }
+  const sumOf = (/** @type {number[]} */ xs) => xs.reduce((x, y) => x + y, 0);
+  const total = (/** @type {RunReport} */ r) =>
+    sumOf(r.record.frames[r.record.frames.length - 1].values["disaster.displaced"]) / 1e6;
+  const people = total(run), diff = people - total(/** @type {RunReport} */ (disaster.base));
+  const rounded = fmt(Math.abs(diff), 1);
+  text +=
+    " " +
+    t("disaster_world", {
+      n: labels.length,
+      year,
+      total: fmt(people, 1),
+      diff: (rounded === fmt(0, 1) ? "±" : diff > 0 ? "+" : "−") + rounded,
+      extra: fmt(sumOf(end["disaster.climate_extra"]) / 1e6, 1),
+      warming: fmt(end["co2.warming"][0], 2),
+    });
+  $("disaster-text").textContent = text;
+}
+
 // ---- Urbanization: urban share with the urban-rural growth difference ------------------------------
 // The engine runs scenarios/urban_population.toml (URBAN_SCENARIO, models/urban_share.toml) from 2025 to
 // 2050 (docs/urban.md). Not in the commercial build (World Bank pack, profile open).
@@ -1419,6 +1539,7 @@ function drawPopulation() {
   drawSea(id, name);
   drawForest(id, name);
   drawFish(id, name);
+  drawDisaster(id, name);
   drawHistory(id, name);
   drawBacktest(id);
 

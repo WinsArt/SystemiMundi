@@ -164,6 +164,8 @@ The model files in `models/`:
 | `sea_level` | global mean sea level from the warming (semi-empirical), people 5 m or less above sea level ([sea_level.md](sea_level.md)); needs `warming`, `people` | `climate_sea_level` |
 | `forest_species` | forest area with the trend of the ten years before the first, planting, and the forest species at risk from the species-area relationship ([forest.md](forest.md)); needs nothing | `forest_species`, `forest_backtest` |
 | `fish_production` | wild catch of the year before the first, aquaculture with the trend of the ten years before, fish per person ([fishery.md](fishery.md)); needs `people` | `fish_production`, `fish_backtest` |
+| `disaster_displacement` | expected new displacements by disasters from the mean share of the ten years before the first, people and protection ([disasters.md](disasters.md)); needs `people` | `disaster_climate`, `disaster_backtest` |
+| `disaster_climate` | the same with the warming, after `disaster_displacement` ([disasters.md](disasters.md)); needs `warming`, `people` | `disaster_climate` |
 | `urban_share` | urban share with the urban-rural growth difference, urban and rural people ([urban.md](urban.md)); needs `people` | `urban_population`, `urban_backtest` |
 | `conflict_displacement` | refugees and asylum-seekers from and in every country: flight and returns of 2015–2024, wars as a view ([conflict.md](conflict.md)); needs `people` | `conflict_displacement` |
 | `poverty_income` | log-normal incomes, extreme poverty and the affordability of a healthy diet ([poverty.md](poverty.md)); needs `gdp_per_person` and `people` | `poverty_economy` |

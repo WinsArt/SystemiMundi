@@ -168,6 +168,8 @@ Die Modelldateien in `models/`:
 | `sea_level` | mittlerer Meeresspiegel aus der Erwärmung (halb-empirisch), Menschen höchstens 5 m über dem Meeresspiegel ([meeresspiegel.md](meeresspiegel.md)); braucht `warming`, `people` | `climate_sea_level` |
 | `forest_species` | Waldfläche mit dem Trend der zehn Jahre vor dem ersten, Aufforstung und die Waldarten in Gefahr aus der Arten-Flächen-Beziehung ([wald.md](wald.md)); braucht nichts | `forest_species`, `forest_backtest` |
 | `fish_production` | Wildfang des Jahres vor dem ersten, Aquakultur mit dem Trend der zehn Jahre davor, Fisch je Person ([fischerei.md](fischerei.md)); braucht `people` | `fish_production`, `fish_backtest` |
+| `disaster_displacement` | erwartete neue Vertreibungen durch Katastrophen aus dem mittleren Anteil der zehn Jahre vor dem ersten, Menschen und Schutz ([naturkatastrophen.md](naturkatastrophen.md)); braucht `people` | `disaster_climate`, `disaster_backtest` |
+| `disaster_climate` | dasselbe mit der Erwärmung, nach `disaster_displacement` ([naturkatastrophen.md](naturkatastrophen.md)); braucht `warming`, `people` | `disaster_climate` |
 | `urban_share` | Stadtanteil mit dem Wachstumsunterschied Stadt–Land, Stadt- und Landbevölkerung ([verstaedterung.md](verstaedterung.md)); braucht `people` | `urban_population`, `urban_backtest` |
 | `conflict_displacement` | Geflüchtete und Asylsuchende aus und in jedem Land: Flucht und Rückkehr wie 2015–2024, Kriege als Sichtweise ([konflikt.md](konflikt.md)); braucht `people` | `conflict_displacement` |
 | `poverty_income` | log-normale Einkommen, extreme Armut und ob gesunde Ernährung bezahlbar ist ([armut.md](armut.md)); braucht `gdp_per_person` und `people` | `poverty_economy` |
