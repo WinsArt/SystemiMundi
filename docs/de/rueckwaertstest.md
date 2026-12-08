@@ -124,5 +124,7 @@ Länder schlechter: Zehn Jahre eines Landes sind eine kurze Grundlage für 33 Ja
 - **Bisher diese Größen:** die Bevölkerung, die Getreideernte mit einer Modelldatei
   ([nahrung.md](nahrung.md)), CO₂ ([klima_co2.md](klima_co2.md)) das BIP ([wirtschaft.md](wirtschaft.md)) der Stadtanteil ([verstaedterung.md](verstaedterung.md)), die
   Staatsschuld ([staatsfinanzen.md](staatsfinanzen.md)), die Waldfläche ([wald.md](wald.md)), der Fisch ([fischerei.md](fischerei.md)) und die Vertreibungen durch
-  Katastrophen ([naturkatastrophen.md](naturkatastrophen.md)). Andere Module bekommen einen eigenen Abschnitt `[backtest]`, sobald sie
+  Katastrophen ([naturkatastrophen.md](naturkatastrophen.md)). Die Regierungsführung behält den letzten Wert,
+  dasselbe wie der Maßstab, und hat daher keinen eigenen Rückwärtstest; ihre Anpassung wird stattdessen außerhalb
+  der Stichprobe geprüft ([regierungsfuehrung.md](regierungsfuehrung.md)). Andere Module bekommen einen eigenen Abschnitt `[backtest]`, sobald sie
   echte Daten haben.

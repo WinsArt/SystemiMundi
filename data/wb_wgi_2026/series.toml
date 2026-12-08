@@ -1,0 +1,37 @@
+# Time series of this pack (docs/data.md). One value per country and year, 1996-2025, where published.
+
+[voice]
+file = "governance.csv"
+column = "voice"
+unit = "points"
+description = "Voice and accountability: perceptions of how far citizens can choose their government, and of freedom of expression, association and the media; score 0-100, 100 = best (World Bank WGI)"
+
+[stability]
+file = "governance.csv"
+column = "stability"
+unit = "points"
+description = "Political stability and absence of violence/terrorism: perceptions of the likelihood of violent or unconstitutional destabilization; score 0-100, 100 = best (World Bank WGI)"
+
+[effectiveness]
+file = "governance.csv"
+column = "effectiveness"
+unit = "points"
+description = "Government effectiveness: perceptions of the quality of public services, the civil service and policy implementation; score 0-100, 100 = best (World Bank WGI)"
+
+[regulation]
+file = "governance.csv"
+column = "regulation"
+unit = "points"
+description = "Regulatory quality: perceptions of the ability of the government to make and carry out sound policies and regulations; score 0-100, 100 = best (World Bank WGI)"
+
+[rule_of_law]
+file = "governance.csv"
+column = "rule_of_law"
+unit = "points"
+description = "Rule of law: perceptions of how far people trust and abide by the rules of society, contracts, property rights, police and courts; score 0-100, 100 = best (World Bank WGI)"
+
+[corruption]
+file = "governance.csv"
+column = "corruption"
+unit = "points"
+description = "Control of corruption: perceptions of how far public power is used for private gain; score 0-100, 100 = best (World Bank WGI)"

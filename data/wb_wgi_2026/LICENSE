@@ -1,0 +1,8 @@
+SPDX-License-Identifier: CC-BY-4.0
+Creative Commons Attribution 4.0 International: https://creativecommons.org/licenses/by/4.0/legalcode
+Full text: LICENSES/CC-BY-4.0.txt in the repository root.
+
+Source: World Bank, Worldwide Governance Indicators, 2025 revision (www.govindicators.org), retrieved
+8 December 2026: governance scores 0-100 (GOV_WGI_VA.SC, GOV_WGI_PV.SC, GOV_WGI_GE.SC, GOV_WGI_RQ.SC,
+GOV_WGI_RL.SC, GOV_WGI_CC.SC). The data was adapted (countries selected, renamed columns; see pack.toml and
+README.md). The World Bank does not endorse this project or its results.

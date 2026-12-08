@@ -118,5 +118,6 @@ single countries: ten years of one country are a short base for 33 years.
 - **Variables so far:** population, cereal production with a model file ([food.md](food.md)), CO₂
   ([climate_co2.md](climate_co2.md)), GDP ([economy.md](economy.md)), the urban share ([urban.md](urban.md)), public debt
   ([finance.md](finance.md)), the forest area ([forest.md](forest.md)), fish ([fishery.md](fishery.md)) and displacements by
-  disasters ([disasters.md](disasters.md)). Other modules get their own
+  disasters ([disasters.md](disasters.md)). Governance keeps the last score, the same as the yardstick, so it
+  has no backtest of its own; its fit is checked out of sample instead ([governance.md](governance.md)). Other modules get their own
   `[backtest]` section when they have real data.

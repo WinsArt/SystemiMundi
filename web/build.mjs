@@ -90,6 +90,8 @@ const forestScenario = read(root, "scenarios", "forest_species.toml");
 const fishScenario = read(root, "scenarios", "fish_production.toml");
 // Natural disasters: expected displacements with people, protection and warming (docs/disasters.md).
 const disasterScenario = read(root, "scenarios", "disaster_climate.toml");
+// Governance: rule of law and, as a view, the chance of a war year (docs/governance.md).
+const governanceScenario = read(root, "scenarios", "governance_war.toml");
 // All packs of data/, read like the command line reads them. Only packs whose licence allows
 // redistribution belong in data/ (docs/data.md); their attribution is shown on the page.
 // A commercial build leaves out every pack with `commercial = false` (NC licences, docs/data.md rule 5).
@@ -137,6 +139,7 @@ const data =
   `const FOREST_SCENARIO = ${JSON.stringify(forestScenario)};\n` +
   `const FISH_SCENARIO = ${JSON.stringify(fishScenario)};\n` +
   `const DISASTER_SCENARIO = ${JSON.stringify(disasterScenario)};\n` +
+  `const GOVERNANCE_SCENARIO = ${JSON.stringify(governanceScenario)};\n` +
   `const PROFILE = ${JSON.stringify(profile)};\n` +
   `const PACKS =${JSON.stringify(packs)};\n` +
   `const MODELS = ${JSON.stringify(models)};\n` +
