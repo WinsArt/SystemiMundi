@@ -96,7 +96,10 @@ ten years before the first; with change factor 0 every forest stays as in the ye
 only until 2013 (`forest.rs`, [forest.md](forest.md)). Fish: the regions are the 204 countries of the fish
 pack; catch, aquaculture, share farmed and fish per person are recalculated bit for bit from the pack and the
 people of the population model; with farm factor 0 aquaculture stays as in 2024; the backtest learns only until
-2013 (`fishery.rs`, [fishery.md](fishery.md)). Population
+2013 (`fishery.rs`, [fishery.md](fishery.md)). Disasters: the regions are those of the climate model;
+the expected displacements, per 1000 people and from the warming are recalculated bit for bit from the IDMC
+share, the people and the warming; without the warming term they follow the people only and the climate stays
+bit-identical; the backtest learns only until 2017 (`disaster.rs`, [disasters.md](disasters.md)). Population
 and food coupled: with all factors 1 cereals per person equal the UN-based forecast bit for bit and are
 recalculated by hand from the population model; with fewer births the harvest stays bit-identical and
 every country has fewer people and at least as much per person (`food_population.rs`,

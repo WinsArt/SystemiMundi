@@ -1,0 +1,20 @@
+# Natural disasters (docs/disasters.md, docs/formulas/disasters.md): how many people floods, storms, earthquakes,
+# droughts and wildfires drive from their homes each year. Disasters come at random; the model gives the expected
+# number a year, not the disasters of a given year: every country keeps its mean share of people displaced a
+# year over the ten years before the first (IDMC via World Bank WDI, tools/make_wdi_disaster_pack.py), applied
+# to its people. Protection (warnings, dikes, safer houses) can lower it.
+# models/disaster_climate.toml adds the warming of the climate model.
+# The scenario gives the people of every country:
+#   [modules.stock_flow.disaster.reads]
+#   people = { variable = "population_ages.total", unit = "people" }
+per_region = true
+
+[learned]
+rate = { pack = "wdi_disaster_2026", series = "displaced_all", per = { pack = "un_wpp_2024_population", series = "population" }, unit = "1/year", method = "mean", years = 10, until = 2023, description = "Mean share of the people newly displaced by disasters a year, over the ten years before the first (IDMC publishes until 2023)" }
+
+[constants]
+protection = { value = 0.0, unit = "1", range = [0.0, 0.9], source = "scenario choice; 0 = as in the ten years before the first; e.g. 0.3 if warnings, dikes and safer houses spare 30 % of the displacements (docs/assumptions/disasters.md)", description = "Share of the displacements avoided by better protection" }
+thousand = { value = 1000.0, unit = "per1000", range = [1000.0, 1000.0], source = "definition: per 1000 people", description = "Per thousand in a share of 1" }
+
+[auxiliaries]
+displaced_same_climate = { unit = "people/year", formula = "rate * people * (1 - protection)", write = true, description = "Expected new displacements by disasters a year with the climate of the ten years before the first" }

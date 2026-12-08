@@ -1,0 +1,8 @@
+SPDX-License-Identifier: CC-BY-4.0
+Creative Commons Attribution 4.0 International: https://creativecommons.org/licenses/by/4.0/legalcode
+Full text: LICENSES/CC-BY-4.0.txt in the repository root.
+
+Source: World Bank, World Development Indicators, retrieved 7 December 2026: Internally displaced persons, new
+displacement associated with disasters (number of cases) (VC.IDP.NWDS); from the Internal Displacement
+Monitoring Centre (IDMC). The data was adapted (years without a value filled with 0 in one column; see
+pack.toml and README.md). The World Bank and IDMC do not endorse this project or its results.

@@ -1,0 +1,12 @@
+# Time series of this pack (docs/data.md). One value per country and year, 2008-2023.
+[displaced]
+file = "disaster.csv"
+column = "displaced"
+unit = "people/year"
+description = "New internal displacements associated with disasters, number of cases a year, as published (IDMC; World Bank WDI VC.IDP.NWDS); empty where nothing is published"
+
+[displaced_all]
+file = "disaster.csv"
+column = "displaced_all"
+unit = "people/year"
+description = "As displaced, with 0 for every year without a published value (no displacement recorded)"

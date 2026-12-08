@@ -103,7 +103,10 @@ nachgerechnet; mit Änderungsfaktor 0 bleibt jeder Wald wie im Jahr davor; der R
 (`forest.rs`, [wald.md](wald.md)). Fisch: Die Regionen sind die 204 Länder des Fischpakets; Fang, Aquakultur,
 gezüchteter Anteil und Fisch je Person werden aus dem Paket und den Menschen des Bevölkerungsmodells bitgenau
 nachgerechnet; mit Zuchtfaktor 0 bleibt die Aquakultur wie 2024; der Rückwärtstest lernt nur bis 2013
-(`fishery.rs`, [fischerei.md](fischerei.md)).
+(`fishery.rs`, [fischerei.md](fischerei.md)). Naturkatastrophen: Die Regionen sind die des Klimamodells; die
+erwarteten Vertreibungen, je 1000 Menschen und durch die Erwärmung werden aus dem IDMC-Anteil, den Menschen und
+der Erwärmung bitgenau nachgerechnet; ohne den Erwärmungsterm folgen sie nur den Menschen, und das Klima bleibt
+bitgleich; der Rückwärtstest lernt nur bis 2017 (`disaster.rs`, [naturkatastrophen.md](naturkatastrophen.md)).
 Bevölkerung und Nahrung gekoppelt: Mit allen Faktoren 1 ist Getreide
 je Person bitgleich zur Fortschreibung mit UN-Bevölkerung und wird aus dem Bevölkerungsmodell von Hand
 nachgerechnet; mit weniger Geburten bleibt die Ernte bitgleich, und jedes Land hat weniger Menschen und

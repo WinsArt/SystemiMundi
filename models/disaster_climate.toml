@@ -1,0 +1,17 @@
+# Natural disasters with the warming of the climate model (docs/disasters.md): included after
+# models/disaster_displacement.toml. Weather disasters grow with the warming: heavy rain gets about 7 % more
+# intense with every degree of warming (IPCC AR6). As an assumption the displacements grow by the same share per
+# degree above the warming of the years the rate was learned from (2014-2023, about 1.2 K above 1850-1900).
+# The scenario gives the warming:
+#   [modules.stock_flow.disaster.reads]
+#   warming = { variable = "co2.warming", unit = "K" }
+per_region = true
+
+[constants]
+weather_per_kelvin = { value = 0.07, unit = "1/K", range = [0.0, 0.3], source = "assumption: displacements grow like the intensity of heavy rain, about 7 % per degree of warming (IPCC AR6 WG1, Summary for Policymakers, B.2.2; Clausius-Clapeyron); 0 = the warming changes nothing (docs/assumptions/disasters.md)", description = "Growth of the displacements per degree of warming above warming_ref" }
+warming_ref = { value = 1.2, unit = "K", range = [1.08, 1.32], source = "WMO State of the Global Climate 2023: the mean of 2014-2023 was 1.20 +- 0.12 K above 1850-1900 (docs/assumptions/disasters.md)", description = "Warming of the years the rate was learned from" }
+
+[auxiliaries]
+displaced = { unit = "people/year", formula = "displaced_same_climate * (1 + weather_per_kelvin * (warming - warming_ref))", write = true, description = "Expected new displacements by disasters a year, with the warming" }
+displaced_per_1000 = { unit = "per1000/year", formula = "displaced / people * thousand", write = true, description = "Expected new displacements by disasters a year per 1000 people" }
+climate_extra = { unit = "people/year", formula = "displaced - displaced_same_climate", write = true, description = "Displacements a year added by the warming above that of 2014-2023" }

@@ -437,6 +437,24 @@ const I18N = {
     fish_world:
       "The {n} countries in {year}: {total} million t of fish ({diff} against the file values), {share} % farmed, " +
       "{perPerson} kg per person.",
+    h_disaster: "What if? Natural disasters",
+    hint_disaster:
+      "How many people will floods, storms, earthquakes, droughts and wildfires drive from their homes? Disasters come " +
+      "at random; this is the expected number a year. Every country keeps its mean share of people displaced in " +
+      "2014–2023 (IDMC), applied to its growing population. The first slider adds protection (warnings, dikes, safer " +
+      "houses); the second says how much more displacement each degree of warming above 2014–2023 brings (7 % like " +
+      "heavy rain, an assumption). The warming comes from the climate model.",
+    disaster_protection: "Displacements avoided by protection",
+    disaster_protection_unit: "%",
+    disaster_weather: "More displacement per degree of warming",
+    disaster_weather_unit: "% per K",
+    disaster_country:
+      "{name}: expected {from} thousand people displaced by disasters a year in {first}, {to} thousand in {year} " +
+      "({per} per 1000 people), {extra} thousand of them from the warming above 2014–2023.",
+    disaster_none: "{name}: not among the countries of the climate model.",
+    disaster_world:
+      "The {n} countries in {year}: {total} million a year ({diff} against the file values), {extra} million of them " +
+      "from the warming; warming {warming} K.",
     h_urban: "What if? Towns and cities",
     hint_urban:
       "How many people live in towns and cities? As in the UN projections, urban people grow faster than rural " +
