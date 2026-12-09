@@ -8,7 +8,7 @@ Schüler vergleichen Regeln, ändern erfundene Annahmen und finden heraus, wie s
 abhängt.
 
 - Webseite: https://systemimundi.wins.software/ – oder die einzelne Offline-Datei
-  `systemimundi-water.html` (siehe [web.md](../web.md)); sie läuft ohne Internet und speichert nichts
+  `systemimundi.html` (siehe [web.md](../web.md)); sie läuft ohne Internet und speichert nichts
   außer der gewählten Ansicht.
 - **Die Seite ist derzeit nur auf Englisch.** Die Arbeitsblätter nennen die Beschriftungen deshalb so,
   wie sie auf der Seite stehen, mit deutscher Übersetzung in Klammern.

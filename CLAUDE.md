@@ -30,7 +30,8 @@ Projektplan: `PLAN.md`. Architektur: `docs/architecture.md`. Determinismus: `doc
 - `cargo test --workspace` · `cargo clippy --workspace --all-targets -- -D warnings` · `cargo fmt --all --check`
 - `cargo build -p systemimundi-core -p systemimundi-water-allocation -p systemimundi-wasm --target wasm32-unknown-unknown`
 - Typprüfung der Webseite (JSDoc + `tsc`, 0 Fehler): in `web/` `npm ci`, dann `npm run typecheck`
-- Webseite bauen: `node web/build.mjs` → `target/web/systemimundi-water.html` (eine Datei, offline)
+- Webseite bauen: `node web/build.mjs` → `target/web/systemimundi.html` (eine Datei, offline) und
+  `target/web/site/` (Website: Daten je Thema nachgeladen)
 - Browser = Terminal prüfen: `node crates/wasm/check.mjs target/release/systemimundi target/wasm-check` (Bauschritte: `docs/web.md`)
 - Referenzdaten prüfen: `node reference/generate.js --check` (schreibt nichts)
 

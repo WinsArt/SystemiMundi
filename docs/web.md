@@ -20,16 +20,19 @@ as JSON).
 | `backtest(scenario, overrides, packs)` | run and comparison with observed values ([backtest.md](backtest.md)) | `--data data backtest --format json` |
 | `data_table(packs, pack, file)` | one CSV file of a pack as `{header, rows}` | – |
 | `historical_states(packs)` | the checked table of historical states | – |
-| `load_packs(packs)` | keeps the packs in the engine; returns their number | – |
+| `load_packs(packs)` | keeps the packs in the engine (replacing any kept before); returns their number | – |
+| `add_packs(packs)` | adds packs to the kept ones (a pack kept before is an error); returns the number kept in all | – |
 | `load_models(models)` | keeps the model files of `models/` (JSON `{name: text}`) that scenarios include ([model_files.md](model_files.md)); every function uses them; returns their number | `--models models` |
 | `run_loaded`, `backtest_loaded`, `data_table_loaded`, `historical_states_loaded`, `historical_sums_loaded`, `borders_sums_loaded` | the same as the functions above, with the packs given to `load_packs` (without the `packs` argument) | as above |
 
 `packs` is a JSON text `{ "<pack id>": { "<file name>": "<text>" } }` with the files of `data/`.
-`web/packs.mjs` reads them exactly as the command line does; the build puts them into the page, and
-both sides build the catalog with the same function (`Catalog::from_texts`).
+`web/packs.mjs` reads them exactly as the command line does; the build puts them into the page (or
+next to it, on the web site), and both sides build the catalog with the same function (`Catalog::from_texts`).
 
-The page calls `load_packs` once at the start and then only the `*_loaded` functions, so the 6 MB of
-pack texts are not copied and read again for every calculation. A pack keeps every CSV file and
+The page gives the engine the packs of a topic with `add_packs` when the topic is opened, and then calls
+only the `*_loaded` functions, so the pack texts are not copied and read again for every calculation.
+Packs added one by one give the same results as all packs at once (test `added_packs_give_the_same_text`
+in `crates/wasm`): a run reads only the packs its scenario names. A pack keeps every CSV file and
 series it has read once; what it keeps is exactly what reading gives. `check.mjs` compares both
 kinds with the command line (e.g. the age-group "what if" from 2024: 499 ms before, 119 ms with
 loaded packs; the backtest: 432 ms before, 34 ms).
@@ -81,10 +84,40 @@ CI runs this check on every push on Linux and Windows.
 node web/build.mjs
 ```
 
-builds everything (engine, glue code) and writes **a single file**:
-`target/web/systemimundi-water.html` (about 1 MB). It contains everything: engine, scenario, styles,
-program. It opens with a double click, needs no server and no internet, and can be copied to a USB
-stick.
+builds everything (engine, glue code) and writes the page twice, from the same sources:
+
+- **The offline file** `target/web/systemimundi.html` (about 20 MB): everything in one file – engine,
+  scenarios, data packs, styles, program. It opens with a double click, needs no server and no internet,
+  and can be copied to a USB stick for school computers.
+- **The web site** `target/web/site/`: `index.html` (about 0.6 MB: scripts, texts, scenarios, model
+  files), the engine `engine.<hash>.wasm` (about 1.9 MB) and every data pack as `packs/<id>.<hash>.json`,
+  plus the offline file for download. The hash in the file names is part of the content's SHA-256, so a
+  browser never mixes a cached old pack with a new page. GitHub Pages publishes this folder
+  (`.github/workflows/pages.yml`).
+
+### Topics and loading
+
+The page opens with a start page and has one part per topic: *Sharing water* (the teaching model),
+*Population*, *Food*, *Climate and environment*, *Economy and society*, *Conflicts and governance*. The
+address names the open topic (`#/food`), so links and the back button work. `web/topics.js` does the
+loading: a topic gets its data packs and runs its models **only when it is opened for the first time**;
+the start page needs neither. On the web site the engine is fetched at once in the background and the
+packs of a topic when it is opened (about 1 s for the larger topics); in the offline file the packs are
+built in, and only the calculations wait for the topic. Both builds run the same scripts and give the
+engine the same texts, so the results do not depend on the build.
+
+Which packs a topic needs is worked out by `web/build.mjs`: the packs its scenarios name (also in the
+model files they include), the packs its scripts read directly (`TOPIC_SCRIPT_PACKS`) and, for every
+topic with countries, the country list and the UN population. A new scenario needs a place in
+`TOPIC_SCENARIOS` there; the build reports packs that no topic uses.
+
+One country choice serves the whole page: the parts with a list of their own (food, food balance,
+climate) and the list at the top of *Population*, *Economy and society* and *Conflicts and governance*
+follow each other where the country exists in both.
+
+**Feedback:** every topic ends with a link to start a discussion on GitHub (Discussions, category
+*General*, title prefilled with the topic); the start page links to all discussions. They are plain
+links: the page loads nothing from GitHub, and only a click leaves it.
 
 | File | Content |
 |---|---|
@@ -100,14 +133,16 @@ stick.
 | `web/food.js` | food: cereals and the model editor |
 | `web/balance.js` | food balance: is there enough to eat? |
 | `web/climate.js` | climate: CO₂ by country with the Kaya identity |
-| `web/main.js` | `start()`: starts the engine and wires the buttons (runs last) |
+| `web/topics.js` | topics: start page, navigation, loading engine and packs per topic, feedback links |
+| `web/main.js` | `start()`: shows the topic of the address, starts the engine and wires the buttons (runs last) |
 | `web/types.d.ts` | types of the engine JSON and of the build's globals (only for the type check) |
-| `web/build.mjs` | builds the engine and joins everything into one file |
+| `web/build.mjs` | builds the engine, the offline file and the web site; works out the packs of every topic |
 
 The page scripts compute nothing themselves. They are plain scripts that share one global scope, not
 ES modules with `import`: a page opened from `file://` cannot load modules from other files. The
 build puts each one into the page as its own inline `<script>`, in the order of `index.html`
-(core, water, place, harvest, population, map, food, balance, climate, main); a new script needs a line in both places.
+(core, water, place, harvest, population, map, food, balance, climate, topics, main); a new script needs a line in both places
+and in `web/tsconfig.json`.
 
 **Type check:** the scripts carry JSDoc comments (`@param`, `@type`, ...) that TypeScript checks
 without turning anything into TypeScript and without changing the page. It finds, for example, a
@@ -129,8 +164,10 @@ changes, change `web/types.d.ts` as well.
 in `web/i18n.js`, so more languages can be added later: a table next to `en` with the same keys plus a
 language menu. A German version existed (commit e53fa03) and can be restored from the git history.
 
-**Schools and privacy:** the page loads nothing (no fonts, no CDN, no statistics) and sets no
-cookies. A Content-Security-Policy in the page header forbids the browser any outside connection.
+**Schools and privacy:** the page loads nothing from other sites (no fonts, no CDN, no statistics) and
+sets no cookies. A Content-Security-Policy in the page header forbids the browser any outside connection:
+the offline file allows none at all, the web site only its own files (`connect-src 'self'`, for the engine
+and the packs). The GitHub links (source code, discussions) are plain links.
 The view (beginner/expert) is written to the browser's local storage **only when the user changes it**,
 never on page load; user-chosen interface settings need no consent, so there is no cookie banner.
 The page currently has no privacy notice (owner's decision, 4 Dec 2026); a draft is in the git
@@ -179,7 +216,7 @@ deliberately not (it changes with every slider move); text contrast at least 7.9
 5.8 : 1 in light mode; no sideways scrolling at 375 px.
 
 ### Population of the world's countries (real data)
-Below the water model, the page shows the population of every country and area from 1950 to 2100
+The topic *Population* shows the population of every country and area from 1950 to 2100
 (UN World Population Prospects 2024, packs `countries` and `un_wpp_2024_population`, built into the
 page; about 1 MB more). Choose a country: the chart shows UN estimates up to 2023 as a solid line and
 the medium projection as a dashed line; pointing at it gives the value of a year; a table holds all
@@ -202,8 +239,9 @@ of it (e.g. the FRG shows all of Germany, marked as deviating). Present-day unit
 of the year (many small islands, Greenland) keep their present-day outline. The matching is generated
 by overlap and not checked by hand (data/cshapes_2_0/README.md).
 
-`node web/build.mjs --profile commercial` writes `target/web/systemimundi-water-commercial.html`
-without non-commercial packs; its map starts in 1990.
+`node web/build.mjs --profile commercial` writes `target/web/systemimundi-commercial.html` and
+`target/web/site-commercial/` without non-commercial packs; its map starts in 1990, and a topic with no
+data left (food, climate, economy, conflicts) says so instead of staying empty.
 
 **Age groups.** A chart stacks the people aged 0–14, 15–49, 50–64 and 65+ of the chosen country,
 1950–2100 (pack `un_wpp_2024_ages`, computed by the age-group model with all factors 1). Pointing at

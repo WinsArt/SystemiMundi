@@ -13,7 +13,7 @@
 <body>
 <!-- Texts: data-i18n="key" sets the text, data-i18n-html="key" allows simple markup.
      All texts live in i18n.js (currently English only). -->
-<a class="skip" href="#results" data-i18n="skip"></a>
+<a class="skip" href="#content" data-i18n="skip"></a>
 <header>
   <div class="wrap head">
     <div>
@@ -29,13 +29,51 @@
       </fieldset>
     </div>
   </div>
+  <!-- Topics: each opens on its own; its data packs are loaded and its models run only then (topics.js). -->
+  <nav class="wrap topic-nav" id="topic-nav" data-i18n-label="nav_label">
+    <a href="#/" data-topic="home" data-i18n="topic_home"></a>
+    <a href="#/water" data-topic="water" data-i18n="topic_water"></a>
+    <a href="#/population" data-topic="population" data-i18n="topic_population"></a>
+    <a href="#/food" data-topic="food" data-i18n="topic_food"></a>
+    <a href="#/climate" data-topic="climate" data-i18n="topic_climate"></a>
+    <a href="#/economy" data-topic="economy" data-i18n="topic_economy"></a>
+    <a href="#/conflict" data-topic="conflict" data-i18n="topic_conflict"></a>
+  </nav>
 </header>
 
-<main class="wrap">
+<main class="wrap" id="content" tabindex="-1">
+  <p id="error" class="error" role="alert" hidden></p>
+
+  <!-- One country for every part that has no choice of its own; the other country choices follow it. -->
+  <div class="row country-bar" id="country-bar" hidden>
+    <label for="pop-country" data-i18n="pop_country"></label>
+    <select id="pop-country"></select>
+  </div>
+  <p id="topic-loading" class="hint" aria-live="polite" hidden></p>
+
+  <!-- Start page: what the topics are. -->
+  <div class="topic" id="topic-home">
+    <p class="lead" data-i18n="home_lead"></p>
+    <p class="note" data-i18n="home_note"></p>
+    <div class="tiles">
+      <a class="tile" href="#/water"><b data-i18n="topic_water"></b><span data-i18n="topic_water_text"></span></a>
+      <a class="tile" href="#/population"><b data-i18n="topic_population"></b><span data-i18n="topic_population_text"></span></a>
+      <a class="tile" href="#/food"><b data-i18n="topic_food"></b><span data-i18n="topic_food_text"></span></a>
+      <a class="tile" href="#/climate"><b data-i18n="topic_climate"></b><span data-i18n="topic_climate_text"></span></a>
+      <a class="tile" href="#/economy"><b data-i18n="topic_economy"></b><span data-i18n="topic_economy_text"></span></a>
+      <a class="tile" href="#/conflict"><b data-i18n="topic_conflict"></b><span data-i18n="topic_conflict_text"></span></a>
+    </div>
+    <p class="hint" data-i18n="home_data"></p>
+    <!-- Only on the web site (not in the offline file): the file with everything inside. -->
+    <p class="hint" id="offline-link" hidden><a href="systemimundi-offline.html" download data-i18n="home_offline"></a>
+      <span id="offline-size"></span></p>
+    <p class="hint"><a href="https://github.com/WinsArt/SystemiMundi/discussions" rel="noopener" data-i18n="feedback_all"></a></p>
+  </div>
+
+  <!-- Teaching model: four groups share a river (invented numbers or the water of a real country). -->
+  <div class="topic" id="topic-water" hidden>
   <p class="lead" data-i18n-html="lead_html"></p>
   <p class="note" data-i18n="note"></p>
-
-  <p id="error" class="error" role="alert" hidden></p>
 
   <div class="grid">
     <!-- Left column: choices and assumptions -->
@@ -178,15 +216,13 @@
       </section>
     </div>
   </div>
+  </div>
 
   <!-- Real data: population of all countries from the UN data packs built into the page. -->
+  <div class="topic" id="topic-population" hidden>
   <section aria-labelledby="h-pop" id="population">
     <h2 id="h-pop" data-i18n="h_population"></h2>
     <p class="hint" data-i18n="hint_population"></p>
-    <div class="row">
-      <label for="pop-country" data-i18n="pop_country"></label>
-      <select id="pop-country"></select>
-    </div>
     <p id="pop-text"></p>
     <div id="pop-legend" class="legend"></div>
     <div id="pop-chart"></div>
@@ -231,87 +267,6 @@
     <div class="expert-only">
       <pre id="edu-command" class="command"></pre>
     </div>
-    <div id="economy" hidden>
-      <h3 data-i18n="h_economy"></h3>
-      <p class="hint" data-i18n="hint_economy"></p>
-      <div id="eco-controls"></div>
-      <p id="eco-text" aria-live="polite"></p>
-      <div class="expert-only">
-        <pre id="eco-command" class="command"></pre>
-      </div>
-    </div>
-    <div id="health" hidden>
-      <h3 data-i18n="h_health"></h3>
-      <p class="hint" data-i18n="hint_health"></p>
-      <div id="health-controls"></div>
-      <p id="health-text" aria-live="polite"></p>
-      <div class="expert-only">
-        <pre id="health-command" class="command"></pre>
-      </div>
-    </div>
-    <div id="poverty" hidden>
-      <h3 data-i18n="h_poverty"></h3>
-      <p class="hint" data-i18n="hint_poverty"></p>
-      <div id="poverty-controls"></div>
-      <p id="poverty-text" aria-live="polite"></p>
-      <div class="expert-only">
-        <pre id="poverty-command" class="command"></pre>
-      </div>
-    </div>
-    <div id="finance" hidden>
-      <h3 data-i18n="h_finance"></h3>
-      <p class="hint" data-i18n="hint_finance"></p>
-      <div id="finance-controls"></div>
-      <p id="finance-text" aria-live="polite"></p>
-      <div class="expert-only">
-        <pre id="finance-command" class="command"></pre>
-      </div>
-    </div>
-    <div id="sea" hidden>
-      <h3 data-i18n="h_sea"></h3>
-      <p class="hint" data-i18n="hint_sea"></p>
-      <div id="sea-controls"></div>
-      <p id="sea-text" aria-live="polite"></p>
-      <div class="expert-only">
-        <pre id="sea-command" class="command"></pre>
-      </div>
-    </div>
-    <div id="forest" hidden>
-      <h3 data-i18n="h_forest"></h3>
-      <p class="hint" data-i18n="hint_forest"></p>
-      <div id="forest-controls"></div>
-      <p id="forest-text" aria-live="polite"></p>
-      <div class="expert-only">
-        <pre id="forest-command" class="command"></pre>
-      </div>
-    </div>
-    <div id="fish" hidden>
-      <h3 data-i18n="h_fish"></h3>
-      <p class="hint" data-i18n="hint_fish"></p>
-      <div id="fish-controls"></div>
-      <p id="fish-text" aria-live="polite"></p>
-      <div class="expert-only">
-        <pre id="fish-command" class="command"></pre>
-      </div>
-    </div>
-    <div id="disaster" hidden>
-      <h3 data-i18n="h_disaster"></h3>
-      <p class="hint" data-i18n="hint_disaster"></p>
-      <div id="disaster-controls"></div>
-      <p id="disaster-text" aria-live="polite"></p>
-      <div class="expert-only">
-        <pre id="disaster-command" class="command"></pre>
-      </div>
-    </div>
-    <div id="governance" hidden>
-      <h3 data-i18n="h_governance"></h3>
-      <p class="hint" data-i18n="hint_governance"></p>
-      <div id="governance-controls"></div>
-      <p id="governance-text" aria-live="polite"></p>
-      <div class="expert-only">
-        <pre id="governance-command" class="command"></pre>
-      </div>
-    </div>
     <div id="urban" hidden>
       <h3 data-i18n="h_urban"></h3>
       <p class="hint" data-i18n="hint_urban"></p>
@@ -319,15 +274,6 @@
       <p id="urban-text" aria-live="polite"></p>
       <div class="expert-only">
         <pre id="urban-command" class="command"></pre>
-      </div>
-    </div>
-    <div id="conflict" hidden>
-      <h3 data-i18n="h_conflict"></h3>
-      <p class="hint" data-i18n="hint_conflict"></p>
-      <div id="conflict-controls"></div>
-      <p id="conflict-text" aria-live="polite"></p>
-      <div class="expert-only">
-        <pre id="conflict-command" class="command"></pre>
       </div>
     </div>
     <h3 data-i18n="h_backtest"></h3>
@@ -366,7 +312,9 @@
     </div>
     <p id="pop-source" class="hint"></p>
   </section>
+  </div>
 
+  <div class="topic" id="topic-food" hidden>
   <!-- Food: cereals as a model file with FAOSTAT data (docs/food.md). Hidden when the pack is not built in
        (commercial build: the FAO pack is for profile `open` only). -->
   <section aria-labelledby="h-food" id="food" hidden>
@@ -466,6 +414,9 @@
     <p id="balance-source" class="hint"></p>
   </section>
 
+  </div>
+
+  <div class="topic" id="topic-climate" hidden>
   <!-- Climate: CO2 by country with the Kaya identity (docs/climate_co2.md). Hidden when the packs are not
        built in (wdi_gdp_2026 is in the build `open` only). -->
   <section aria-labelledby="h-climate" id="climate" hidden>
@@ -510,6 +461,117 @@
     </div>
     <p id="climate-source" class="hint"></p>
   </section>
+  <!-- Sea level, forests, fish and disasters: for the country chosen above (population.js). -->
+  <section aria-labelledby="h-environment" id="environment">
+    <h2 id="h-environment" data-i18n="h_environment"></h2>
+    <div id="sea" hidden>
+      <h3 data-i18n="h_sea"></h3>
+      <p class="hint" data-i18n="hint_sea"></p>
+      <div id="sea-controls"></div>
+      <p id="sea-text" aria-live="polite"></p>
+      <div class="expert-only">
+        <pre id="sea-command" class="command"></pre>
+      </div>
+    </div>
+    <div id="forest" hidden>
+      <h3 data-i18n="h_forest"></h3>
+      <p class="hint" data-i18n="hint_forest"></p>
+      <div id="forest-controls"></div>
+      <p id="forest-text" aria-live="polite"></p>
+      <div class="expert-only">
+        <pre id="forest-command" class="command"></pre>
+      </div>
+    </div>
+    <div id="fish" hidden>
+      <h3 data-i18n="h_fish"></h3>
+      <p class="hint" data-i18n="hint_fish"></p>
+      <div id="fish-controls"></div>
+      <p id="fish-text" aria-live="polite"></p>
+      <div class="expert-only">
+        <pre id="fish-command" class="command"></pre>
+      </div>
+    </div>
+    <div id="disaster" hidden>
+      <h3 data-i18n="h_disaster"></h3>
+      <p class="hint" data-i18n="hint_disaster"></p>
+      <div id="disaster-controls"></div>
+      <p id="disaster-text" aria-live="polite"></p>
+      <div class="expert-only">
+        <pre id="disaster-command" class="command"></pre>
+      </div>
+    </div>
+  </section>
+  </div>
+
+  <div class="topic" id="topic-economy" hidden>
+  <section aria-labelledby="h-society" id="society">
+    <h2 id="h-society" data-i18n="h_society"></h2>
+    <div id="economy" hidden>
+      <h3 data-i18n="h_economy"></h3>
+      <p class="hint" data-i18n="hint_economy"></p>
+      <div id="eco-controls"></div>
+      <p id="eco-text" aria-live="polite"></p>
+      <div class="expert-only">
+        <pre id="eco-command" class="command"></pre>
+      </div>
+    </div>
+    <div id="health" hidden>
+      <h3 data-i18n="h_health"></h3>
+      <p class="hint" data-i18n="hint_health"></p>
+      <div id="health-controls"></div>
+      <p id="health-text" aria-live="polite"></p>
+      <div class="expert-only">
+        <pre id="health-command" class="command"></pre>
+      </div>
+    </div>
+    <div id="poverty" hidden>
+      <h3 data-i18n="h_poverty"></h3>
+      <p class="hint" data-i18n="hint_poverty"></p>
+      <div id="poverty-controls"></div>
+      <p id="poverty-text" aria-live="polite"></p>
+      <div class="expert-only">
+        <pre id="poverty-command" class="command"></pre>
+      </div>
+    </div>
+    <div id="finance" hidden>
+      <h3 data-i18n="h_finance"></h3>
+      <p class="hint" data-i18n="hint_finance"></p>
+      <div id="finance-controls"></div>
+      <p id="finance-text" aria-live="polite"></p>
+      <div class="expert-only">
+        <pre id="finance-command" class="command"></pre>
+      </div>
+    </div>
+  </section>
+  </div>
+
+  <div class="topic" id="topic-conflict" hidden>
+  <section aria-labelledby="h-conflicts" id="conflicts">
+    <h2 id="h-conflicts" data-i18n="h_conflicts"></h2>
+    <div id="conflict" hidden>
+      <h3 data-i18n="h_conflict"></h3>
+      <p class="hint" data-i18n="hint_conflict"></p>
+      <div id="conflict-controls"></div>
+      <p id="conflict-text" aria-live="polite"></p>
+      <div class="expert-only">
+        <pre id="conflict-command" class="command"></pre>
+      </div>
+    </div>
+    <div id="governance" hidden>
+      <h3 data-i18n="h_governance"></h3>
+      <p class="hint" data-i18n="hint_governance"></p>
+      <div id="governance-controls"></div>
+      <p id="governance-text" aria-live="polite"></p>
+      <div class="expert-only">
+        <pre id="governance-command" class="command"></pre>
+      </div>
+    </div>
+  </section>
+  </div>
+
+  <!-- At the end of every topic: where to discuss it (topics.js fills the link). -->
+  <p class="hint" id="topic-feedback" hidden><a id="topic-feedback-link" rel="noopener"></a>
+    <span data-i18n="feedback_note"></span></p>
 </main>
 
 <footer class="wrap">
@@ -531,6 +593,7 @@
 <script src="food.js"></script>
 <script src="balance.js"></script>
 <script src="climate.js"></script>
+<script src="topics.js"></script>
 <script src="main.js"></script>
 </body>
 </html>

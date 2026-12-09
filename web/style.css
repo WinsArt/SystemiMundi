@@ -15,6 +15,7 @@
   }
 }
 * { box-sizing: border-box; }
+[hidden] { display: none !important; } /* also for elements with a display rule (.row, .grid) */
 body { margin: 0; background: var(--bg); color: var(--fg); font: 16px/1.5 system-ui, -apple-system, "Segoe UI", sans-serif; }
 .wrap { max-width: 1080px; margin: 0 auto; padding: 0 16px; }
 .skip { position: absolute; left: -999px; }
@@ -127,3 +128,16 @@ footer { color: var(--mut); font-size: 13px; padding-bottom: 24px; }
 .hist-values p { grid-column: 1 / -1; margin-top: 0; }
 .bt-formulas { border: 1px solid var(--line); border-radius: 6px; margin: 8px 0; }
 .bt-formulas label { display: block; font-size: 14px; margin: 4px 0; }
+
+/* Topics: navigation under the title, tiles on the start page (topics.js) */
+.topic-nav { display: flex; flex-wrap: wrap; gap: 4px 6px; padding-bottom: 10px; }
+.topic-nav a { padding: 4px 10px; border-radius: 6px; color: var(--fg); text-decoration: none; border: 1px solid transparent; }
+.topic-nav a:hover { border-color: var(--line); }
+.topic-nav a[aria-current="page"] { border-color: var(--accent); color: var(--accent); font-weight: 600; }
+.tiles { display: grid; grid-template-columns: repeat(auto-fill, minmax(240px, 1fr)); gap: 12px; margin: 16px 0; }
+.tile { display: block; background: var(--card); border: 1px solid var(--line); border-radius: 8px; padding: 14px 16px; color: var(--fg); text-decoration: none; }
+.tile:hover { border-color: var(--accent); }
+.tile b { display: block; font-size: 17px; margin-bottom: 4px; color: var(--accent); }
+.tile span { color: var(--mut); font-size: 14px; }
+.country-bar { margin-top: 16px; }
+#content:focus { outline: none; }

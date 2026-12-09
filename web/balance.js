@@ -95,6 +95,7 @@ function loadBalance() {
   select.value = saved && balance.ids.includes(saved) ? saved : "EGY";
   select.addEventListener("change", () => {
     remember("balance-country", select.value);
+    shareCountry(select.value);
     drawBalance();
   });
   const mode = $("balance-mode");

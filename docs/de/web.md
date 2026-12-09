@@ -20,16 +20,19 @@ Text raus (Ergebnis als JSON).
 | `backtest(szenario, änderungen, pakete)` | Lauf und Vergleich mit beobachteten Werten ([rueckwaertstest.md](rueckwaertstest.md)) | `--data data backtest --format json` |
 | `data_table(pakete, paket, datei)` | eine CSV-Datei eines Pakets als `{header, rows}` | – |
 | `historical_states(pakete)` | die geprüfte Tabelle der historischen Staaten | – |
-| `load_packs(pakete)` | behält die Pakete in der Engine; gibt ihre Anzahl zurück | – |
+| `load_packs(pakete)` | behält die Pakete in der Engine (ersetzt vorher behaltene); gibt ihre Anzahl zurück | – |
+| `add_packs(pakete)` | fügt Pakete zu den behaltenen hinzu (ein schon behaltenes ist ein Fehler); gibt die Gesamtzahl zurück | – |
 | `load_models(modelle)` | behält die Modelldateien aus `models/` (JSON `{Name: Text}`), die Szenarien einbinden ([modelldateien.md](modelldateien.md)); alle Funktionen nutzen sie; gibt ihre Anzahl zurück | `--models models` |
 | `run_loaded`, `backtest_loaded`, `data_table_loaded`, `historical_states_loaded`, `historical_sums_loaded`, `borders_sums_loaded` | dasselbe wie die Funktionen oben, mit den Paketen aus `load_packs` (ohne das Argument `pakete`) | wie oben |
 
 `pakete` ist ein JSON-Text `{ "<paket-id>": { "<dateiname>": "<text>" } }` mit den Dateien aus `data/`.
-`web/packs.mjs` liest sie genau wie die Kommandozeile; der Bau legt sie in die Seite, und beide Seiten
-bauen den Katalog mit derselben Funktion (`Catalog::from_texts`).
+`web/packs.mjs` liest sie genau wie die Kommandozeile; der Bau legt sie in die Seite (auf der Website
+daneben), und beide Seiten bauen den Katalog mit derselben Funktion (`Catalog::from_texts`).
 
-Die Seite ruft `load_packs` einmal beim Start auf und danach nur die Funktionen `*_loaded`. So werden
-die 6 MB Pakettexte nicht für jede Rechnung neu kopiert und gelesen. Ein Paket behält jede CSV-Datei
+Die Seite gibt der Engine die Pakete eines Themas mit `add_packs`, wenn das Thema geöffnet wird, und ruft
+danach nur die Funktionen `*_loaded`. So werden die Pakettexte nicht für jede Rechnung neu kopiert und
+gelesen. Einzeln hinzugefügte Pakete ergeben dieselben Ergebnisse wie alle auf einmal (Test
+`added_packs_give_the_same_text` in `crates/wasm`): Ein Lauf liest nur die Pakete, die sein Szenario nennt. Ein Paket behält jede CSV-Datei
 und Zeitreihe, die es einmal gelesen hat; behalten wird genau, was das Lesen ergibt. `check.mjs`
 vergleicht beide Arten mit der Kommandozeile (z. B. „Was wäre wenn“ der Altersgruppen ab 2024: vorher
 499 ms, mit geladenen Paketen 119 ms; der Rückwärtstest: vorher 432 ms, jetzt 34 ms).
@@ -91,10 +94,40 @@ Die CI führt diese Prüfung bei jedem Push unter Linux und Windows aus.
 node web/build.mjs
 ```
 
-baut alles (Engine, Glue-Code) und schreibt **eine einzige Datei**:
-`target/web/systemimundi-water.html` (ca. 1 MB). Darin steckt alles: Engine, Szenario, Gestaltung,
-Programm. Sie öffnet sich per Doppelklick, braucht keinen Server und kein Internet und lässt sich auf
-einen USB-Stick kopieren.
+baut alles (Engine, Glue-Code) und schreibt die Seite zweimal aus denselben Quellen:
+
+- **Die Offline-Datei** `target/web/systemimundi.html` (ca. 20 MB): alles in einer Datei – Engine,
+  Szenarien, Datenpakete, Gestaltung, Programm. Sie öffnet sich per Doppelklick, braucht keinen Server und
+  kein Internet und lässt sich für Schulrechner auf einen USB-Stick kopieren.
+- **Die Website** `target/web/site/`: `index.html` (ca. 0,6 MB: Skripte, Texte, Szenarien, Modelldateien),
+  die Engine `engine.<hash>.wasm` (ca. 1,9 MB) und jedes Datenpaket als `packs/<id>.<hash>.json`, dazu die
+  Offline-Datei zum Herunterladen. Der Hash im Dateinamen ist ein Teil des SHA-256 des Inhalts; so mischt
+  ein Browser nie ein altes zwischengespeichertes Paket mit einer neuen Seite. GitHub Pages veröffentlicht
+  diesen Ordner (`.github/workflows/pages.yml`).
+
+### Themen und Laden
+
+Die Seite beginnt mit einer Startseite und hat je Thema einen Teil: *Sharing water* (das Lehrmodell),
+*Population*, *Food*, *Climate and environment*, *Economy and society*, *Conflicts and governance*. Die
+Adresse nennt das offene Thema (`#/food`), so funktionieren Links und der Zurück-Knopf. `web/topics.js`
+lädt: Ein Thema holt seine Datenpakete und rechnet seine Modelle **erst, wenn es zum ersten Mal geöffnet
+wird**; die Startseite braucht beides nicht. Auf der Website wird die Engine sofort im Hintergrund geholt,
+die Pakete eines Themas beim Öffnen (ca. 1 s für die größeren Themen); in der Offline-Datei stecken die
+Pakete schon drin, nur die Rechnungen warten auf das Thema. Beide Fassungen laufen mit denselben Skripten
+und geben der Engine dieselben Texte; die Ergebnisse hängen also nicht von der Fassung ab.
+
+Welche Pakete ein Thema braucht, ermittelt `web/build.mjs`: die Pakete, die seine Szenarien nennen (auch in
+den eingebundenen Modelldateien), die Pakete, die seine Skripte direkt lesen (`TOPIC_SCRIPT_PACKS`), und für
+jedes Thema mit Ländern die Länderliste und die UN-Bevölkerung. Ein neues Szenario braucht dort einen Platz
+in `TOPIC_SCENARIOS`; der Bau meldet Pakete, die kein Thema nutzt.
+
+Eine Länderwahl gilt für die ganze Seite: Die Teile mit eigener Liste (Getreide, Ernährungsbilanz, Klima)
+und die Liste oben in *Population*, *Economy and society* und *Conflicts and governance* folgen einander,
+wo es das Land in beiden gibt.
+
+**Rückmeldung:** Jedes Thema endet mit einem Link, um auf GitHub eine Diskussion zu beginnen
+(Discussions, Kategorie *General*, Titel mit dem Thema vorbelegt); die Startseite verlinkt alle
+Diskussionen. Es sind einfache Links: Die Seite lädt nichts von GitHub, erst ein Klick verlässt sie.
 
 | Datei | Inhalt |
 |---|---|
@@ -110,15 +143,16 @@ einen USB-Stick kopieren.
 | `web/food.js` | Nahrung: Getreide und der Modell-Editor |
 | `web/balance.js` | Ernährungsbilanz: Ist genug zu essen da? |
 | `web/climate.js` | Klima: CO₂ je Land mit der Kaya-Identität |
-| `web/main.js` | `start()`: startet die Engine und verbindet die Knöpfe (läuft zuletzt) |
+| `web/topics.js` | Themen: Startseite, Navigation, Engine und Pakete je Thema laden, Rückmelde-Links |
+| `web/main.js` | `start()`: zeigt das Thema der Adresse, startet die Engine und verbindet die Knöpfe (läuft zuletzt) |
 | `web/types.d.ts` | Typen des Engine-JSON und der Werte aus dem Build (nur für die Typprüfung) |
-| `web/build.mjs` | baut die Engine und fügt alles zu einer Datei zusammen |
+| `web/build.mjs` | baut die Engine, die Offline-Datei und die Website; ermittelt die Pakete jedes Themas |
 
 Die Skripte der Seite rechnen selbst nichts. Es sind schlichte Skripte mit einem gemeinsamen globalen
 Bereich, keine ES-Module mit `import`: Eine Seite, die über `file://` geöffnet wird, kann keine Module
 aus anderen Dateien laden. Der Build setzt jedes als eigenes `<script>` in die Seite, in der
-Reihenfolge von `index.html` (core, water, place, harvest, population, map, food, balance, climate, main); ein neues Skript braucht an
-beiden Stellen eine Zeile.
+Reihenfolge von `index.html` (core, water, place, harvest, population, map, food, balance, climate, topics, main); ein neues Skript braucht an
+beiden Stellen eine Zeile und eine in `web/tsconfig.json`.
 
 **Typprüfung:** Die Skripte tragen JSDoc-Kommentare (`@param`, `@type`, ...), die TypeScript prüft,
 ohne dass etwas zu TypeScript wird und ohne die Seite zu ändern. Es findet zum Beispiel einen falsch
@@ -141,9 +175,10 @@ Texte stehen in `web/i18n.js`; weitere Sprachen lassen sich später ergänzen (T
 denselben Schlüsseln plus Sprachmenü). Eine deutsche Fassung gab es bereits (Commit e53fa03), sie lässt
 sich aus der Git-Historie zurückholen.
 
-**Schule und Datenschutz:** Die Seite lädt nichts nach (keine Schriften, kein CDN, keine Statistik) und
-setzt keine Cookies. Eine Content-Security-Policy im Kopf der Seite verbietet dem Browser jede Verbindung
-nach außen. Die Ansicht (Einsteiger/Experte) wird **nur gespeichert, wenn jemand sie umstellt**, nie beim
+**Schule und Datenschutz:** Die Seite lädt nichts von anderen Seiten (keine Schriften, kein CDN, keine
+Statistik) und setzt keine Cookies. Eine Content-Security-Policy im Kopf der Seite verbietet dem Browser jede
+Verbindung nach außen: Die Offline-Datei erlaubt gar keine, die Website nur ihre eigenen Dateien
+(`connect-src 'self'`, für Engine und Pakete). Die GitHub-Links (Quellcode, Diskussionen) sind einfache Links. Die Ansicht (Einsteiger/Experte) wird **nur gespeichert, wenn jemand sie umstellt**, nie beim
 Laden; selbst gewählte Oberflächen-Einstellungen brauchen keine Einwilligung, daher gibt es keinen
 Cookie-Banner. Die Seite hat derzeit keinen Datenschutzhinweis (Entscheidung des Inhabers, 4. Dez. 2026);
 ein Entwurf liegt in der Git-Historie (Commit 299ca25).
@@ -193,7 +228,7 @@ Schieberegler-Bewegung); Textkontrast mindestens 7,9 : 1 im dunklen und 5,8 : 1 
 seitliches Scrollen bei 375 px.
 
 ### Bevölkerung der Länder der Welt (echte Daten)
-Unter dem Wassermodell zeigt die Seite die Bevölkerung jedes Landes und Gebiets von 1950 bis 2100
+Das Thema *Population* zeigt die Bevölkerung jedes Landes und Gebiets von 1950 bis 2100
 (UN World Population Prospects 2024, Pakete `countries` und `un_wpp_2024_population`, in die Seite
 eingebaut; etwa 1 MB mehr). Man wählt ein Land: Das Diagramm zeigt UN-Schätzungen bis 2023 als
 durchgezogene Linie und die mittlere Projektion gestrichelt; Zeigen auf das Diagramm nennt den Wert
@@ -218,8 +253,9 @@ ganz (z. B. die BRD ganz Deutschland, als abweichend markiert). Heutige Einheite
 Einträge des Jahres (viele kleine Inseln, Grönland) behalten ihren heutigen Umriss. Die Zuordnung ist
 über Überlappung erzeugt und nicht von Hand geprüft (data/cshapes_2_0/README.md).
 
-`node web/build.mjs --profile commercial` schreibt `target/web/systemimundi-water-commercial.html`
-ohne nicht kommerzielle Pakete; dort beginnt die Karte 1990.
+`node web/build.mjs --profile commercial` schreibt `target/web/systemimundi-commercial.html` und
+`target/web/site-commercial/` ohne nicht kommerzielle Pakete; dort beginnt die Karte 1990, und ein Thema
+ohne verbliebene Daten (Ernährung, Klima, Wirtschaft, Konflikte) sagt das, statt leer zu bleiben.
 
 **Altersgruppen.** Ein Diagramm stapelt die Menschen von 0–14, 15–49, 50–64 und 65+ des gewählten
 Landes, 1950–2100 (Paket `un_wpp_2024_ages`, gerechnet vom Altersgruppen-Modell mit allen Faktoren 1).

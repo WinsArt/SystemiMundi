@@ -246,6 +246,16 @@ impl Catalog {
         Ok(())
     }
 
+    /// Adds all packs of `other` (the web page loads the packs of a topic when it is opened).
+    /// A pack id that is already here is an error, as in [`Catalog::add`]; nothing is added then.
+    pub fn merge(&mut self, other: Catalog) -> Result<(), EngineError> {
+        if let Some(id) = other.packs.keys().find(|id| self.packs.contains_key(*id)) {
+            return Err(data_error(format!("pack '{id}' added twice")));
+        }
+        self.packs.extend(other.packs);
+        Ok(())
+    }
+
     /// Builds a catalog from file texts: pack id (folder name) -> file name -> text, each pack with
     /// its `pack.toml`. The command line reads these texts from disk ([`Catalog::load_dir`]), the
     /// web page has them built in; both then go through exactly this function.

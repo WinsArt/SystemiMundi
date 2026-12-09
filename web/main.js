@@ -1,27 +1,14 @@
 // SystemiMundi web page: start.
 //
-// Starts the engine and wires the buttons. Runs last.
+// Shows the start page or the topic of the address, starts the engine (topics.js) and wires the
+// buttons of the water topic. Runs last.
 // The page scripts are plain scripts that share one global scope; web/build.mjs puts them into the
-// page in the order of index.html (core, water, place, harvest, population, map, food, balance, climate, main). Types: web/types.d.ts,
+// page in the order of index.html (core, water, place, harvest, population, map, food, balance, climate, topics, main). Types: web/types.d.ts,
 // checked by `npm run typecheck` in web/ (docs/web.md).
 "use strict";
 
 function start() {
-  const bytes = Uint8Array.from(atob(WASM_BASE64), (c) => c.charCodeAt(0));
-  wasm_bindgen.initSync({ module: bytes });
-  // The engine keeps the built-in packs from here on; every calculation uses them without copying
-  // and reading the 6 MB of texts again. An error shows up at the first calculation.
-  // The same for the model files that scenarios include (models/, docs/model_files.md).
-  try {
-    wasm_bindgen.load_packs(PACKS);
-    wasm_bindgen.load_models(MODELS);
-  } catch (e) {
-    lastError = e && e.message ? e.message : String(e);
-  }
-
-  assumptionList = engine("assumptions", "");
-  defaults = readDefaults();
-
+  applyStaticTexts();
   const view = recall("view") === "expert" ? "expert" : "basic";
   for (const r of /** @type {NodeListOf<HTMLInputElement>} */ (document.querySelectorAll("input[name=view]"))) {
     r.checked = r.value === view;
@@ -31,6 +18,36 @@ function start() {
     });
   }
   setView(view);
+
+  // The commercial build says what its data may be used for (docs/data.md, licence profiles).
+  $("data-notice").hidden = PROFILE !== "commercial";
+  // The web site offers the offline file (the file itself does not need to).
+  if (BUILD === "site") {
+    $("offline-link").firstElementChild.href = OFFLINE_FILE;
+    $("offline-size").textContent = t("home_offline_text", { mb: OFFLINE_MB });
+    $("offline-link").hidden = false;
+  }
+
+  // The engine starts at once, so it is mostly ready when the first topic is opened.
+  engineReady = startEngine();
+  engineReady.catch((e) => {
+    lastError = e && e.message ? e.message : String(e);
+    showError();
+  });
+  window.addEventListener("hashchange", showTopic);
+  // A click on the topic already in the address (e.g. after a failed load) tries again.
+  for (const a of /** @type {NodeListOf<HTMLAnchorElement>} */ (document.querySelectorAll('a[href^="#/"]'))) {
+    a.addEventListener("click", () => {
+      if (a.getAttribute("href") === location.hash) showTopic();
+    });
+  }
+  showTopic();
+}
+
+// The topic "Sharing water" (topics.js): the teaching model with invented or real groups.
+function openWater() {
+  assumptionList = engine("assumptions", "");
+  defaults = readDefaults();
 
   $("weather-prev").addEventListener("click", () => setWeather(current.seed() - 1));
   $("weather-next").addEventListener("click", () => setWeather(current.seed() + 1));
@@ -62,19 +79,9 @@ function start() {
     a.click();
   });
 
-  // The commercial build says what its data may be used for (docs/data.md, licence profiles).
-  $("data-notice").hidden = PROFILE !== "commercial";
-
   render();
   loadHarvest();
   buildPlaces();
-  loadPopulation();
-  buildMap();
-  loadFood();
-  loadBalance();
-  loadMeat();
-  if (balance) drawMeat($("balance-country").value);
-  loadClimate();
 }
 
 start();

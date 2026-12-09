@@ -5,13 +5,13 @@
 //
 // Provided by the build (web/build.mjs):
 //   wasm_bindgen  – the engine (functions run, assumptions, compare_water, sweep_water, version, ...)
-//   WASM_BASE64   – the engine binary
+//   BUILD, WASM_SOURCE, PACK_SOURCES, TOPIC_PACKS – where engine and packs come from (topics.js)
 //   SCENARIO      – text of scenarios/water_reference.toml
 //   REFERENCE     – compare500 from reference/referenz.json (for the self-test)
 // From i18n.js:
 //   I18N          – all texts (currently English only)
 // The page scripts are plain scripts that share one global scope; web/build.mjs puts them into the
-// page in the order of index.html (core, water, place, harvest, population, map, food, balance, climate, main). Types: web/types.d.ts,
+// page in the order of index.html (core, water, place, harvest, population, map, food, balance, climate, topics, main). Types: web/types.d.ts,
 // checked by `npm run typecheck` in web/ (docs/web.md).
 "use strict";
 
@@ -56,14 +56,12 @@ const fmt = (x, digits = 0) =>
 // Texts that are part of index.html.
 function applyStaticTexts() {
   document.documentElement.lang = lang;
-  document.title = t("page_title");
   for (const el of /** @type {NodeListOf<HTMLElement>} */ (document.querySelectorAll("[data-i18n]"))) el.textContent = t(el.dataset.i18n);
   for (const el of /** @type {NodeListOf<HTMLElement>} */ (document.querySelectorAll("[data-i18n-html]"))) el.innerHTML = t(el.dataset.i18nHtml);
   for (const el of /** @type {NodeListOf<HTMLElement>} */ (document.querySelectorAll("[data-i18n-label]"))) {
     el.setAttribute("aria-label", t(el.dataset.i18nLabel));
     el.title = t(el.dataset.i18nLabel);
   }
-  $("version").textContent = t("engine", { version: wasm_bindgen.version() });
 }
 
 // ---- Engine calls -------------------------------------------------------------------------
@@ -157,4 +155,29 @@ function recall(key) {
 
 function setView(view) {
   document.body.dataset.view = view;
+}
+
+// ---- One country for the whole page ---------------------------------------------------------
+// Several parts have their own country choice (with only the countries they have data for). When one of
+// them changes, the others follow if they have that country, so a country is chosen once.
+const COUNTRY_SELECTS = ["pop-country", "food-country", "balance-country", "climate-country"];
+let sharingCountry = false;
+
+/**
+ * Sets every other country choice to `id` where it exists and lets it redraw its part.
+ * @param {string} id
+ */
+function shareCountry(id) {
+  if (sharingCountry) return;
+  sharingCountry = true;
+  try {
+    for (const sid of COUNTRY_SELECTS) {
+      const select = $(sid);
+      if (!select || select.value === id || ![...select.options].some((o) => o.value === id)) continue;
+      select.value = id;
+      select.dispatchEvent(new Event("change"));
+    }
+  } finally {
+    sharingCountry = false;
+  }
 }

@@ -146,8 +146,14 @@ Bekannte Schwächen:
 - Gruppen reagieren nicht strategisch
 - Mitsprachebonus und Blockadeverlust prägen das Ergebnis stark
 
-## Größe und Tempo der Webseite (Stand 5. Dez. 2026)
-Die Seite ist eine einzige Datei mit allem darin (offline nutzbar, keine Nachladung).
+## Größe und Tempo der Webseite (Stand 9. Dez. 2026)
+Seit 9. Dez. 2026 zwei Fassungen aus denselben Quellen (docs/web.md): die **Website** (Startseite 0,6 MB,
+Engine 1,9 MB im Hintergrund, Datenpakete je Thema beim ersten Öffnen nachgeladen) und die
+**Offline-Datei** (alles in einer Datei, ca. 20 MB, auf der Website zum Herunterladen). Die Seite ist in
+Themen geteilt (Startseite, Wasser, Bevölkerung, Ernährung, Klima und Umwelt, Wirtschaft und
+Gesellschaft, Konflikte und Regierungsführung); jedes rechnet erst beim Öffnen. Vorher rechnete die Seite
+beim Start alles (ca. 4,6 s). Je Thema ein Link zu GitHub Discussions (nur Link, nichts eingebettet).
+Bis dahin: eine einzige Datei mit allem darin.
 - Heute: 9,2 MB roh, 3,2 MB gepackt (gzip); GitHub Pages liefert gepackt aus. Größte Teile: Paket
   Altersgruppen 2,7 MB (gzip 1,2), Paket Bevölkerung 3,1 MB (gzip 1,1), Engine 1,35 MB (als Text 1,8),
   CShapes 0,43 MB, Natural Earth 0,24 MB.
@@ -159,8 +165,8 @@ Die Seite ist eine einzige Datei mit allem darin (offline nutzbar, keine Nachlad
   Rückwärtstest 432 → 34 ms, Bevölkerung 33 → 15 ms (docs/web.md).
 - Maßnahme 2, ab etwa **15 MB roh**: kompakter speichern – breite CSV (Region und Jahr nur einmal je
   Zeile), Pakete in der Datei gzip-gepackt und im Browser mit `DecompressionStream` entpackt.
-- Maßnahme 3, ab etwa **30 MB roh oder mit Meilenstein 6** (Nahrung, Energie, Klima): Pakete online erst
-  bei Bedarf nachladen; daneben bleibt eine Offline-Datei für Schulen zum Herunterladen.
+- Maßnahme 3 ✅ (9. Dez. 2026): Pakete online erst bei Bedarf nachladen (`add_packs`, je Thema);
+  daneben bleibt eine Offline-Datei für Schulen zum Herunterladen.
 - Paket `fao_cereals_2025`: 0,32 MB roh (nur im Bau `open`).
 - Paket `wdi_water_sectors_2026`: 0,40 MB roh (nur im Bau `open`); Seite damit 10,4 MB roh (5. Dez. 2026).
 - Paket `fao_land_use_2026`: 0,28 MB roh (nur im Bau `open`); Seite damit 10,7 MB roh (6. Dez. 2026).
