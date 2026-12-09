@@ -195,6 +195,11 @@ function drawFood() {
     naiveMedian: fmt(b.naive_median_abs_error_percent, 1) + " %",
     better: b.better_than_naive,
   });
+  kpiCards("food-kpis", [
+    { label: t("kpi_food_world", { year: end.year }), value: tonnes(end.simulated), note: t("kpi_food_data", { value: tonnes(end.observed) }) },
+    { label: t("kpi_food_error"), value: fmt(b.median_abs_error_percent, 1) + " %", note: t("kpi_food_naive", { value: fmt(b.naive_median_abs_error_percent, 1) + " %" }), good: Math.sign(b.naive_median_abs_error_percent - b.median_abs_error_percent) },
+    { label: t("kpi_food_better"), value: `${b.better_than_naive} / ${b.regions_compared}`, note: t("kpi_food_better_note") },
+  ]);
   const r = b.regions.find((x) => x.region === id);
   $("food-country-text").textContent = r
     ? t("food_country", { name, sim: tonnes(r.simulated), obs: tonnes(r.observed), err: pct(r.error_percent), naive: pct(r.naive_error_percent) })
@@ -377,6 +382,7 @@ function drawFoodWhatif() {
   if (!food || !food.forecast) return;
   if (!food.whatif) {
     $("food-whatif-text").textContent = t("food_whatif_same");
+    $("food-whatif-kpis").innerHTML = "";
     return;
   }
   const id = $("food-country").value;
@@ -387,6 +393,11 @@ function drawFoodWhatif() {
   const worldPp = (report) =>
     (worldOf(report, `${FOOD_MODEL}.production`, year) * 1000) / worldOf(report, "population_ages.total", year);
   const people = (x) => fmt(x / 1e6, 1) + " " + t("pop_unit_millions");
+  const pp = at(w, `${FOOD_MODEL}.per_person`), unPp = at(base, `${FOOD_MODEL}.per_person`);
+  kpiCards("food-whatif-kpis", [
+    { label: food.names[id], value: fmt(pp) + " kg", note: t("kpi_default", { value: fmt(unPp) + " kg" }), good: Math.sign(pp - unPp) },
+    { label: t("kpi_food_world_pp", { year }), value: fmt(worldPp(w)) + " kg", note: t("kpi_default", { value: fmt(worldPp(base)) + " kg" }), good: Math.sign(worldPp(w) - worldPp(base)) },
+  ]);
   $("food-whatif-text").textContent = t("food_whatif", {
     name: food.names[id],
     people: people(at(w, "population_ages.total")),

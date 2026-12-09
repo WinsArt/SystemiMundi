@@ -165,6 +165,7 @@
         </div>
         <!-- Not a live region: it changes with every slider move and would be read out constantly. -->
         <p id="weather-text"></p>
+        <div class="kpis" id="water-kpis"></div>
         <div id="legend" class="legend"></div>
         <div id="chart"></div>
         <div id="water-legend" class="legend"></div>
@@ -309,17 +310,29 @@
     <p id="map-info" class="hint" aria-live="polite"></p>
     <p id="map-credit" class="hint"></p>
     <h3 data-i18n="h_education"></h3>
-    <p class="hint" data-i18n="hint_education"></p>
-    <div id="edu-controls"></div>
-    <p id="edu-text" aria-live="polite"></p>
+    <div class="play">
+      <div class="controls"><div id="edu-controls"></div></div>
+      <div>
+        <div class="kpis" id="edu-kpis"></div>
+        <div class="chart" id="edu-chart"></div>
+      </div>
+    </div>
+    <p id="edu-text" class="say" aria-live="polite"></p>
+    <details class="how"><summary data-i18n="how_calculated"></summary><p class="hint" data-i18n="hint_education"></p></details>
     <div class="expert-only">
       <pre id="edu-command" class="command"></pre>
     </div>
     <div id="urban" hidden>
       <h3 data-i18n="h_urban"></h3>
-      <p class="hint" data-i18n="hint_urban"></p>
-      <div id="urban-controls"></div>
-      <p id="urban-text" aria-live="polite"></p>
+      <div class="play">
+        <div class="controls"><div id="urban-controls"></div></div>
+        <div>
+          <div class="kpis" id="urban-kpis"></div>
+          <div class="chart" id="urban-chart"></div>
+        </div>
+      </div>
+      <p id="urban-text" class="say" aria-live="polite"></p>
+      <details class="how"><summary data-i18n="how_calculated"></summary><p class="hint" data-i18n="hint_urban"></p></details>
       <div class="expert-only">
         <pre id="urban-command" class="command"></pre>
       </div>
@@ -367,7 +380,6 @@
        (commercial build: the FAO pack is for profile `open` only). -->
   <section aria-labelledby="h-food" id="food" hidden>
     <h2 id="h-food" data-i18n="h_food"></h2>
-    <p class="hint" data-i18n="hint_food"></p>
     <div class="row">
       <label for="food-country" data-i18n="pop_country"></label>
       <select id="food-country"></select>
@@ -386,19 +398,30 @@
         <option value="20">20</option>
       </select>
     </div>
-    <p id="food-summary" aria-live="polite"></p>
+    <div class="kpis" id="food-kpis"></div>
     <div id="food-legend" class="legend"></div>
-    <div id="food-chart"></div>
+    <div id="food-chart" class="chart"></div>
     <p id="food-info" class="hint" aria-live="polite"></p>
-    <p id="food-country-text"></p>
+    <p id="food-country-text" class="say"></p>
+    <p id="food-summary" aria-live="polite"></p>
     <h3 data-i18n="h_food_forecast"></h3>
     <p id="food-forecast"></p>
     <h3 data-i18n="h_food_whatif"></h3>
-    <p class="hint" data-i18n="hint_food_whatif"></p>
-    <div id="food-whatif"></div>
-    <button type="button" id="food-whatif-reset" data-i18n="pop_reset"></button>
-    <p id="food-whatif-text" aria-live="polite"></p>
-    <p class="hint" data-i18n="food_limits"></p>
+    <div class="play">
+      <div class="controls">
+        <div id="food-whatif"></div>
+        <button type="button" id="food-whatif-reset" data-i18n="pop_reset"></button>
+      </div>
+      <div>
+        <div class="kpis" id="food-whatif-kpis"></div>
+        <p id="food-whatif-text" class="say" aria-live="polite"></p>
+      </div>
+    </div>
+    <details class="how"><summary data-i18n="how_calculated"></summary>
+      <p class="hint" data-i18n="hint_food"></p>
+      <p class="hint" data-i18n="hint_food_whatif"></p>
+      <p class="hint" data-i18n="food_limits"></p>
+    </details>
     <details>
       <summary data-i18n="food_model_file"></summary>
       <p class="hint" data-i18n="food_model_hint"></p>
@@ -422,7 +445,6 @@
        (commercial build: the FAO packs are for profile `open` only). -->
   <section aria-labelledby="h-balance" id="balance" hidden>
     <h2 id="h-balance" data-i18n="h_balance"></h2>
-    <p class="hint" data-i18n="hint_balance"></p>
     <div class="row">
       <label for="balance-country" data-i18n="pop_country"></label>
       <select id="balance-country"></select>
@@ -435,22 +457,38 @@
         <option value="stocks" data-i18n="balance_mode_stocks"></option>
       </select>
     </div>
-    <p class="hint" data-i18n="hint_balance_mode"></p>
-    <div id="balance-controls"></div>
-    <button type="button" id="balance-reset" data-i18n="balance_reset"></button>
-    <p id="balance-country-text" aria-live="polite"></p>
-    <div id="balance-legend" class="legend"></div>
-    <div id="balance-chart"></div>
-    <p id="balance-info" class="hint" aria-live="polite"></p>
+    <div class="kpis" id="balance-kpis"></div>
+    <div class="play">
+      <div class="controls">
+        <div id="balance-controls"></div>
+        <button type="button" id="balance-reset" data-i18n="balance_reset"></button>
+      </div>
+      <div>
+        <div id="balance-legend" class="legend"></div>
+        <div id="balance-chart" class="chart"></div>
+        <p id="balance-info" class="hint" aria-live="polite"></p>
+      </div>
+    </div>
+    <p id="balance-country-text" class="say" aria-live="polite"></p>
     <p id="balance-world" aria-live="polite"></p>
     <p id="balance-stocks" aria-live="polite"></p>
     <p id="balance-below" class="hint"></p>
-    <p class="hint" data-i18n="balance_limits"></p>
+    <details class="how"><summary data-i18n="how_calculated"></summary>
+      <p class="hint" data-i18n="hint_balance"></p>
+      <p class="hint" data-i18n="hint_balance_mode"></p>
+      <p class="hint" data-i18n="balance_limits"></p>
+    </details>
     <div id="meat" hidden>
       <h3 data-i18n="h_meat"></h3>
-      <p class="hint" data-i18n="hint_meat"></p>
-      <div id="meat-controls"></div>
-      <p id="meat-text" aria-live="polite"></p>
+      <div class="play">
+        <div class="controls"><div id="meat-controls"></div></div>
+        <div>
+          <div class="kpis" id="meat-kpis"></div>
+          <div class="chart" id="meat-chart"></div>
+        </div>
+      </div>
+      <p id="meat-text" class="say" aria-live="polite"></p>
+      <details class="how"><summary data-i18n="how_calculated"></summary><p class="hint" data-i18n="hint_meat"></p></details>
       <div class="expert-only">
         <pre id="meat-command" class="command"></pre>
       </div>
@@ -469,7 +507,6 @@
        built in (wdi_gdp_2026 is in the build `open` only). -->
   <section aria-labelledby="h-climate" id="climate" hidden>
     <h2 id="h-climate" data-i18n="h_climate"></h2>
-    <p class="hint" data-i18n="hint_climate"></p>
     <div class="row">
       <label for="climate-country" data-i18n="pop_country"></label>
       <select id="climate-country"></select>
@@ -488,18 +525,28 @@
         <option value="energy" data-i18n="climate_model_energy"></option>
       </select>
     </div>
-    <div id="climate-controls"></div>
-    <button type="button" id="climate-reset" data-i18n="balance_reset"></button>
-    <p id="climate-country-text" aria-live="polite"></p>
-    <div id="climate-legend" class="legend"></div>
-    <div id="climate-chart"></div>
-    <p id="climate-info" class="hint" aria-live="polite"></p>
+    <div class="kpis" id="climate-kpis"></div>
+    <div class="play">
+      <div class="controls">
+        <div id="climate-controls"></div>
+        <button type="button" id="climate-reset" data-i18n="balance_reset"></button>
+      </div>
+      <div>
+        <div id="climate-legend" class="legend"></div>
+        <div id="climate-chart" class="chart"></div>
+        <p id="climate-info" class="hint" aria-live="polite"></p>
+      </div>
+    </div>
+    <p id="climate-country-text" class="say" aria-live="polite"></p>
     <p id="climate-world" aria-live="polite"></p>
     <p id="climate-warming" aria-live="polite"></p>
     <p id="climate-harvest" aria-live="polite"></p>
     <p id="climate-water" aria-live="polite"></p>
     <p id="climate-full" aria-live="polite"></p>
-    <p class="hint" data-i18n="climate_limits"></p>
+    <details class="how"><summary data-i18n="how_calculated"></summary>
+      <p class="hint" data-i18n="hint_climate"></p>
+      <p class="hint" data-i18n="climate_limits"></p>
+    </details>
     <div class="expert-only">
       <p class="hint" data-i18n="pop_command"></p>
       <pre id="climate-command" class="command"></pre>
@@ -514,36 +561,60 @@
     <h2 id="h-environment" data-i18n="h_environment"></h2>
     <div id="sea" hidden>
       <h3 data-i18n="h_sea"></h3>
-      <p class="hint" data-i18n="hint_sea"></p>
-      <div id="sea-controls"></div>
-      <p id="sea-text" aria-live="polite"></p>
+      <div class="play">
+        <div class="controls"><div id="sea-controls"></div></div>
+        <div>
+          <div class="kpis" id="sea-kpis"></div>
+          <div class="chart" id="sea-chart"></div>
+        </div>
+      </div>
+      <p id="sea-text" class="say" aria-live="polite"></p>
+      <details class="how"><summary data-i18n="how_calculated"></summary><p class="hint" data-i18n="hint_sea"></p></details>
       <div class="expert-only">
         <pre id="sea-command" class="command"></pre>
       </div>
     </div>
     <div id="forest" hidden>
       <h3 data-i18n="h_forest"></h3>
-      <p class="hint" data-i18n="hint_forest"></p>
-      <div id="forest-controls"></div>
-      <p id="forest-text" aria-live="polite"></p>
+      <div class="play">
+        <div class="controls"><div id="forest-controls"></div></div>
+        <div>
+          <div class="kpis" id="forest-kpis"></div>
+          <div class="chart" id="forest-chart"></div>
+        </div>
+      </div>
+      <p id="forest-text" class="say" aria-live="polite"></p>
+      <details class="how"><summary data-i18n="how_calculated"></summary><p class="hint" data-i18n="hint_forest"></p></details>
       <div class="expert-only">
         <pre id="forest-command" class="command"></pre>
       </div>
     </div>
     <div id="fish" hidden>
       <h3 data-i18n="h_fish"></h3>
-      <p class="hint" data-i18n="hint_fish"></p>
-      <div id="fish-controls"></div>
-      <p id="fish-text" aria-live="polite"></p>
+      <div class="play">
+        <div class="controls"><div id="fish-controls"></div></div>
+        <div>
+          <div class="kpis" id="fish-kpis"></div>
+          <div class="chart" id="fish-chart"></div>
+        </div>
+      </div>
+      <p id="fish-text" class="say" aria-live="polite"></p>
+      <details class="how"><summary data-i18n="how_calculated"></summary><p class="hint" data-i18n="hint_fish"></p></details>
       <div class="expert-only">
         <pre id="fish-command" class="command"></pre>
       </div>
     </div>
     <div id="disaster" hidden>
       <h3 data-i18n="h_disaster"></h3>
-      <p class="hint" data-i18n="hint_disaster"></p>
-      <div id="disaster-controls"></div>
-      <p id="disaster-text" aria-live="polite"></p>
+      <div class="play">
+        <div class="controls"><div id="disaster-controls"></div></div>
+        <div>
+          <div class="kpis" id="disaster-kpis"></div>
+          <div class="chart" id="disaster-chart"></div>
+        </div>
+      </div>
+      <p id="disaster-text" class="say" aria-live="polite"></p>
+      <details class="how"><summary data-i18n="how_calculated"></summary><p class="hint" data-i18n="hint_disaster"></p></details>
       <div class="expert-only">
         <pre id="disaster-command" class="command"></pre>
       </div>
@@ -556,36 +627,60 @@
     <h2 id="h-society" data-i18n="h_society"></h2>
     <div id="economy" hidden>
       <h3 data-i18n="h_economy"></h3>
-      <p class="hint" data-i18n="hint_economy"></p>
-      <div id="eco-controls"></div>
-      <p id="eco-text" aria-live="polite"></p>
+      <div class="play">
+        <div class="controls"><div id="eco-controls"></div></div>
+        <div>
+          <div class="kpis" id="eco-kpis"></div>
+          <div class="chart" id="eco-chart"></div>
+        </div>
+      </div>
+      <p id="eco-text" class="say" aria-live="polite"></p>
+      <details class="how"><summary data-i18n="how_calculated"></summary><p class="hint" data-i18n="hint_economy"></p></details>
       <div class="expert-only">
         <pre id="eco-command" class="command"></pre>
       </div>
     </div>
     <div id="health" hidden>
       <h3 data-i18n="h_health"></h3>
-      <p class="hint" data-i18n="hint_health"></p>
-      <div id="health-controls"></div>
-      <p id="health-text" aria-live="polite"></p>
+      <div class="play">
+        <div class="controls"><div id="health-controls"></div></div>
+        <div>
+          <div class="kpis" id="health-kpis"></div>
+          <div class="chart" id="health-chart"></div>
+        </div>
+      </div>
+      <p id="health-text" class="say" aria-live="polite"></p>
+      <details class="how"><summary data-i18n="how_calculated"></summary><p class="hint" data-i18n="hint_health"></p></details>
       <div class="expert-only">
         <pre id="health-command" class="command"></pre>
       </div>
     </div>
     <div id="poverty" hidden>
       <h3 data-i18n="h_poverty"></h3>
-      <p class="hint" data-i18n="hint_poverty"></p>
-      <div id="poverty-controls"></div>
-      <p id="poverty-text" aria-live="polite"></p>
+      <div class="play">
+        <div class="controls"><div id="poverty-controls"></div></div>
+        <div>
+          <div class="kpis" id="poverty-kpis"></div>
+          <div class="chart" id="poverty-chart"></div>
+        </div>
+      </div>
+      <p id="poverty-text" class="say" aria-live="polite"></p>
+      <details class="how"><summary data-i18n="how_calculated"></summary><p class="hint" data-i18n="hint_poverty"></p></details>
       <div class="expert-only">
         <pre id="poverty-command" class="command"></pre>
       </div>
     </div>
     <div id="finance" hidden>
       <h3 data-i18n="h_finance"></h3>
-      <p class="hint" data-i18n="hint_finance"></p>
-      <div id="finance-controls"></div>
-      <p id="finance-text" aria-live="polite"></p>
+      <div class="play">
+        <div class="controls"><div id="finance-controls"></div></div>
+        <div>
+          <div class="kpis" id="finance-kpis"></div>
+          <div class="chart" id="finance-chart"></div>
+        </div>
+      </div>
+      <p id="finance-text" class="say" aria-live="polite"></p>
+      <details class="how"><summary data-i18n="how_calculated"></summary><p class="hint" data-i18n="hint_finance"></p></details>
       <div class="expert-only">
         <pre id="finance-command" class="command"></pre>
       </div>
@@ -598,18 +693,30 @@
     <h2 id="h-conflicts" data-i18n="h_conflicts"></h2>
     <div id="conflict" hidden>
       <h3 data-i18n="h_conflict"></h3>
-      <p class="hint" data-i18n="hint_conflict"></p>
-      <div id="conflict-controls"></div>
-      <p id="conflict-text" aria-live="polite"></p>
+      <div class="play">
+        <div class="controls"><div id="conflict-controls"></div></div>
+        <div>
+          <div class="kpis" id="conflict-kpis"></div>
+          <div class="chart" id="conflict-chart"></div>
+        </div>
+      </div>
+      <p id="conflict-text" class="say" aria-live="polite"></p>
+      <details class="how"><summary data-i18n="how_calculated"></summary><p class="hint" data-i18n="hint_conflict"></p></details>
       <div class="expert-only">
         <pre id="conflict-command" class="command"></pre>
       </div>
     </div>
     <div id="governance" hidden>
       <h3 data-i18n="h_governance"></h3>
-      <p class="hint" data-i18n="hint_governance"></p>
-      <div id="governance-controls"></div>
-      <p id="governance-text" aria-live="polite"></p>
+      <div class="play">
+        <div class="controls"><div id="governance-controls"></div></div>
+        <div>
+          <div class="kpis" id="governance-kpis"></div>
+          <div class="chart" id="governance-chart"></div>
+        </div>
+      </div>
+      <p id="governance-text" class="say" aria-live="polite"></p>
+      <details class="how"><summary data-i18n="how_calculated"></summary><p class="hint" data-i18n="hint_governance"></p></details>
       <div class="expert-only">
         <pre id="governance-command" class="command"></pre>
       </div>

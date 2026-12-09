@@ -156,8 +156,9 @@ beim Start alles (ca. 4,6 s). Je Thema ein Link zu GitHub Discussions (nur Link,
 Bis dahin: eine einzige Datei mit allem darin. Aussehen: Stil B („Dashboard“, Wahl des Inhabers am 9. Dez. 2026
 aus zwei Entwürfen): Startseite mit Weltzahlen der Engine, Themen mit Icon und Farbe, Tab-Leiste auf dem Handy,
 Ländersuche, Teile als Pillen, Links mit Einstellungen, hell/dunkel. Bevölkerung ist die Vorlage (Kennzahlen,
-Regler neben dem Diagramm, Differenzfläche). Offen: die anderen Themen nach dieser Vorlage umbauen
-(Wasser, Ernährung, Klima und Umwelt, Wirtschaft und Gesellschaft, Konflikte), Links mit Einstellungen auch dort.
+Regler neben dem Diagramm, Differenzfläche). Alle Themen nach dieser Vorlage umgebaut
+(9. Dez. 2026): Kennzahlen, Diagramm Standard gegen Einstellungen, Regler daneben, Ländersuche in jedem Thema
+mit Ländern, Links mit allen Reglern (außer *Sharing water*).
 - Heute: 9,2 MB roh, 3,2 MB gepackt (gzip); GitHub Pages liefert gepackt aus. Größte Teile: Paket
   Altersgruppen 2,7 MB (gzip 1,2), Paket Bevölkerung 3,1 MB (gzip 1,1), Engine 1,35 MB (als Text 1,8),
   CShapes 0,43 MB, Natural Earth 0,24 MB.

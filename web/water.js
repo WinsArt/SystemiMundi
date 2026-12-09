@@ -165,6 +165,7 @@ function sliderControl(container, { id, name, unit, min, max, step, value, meta,
     number.value = String(v);
   };
   set(value);
+  range.dataset.default = String(value); // for links with settings (topics.js, sliderParams)
   range.addEventListener("input", () => {
     number.value = range.value;
     onChange(Number(range.value));
@@ -375,6 +376,16 @@ function drawRun(report) {
     .map((n, i) => (summary.split[i] !== null ? t("verdict_from", { group: n, year: frames[summary.split[i] - 1].year }) : null))
     .filter(Boolean);
   $("verdict").textContent = split.length ? t("verdict_split", { groups: split.join(", ") }) : t("verdict_none");
+  // Key figures (style B), display only: the mean satisfaction of each group over the years of the run.
+  const means = names.map((_, i) => frames.reduce((a, f) => a + f.values["water.satisfaction"][i], 0) / frames.length);
+  const low = means.indexOf(Math.min(...means));
+  const blockedYears = frames.filter((f) => f.values["water.blocked"][0] === 1).length;
+  kpiCards("water-kpis", [
+    { label: t("kpi_water_mean"), value: fmt(means.reduce((a, b) => a + b, 0) / means.length), note: t("kpi_water_mean_note") },
+    { label: t("kpi_water_low"), value: fmt(means[low]), note: names[low], good: means[low] < splitAt ? -1 : 0 },
+    { label: t("kpi_water_split"), value: `${split.length} / ${names.length}`, note: t("kpi_water_split_note"), good: split.length ? -1 : 1 },
+    { label: t("kpi_water_blocked"), value: String(blockedYears), note: t("kpi_water_blocked_note", { years: frames.length }) },
+  ]);
   $("weather-no").value = current.seed();
   drawWeather(frames, { W, left, right });
 

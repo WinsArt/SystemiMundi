@@ -17,7 +17,10 @@
 
 const TOPICS = ["home", "water", "population", "food", "climate", "economy", "conflict"];
 // Topics whose parts follow the country choice at the top (the others have a choice of their own).
-const COUNTRY_TOPICS = ["population", "economy", "conflict"];
+// The country list the search in the head of a topic drives (the other lists follow, shareCountry).
+/** @type {Record<string, string>} */
+const COUNTRY_TOPICS = { population: "pop-country", economy: "pop-country", conflict: "pop-country", food: "food-country", climate: "climate-country" };
+let searchSelect = "pop-country";
 const DISCUSSIONS = "https://github.com/WinsArt/SystemiMundi/discussions";
 
 /** @type {Promise<void> | null} */
@@ -169,15 +172,47 @@ const TOPIC_PARAMS = {
 };
 
 /**
+ * The sliders of a topic that links can set: all but the water topic's (its sliders depend on the place and
+ * the rule) and the population factors (they have short names, above).
+ * @param {string} topic
+ */
+function sliderParams(topic) {
+  if (topic === "water") return [];
+  const ranges = /** @type {NodeListOf<HTMLInputElement>} */ (
+    $("topic-" + topic).querySelectorAll('input[type=range][id^="r_"][data-default]:not([disabled])')
+  );
+  return [...ranges].filter((r) => !r.id.startsWith("r_pop_"));
+}
+
+/**
+ * Sets the sliders of `topic` from the address; a slider the address does not name goes back to its default.
+ * @param {URLSearchParams} params
+ * @param {string} topic
+ */
+function applySliders(params, topic) {
+  for (const range of sliderParams(topic)) {
+    const key = range.id.slice(2);
+    const v = params.has(key) ? Number(params.get(key)) : Number(range.dataset.default);
+    if (!Number.isFinite(v) || v < Number(range.min) || v > Number(range.max) || Number(range.value) === v) continue;
+    range.value = String(v);
+    range.dispatchEvent(new Event("input"));
+  }
+}
+
+/**
  * The address that opens `topic` with the country and the settings shown now.
  * @param {string} topic
  */
 function addressOf(topic) {
   const params = new URLSearchParams();
-  if (population && $("pop-country").value) params.set("country", $("pop-country").value);
+  const select = /** @type {HTMLSelectElement | null} */ (COUNTRY_TOPICS[topic] ? $(COUNTRY_TOPICS[topic]) : null);
+  if (select && select.value) params.set("country", select.value);
   if (topic === "population") {
     const names = { birth_rate_factor: "births", death_rate_factor: "deaths", migration_factor: "migration" };
     for (const f of POP_FACTORS) if (popFactors[f.key] !== 1) params.set(names[f.key], String(popFactors[f.key]));
+  }
+  for (const range of sliderParams(topic)) {
+    if (Number(range.value) !== Number(range.dataset.default)) params.set(range.id.slice(2), range.value);
   }
   const query = params.toString();
   return `#/${topic}${query ? "?" + query : ""}`;
@@ -186,11 +221,13 @@ function addressOf(topic) {
 /** @param {URLSearchParams} params @param {string} topic */
 function applyParams(params, topic) {
   const id = params.get("country");
-  if (id && population && [...$("pop-country").options].some((o) => o.value === id) && $("pop-country").value !== id) {
-    $("pop-country").value = id;
-    $("pop-country").dispatchEvent(new Event("change"));
+  const select = /** @type {HTMLSelectElement} */ ($(COUNTRY_TOPICS[topic] || "pop-country"));
+  if (id && [...select.options].some((o) => o.value === id) && select.value !== id) {
+    select.value = id;
+    select.dispatchEvent(new Event("change"));
   }
   if (TOPIC_PARAMS[topic]) TOPIC_PARAMS[topic](params);
+  applySliders(params, topic);
 }
 
 let shownTopic = "";
@@ -254,7 +291,8 @@ async function showTopic() {
   loading.querySelector(".skeleton").hidden = true;
   loading.hidden = !empty;
   const bar = $("country-bar");
-  if (!empty && COUNTRY_TOPICS.includes(topic) && population) {
+  if (!empty && COUNTRY_TOPICS[topic] && /** @type {HTMLSelectElement} */ ($(COUNTRY_TOPICS[topic])).options.length) {
+    searchSelect = COUNTRY_TOPICS[topic];
     const head = $("topic-" + topic).querySelector(".topic-head");
     head.insertBefore(bar, head.querySelector(".share"));
     fillCountrySearch();
@@ -390,9 +428,10 @@ function buildParts(topic) {
 
 // The country search: a text field with the names of the list; choosing a name sets the list (pop-country).
 function fillCountrySearch() {
-  const select = $("pop-country");
+  const select = /** @type {HTMLSelectElement} */ ($(searchSelect));
   const list = $("country-names");
-  if (!list.children.length) {
+  if (list.dataset.of !== searchSelect) {
+    list.dataset.of = searchSelect;
     list.innerHTML = [...select.options].map((o) => `<option value="${escapeHtml(o.textContent)}"></option>`).join("");
   }
   const input = $("country-search");
@@ -401,8 +440,8 @@ function fillCountrySearch() {
 
 function wireCountrySearch() {
   const input = $("country-search");
-  const select = $("pop-country");
   const pick = () => {
+    const select = /** @type {HTMLSelectElement} */ ($(searchSelect));
     const name = input.value.trim().toLowerCase();
     const option = [...select.options].find((o) => o.textContent.toLowerCase() === name);
     if (!option) return false;
@@ -425,9 +464,14 @@ function wireCountrySearch() {
     input.setCustomValidity("");
     fillCountrySearch();
   });
-  select.addEventListener("change", () => {
-    if (document.activeElement !== input) fillCountrySearch();
-  });
+  // The lists themselves stay (the scripts use them); with the search in the head they are not shown.
+  for (const id of new Set(Object.values(COUNTRY_TOPICS).concat("balance-country"))) {
+    const select = $(id);
+    if (id !== "pop-country") /** @type {HTMLElement} */ (select.closest(".row")).hidden = true;
+    select.addEventListener("change", () => {
+      if (document.activeElement !== input && id === searchSelect) fillCountrySearch();
+    });
+  }
 }
 
 // Settings menu: view (beginner/expert) and colours (as the system, light, dark), both remembered.

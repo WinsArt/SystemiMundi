@@ -141,13 +141,20 @@ des Browsers abgelegt.
 - **Kopf eines Themas:** Icon, Name, eine Zeile, die Ländersuche (ein Textfeld mit den Namen der Liste; die
   Liste selbst bleibt für die Skripte) und „Copy a link to these settings“.
 - **Teile:** unter dem Kopf eine Reihe Pillen, eine je Überschrift des Themas; der sichtbare Teil ist markiert.
-- **Links mit Einstellungen:** Die Adresse kann das Land und bei *Population* die drei Faktoren enthalten, z. B.
-  `#/population?country=NGA&births=0.8` (auch `deaths`, `migration`). Die Fragen der Startseite sind solche
-  Links; „Copy a link“ macht einen aus dem, was gerade zu sehen ist. Nichts davon wird irgendwohin gesendet.
+- **Links mit Einstellungen:** Die Adresse kann das Land und die Regler enthalten, die vom Standard abweichen,
+  z. B. `#/population?country=NGA&births=0.8` (bei *Population* die Kurznamen `births`, `deaths`, `migration`)
+  oder `#/food?country=NGA&food_birth_rate_factor=0.8` (andere Regler: ihr Elementname ohne `r_`). Ein Regler,
+  den die Adresse nicht nennt, geht auf seinen Standard zurück. Die Regler von *Sharing water* gehören nicht
+  dazu (sie hängen vom Ort und der Regel ab). Die Fragen der Startseite sind solche Links; „Copy a link“ macht
+  einen aus dem, was gerade zu sehen ist. Nichts davon wird irgendwohin gesendet.
 - **Bevölkerung als Vorlage:** Kennzahlen (1950, 2023, UN 2100, das Modell mit deinen Faktoren), die Regler
   „Was wäre wenn“ neben dem Diagramm, die Differenz zur UN-Projektion als farbige Fläche und der Wert eines
-  Jahres am Zeiger; die Rechnung erklärt unter „How is this calculated?“. Die anderen Themen folgen diesem
-  Muster Schritt für Schritt.
+  Jahres am Zeiger; die Rechnung erklärt unter „How is this calculated?“.
+- **Alle Themen folgen ihr:** Jeder „Was wäre wenn“-Teil zeigt Kennzahlen (erstes Jahr, letztes Jahr mit den
+  Standardwerten, letztes Jahr mit deinen Einstellungen, grün oder rot, wo mehr oder weniger klar besser ist)
+  und ein Diagramm einer Größe des gewählten Landes, Standardwerte gegen deine Einstellungen, die Differenz als
+  Fläche; die Regler stehen daneben. Klima und Ernährung haben Kennzahlen für die Welt und das gewählte Land,
+  *Sharing water* für den gezeigten Lauf. Die Seite zeichnet nur, was die Engine gerechnet hat.
 
 **Rückmeldung:** Jedes Thema endet mit einem Link, um auf GitHub eine Diskussion zu beginnen
 (Discussions, Kategorie *General*, Titel mit dem Thema vorbelegt); die Startseite verlinkt alle
