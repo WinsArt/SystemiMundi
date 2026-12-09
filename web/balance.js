@@ -220,6 +220,13 @@ function drawBalance() {
 
   // All countries: below the need now and in the last year.
   const [b0, b1] = [balanceBelow(run, y0), balanceBelow(run, y1)];
+  const bBase = balanceBelow(base, y1);
+  const covered = at(run, "need_covered", y1), coveredBase = at(base, "need_covered", y1);
+  kpiCards("balance-kpis", [
+    { label: name, value: fmt(at(run, "kcal", y1)) + " kcal", note: t("kpi_kcal", { year: y1 }) },
+    { label: t("kpi_need"), value: fmt(covered * 100) + " %", note: balance.whatif ? t("kpi_default", { value: fmt(coveredBase * 100) + " %" }) : String(y1), good: Math.sign(covered - coveredBase) },
+    { label: t("kpi_below", { year: y1 }), value: billions(b1.people) + " " + t("unit_bn"), note: t("kpi_below_note", { c: b1.ids.length }), good: Math.sign(bBase.people - b1.people) },
+  ]);
   let world = t("balance_world", {
     n: balance.ids.length,
     y0,

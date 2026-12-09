@@ -130,13 +130,20 @@ and the link to the source code. Both choices are written to the browser's stora
 - **Topic head:** icon, name, one line, the country search (a text field with the names of the list; the
   list itself stays for the scripts) and "Copy a link to these settings".
 - **Parts:** under the head a row of pills, one per heading of the topic; the part in view is marked.
-- **Links with settings:** the address can hold the country and, for *Population*, the three factors, e.g.
-  `#/population?country=NGA&births=0.8` (also `deaths`, `migration`). The questions on the start page are such
-  links; "Copy a link" makes one from what is shown. Nothing of it is sent anywhere.
+- **Links with settings:** the address can hold the country and the sliders that differ from their defaults,
+  e.g. `#/population?country=NGA&births=0.8` (for *Population* the short names `births`, `deaths`,
+  `migration`) or `#/food?country=NGA&food_birth_rate_factor=0.8` (other sliders: their element name without
+  `r_`). A slider the address does not name goes back to its default. The sliders of *Sharing water* are not
+  part of links (they depend on the place and the rule). The questions on the start page are such links;
+  "Copy a link" makes one from what is shown. Nothing of it is sent anywhere.
 - **Population as the template:** key figures (1950, 2023, UN 2100, the model with your factors), the
   "what if" sliders beside the chart, the difference to the UN projection as a coloured area and the value
-  of a year at the pointer. The calculation explained under "How is this calculated?". The other topics
-  follow this pattern step by step.
+  of a year at the pointer. The calculation explained under "How is this calculated?".
+- **Every topic follows it:** each "what if" part shows key figures (first year, last year with the default
+  values, last year with your settings, coloured green or red where more or less is clearly better) and a
+  chart of one variable of the chosen country, default values against your settings, with the difference as
+  an area; the sliders stand beside it. Climate and food have key figures for the world and the chosen
+  country, *Sharing water* for the run shown. The page only draws what the engine computed.
 
 **Feedback:** every topic ends with a link to start a discussion on GitHub (Discussions, category
 *General*, title prefilled with the topic); the start page links to all discussions. They are plain

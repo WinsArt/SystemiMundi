@@ -230,6 +230,7 @@ function runEducation() {
 function drawEducation(id, name) {
   $("edu-command").textContent =
     `systemimundi --data data run --scenario ${EDUCATION_FILE} --format csv` + educationSets().map((s) => ` --set ${s}`).join("");
+  partView("edu", education.base, education.run, id, { variable: "education.women_upper_secondary", label: t("var_education"), digits: 0, unit: " %", good: 1 });
   const run = education.run, base = education.base;
   if (!run || !base) {
     $("edu-text").textContent = "";
@@ -342,6 +343,7 @@ function drawEconomy(id, name) {
   if (!economy.base) return;
   $("eco-command").textContent =
     `systemimundi --data data run --scenario ${ECONOMY_FILE} --format csv` + economySets().map((s) => ` --set ${s}`).join("");
+  partView("eco", economy.base, economy.run, id, { variable: "economy.gdp_per_person", label: t("var_gdp_pp"), digits: 0, good: 1 });
   if (!run) {
     $("eco-text").textContent = "";
     return;
@@ -460,6 +462,7 @@ function drawHealth(id, name) {
   if (!health.base) return;
   $("health-command").textContent =
     `systemimundi --data data run --scenario ${HEALTH_FILE} --format csv` + healthSets().map((s) => ` --set ${s}`).join("");
+  partView("health", health.base, health.run, id, { variable: "health.child_mortality", label: t("var_child_mortality"), digits: 1, good: -1 });
   const run = health.run;
   if (!run) {
     $("health-text").textContent = "";
@@ -579,6 +582,7 @@ function drawPoverty(id, name) {
   if (!poverty.base) return;
   $("poverty-command").textContent =
     `systemimundi --data data run --scenario ${POVERTY_FILE} --format csv` + povertySets().map((s) => ` --set ${s}`).join("");
+  partView("poverty", poverty.base, poverty.run, id, { variable: "poverty.poor_people", label: t("var_poverty"), people: true, good: -1 });
   const run = poverty.run;
   if (!run) {
     $("poverty-text").textContent = "";
@@ -722,6 +726,7 @@ function drawFinance(id, name) {
   if (!finance.base) return;
   $("finance-command").textContent =
     `systemimundi --data data run --scenario ${FINANCE_FILE} --format csv` + financeSets().map((s) => ` --set ${s}`).join("");
+  partView("finance", finance.base, finance.run, id, { variable: "finance.debt_percent", label: t("var_debt"), digits: 0, unit: " %", good: -1 });
   const run = finance.run;
   if (!run) {
     $("finance-text").textContent = "";
@@ -833,6 +838,7 @@ function drawSea(id, name) {
   if (!sea.base) return;
   $("sea-command").textContent =
     `systemimundi --data data run --scenario ${SEA_FILE} --format csv` + seaSets().map((s) => ` --set ${s}`).join("");
+  partView("sea", sea.base, sea.run, id, { variable: "sea.low_people", label: t("var_low_people"), people: true, good: 0 });
   const run = sea.run;
   if (!run) {
     $("sea-text").textContent = "";
@@ -944,6 +950,7 @@ function drawForest(id, name) {
   if (!forest.base) return;
   $("forest-command").textContent =
     `systemimundi --data data run --scenario ${FOREST_FILE} --format csv` + forestSets().map((s) => ` --set ${s}`).join("");
+  partView("forest", forest.base, forest.run, id, { variable: "forest.forest_share", label: t("var_forest"), digits: 1, unit: " %", good: 1 });
   const run = forest.run;
   if (!run) {
     $("forest-text").textContent = "";
@@ -1058,6 +1065,7 @@ function drawFish(id, name) {
   if (!fish.base) return;
   $("fish-command").textContent =
     `systemimundi --data data run --scenario ${FISH_FILE} --format csv` + fishSets().map((s) => ` --set ${s}`).join("");
+  partView("fish", fish.base, fish.run, id, { variable: "fish.fish_per_person", label: t("var_fish"), digits: 1, good: 0 });
   const run = fish.run;
   if (!run) {
     $("fish-text").textContent = "";
@@ -1178,6 +1186,7 @@ function drawDisaster(id, name) {
   $("disaster-command").textContent =
     `systemimundi --data data run --scenario ${DISASTER_FILE} --format csv` +
     disasterSets().map((s) => ` --set ${s}`).join("");
+  partView("disaster", disaster.base, disaster.run, id, { variable: "disaster.displaced", label: t("var_disaster"), people: true, good: -1 });
   const run = disaster.run;
   if (!run) {
     $("disaster-text").textContent = "";
@@ -1297,6 +1306,7 @@ function drawGovernance(id, name) {
   $("governance-command").textContent =
     `systemimundi --data data run --scenario ${GOVERNANCE_FILE} --format csv` +
     governanceSets().map((s) => ` --set ${s}`).join("");
+  partView("governance", governance.base, governance.run, id, { variable: "governance.war_risk", label: t("var_war_risk"), scale: 100, digits: 1, unit: " %", good: -1 });
   const run = governance.run;
   if (!run) {
     $("governance-text").textContent = "";
@@ -1412,6 +1422,7 @@ function drawUrban(id, name) {
   if (!urban.base) return;
   $("urban-command").textContent =
     `systemimundi --data data run --scenario ${URBAN_FILE} --format csv --set modules.stock_flow.${URBAN_KEY}.value=${tomlNumber(urban.speed)}`;
+  partView("urban", urban.base, urban.run, id, { variable: "urban.urban_percent", label: t("var_urban"), digits: 1, unit: " %", good: 0 });
   const run = urban.run;
   if (!run) {
     $("urban-text").textContent = "";
@@ -1527,6 +1538,7 @@ function drawConflict(id, name) {
   if (!conflict.base) return;
   $("conflict-command").textContent =
     `systemimundi --data data run --scenario ${CONFLICT_FILE} --format csv` + conflictSets().map((s) => ` --set ${s}`).join("");
+  partView("conflict", conflict.base, conflict.run, id, { variable: "conflict.displaced_abroad", label: t("var_displaced"), people: true, good: -1 });
   const run = conflict.run;
   if (!run) {
     $("conflict-text").textContent = "";
@@ -1698,7 +1710,7 @@ function drawPopulation() {
       t("pop_model"),
       big(modelValues.at(-1)),
       t("pop_kpi_diff", { diff: (diff > 0 ? "+" : "") + fmt(diff, 1) + " %" }),
-      diff >= 0 ? "up" : "down",
+      "", // more or fewer people is neither better nor worse
     );
   }
   $("pop-kpis").innerHTML =

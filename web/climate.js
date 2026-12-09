@@ -406,6 +406,26 @@ function drawClimate() {
   if (climate.whatif) warming += " " + t("climate_warming_file", { w: fmt(first(base, "warming", y1), 2) });
   $("climate-warming").textContent = warming;
 
+  // Key figures (style B): the world's CO2 at the start and the end, the warming, the chosen country.
+  const wRun = first(run, "warming", y1), wBase = first(base, "warming", y1);
+  const cRun = first(run, "world_co2", y1), cBase = first(base, "world_co2", y1);
+  kpiCards("climate-kpis", [
+    { label: String(y0), value: gt(first(run, "world_co2", y0)) + " Gt", note: t("kpi_world_co2") },
+    {
+      label: String(y1),
+      value: gt(cRun) + " Gt",
+      note: climate.whatif ? t("kpi_default", { value: gt(cBase) + " Gt" }) : t("kpi_world_co2"),
+      good: Math.sign(cBase - cRun),
+    },
+    {
+      label: t("kpi_warming", { year: y1 }),
+      value: "+" + fmt(wRun, 2) + " °C",
+      note: climate.whatif ? t("kpi_default", { value: "+" + fmt(wBase, 2) + " °C" }) : t("kpi_since_1850"),
+      good: Math.sign(wBase - wRun),
+    },
+    { label: name, value: inRun ? mt(at(run, "co2", y1)) + " Mt" : "–", note: t("kpi_country_co2", { year: y1 }) },
+  ]);
+
   // Harvest: the cereal yield of 158 countries lowered by the warming (scenarios/food_climate.toml, with the
   // three-factor model; hidden with the model with energy).
   $("climate-harvest").hidden = energy;
