@@ -1,0 +1,96 @@
+# Forests and climate coupled (docs/forest_climate.md): the forest area of every country (models/forest_species.toml)
+# changes its CO2 from land-use change (models/forest_carbon.toml) and so the warming (as scenarios/climate_co2.toml).
+# With the trend of the forest (change_factor 1, planting 0) the CO2 and warming are those of climate_co2.toml for
+# these countries.
+#   systemimundi --data data run --scenario scenarios/forest_climate.toml --set modules.stock_flow.forest.constants.change_factor.value=0
+#   systemimundi --data data run --scenario scenarios/forest_climate.toml --set modules.stock_flow.forest.constants.planting.value=0.002
+# Packs: wdi_forest_2026, gcb_co2_2026, gcb_land_use_2026, primap_gases_2024, ceds_so2_2025, un_wpp_2024_population,
+# un_wpp_2024_ages; wdi_gdp_2026 (profile `open` only).
+format_version = 1
+name = "Forests and climate: forest area changes the CO2 from land use and the warming (FAO via World Bank WDI, Global Carbon Budget 2026, UN WPP 2024)"
+description = "171 countries 2025-2050: forest area with the trend of 2014-2023 or a choice; forest cleared or grown beyond the trend changes the CO2 from land use, and with it the warming."
+seed = 1
+years = 26
+start_year = 2025
+
+# The 177 countries of the CO2 pack gcb_co2_2026 that are also in the forest pack wdi_forest_2026; left out: Belgium,
+# Hong Kong, Luxembourg, Macao, Nauru, Sudan (no forest area for all years). Their emissions are in the rests below.
+# Checked by modules/stock_flow/tests/forest_climate.rs.
+[regions]
+ids = [
+  "ABW", "AGO", "ALB", "AND", "ARE", "ARG", "ARM", "ATG", "AUS", "AUT", "AZE", "BDI", "BEN", "BFA", "BGD",
+  "BGR", "BHR", "BHS", "BIH", "BLR", "BLZ", "BMU", "BOL", "BRA", "BRB", "BRN", "BTN", "BWA", "CAF", "CAN",
+  "CHE", "CHL", "CHN", "CIV", "CMR", "COD", "COG", "COL", "COM", "CPV", "CRI", "CYP", "CZE", "DEU", "DMA",
+  "DNK", "DOM", "DZA", "ECU", "EGY", "ESP", "EST", "ETH", "FIN", "FJI", "FRA", "GAB", "GBR", "GEO", "GHA",
+  "GIN", "GMB", "GNB", "GNQ", "GRC", "GRD", "GTM", "GUY", "HND", "HRV", "HTI", "HUN", "IDN", "IND", "IRL",
+  "IRN", "IRQ", "ISL", "ISR", "ITA", "JAM", "JOR", "JPN", "KAZ", "KEN", "KGZ", "KHM", "KIR", "KNA", "KOR",
+  "KWT", "LAO", "LBN", "LBR", "LBY", "LCA", "LKA", "LSO", "LTU", "LVA", "MAR", "MDA", "MDG", "MDV", "MEX",
+  "MKD", "MLI", "MLT", "MMR", "MNG", "MOZ", "MRT", "MUS", "MWI", "MYS", "NER", "NGA", "NIC", "NLD", "NOR",
+  "NPL", "NZL", "OMN", "PAK", "PAN", "PER", "PHL", "PNG", "POL", "PRT", "PRY", "QAT", "ROU", "RUS", "RWA",
+  "SAU", "SEN", "SGP", "SLB", "SLE", "SLV", "STP", "SUR", "SVK", "SVN", "SWE", "SWZ", "SYC", "TCD", "TGO",
+  "THA", "TJK", "TKM", "TON", "TTO", "TUN", "TUR", "TUV", "TZA", "UGA", "UKR", "URY", "USA", "UZB", "VCT",
+  "VNM", "VUT", "WSM", "ZAF", "ZMB", "ZWE",
+]
+
+# People: the engine's own age-group model (with all factors 1 the UN projection).
+[modules.population_ages]
+age_pack = "un_wpp_2024_ages"
+pack = "un_wpp_2024_population"
+birth_rate_factor = 1.0
+death_rate_factor = 1.0
+migration_factor = 1.0
+
+[modules.stock_flow.forest]
+description = "Forest area with the trend of the ten years before 2024, the species at risk, and the CO2 of a forest differing from the trend."
+include = ["forest_species", "forest_carbon"]
+
+# The forest data end in 2023, the CO2 model starts in 2025: the trend is that of 2014-2023, the forest at the start
+# that of 2023 (docs/assumptions/forest_climate.md).
+[modules.stock_flow.forest.learned]
+forest_start = { pack = "wdi_forest_2026", series = "forest", unit = "ha", method = "last", until = 2023, description = "Forest area in 2023" }
+forest_gain = { pack = "wdi_forest_2026", series = "forest", unit = "ha/year", method = "slope", years = 10, until = 2023, description = "Yearly change of the forest area: slope of 2014-2023" }
+land = { pack = "wdi_forest_2026", series = "land", unit = "ha", method = "last", until = 2023, description = "Land area in 2023" }
+
+[modules.stock_flow.co2]
+description = "CO2 per country with the Kaya identity, land use changed by the forest; the warming and the CO2 in the air from it."
+include = ["co2_kaya", "co2_land_use", "co2_gases", "co2_aerosols", "co2_warming", "co2_air"]
+
+[modules.stock_flow.co2.reads]
+people = { variable = "population_ages.total", unit = "people" }
+forest_co2 = { variable = "forest.forest_land_use", unit = "tCO2/year" }  # same year (the forest model runs first)
+
+# The coupling: the CO2 from land use of the year plus that of the forest differing from its trend.
+[modules.stock_flow.co2.auxiliaries]
+land_use = { unit = "tCO2/year", formula = "land_use_level + land_use_trend * dt + forest_co2", write = true, description = "Net CO2 from land-use change of the year (clearing minus regrowth), plus the CO2 of the forest differing from its trend" }
+
+# Emissions outside these 171 countries: as in the model files (outside the 177 countries) plus the 6 countries
+# left out here, from the packs (docs/assumptions/forest_climate.md).
+[modules.stock_flow.co2.constants.other_fossil]
+value = 1885000000.0
+range = [1650000000.0, 2150000000.0]
+source = "Global Carbon Budget 2026 v0.1: world minus the 177 countries of gcb_co2_2026 (1.725 Gt) plus the 6 of them not in this scenario (0.160 Gt, pack gcb_co2_2026), means 2015-2024 (docs/assumptions/forest_climate.md)"
+
+[modules.stock_flow.co2.constants.land_use_rest]
+value = 51300000.0
+range = [0.0, 120000000.0]
+source = "Global Carbon Budget 2026 v0.1, national land-use file: Global minus the 177 countries of gcb_co2_2026 (0.033 Gt) plus the 6 of them not in this scenario (0.018 Gt, pack gcb_land_use_2026), mean of the three models 2020-2024 (docs/assumptions/forest_climate.md)"
+
+[modules.stock_flow.co2.constants.ch4_rest]
+value = 10500000.0
+range = [7500000.0, 13500000.0]
+source = "PRIMAP-hist v2.6: EARTH minus the 177 countries of gcb_co2_2026 (7.55 Mt) plus the 6 of them not in this scenario (2.99 Mt, pack primap_gases_2024), mean 2019-2023 (docs/assumptions/forest_climate.md)"
+
+[modules.stock_flow.co2.constants.n2o_rest]
+value = 394000.0
+range = [300000.0, 500000.0]
+source = "PRIMAP-hist v2.6: EARTH minus the 177 countries of gcb_co2_2026 (0.269 Mt) plus the 6 of them not in this scenario (0.125 Mt, pack primap_gases_2024), mean 2019-2023 (docs/assumptions/forest_climate.md)"
+
+[modules.stock_flow.co2.constants.fgases_rest]
+value = 38900000.0
+range = [25000000.0, 55000000.0]
+source = "PRIMAP-hist v2.6: EARTH minus the 177 countries of gcb_co2_2026 (32.6 Mt CO2e) plus the 6 of them not in this scenario (6.3 Mt, pack primap_gases_2024), mean 2019-2023 (docs/assumptions/forest_climate.md)"
+
+[modules.stock_flow.co2.constants.so2_rest]
+value = 5660000.0
+range = [2600000.0, 8200000.0]
+source = "CEDS v_2025_03_18: world with shipping and aviation minus the 177 countries of gcb_co2_2026 (5.55 Mt) plus the 6 of them not in this scenario (0.11 Mt, pack ceds_so2_2025), 2023 (docs/assumptions/forest_climate.md)"
