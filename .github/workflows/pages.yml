@@ -41,11 +41,12 @@ jobs:
       - uses: actions/setup-node@v4
         with:
           node-version: lts/*
+      # target/web/site/: index.html, the engine and every data pack as files of their own (fetched
+      # when a topic is opened), and the offline file systemimundi.html for download (docs/web.md).
       - name: Build web page
         run: |
           node web/build.mjs
-          mkdir -p _site
-          cp target/web/systemimundi-water.html _site/index.html
+          cp -r target/web/site _site
       - uses: actions/upload-pages-artifact@v3
         with:
           path: _site

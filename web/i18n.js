@@ -14,10 +14,48 @@
 const I18N = {
   en: {
     locale: "en-GB",
-    page_title: "SystemiMundi – Water",
-    skip: "Skip to results",
-    title: "Sharing water",
-    subtitle: "SystemiMundi · teaching model",
+    page_title: "SystemiMundi – the world in numbers",
+    skip: "Skip to content",
+    title: "SystemiMundi",
+    subtitle: "The world in numbers: what if?",
+    nav_label: "Topics",
+    topic_home: "Start",
+    topic_water: "Sharing water",
+    topic_population: "Population",
+    topic_food: "Food",
+    topic_climate: "Climate and environment",
+    topic_economy: "Economy and society",
+    topic_conflict: "Conflicts and governance",
+    topic_water_text: "A teaching model: four groups share a river, and a rule decides who gets how much.",
+    topic_population_text: "People of every country 1950–2100, age groups, history, schooling, towns and cities.",
+    topic_food_text: "Harvests, the food balance, a world market with grain stocks, meat and feed.",
+    topic_climate_text: "CO₂, warming, water and harvests; sea level, forests, fish and natural disasters.",
+    topic_economy_text: "Growth, research, health, poverty and a healthy diet, public debt.",
+    topic_conflict_text: "Wars and refugees; rule of law and the chance of a war.",
+    home_lead:
+      "SystemiMundi is an open simulation of the world with real data: population, food, climate, economy and " +
+      "conflicts, country by country. Every part asks “what if?”: change a slider and the engine calculates again, " +
+      "in your browser, with the same code as the terminal tool.",
+    home_note:
+      "Models are not forecasts: they show what follows from data and assumptions, and every assumption is written " +
+      "down with its source. Choose a topic to start.",
+    home_data:
+      "A topic loads its data and runs its models only when you open it. The data stay in your browser; nothing " +
+      "is sent anywhere.",
+    home_offline: "Download everything as one file",
+    home_offline_text: "(about {mb} MB; opens with a double click, works without internet, e.g. on school computers).",
+    topic_loading: "Loading the data of this topic …",
+    topic_failed: "The data of this topic could not be loaded: {message}",
+    topic_no_data:
+      "This build has no data for this topic: its data packs are not marked for commercial use, so the " +
+      "commercial build leaves them out. The open build at systemimundi.wins.software has them.",
+    feedback_all: "Feedback, questions and ideas: discussions on GitHub",
+    feedback_topic: "Discuss “{topic}” on GitHub",
+    feedback_note: "(opens github.com; writing needs a GitHub account).",
+    feedback_title: "{topic}: ",
+    h_environment: "Sea level, forests, fish and natural disasters (real data)",
+    h_society: "Economy, health, poverty and public debt (real data)",
+    h_conflicts: "Wars, refugees and the rule of law (real data)",
     engine: "Engine {version}",
     view_label: "View",
     view_basic: "Beginner",
@@ -159,7 +197,7 @@ const I18N = {
     github_footer: "Source code, documentation and data: github.com/WinsArt/SystemiMundi",
     footer:
       "SystemiMundi – open simulation engine. Code: Apache-2.0, texts: CC BY 4.0. " +
-      "This page loads nothing from the internet and stores only the view you choose. The link below leaves the page.",
+      "This page loads nothing from other sites and stores only the choices you make. Links to GitHub leave the page.",
     data_notice:
       "Data: this build contains only data packs whose published licence and terms gave the project no reason to " +
       "leave them out of commercial use. That is no legal review. Whoever uses the data checks its terms for " +

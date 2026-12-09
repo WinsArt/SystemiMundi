@@ -89,6 +89,19 @@ pub fn load_packs_json(packs: &str) -> Result<u32, String> {
     Ok(count)
 }
 
+/// Builds the packs of `packs` (as for [`catalog`]) and adds them to the kept ones: the web site
+/// loads the packs of a topic only when the topic is opened. A pack loaded before is an error.
+/// Returns the number of packs kept in all.
+pub fn add_packs_json(packs: &str) -> Result<u32, String> {
+    let more = catalog(packs)?;
+    LOADED.with(|slot| {
+        let mut slot = slot.borrow_mut();
+        let kept = slot.get_or_insert_with(Catalog::new);
+        kept.merge(more).map_err(|e| e.to_string())?;
+        Ok(kept.packs().count() as u32)
+    })
+}
+
 /// Calls `f` with the packs given to `load_packs`; an error if there are none yet.
 fn with_loaded<T>(f: impl FnOnce(&Catalog) -> Result<T, String>) -> Result<T, String> {
     LOADED.with(|slot| match slot.borrow().as_ref() {
@@ -324,6 +337,11 @@ pub fn load_packs(packs: &str) -> Result<u32, JsError> {
 }
 
 #[wasm_bindgen]
+pub fn add_packs(packs: &str) -> Result<u32, JsError> {
+    add_packs_json(packs).map_err(|e| JsError::new(&e))
+}
+
+#[wasm_bindgen]
 pub fn load_models(models: &str) -> Result<u32, JsError> {
     load_models_json(models).map_err(|e| JsError::new(&e))
 }
@@ -474,6 +492,28 @@ mod tests {
         let bt = include_str!("../../../scenarios/population_backtest.toml");
         assert_eq!(backtest_loaded_json(bt, "").unwrap(), backtest_json(bt, "", &packs).unwrap());
         assert!(load_packs_json("not json").is_err());
+    }
+
+    /// Packs added topic by topic give the same run as all packs loaded at once.
+    #[test]
+    fn added_packs_give_the_same_text() {
+        let all: BTreeMap<String, BTreeMap<String, String>> = serde_json::from_str(&packs()).unwrap();
+        let part = |ids: &[&str]| {
+            let some: BTreeMap<_, _> = all.iter().filter(|(id, _)| ids.contains(&id.as_str())).collect();
+            serde_json::to_string(&some).unwrap()
+        };
+        let scenario = include_str!("../../../scenarios/population_un_wpp.toml");
+        let overrides = "start_year = 1950
+years = 151";
+        assert_eq!(add_packs_json(&part(&["countries"])).unwrap(), 1);
+        assert!(run_loaded_json(scenario, overrides).is_err()); // the UN pack is not there yet
+        assert_eq!(add_packs_json(&part(&["un_wpp_2024_population", "historical_states"])).unwrap(), 3);
+        assert_eq!(
+            run_loaded_json(scenario, overrides).unwrap(),
+            run_with_data_json(scenario, overrides, &packs()).unwrap()
+        );
+        assert!(add_packs_json(&part(&["countries"])).is_err()); // loaded before
+        assert_eq!(add_packs_json("{}").unwrap(), 3);
     }
 
     #[test]

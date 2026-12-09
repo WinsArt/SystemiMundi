@@ -125,6 +125,7 @@ function loadFood() {
   select.value = saved && food.ids.includes(saved) ? saved : "IND";
   select.addEventListener("change", () => {
     remember("food-country", select.value);
+    shareCountry(select.value);
     drawFood();
   });
   $("food-start").addEventListener("change", runFood);

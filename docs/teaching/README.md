@@ -7,7 +7,7 @@ from year to year. A rule decides who gets how much. Students compare rules, cha
 assumptions and find out how far a result depends on them.
 
 - Web page: https://systemimundi.wins.software/ – or the single offline file
-  `systemimundi-water.html` (see [web.md](../web.md)); it works without internet and stores nothing
+  `systemimundi.html` (see [web.md](../web.md)); it works without internet and stores nothing
   except the chosen view.
 - The page is in English. Labels used below are quoted as they appear on the page.
 - Worksheets: [lower secondary](worksheet-lower-secondary.md) ·

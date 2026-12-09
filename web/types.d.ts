@@ -38,17 +38,27 @@ declare const GOVERNANCE_SCENARIO: string;
 declare const DISASTER_SCENARIO: string;
 /** Licence profile of the build: "open" or "commercial" (web/build.mjs). */
 declare const PROFILE: string;
-/** All built-in data packs as JSON text: {pack id: {file name: text}}. */
-declare const PACKS: string;
+/** "site" (engine and packs fetched from the same site) or "offline" (all built in); web/build.mjs. */
+declare const BUILD: "site" | "offline";
+/** Site: pack id -> file of the site. Offline: pack id -> JSON text of the pack's files {file name: text}. */
+declare const PACK_SOURCES: Record<string, string>;
+/** Site: the engine's .wasm file. Offline: the engine as base64. */
+declare const WASM_SOURCE: string;
+/** Site only: the name of the offline file offered for download. */
+declare const OFFLINE_FILE: string;
+/** Site only: its size in MB (rounded). */
+declare const OFFLINE_MB: number;
+/** The packs every topic needs: topic -> pack ids (web/build.mjs). */
+declare const TOPIC_PACKS: Record<string, string[]>;
 /** The model files of models/ as JSON text: {name: text} (docs/model_files.md). */
 declare const MODELS: string;
-declare const WASM_BASE64: string;
 
 /** The engine, from wasm-bindgen ("no-modules" target). Every function returns JSON text or throws. */
 declare const wasm_bindgen: {
   initSync(options: { module: Uint8Array }): void;
   version(): string;
   load_packs(packs: string): number;
+  add_packs(packs: string): number;
   load_models(models: string): number;
   run(scenario: string, overrides: string): string;
   run_loaded(scenario: string, overrides: string): string;

@@ -171,6 +171,7 @@ function loadClimate() {
   select.value = saved && climate.ids.includes(saved) ? saved : "DEU";
   select.addEventListener("change", () => {
     remember("climate-country", select.value);
+    shareCountry(select.value);
     drawClimate();
   });
   const view = $("climate-view");

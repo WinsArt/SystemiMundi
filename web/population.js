@@ -7,7 +7,7 @@
 "use strict";
 
 // ---- Population (data packs) --------------------------------------------------------------
-// The engine runs scenarios/population_un_wpp.toml with the packs built into the page (PACKS),
+// The engine runs scenarios/population_un_wpp.toml with the packs of the topic (topics.js),
 // exactly as `systemimundi run` does with data/ (checked byte for byte by crates/wasm/check.mjs).
 // Everything below only displays the engine's numbers.
 
@@ -102,7 +102,9 @@ function buildPopControls() {
   });
 }
 
-function loadPopulation() {
+// Countries and their UN population: every topic with a country choice needs them (topics.js). Returns false
+// when they cannot be loaded.
+function loadCountries() {
   try {
     const report = JSON.parse(wasm_bindgen.run_loaded(POPULATION_SCENARIO, POP_OVERRIDES));
     const table = JSON.parse(wasm_bindgen.data_table_loaded("countries", "regions.csv"));
@@ -114,14 +116,11 @@ function loadPopulation() {
       notes[row[col("id")]] = row[col("note")];
     }
     const labels = report.record.variables.find((v) => v.id === "population.total").labels;
-    // Age groups 1950-2100 as in the UN data (age-group model with all factors 1).
-    const ages = JSON.parse(wasm_bindgen.run_loaded(POPULATION_AGES, POP_OVERRIDES));
-    population = { report, labels, names, notes, states, ages };
+    population = { report, labels, names, notes, states, ages: null };
   } catch (e) {
     lastError = e && e.message ? e.message : String(e);
     showError();
-    $("population").hidden = true;
-    return;
+    return false;
   }
   const select = $("pop-country");
   const ids = [...population.labels].sort((a, b) => population.names[a].localeCompare(population.names[b], t("locale")));
@@ -130,24 +129,29 @@ function loadPopulation() {
   select.value = saved && population.labels.includes(saved) ? saved : "DEU";
   select.addEventListener("change", () => {
     remember("country", select.value);
+    shareCountry(select.value);
     drawPopulation();
   });
+  return true;
+}
+
+// The topic "Population" (topics.js): age groups, the population model, history, schooling, towns.
+function loadPopulation() {
+  try {
+    // Age groups 1950-2100 as in the UN data (age-group model with all factors 1).
+    population.ages = JSON.parse(wasm_bindgen.run_loaded(POPULATION_AGES, POP_OVERRIDES));
+  } catch (e) {
+    lastError = e && e.message ? e.message : String(e);
+    showError();
+    $("population").hidden = true;
+    return;
+  }
   buildPopControls();
   $("hist-year").addEventListener("input", (e) => setPopYear(Number(e.target.value)));
   $("bt-run").addEventListener("click", runBacktest);
   buildEducationControls();
   runEducation();
-  loadEconomy();
-  loadHealth();
-  loadPoverty();
-  loadConflict();
   loadUrban();
-  loadFinance();
-  loadSea();
-  loadForest();
-  loadFish();
-  loadDisaster();
-  loadGovernance();
   runPopModel();
 }
 
@@ -1721,6 +1725,7 @@ function drawPopulation() {
 
 function drawAges(id, name, showModel) {
   const ages = population.ages;
+  if (!ages) return; // the topic "Population" is not open yet
   const frames = ages.record.frames;
   const years = frames.map((f) => f.year);
   const i = ages.record.variables.find((v) => v.id === MODEL_TOTAL).labels.indexOf(id);
@@ -1927,6 +1932,7 @@ function setPopYear(year) {
 
 function drawHistory(id, name) {
   const ages = population.ages;
+  if (!ages) return; // the topic "Population" is not open yet
   const frames = ages.record.frames;
   const years = frames.map((f) => f.year);
   const i = ages.record.variables.find((v) => v.id === MODEL_TOTAL).labels.indexOf(id);
