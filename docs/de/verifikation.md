@@ -57,7 +57,13 @@ Dürrejahre, eine Schwelle von −2 senkt jede Wahrscheinlichkeit und lässt das
 gekoppelt: Die 140 Länder sind die der Ernte- und Wasserszenarien mit Bewässerungsdaten in jedem Jahr
 2014–2024; Bewässerungsdeckung, Bewässerungs-, Dürre- und Hitzefaktor und der Ertrag werden bitgenau aus den
 Werten desselben Jahres nachgerechnet; ohne Wasser- und Dürreverluste ist der Ertrag bitgleich Trend × Hitze
-(`climate_water_harvest.rs`, [klima_wasser_ernte.md](klima_wasser_ernte.md)). Bildung und Bevölkerung gekoppelt:
+(`climate_water_harvest.rs`, [klima_wasser_ernte.md](klima_wasser_ernte.md)). Wirtschaft an CO₂, Fleisch und Wasser
+gekoppelt: Die 138, 108 und 131 Länder sind die der CO₂-, Fleisch- und Wasserszenarien, die im Wachstumsmodell
+stehen; das BIP, das CO₂-, Fleisch- und Wassermodell nutzen, ist bitgenau das des Wachstumsmodells desselben
+Jahres, und CO₂ = BIP × CO₂ je Dollar bitgenau; die Reste der weggelassenen Länder stimmen mit den Paketen
+überein; die Ernte bleibt die des Fleischszenarios; schnellere Produktivität gibt mehr CO₂, Erwärmung, Fleisch,
+Futter und Entnahme (`climate_economy.rs`, `livestock_economy.rs`, `water_economy.rs`,
+[klima_wirtschaft.md](klima_wirtschaft.md)). Bildung und Bevölkerung gekoppelt:
 Die Regionen sind die 200 Länder des Wittgenstein-Pakets; auf dem Mittelweg sind Bevölkerung, Geburten und
 Kinder bitgleich zu denen ohne Bildungsmodell; auf den Pfaden 1, −1 und 0,5 werden die Bildung der Frauen,
 der Fruchtbarkeitsindex und die Änderung der Geburten bitgenau aus dem Paket nachgerechnet, die Pfade

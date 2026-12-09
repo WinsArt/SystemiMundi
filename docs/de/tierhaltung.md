@@ -37,7 +37,8 @@ Einkommen steigt: etwa 1 % bei 2000 Dollar je Person, 0,66 % bei 10 000, 0,23 % 
 
 Jedes Land behält sein eigenes Niveau (Kultur, Religion, Preise: Indien isst weit weniger Fleisch, als sein
 Einkommen erwarten ließe, Argentinien weit mehr) und bewegt sich entlang der Kurve, wenn sich sein Einkommen
-ändert. Das BIP je Person folgt der Geraden von 2014–2023, wie im CO₂-Modell ([klima_co2.md](klima_co2.md)).
+ändert. Das BIP je Person folgt der Geraden von 2014–2023, wie im CO₂-Modell ([klima_co2.md](klima_co2.md)); mit dem BIP des
+Wachstumsmodells stattdessen: [tierhaltung_wirtschaft.md](tierhaltung_wirtschaft.md).
 
 ```
 Fleisch je Person des Jahres = Fleisch je Person 2014–2023 × Kurve(BIP je Person des Jahres) / Kurve(BIP je Person 2014–2023) × Ernährung

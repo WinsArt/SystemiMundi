@@ -90,8 +90,10 @@ growth: without their growth the world economy of 2050 would be an eighth smalle
 - **The share of people aged 15–64 who work stays as in 2023**; more women working or a later retirement
   are not in it. The skills grow on their own; the education model ([education.md](education.md)) changes
   the births but not yet the skills.
-- **No feedback from climate, harvest or prices yet.** GDP does not yet drive CO₂, meat or water in the
-  other models; they still use the straight line. Damages from warming are not in it.
+- **No feedback from climate, harvest or prices yet.** Damages from warming are not in it. The GDP of the
+  model drives CO₂ ([climate_economy.md](climate_economy.md)), meat ([livestock_economy.md](livestock_economy.md))
+  and water withdrawal ([water_economy.md](water_economy.md)) in coupled scenarios; the other scenarios of
+  those models still use the straight line.
 - **Two sources.** The growth rates come from the Penn World Table (national prices), the level of GDP
   from the World Bank (PPP); 22 countries without a labour share in the Penn World Table (e.g. Bangladesh,
   Ethiopia, Pakistan, Viet Nam) get the median capital share of the others.
