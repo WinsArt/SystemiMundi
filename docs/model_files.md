@@ -161,7 +161,8 @@ The model files in `models/`:
 | `education_births` | births changed by the schooling of young women (Wittgenstein Centre), [education.md](education.md) | `education_population` |
 | `livestock_meat` | meat per person with the income and the feed it needs ([livestock.md](livestock.md)); needs `people` | `food_livestock`, `food_livestock_economy` (GDP from `economy_growth`) |
 | `economy_growth` | GDP from capital, workers aged 15–64, skills and productivity (Solow, Penn World Table; [economy.md](economy.md)); needs `people`, `young`, `older` | `economy_growth`, `economy_backtest`, `economy_research`, `climate_economy`, `food_livestock_economy`, `water_economy` |
-| `health_mortality` | under-five mortality and life expectancy with income and basic sanitation ([health.md](health.md)); needs `gdp_per_person` and `births` | `health_economy` |
+| `health_mortality` | under-five mortality and life expectancy with income and basic sanitation ([health.md](health.md)); needs `gdp_per_person` and `births` | `health_economy`, `health_population` |
+| `health_deaths` | under-five mortality on a reference path and the change of the deaths aged 0–14 against it ([health_population.md](health_population.md)); needs `health_mortality` in the same model and `gdp_reference` | `health_population` |
 | `finance_debt` | public debt as a share of GDP with the effective rate, the primary balance and a fiscal reaction ([finance.md](finance.md)); needs `gdp_growth` | `finance_debt`, `finance_backtest` |
 | `sea_level` | global mean sea level from the warming (semi-empirical), people 5 m or less above sea level ([sea_level.md](sea_level.md)); needs `warming`, `people` | `climate_sea_level` |
 | `forest_species` | forest area with the trend of the ten years before the first, planting, and the forest species at risk from the species-area relationship ([forest.md](forest.md)); needs nothing | `forest_species`, `forest_backtest` |

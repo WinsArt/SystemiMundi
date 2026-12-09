@@ -63,7 +63,12 @@ stehen; das BIP, das CO₂-, Fleisch- und Wassermodell nutzen, ist bitgenau das 
 Jahres, und CO₂ = BIP × CO₂ je Dollar bitgenau; die Reste der weggelassenen Länder stimmen mit den Paketen
 überein; die Ernte bleibt die des Fleischszenarios; schnellere Produktivität gibt mehr CO₂, Erwärmung, Fleisch,
 Futter und Entnahme (`climate_economy.rs`, `livestock_economy.rs`, `water_economy.rs`,
-[klima_wirtschaft.md](klima_wirtschaft.md)). Bildung und Bevölkerung gekoppelt:
+[klima_wirtschaft.md](klima_wirtschaft.md)). Gesundheit und Bevölkerung gekoppelt: Mit den Dateiwerten ist die
+Änderung der Kindersterbefälle bitgenau 0 und die Bevölkerung bitgenau die von `health_economy.toml`; die
+Referenzsterblichkeit bewegt sich nicht mit dem Szenario; die Änderung wird bitgenau nachgerechnet; 2024 ändert sich
+nichts, 2025 unterscheiden sich die Kinder von 0–14 um die UN-Sterbefälle mal die Änderung von 2024 (auf ein
+Millionstel); mehr Sanitärversorgung gibt weniger gestorbene Kinder und mehr Menschen (`health_population.rs`,
+[gesundheit_bevoelkerung.md](gesundheit_bevoelkerung.md)). Bildung und Bevölkerung gekoppelt:
 Die Regionen sind die 200 Länder des Wittgenstein-Pakets; auf dem Mittelweg sind Bevölkerung, Geburten und
 Kinder bitgleich zu denen ohne Bildungsmodell; auf den Pfaden 1, −1 und 0,5 werden die Bildung der Frauen,
 der Fruchtbarkeitsindex und die Änderung der Geburten bitgenau aus dem Paket nachgerechnet, die Pfade

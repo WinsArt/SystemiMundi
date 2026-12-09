@@ -42,6 +42,10 @@ P_g(Y0-1) = P_g,UN(Y0-1)                         Start: UN-Gruppen am Ende des V
 Mit der Option `birth_change = "<Variable>"` werden die Geburten mit `1 + Änderung` dieser Variable eines
 anderen Moduls (je Land, dasselbe Jahr) multipliziert, mindestens 0 (z. B. `education.birth_change`,
 [bildung.md](bildung.md)); nicht gesetzt = keine Änderung.
+Mit der Option `child_death_change = "<Variable>"` werden die Sterbefälle der Gruppe 0–14 mit `1 + Änderung`
+dieser Variable je Land **aus dem Vorjahr** multipliziert, mindestens 0 (z. B. `health.child_death_change`,
+[gesundheit_bevoelkerung.md](../gesundheit_bevoelkerung.md)); aus dem Vorjahr, weil das andere Modell Geburten und
+Menschen dieses Modells im selben Jahr liest; im ersten Jahr ist der Wert 0. Nicht gesetzt = keine Änderung.
 Die UN veröffentlichen keine Wanderung nach Alter; sie ergibt sich aus der Bilanz der UN-Zahlen:
 ```
 M_g,UN(Y) = P_g,UN(Y) − (P_g,UN(Y-1) + I_g,UN(Y) − D_g,UN(Y) − O_g,UN(Y))

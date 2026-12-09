@@ -41,6 +41,10 @@ P_g(Y0-1) = P_g,UN(Y0-1)                         start: UN groups at the end of 
 With the option `birth_change = "<variable>"` the births are multiplied by `1 + change` of that
 per-country variable of another module in the same year, at least 0 (e.g. `education.birth_change`,
 [education.md](education.md)); not set = no change.
+With the option `child_death_change = "<variable>"` the deaths of the group 0–14 are multiplied by
+`1 + change` of that per-country variable **of the year before**, at least 0 (e.g. `health.child_death_change`,
+[health_population.md](../health_population.md)); the year before, because the other model reads births and people
+of this model in the same year; in the first year the value is 0. Not set = no change.
 The UN publishes no migration by age, so it is computed from the balance of the UN numbers:
 ```
 M_g,UN(Y) = P_g,UN(Y) − (P_g,UN(Y-1) + I_g,UN(Y) − D_g,UN(Y) − O_g,UN(Y))

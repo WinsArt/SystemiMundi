@@ -57,7 +57,12 @@ CO₂, meat and water: the 138, 108 and 131 countries are those of the CO₂, me
 growth model; the GDP the CO₂, meat and water models use is that of the growth model of the same year bit for bit,
 and CO₂ = GDP × CO₂ per dollar bit for bit; the rests of the countries left out agree with the packs; the harvest
 stays that of the meat scenario; faster productivity gives more CO₂, warming, meat, feed and withdrawal
-(`climate_economy.rs`, `livestock_economy.rs`, `water_economy.rs`, [climate_economy.md](climate_economy.md)). Education
+(`climate_economy.rs`, `livestock_economy.rs`, `water_economy.rs`, [climate_economy.md](climate_economy.md)). Health
+and population coupled: with the file values the change of the child deaths is 0 bit for bit and the population
+equals that of `health_economy.toml` bit for bit; the reference mortality does not move when the scenario does;
+the change is recalculated bit for bit; in 2024 nothing changes, in 2025 the children aged 0–14 differ by the UN
+deaths times the change of 2024 (to a millionth); more sanitation gives fewer child deaths and more people
+(`health_population.rs`, [health_population.md](health_population.md)). Education
 and population coupled: the regions are the 200 countries of the Wittgenstein Centre pack; on the middle path
 the population, births and children equal those without the education model bit for bit; on the paths 1,
 −1 and 0.5 the education of the women, the fertility index and the change of the births are recalculated bit
