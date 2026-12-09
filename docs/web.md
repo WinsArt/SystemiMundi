@@ -115,6 +115,29 @@ One country choice serves the whole page: the parts with a list of their own (fo
 climate) and the list at the top of *Population*, *Economy and society* and *Conflicts and governance*
 follow each other where the country exists in both.
 
+### Look and handling (style B, 9 Dec 2026)
+
+The owner chose style B ("dashboard") from two mockups. Dark where the system is dark, light otherwise; the
+settings menu (gear, top right) can fix light or dark and holds the beginner/expert view, the engine version
+and the link to the source code. Both choices are written to the browser's storage only when changed.
+
+- **Header:** the topics with an icon and a colour each; narrower screens show the icons only (the name stays
+  for screen readers and as a tooltip); on phones the topics are a tab bar at the bottom.
+- **Start page:** a short introduction, four world numbers, tiles for the topics and questions to try. The
+  world numbers (people, CO₂ and warming, sea level, refugees abroad) are computed by the engine with the
+  packs of the build while `web/build.mjs` runs (a Node version of the same engine, `target/web-node`); a
+  number whose packs a build leaves out is not shown.
+- **Topic head:** icon, name, one line, the country search (a text field with the names of the list; the
+  list itself stays for the scripts) and "Copy a link to these settings".
+- **Parts:** under the head a row of pills, one per heading of the topic; the part in view is marked.
+- **Links with settings:** the address can hold the country and, for *Population*, the three factors, e.g.
+  `#/population?country=NGA&births=0.8` (also `deaths`, `migration`). The questions on the start page are such
+  links; "Copy a link" makes one from what is shown. Nothing of it is sent anywhere.
+- **Population as the template:** key figures (1950, 2023, UN 2100, the model with your factors), the
+  "what if" sliders beside the chart, the difference to the UN projection as a coloured area and the value
+  of a year at the pointer. The calculation explained under "How is this calculated?". The other topics
+  follow this pattern step by step.
+
 **Feedback:** every topic ends with a link to start a discussion on GitHub (Discussions, category
 *General*, title prefilled with the topic); the start page links to all discussions. They are plain
 links: the page loads nothing from GitHub, and only a click leaves it.

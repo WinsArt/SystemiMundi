@@ -48,6 +48,14 @@ declare const WASM_SOURCE: string;
 declare const OFFLINE_FILE: string;
 /** Site only: its size in MB (rounded). */
 declare const OFFLINE_MB: number;
+/** World numbers of the start page, computed by the engine when the page is built (web/build.mjs); a missing
+ * entry had no data in this build. */
+declare const WORLD: {
+  people?: { year: number; value: number; endYear: number; end: number };
+  co2?: { year: number; value: number; endYear: number; warming: number };
+  sea?: { year: number; value: number; endYear: number };
+  displaced?: { year: number; value: number; endYear: number; end: number };
+};
 /** The packs every topic needs: topic -> pack ids (web/build.mjs). */
 declare const TOPIC_PACKS: Record<string, string[]>;
 /** The model files of models/ as JSON text: {name: text} (docs/model_files.md). */

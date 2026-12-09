@@ -62,6 +62,9 @@ function applyStaticTexts() {
     el.setAttribute("aria-label", t(el.dataset.i18nLabel));
     el.title = t(el.dataset.i18nLabel);
   }
+  for (const el of /** @type {NodeListOf<HTMLInputElement>} */ (document.querySelectorAll("[data-i18n-placeholder]"))) {
+    el.placeholder = t(el.dataset.i18nPlaceholder);
+  }
 }
 
 // ---- Engine calls -------------------------------------------------------------------------

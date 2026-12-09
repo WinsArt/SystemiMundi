@@ -9,6 +9,7 @@
 
 function start() {
   applyStaticTexts();
+  buildLook();
   const view = recall("view") === "expert" ? "expert" : "basic";
   for (const r of /** @type {NodeListOf<HTMLInputElement>} */ (document.querySelectorAll("input[name=view]"))) {
     r.checked = r.value === view;
@@ -23,8 +24,8 @@ function start() {
   $("data-notice").hidden = PROFILE !== "commercial";
   // The web site offers the offline file (the file itself does not need to).
   if (BUILD === "site") {
-    $("offline-link").firstElementChild.href = OFFLINE_FILE;
-    $("offline-size").textContent = t("home_offline_text", { mb: OFFLINE_MB });
+    $("offline-link").href = OFFLINE_FILE;
+    $("offline-link").textContent = t("home_offline", { mb: OFFLINE_MB });
     $("offline-link").hidden = false;
   }
 
