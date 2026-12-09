@@ -11,12 +11,13 @@ Person halten kann?**
 
 - Szenario: `scenarios/food_market.toml` (132 Länder, 2024–2050). „Was wäre wenn“ mit
   `--set modules.stock_flow.cereals.constants.harvest_factor.value=0.9` (ein Zehntel weniger Ernte
-  überall), `rest_of_world_factor` (Lieferung der Länder außerhalb des Sets) oder den Faktoren des
+  überall), `rest_of_world_factor` (Lieferung der Länder außerhalb des Sets), `shock_factor` (ein
+  schlechtes Jahr überall 2026, [getreidelager.md](getreidelager.md)) oder den Faktoren des
   Bevölkerungsmodells.
 - Webseite: Abschnitt „Is there enough to eat?“, „Trade: world market“ ([web.md](web.md)).
 - Neu in Modelldateien: `total(name)`, die Summe über alle Regionen ([modelldateien.md](modelldateien.md)).
 - Der Markt selbst ist die Modelldatei `models/cereal_world_market.toml`; das Szenario bindet sie
-  zusammen mit `cereal_harvest` und `cereal_balance` ein.
+  zusammen mit `cereal_harvest`, `cereal_balance` und `cereal_no_stocks` (Lager unverändert) ein.
 - Daten wie in der Ernährungsbilanz, dazu `un_wpp_2024_population` für die Menschen von 2014–2023.
 - Formeln: [formeln/weltmarkt.md](formeln/weltmarkt.md). Annahmen:
   [annahmen/weltmarkt.md](annahmen/weltmarkt.md).
@@ -89,7 +90,8 @@ langsamer wächst.
   nicht verkaufen können (mehr Nahrung und Futter für sie).
 - **Die übrige Welt ist eine feste Menge** und reagiert nicht auf den Markt; ihre eigene Ernte ist nicht
   modelliert.
-- **Keine Lager.** Ein schlechtes Jahr wird nicht durch eingelagertes Getreide gemildert.
+- **Keine Lager.** Ein schlechtes Jahr wird nicht durch eingelagertes Getreide gemildert; mit Lagern:
+  [getreidelager.md](getreidelager.md).
 - `harvest_factor` wirkt im selben Jahr gleich auf jedes Land; wirkliche schlechte Jahre sind regional.
 - Die Grenzen der Ernährungsbilanz ([ernaehrungsbilanz.md](ernaehrungsbilanz.md)) gelten:
   Landesmittel, Nahrungsangebot statt Verzehr, andere Lebensmittel je Person fest.

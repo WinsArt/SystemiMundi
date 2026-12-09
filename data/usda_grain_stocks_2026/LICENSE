@@ -1,0 +1,10 @@
+SPDX-License-Identifier: LicenseRef-USDA-PublicDomain
+Terms of use (copied from the publisher): LICENSES/LicenseRef-USDA-PublicDomain.txt in the repository root.
+
+Source: U.S. Department of Agriculture, Foreign Agricultural Service, Production, Supply and Distribution
+(PSD Online), bulk file psd_grains_pulses_csv.zip,
+https://apps.fas.usda.gov/psdonline/downloads/psd_grains_pulses_csv.zip (retrieved 9 December 2026; file
+dated 10 November 2026). Publisher's terms: https://www.usda.gov/about-usda/policies-and-links
+
+The data was adapted (sum of nine cereals, conversion from 1000 t to t, EU shared out among its members,
+see pack.toml and README.md). The USDA does not endorse this project or its results.

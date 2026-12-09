@@ -17,6 +17,7 @@ declare const FOOD_FORECAST: string;
 declare const HARVEST_SCENARIO: string;
 declare const BALANCE_SCENARIO: string;
 declare const MARKET_SCENARIO: string;
+declare const STOCKS_SCENARIO: string;
 declare const CLIMATE_SCENARIO: string;
 declare const CLIMATE_HARVEST_SCENARIO: string;
 declare const CLIMATE_WATER_SCENARIO: string;

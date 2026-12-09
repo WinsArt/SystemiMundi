@@ -153,7 +153,9 @@ Die Modelldateien in `models/`:
 | `cereal_harvest` | Fläche, Ertragstrend, Ernte, Getreide je Person (braucht `people`) | allen Getreide-Szenarien außer dem Rückwärtstest |
 | `cereal_balance` | Verwendung des Angebots, Nahrung je Person, Nahrungsenergie, Bedarf | `food_balance`, `food_market` |
 | `cereal_trade_fixed` | Nettoeinfuhr wie 2014–2023 mal `trade_factor`, Angebot | `food_balance` |
-| `cereal_world_market` | der Weltmarkt aus [weltmarkt.md](weltmarkt.md), Angebot | `food_market` |
+| `cereal_world_market` | der Weltmarkt aus [weltmarkt.md](weltmarkt.md) mit wählbarem schlechtem Jahr, Angebot; braucht `refill_wish`, `stock_intake`, `stock_release` | `food_market`, `food_stocks` |
+| `cereal_no_stocks` | Lager unverändert: die drei Lagergrößen sind 0 ([weltmarkt.md](weltmarkt.md)) | `food_market` |
+| `cereal_stocks` | Getreidelager von 2023/24 (USDA) als Puffer nach dem Weltmarkt, danach aufgefüllt ([getreidelager.md](getreidelager.md)) | `food_stocks` |
 | `co2_kaya` | CO₂ mit der Kaya-Identität ([klima_co2.md](klima_co2.md)); braucht `people` | `climate_co2`, `climate_co2_backtest` |
 | `co2_kaya_energy` | CO₂ mit der Kaya-Identität mit Energie (Energie je Dollar, CO₂ je Energie); braucht `people` | `climate_energy`, `climate_energy_backtest` |
 | `co2_land_use` | CO₂ aus Landnutzungsänderung je Land (Mittel dreier Buchhaltungsmodelle, dann ein jährlicher Anteil) | `climate_co2`, `climate_energy`, `food_climate` |
