@@ -152,15 +152,15 @@ The model files in `models/`:
 | `cereal_world_market` | the world market of [food_market.md](food_market.md) with an optional bad year, supply; needs `refill_wish`, `stock_intake`, `stock_release` | `food_market`, `food_stocks` |
 | `cereal_no_stocks` | stocks unchanged: the three stock terms are 0 ([food_market.md](food_market.md)) | `food_market` |
 | `cereal_stocks` | grain stocks of 2023/24 (USDA) as a buffer after the world market, refilled afterwards ([grain_stocks.md](grain_stocks.md)) | `food_stocks` |
-| `co2_kaya` | CO₂ with the Kaya identity ([climate_co2.md](climate_co2.md)); needs `people` | `climate_co2`, `climate_co2_backtest` |
+| `co2_kaya` | CO₂ with the Kaya identity ([climate_co2.md](climate_co2.md)); needs `people` | `climate_co2`, `climate_co2_backtest`, `climate_economy`, `water_economy` (GDP from `economy_growth`) |
 | `co2_kaya_energy` | CO₂ with the Kaya identity including energy (energy per dollar, CO₂ per energy); needs `people` | `climate_energy`, `climate_energy_backtest` |
 | `co2_land_use` | CO₂ from land-use change per country (mean of three bookkeeping models, then a yearly share) | `climate_co2`, `climate_energy`, `food_climate` |
 | `co2_gases` | methane and nitrous oxide per country (line of 2014–2023, learned with `until = 2023`) as CO₂-warming-equivalent emissions (GWP*) | `climate_co2`, `climate_energy`, `food_climate` |
 | `co2_warming` | warming from the summed-up CO₂ of the world (TCRE) and from methane and nitrous oxide; needs `co2`, `co2_land_use` and `co2_gases`, start in 2025 | `climate_co2`, `climate_energy`, `food_climate` |
 | `co2_air` | CO₂ in the air as a stock with ocean and land sinks that weaken with warming; needs `co2_warming` | `climate_co2`, `food_climate` |
 | `education_births` | births changed by the schooling of young women (Wittgenstein Centre), [education.md](education.md) | `education_population` |
-| `livestock_meat` | meat per person with the income and the feed it needs ([livestock.md](livestock.md)); needs `people` | `food_livestock` |
-| `economy_growth` | GDP from capital, workers aged 15–64, skills and productivity (Solow, Penn World Table; [economy.md](economy.md)); needs `people`, `young`, `older` | `economy_growth`, `economy_backtest`, `economy_research` |
+| `livestock_meat` | meat per person with the income and the feed it needs ([livestock.md](livestock.md)); needs `people` | `food_livestock`, `food_livestock_economy` (GDP from `economy_growth`) |
+| `economy_growth` | GDP from capital, workers aged 15–64, skills and productivity (Solow, Penn World Table; [economy.md](economy.md)); needs `people`, `young`, `older` | `economy_growth`, `economy_backtest`, `economy_research`, `climate_economy`, `food_livestock_economy`, `water_economy` |
 | `health_mortality` | under-five mortality and life expectancy with income and basic sanitation ([health.md](health.md)); needs `gdp_per_person` and `births` | `health_economy` |
 | `finance_debt` | public debt as a share of GDP with the effective rate, the primary balance and a fiscal reaction ([finance.md](finance.md)); needs `gdp_growth` | `finance_debt`, `finance_backtest` |
 | `sea_level` | global mean sea level from the warming (semi-empirical), people 5 m or less above sea level ([sea_level.md](sea_level.md)); needs `warming`, `people` | `climate_sea_level` |

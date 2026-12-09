@@ -52,7 +52,12 @@ scenario (`climate_water.rs`, [climate_water.md](climate_water.md)). Climate, wa
 the 140 countries are those of the harvest and water scenarios with irrigation data in every year
 2014–2024; the irrigation supply, the irrigation, drought and heat factors and the yield are recalculated
 bit for bit from the values of the same year; without water and drought losses the yield is trend × heat
-bit for bit (`climate_water_harvest.rs`, [climate_water_harvest.md](climate_water_harvest.md)). Education
+bit for bit (`climate_water_harvest.rs`, [climate_water_harvest.md](climate_water_harvest.md)). Economy coupled to
+CO₂, meat and water: the 138, 108 and 131 countries are those of the CO₂, meat and water scenarios that are in the
+growth model; the GDP the CO₂, meat and water models use is that of the growth model of the same year bit for bit,
+and CO₂ = GDP × CO₂ per dollar bit for bit; the rests of the countries left out agree with the packs; the harvest
+stays that of the meat scenario; faster productivity gives more CO₂, warming, meat, feed and withdrawal
+(`climate_economy.rs`, `livestock_economy.rs`, `water_economy.rs`, [climate_economy.md](climate_economy.md)). Education
 and population coupled: the regions are the 200 countries of the Wittgenstein Centre pack; on the middle path
 the population, births and children equal those without the education model bit for bit; on the paths 1,
 −1 and 0.5 the education of the women, the fertility index and the change of the births are recalculated bit

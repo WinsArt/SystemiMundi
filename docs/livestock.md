@@ -36,7 +36,8 @@ per person, 0.66 % at 10,000, 0.23 % at 50,000.
 
 Every country keeps its own level (culture, religion, prices: India eats far less meat than its income
 would suggest, Argentina far more) and moves along the curve as its income changes. The GDP per person goes
-on along the straight line of 2014–2023, as in the CO₂ model ([climate_co2.md](climate_co2.md)).
+on along the straight line of 2014–2023, as in the CO₂ model ([climate_co2.md](climate_co2.md)); with the GDP of
+the growth model instead: [livestock_economy.md](livestock_economy.md).
 
 ```
 meat per person of the year = meat per person of 2014–2023 × curve(GDP per person of the year) / curve(GDP per person of 2014–2023) × diet

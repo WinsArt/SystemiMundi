@@ -1,0 +1,74 @@
+# Economy and meat coupled (docs/livestock_economy.md): the GDP per person of the growth model
+# (models/economy_growth.toml: capital, workers aged 15-64, skills, productivity) drives the meat eaten per person
+# instead of the straight line of 2014-2023; the feed follows the meat and is taken from the cereal food as in
+# scenarios/food_livestock.toml. One direction only: the food does not change the GDP.
+#   systemimundi --data data run --scenario scenarios/food_livestock_economy.toml
+#   systemimundi --data data run --scenario scenarios/food_livestock_economy.toml --set modules.stock_flow.economy.constants.tfp_extra.value=0.005
+# Packs: pwt_11_0, un_wpp_2024_population, un_wpp_2024_ages; fao_meat_2026, fao_food_balances_2026,
+# fao_cereals_2025 and wdi_gdp_2026 (profile `open` only).
+format_version = 1
+name = "Economy and meat: income of the growth model raises meat per person, feed competes with food (Penn World Table 11.0, FAOSTAT, World Bank, UN WPP 2024)"
+description = "Meat per person, feed and cereal food of 108 countries 2024-2050, with the GDP per person of the growth model."
+seed = 1
+years = 27
+start_year = 2024
+
+# The 108 countries of scenarios/food_livestock.toml (pack fao_meat_2026, 127) that are also in the growth model
+# (pack pwt_11_0); left out: 19 (e.g. Afghanistan, Chad, Guinea, Lebanon, Libya, Oman, Papua New Guinea and small
+# islands). Checked by modules/stock_flow/tests/livestock_economy.rs.
+[regions]
+ids = ["AGO", "ALB", "ARG", "AUS", "AUT", "BEN", "BFA", "BGD", "BGR", "BLZ", "BOL", "BRA", "BRB", "BWA", "CAN",
+  "CHE", "CHL", "CHN", "CIV", "CMR", "COD", "COG", "COL", "CRI", "CYP", "DEU", "DNK", "DOM", "DZA", "ECU", "EGY",
+  "ESP", "FIN", "FJI", "FRA", "GAB", "GBR", "GHA", "GMB", "GRC", "GTM", "HND", "HTI", "HUN", "IDN", "IND", "IRL",
+  "IRN", "IRQ", "ISR", "ITA", "JAM", "JOR", "JPN", "KEN", "KHM", "KOR", "LAO", "LBR", "LKA", "LSO", "MAR", "MDG",
+  "MDV", "MEX", "MLI", "MMR", "MNG", "MOZ", "MRT", "MUS", "MWI", "MYS", "NAM", "NER", "NGA", "NLD", "NOR", "NPL",
+  "NZL", "PAK", "PAN", "PER", "PHL", "POL", "PRT", "PRY", "ROU", "RWA", "SAU", "SEN", "SLE", "SLV", "SWE", "SWZ",
+  "TGO", "THA", "TTO", "TUN", "TUR", "TZA", "UGA", "URY", "USA", "VNM", "ZAF", "ZMB", "ZWE"]
+
+[modules.population_ages]
+age_pack = "un_wpp_2024_ages"
+pack = "un_wpp_2024_population"
+birth_rate_factor = 1.0
+death_rate_factor = 1.0
+migration_factor = 1.0
+
+[modules.stock_flow.economy]
+description = "GDP per country from capital, workers aged 15-64, their skills and productivity."
+include = ["economy_growth"]
+
+[modules.stock_flow.economy.reads]
+people = { variable = "population_ages.total", unit = "people" }
+young = { variable = "population_ages.age_15_49", unit = "people" }
+older = { variable = "population_ages.age_50_64", unit = "people" }
+
+[modules.stock_flow.livestock]
+description = "Meat per person with the income, and the feed it needs relative to 2014-2023."
+include = ["livestock_meat"]
+
+[modules.stock_flow.livestock.reads]
+people = { variable = "population_ages.total", unit = "people" }
+model_gdp = { variable = "economy.gdp", unit = "USD2021PPP/year" }  # GDP of the same year (the growth model runs first)
+
+# The coupling: GDP per person of the growth model replaces the straight line of livestock_meat. The line is
+# still calculated inside livestock_meat (not used); `growth_factor` has no effect here, use the constants of
+# the growth model instead (tfp_extra, investment_factor, skill_factor).
+[modules.stock_flow.livestock.auxiliaries]
+gdp_per_person = { unit = "USD2021PPP/people/year", formula = "model_gdp / people", write = true, description = "GDP per person of the year from the growth model" }
+
+[modules.stock_flow.cereals]
+description = "Cereal harvest, supply and use as in food_balance.toml, with the feed of the livestock model."
+include = ["cereal_harvest", "cereal_balance", "cereal_trade_fixed"]
+
+# The population and the feed factor of the same year (both run first).
+[modules.stock_flow.cereals.reads]
+people = { variable = "population_ages.total", unit = "people" }
+feed_factor = { variable = "livestock.feed_factor", unit = "1" }
+
+# Feed and food of models/cereal_balance.toml, replaced: the cereals for food and feed together keep their
+# share of the supply of 2014-2023; the feed is that of 2014-2023 times the change of the meat eaten (at
+# most all of it), the rest is food.
+[modules.stock_flow.cereals.auxiliaries]
+food_and_feed = { unit = "t/year", formula = "supply * (food_mean + feed_mean) / supply_mean", write = false, description = "Cereals used as food or feed: their share of the supply in the calibration years" }
+feed = { unit = "t/year", formula = "min(food_and_feed, feed_mean * feed_factor)", write = true, description = "Cereals used as feed: the feed of the calibration years times the change of the meat eaten" }
+feed_extra = { unit = "t/year", formula = "feed - supply * feed_mean / supply_mean", write = true, description = "Feed above (or below) the share of the supply of the calibration years (as in food_balance.toml)" }
+food = { unit = "t/year", formula = "food_and_feed - feed", write = true, description = "Cereals used as food: what is left of the food and feed share after the feed" }

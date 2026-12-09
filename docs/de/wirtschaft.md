@@ -94,8 +94,10 @@ Weltwirtschaft 2050 um ein Achtel kleiner.
 - **Der Anteil der 15- bis 64-Jährigen, die arbeiten, bleibt wie 2023**; mehr erwerbstätige Frauen oder ein
   späterer Ruhestand sind nicht enthalten. Die Fähigkeiten wachsen von selbst; das Bildungsmodell
   ([bildung.md](bildung.md)) ändert die Geburten, aber noch nicht die Fähigkeiten.
-- **Noch keine Rückwirkung von Klima, Ernte oder Preisen.** Das BIP treibt CO₂, Fleisch und Wasser der
-  anderen Modelle noch nicht an; sie nutzen weiter die Gerade. Schäden durch Erwärmung sind nicht enthalten.
+- **Noch keine Rückwirkung von Klima, Ernte oder Preisen.** Schäden durch Erwärmung sind nicht enthalten. Das
+  BIP des Modells treibt in gekoppelten Szenarien CO₂ ([klima_wirtschaft.md](klima_wirtschaft.md)), Fleisch
+  ([tierhaltung_wirtschaft.md](tierhaltung_wirtschaft.md)) und Wasserentnahme ([wasser_wirtschaft.md](wasser_wirtschaft.md));
+  die übrigen Szenarien dieser Modelle nutzen weiter die Gerade.
 - **Zwei Quellen.** Die Wachstumsraten stammen aus der Penn World Table (nationale Preise), die Höhe des BIP
   von der Weltbank (KKP); 22 Länder ohne Lohnquote in der Penn World Table (z. B. Bangladesch, Äthiopien,
   Pakistan, Vietnam) erhalten den Median-Kapitalanteil der anderen.
