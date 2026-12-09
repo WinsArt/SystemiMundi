@@ -60,3 +60,52 @@ file = "education.csv"
 column = "fertility_gap_ssp3"
 unit = "children/woman"
 description = "Children per woman at the births per education level of 2020-2025, SSP3 minus SSP2 five years earlier (0 up to 2025)"
+
+# Schooling and human capital of the people aged 15-64 (both sexes), added 9 Dec 2026 (tools/make_wic_pack.py).
+[schooling_ssp1]
+file = "education.csv"
+column = "schooling_ssp1"
+unit = "year"
+description = "Mean years of schooling of the people aged 15-64, scenario SSP1 (durations 0, 3, 6, 9, 12, 15 years per level)"
+
+[schooling_ssp2]
+file = "education.csv"
+column = "schooling_ssp2"
+unit = "year"
+description = "Mean years of schooling of the people aged 15-64, scenario SSP2 (durations 0, 3, 6, 9, 12, 15 years per level)"
+
+[schooling_ssp3]
+file = "education.csv"
+column = "schooling_ssp3"
+unit = "year"
+description = "Mean years of schooling of the people aged 15-64, scenario SSP3 (durations 0, 3, 6, 9, 12, 15 years per level)"
+
+[human_capital_ssp1]
+file = "education.csv"
+column = "human_capital_ssp1"
+unit = "1"
+description = "Human capital index of the Penn World Table for the schooling of SSP1: exp(phi(years)), returns 0.134, 0.101 and 0.068 per year"
+
+[human_capital_ssp2]
+file = "education.csv"
+column = "human_capital_ssp2"
+unit = "1"
+description = "Human capital index of the Penn World Table for the schooling of SSP2: exp(phi(years)), returns 0.134, 0.101 and 0.068 per year"
+
+[human_capital_ssp3]
+file = "education.csv"
+column = "human_capital_ssp3"
+unit = "1"
+description = "Human capital index of the Penn World Table for the schooling of SSP3: exp(phi(years)), returns 0.134, 0.101 and 0.068 per year"
+
+[human_capital_gap_ssp1]
+file = "education.csv"
+column = "human_capital_gap_ssp1"
+unit = "1"
+description = "ln(human capital of SSP1) minus ln(human capital of SSP2), five years earlier (0 up to 2025)"
+
+[human_capital_gap_ssp3]
+file = "education.csv"
+column = "human_capital_gap_ssp3"
+unit = "1"
+description = "ln(human capital of SSP3) minus ln(human capital of SSP2), five years earlier (0 up to 2025)"

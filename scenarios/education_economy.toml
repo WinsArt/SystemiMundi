@@ -1,0 +1,46 @@
+# Education and economy coupled (docs/education_economy.md): the education path of the Wittgenstein Centre changes
+# the births (models/education_births.toml, as scenarios/education_population.toml) and the human capital per worker
+# of the growth model (models/education_skills.toml): more schooling, more skilled workers; fewer children now,
+# fewer workers in 15 years. On the middle path (education_path 0) the GDP is that of scenarios/economy_growth.toml.
+#   systemimundi --data data run --scenario scenarios/education_economy.toml --set modules.stock_flow.education.constants.education_path.value=1
+#   systemimundi --data data run --scenario scenarios/education_economy.toml --set modules.stock_flow.education.constants.education_path.value=-1
+# Packs: pwt_11_0, wic_education_2023, un_wpp_2024_population, un_wpp_2024_ages; wdi_gdp_2026 (profile `open` only).
+format_version = 1
+name = "Education and economy: schooling changes births and the skills of workers (Wittgenstein Centre 2023, Penn World Table 11.0, World Bank, UN WPP 2024)"
+description = "GDP of 140 countries 2024-2050 from the growth model, with the births and the human capital per worker of a faster (SSP1) or stalled (SSP3) education path instead of the middle one (SSP2)."
+seed = 1
+years = 27
+start_year = 2024
+
+# The 140 countries of the growth model; all are in the education pack.
+[regions]
+set = "pwt_11_0"
+
+# Births x (1 + education.birth_change), as scenarios/education_population.toml, but the change of the year before:
+# the growth model reads the workers of this model in the same year, so a read of the same year would be a loop.
+[modules.population_ages]
+age_pack = "un_wpp_2024_ages"
+pack = "un_wpp_2024_population"
+birth_rate_factor = 1.0
+death_rate_factor = 1.0
+migration_factor = 1.0
+birth_change = "education.birth_change"
+birth_change_year = "previous"
+
+[modules.stock_flow.education]
+description = "Education path: the births it changes and the human capital per worker it changes."
+include = ["education_births", "education_skills"]
+
+[modules.stock_flow.economy]
+description = "GDP per country from capital, workers aged 15-64, their skills and productivity; skills changed by the education path."
+include = ["economy_growth"]
+
+[modules.stock_flow.economy.reads]
+people = { variable = "population_ages.total", unit = "people" }
+young = { variable = "population_ages.age_15_49", unit = "people" }
+older = { variable = "population_ages.age_50_64", unit = "people" }
+education_skills = { variable = "education.skill_change", unit = "1" }  # same year (the education model runs first)
+
+# The coupling: the skills of the growth model times 1 + the change of the education path.
+[modules.stock_flow.economy.auxiliaries]
+skills = { unit = "1", formula = "(skill_level + skill_change * dt) * (1 + education_skills)", write = true, description = "Human capital per worker of the year relative to the year before the first, changed by the education path" }

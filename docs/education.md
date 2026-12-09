@@ -78,8 +78,8 @@ people in 2100, more than the faster path saves (0.34 bn): stalling costs more w
 gain, and a faster path cannot go beyond almost everyone.
 
 ## Limits
-- **Education changes only the births here.** Schooling also lowers child mortality, raises income and
-  changes migration; the Wittgenstein Centre puts some of that into its scenarios (SSP1 has lower
+- **Education changes only the births here.** With the growth model it also raises the skills of the workers
+  ([education_economy.md](education_economy.md)). Schooling also lowers child mortality and changes migration; the Wittgenstein Centre puts some of that into its scenarios (SSP1 has lower
   mortality, for instance), the model does not.
 - **The births per education level stay those of 2020–2025.** In the index, every education level keeps
   its births per woman; that they fall in all levels is in the UN projection, not in the change.

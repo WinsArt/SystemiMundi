@@ -96,7 +96,8 @@ Weltwirtschaft 2050 um ein Achtel kleiner.
   ([bildung.md](bildung.md)) ändert die Geburten, aber noch nicht die Fähigkeiten.
 - **Noch keine Rückwirkung von Klima, Ernte oder Preisen.** Schäden durch Erwärmung sind nicht enthalten. Das
   BIP des Modells treibt in gekoppelten Szenarien CO₂ ([klima_wirtschaft.md](klima_wirtschaft.md)), Fleisch
-  ([tierhaltung_wirtschaft.md](tierhaltung_wirtschaft.md)) und Wasserentnahme ([wasser_wirtschaft.md](wasser_wirtschaft.md));
+  ([tierhaltung_wirtschaft.md](tierhaltung_wirtschaft.md)) und Wasserentnahme ([wasser_wirtschaft.md](wasser_wirtschaft.md)), und der Bildungspfad ändert seine
+  Fähigkeiten ([bildung_wirtschaft.md](bildung_wirtschaft.md));
   die übrigen Szenarien dieser Modelle nutzen weiter die Gerade.
 - **Zwei Quellen.** Die Wachstumsraten stammen aus der Penn World Table (nationale Preise), die Höhe des BIP
   von der Weltbank (KKP); 22 Länder ohne Lohnquote in der Penn World Table (z. B. Bangladesch, Äthiopien,
