@@ -125,6 +125,30 @@ Eine Länderwahl gilt für die ganze Seite: Die Teile mit eigener Liste (Getreid
 und die Liste oben in *Population*, *Economy and society* und *Conflicts and governance* folgen einander,
 wo es das Land in beiden gibt.
 
+### Aussehen und Bedienung (Stil B, 9. Dez. 2026)
+
+Der Inhaber hat aus zwei Entwürfen Stil B („Dashboard“) gewählt. Dunkel, wo das System dunkel ist, sonst hell;
+das Einstellungsmenü (Zahnrad oben rechts) kann hell oder dunkel festlegen und enthält die Ansicht
+Einsteiger/Experte, die Version der Engine und den Link zum Quellcode. Beides wird nur beim Ändern im Speicher
+des Browsers abgelegt.
+
+- **Kopfzeile:** die Themen mit je einem Icon und einer Farbe; schmalere Bildschirme zeigen nur die Icons (der
+  Name bleibt für Screenreader und als Tooltip); auf dem Handy sind die Themen eine Tab-Leiste unten.
+- **Startseite:** eine kurze Einleitung, vier Weltzahlen, Kacheln für die Themen und Fragen zum Ausprobieren.
+  Die Weltzahlen (Menschen, CO₂ und Erwärmung, Meeresspiegel, Geflüchtete im Ausland) rechnet die Engine mit
+  den Paketen der Fassung, während `web/build.mjs` läuft (eine Node-Fassung derselben Engine, `target/web-node`);
+  eine Zahl, deren Pakete eine Fassung weglässt, erscheint nicht.
+- **Kopf eines Themas:** Icon, Name, eine Zeile, die Ländersuche (ein Textfeld mit den Namen der Liste; die
+  Liste selbst bleibt für die Skripte) und „Copy a link to these settings“.
+- **Teile:** unter dem Kopf eine Reihe Pillen, eine je Überschrift des Themas; der sichtbare Teil ist markiert.
+- **Links mit Einstellungen:** Die Adresse kann das Land und bei *Population* die drei Faktoren enthalten, z. B.
+  `#/population?country=NGA&births=0.8` (auch `deaths`, `migration`). Die Fragen der Startseite sind solche
+  Links; „Copy a link“ macht einen aus dem, was gerade zu sehen ist. Nichts davon wird irgendwohin gesendet.
+- **Bevölkerung als Vorlage:** Kennzahlen (1950, 2023, UN 2100, das Modell mit deinen Faktoren), die Regler
+  „Was wäre wenn“ neben dem Diagramm, die Differenz zur UN-Projektion als farbige Fläche und der Wert eines
+  Jahres am Zeiger; die Rechnung erklärt unter „How is this calculated?“. Die anderen Themen folgen diesem
+  Muster Schritt für Schritt.
+
 **Rückmeldung:** Jedes Thema endet mit einem Link, um auf GitHub eine Diskussion zu beginnen
 (Discussions, Kategorie *General*, Titel mit dem Thema vorbelegt); die Startseite verlinkt alle
 Diskussionen. Es sind einfache Links: Die Seite lädt nichts von GitHub, erst ein Klick verlässt sie.

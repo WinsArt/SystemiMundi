@@ -19,6 +19,7 @@
 
 import { execFileSync } from "node:child_process";
 import { createHash } from "node:crypto";
+import { createRequire } from "node:module";
 import { mkdirSync, readFileSync, rmSync, writeFileSync } from "node:fs";
 import path from "node:path";
 import { fileURLToPath } from "node:url";
@@ -46,6 +47,9 @@ function run(cmd, args) {
 run("cargo", ["build", "-p", "systemimundi-wasm", "--target", "wasm32-unknown-unknown", "--release"]);
 const wasmFile = path.join(root, "target", "wasm32-unknown-unknown", "release", "systemimundi_wasm.wasm");
 run("wasm-bindgen", ["--target", "no-modules", "--no-typescript", "--out-dir", pkg, wasmFile]);
+// The same engine for Node: it computes the world numbers of the start page while building (step 2).
+const nodePkg = path.join(root, "target", "web-node");
+run("wasm-bindgen", ["--target", "nodejs", "--no-typescript", "--out-dir", nodePkg, wasmFile]);
 
 // 2. Data the page needs
 const read = (...p) => readFileSync(path.join(...p), "utf8");
@@ -170,6 +174,48 @@ for (const id of Object.keys(packFolders)) {
   if (!Object.values(topicPacks).some((ids) => ids.includes(id))) console.log(`note: pack ${id} is used by no topic`);
 }
 
+// World numbers of the start page: computed by the engine (the same as in the topics) with the packs of
+// this build. A number whose packs this build leaves out is missing; the page shows the others.
+const engine = createRequire(import.meta.url)(path.join(nodePkg, "systemimundi_wasm.js"));
+engine.load_models(models);
+engine.load_packs(JSON.stringify(packFolders));
+const runOrNull = (scenario, overrides = "") => {
+  try {
+    return JSON.parse(engine.run_loaded(scenario, overrides));
+  } catch (_) {
+    return null;
+  }
+};
+const frames = (r) => r.record.frames;
+const total = (values) => values.reduce((a, b) => a + b, 0); // display only: people of all countries
+const world = {};
+const people = runOrNull(populationAges, "start_year = 2024\nyears = 77");
+if (people) {
+  const s = people.summary.population_ages;
+  world.people = { year: 2024, value: s.world_start, endYear: frames(people).at(-1).year, end: s.world_end_un };
+}
+const co2 = runOrNull(climateScenario);
+if (co2) {
+  const [first, last] = [frames(co2)[0], frames(co2).at(-1)];
+  world.co2 = { year: first.year, value: first.values["co2.world_co2"][0], endYear: last.year, warming: last.values["co2.warming"][0] };
+}
+const sea = runOrNull(seaScenario);
+if (sea) {
+  const last = frames(sea).at(-1);
+  world.sea = { year: frames(sea)[0].year - 1, value: last.values["sea.sea_rise"][0], endYear: last.year };
+}
+const displaced = runOrNull(conflictScenario);
+if (displaced) {
+  const [first, last] = [frames(displaced)[0], frames(displaced).at(-1)];
+  world.displaced = {
+    year: first.year,
+    value: total(first.values["conflict.displaced_abroad"]),
+    endYear: last.year,
+    end: total(last.values["conflict.displaced_abroad"]),
+  };
+}
+console.log("world numbers:", JSON.stringify(world));
+
 // Texts shared by both builds; `extra` says where the engine and the packs come from.
 const data = (extra) =>
   `const SCENARIO = ${JSON.stringify(scenario)};\n` +
@@ -205,6 +251,7 @@ const data = (extra) =>
   `const PROFILE = ${JSON.stringify(profile)};\n` +
   `const MODELS = ${JSON.stringify(models)};\n` +
   `const TOPIC_PACKS = ${JSON.stringify(topicPacks)};\n` +
+  `const WORLD = ${JSON.stringify(world)};\n` +
   extra;
 
 // 3. Put everything into index.html. "</script" inside a script would end it early.

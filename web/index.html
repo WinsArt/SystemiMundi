@@ -15,59 +15,99 @@
      All texts live in i18n.js (currently English only). -->
 <a class="skip" href="#content" data-i18n="skip"></a>
 <header>
-  <div class="wrap head">
-    <div>
-      <h1 data-i18n="title"></h1>
-      <p class="sub"><span data-i18n="subtitle"></span> · <span id="version"></span> ·
-        <a href="https://github.com/WinsArt/SystemiMundi" rel="noopener" data-i18n="github"></a></p>
-    </div>
-    <div class="switches">
-      <fieldset class="switch" id="view-switch">
-        <legend class="sr-only" data-i18n="view_label"></legend>
-        <label><input type="radio" name="view" value="basic" checked> <span data-i18n="view_basic"></span></label>
-        <label><input type="radio" name="view" value="expert"> <span data-i18n="view_expert"></span></label>
-      </fieldset>
+  <div class="wrap top">
+    <a class="brand" href="#/">
+      <svg width="30" height="30" viewBox="0 0 32 32" aria-hidden="true"><circle cx="16" cy="16" r="14" fill="none" stroke="currentColor" stroke-width="2"/><path d="M2 16h28M16 2c-5 4-5 24 0 28M16 2c5 4 5 24 0 28" fill="none" stroke="currentColor" stroke-width="1.6"/></svg>
+      <span><b data-i18n="title"></b><small data-i18n="subtitle"></small></span>
+    </a>
+    <!-- Topics: each opens on its own; its data packs are loaded and its models run only then (topics.js).
+         On phones this is a tab bar at the bottom of the screen. -->
+    <nav class="topic-nav" id="topic-nav" data-i18n-label="nav_label">
+      <a href="#/water" data-topic="water" style="--tc:var(--c-water)"><span class="ic" data-icon="water"></span><span data-i18n="topic_water"></span></a>
+      <a href="#/population" data-topic="population" style="--tc:var(--c-population)"><span class="ic" data-icon="population"></span><span data-i18n="topic_population"></span></a>
+      <a href="#/food" data-topic="food" style="--tc:var(--c-food)"><span class="ic" data-icon="food"></span><span data-i18n="topic_food"></span></a>
+      <a href="#/climate" data-topic="climate" style="--tc:var(--c-climate)"><span class="ic" data-icon="climate"></span><span data-i18n="topic_climate"></span></a>
+      <a href="#/economy" data-topic="economy" style="--tc:var(--c-economy)"><span class="ic" data-icon="economy"></span><span data-i18n="topic_economy"></span></a>
+      <a href="#/conflict" data-topic="conflict" style="--tc:var(--c-conflict)"><span class="ic" data-icon="conflict"></span><span data-i18n="topic_conflict"></span></a>
+    </nav>
+    <!-- Settings: view, light or dark, version and source code. -->
+    <div class="menu">
+      <button type="button" class="icon-btn" id="menu-button" aria-expanded="false" aria-controls="menu" data-i18n-label="menu_label">
+        <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.7 1.7 0 0 0 .3 1.8l.1.1a2 2 0 1 1-2.8 2.8l-.1-.1a1.7 1.7 0 0 0-1.8-.3 1.7 1.7 0 0 0-1 1.5V21a2 2 0 1 1-4 0v-.1a1.7 1.7 0 0 0-1.1-1.5 1.7 1.7 0 0 0-1.8.3l-.1.1a2 2 0 1 1-2.8-2.8l.1-.1a1.7 1.7 0 0 0 .3-1.8 1.7 1.7 0 0 0-1.5-1H3a2 2 0 1 1 0-4h.1a1.7 1.7 0 0 0 1.5-1.1 1.7 1.7 0 0 0-.3-1.8l-.1-.1a2 2 0 1 1 2.8-2.8l.1.1a1.7 1.7 0 0 0 1.8.3H9a1.7 1.7 0 0 0 1-1.5V3a2 2 0 1 1 4 0v.1a1.7 1.7 0 0 0 1 1.5 1.7 1.7 0 0 0 1.8-.3l.1-.1a2 2 0 1 1 2.8 2.8l-.1.1a1.7 1.7 0 0 0-.3 1.8V9a1.7 1.7 0 0 0 1.5 1H21a2 2 0 1 1 0 4h-.1a1.7 1.7 0 0 0-1.5 1z"/></svg>
+      </button>
+      <div class="menu-pop" id="menu" hidden>
+        <fieldset id="view-switch">
+          <legend data-i18n="view_label"></legend>
+          <label><input type="radio" name="view" value="basic" checked> <span data-i18n="view_basic"></span></label>
+          <label><input type="radio" name="view" value="expert"> <span data-i18n="view_expert"></span></label>
+        </fieldset>
+        <fieldset id="theme-switch">
+          <legend data-i18n="theme_label"></legend>
+          <label><input type="radio" name="theme" value="system" checked> <span data-i18n="theme_system"></span></label>
+          <label><input type="radio" name="theme" value="light"> <span data-i18n="theme_light"></span></label>
+          <label><input type="radio" name="theme" value="dark"> <span data-i18n="theme_dark"></span></label>
+        </fieldset>
+        <p class="hint"><span id="version"></span><br>
+          <a href="https://github.com/WinsArt/SystemiMundi" rel="noopener" data-i18n="github"></a></p>
+      </div>
     </div>
   </div>
-  <!-- Topics: each opens on its own; its data packs are loaded and its models run only then (topics.js). -->
-  <nav class="wrap topic-nav" id="topic-nav" data-i18n-label="nav_label">
-    <a href="#/" data-topic="home" data-i18n="topic_home"></a>
-    <a href="#/water" data-topic="water" data-i18n="topic_water"></a>
-    <a href="#/population" data-topic="population" data-i18n="topic_population"></a>
-    <a href="#/food" data-topic="food" data-i18n="topic_food"></a>
-    <a href="#/climate" data-topic="climate" data-i18n="topic_climate"></a>
-    <a href="#/economy" data-topic="economy" data-i18n="topic_economy"></a>
-    <a href="#/conflict" data-topic="conflict" data-i18n="topic_conflict"></a>
-  </nav>
 </header>
 
 <main class="wrap" id="content" tabindex="-1">
   <p id="error" class="error" role="alert" hidden></p>
 
-  <!-- One country for every part that has no choice of its own; the other country choices follow it. -->
-  <div class="row country-bar" id="country-bar" hidden>
-    <label for="pop-country" data-i18n="pop_country"></label>
-    <select id="pop-country"></select>
+  <!-- One country for every part that has no choice of its own; the other country choices follow it.
+       topics.js moves it into the head of the open topic and adds a search field (the list stays for the scripts). -->
+  <div class="country-bar" id="country-bar" hidden>
+    <label for="country-search" data-i18n="pop_country"></label>
+    <input id="country-search" list="country-names" autocomplete="off" data-i18n-placeholder="country_search">
+    <datalist id="country-names"></datalist>
+    <select id="pop-country" hidden></select>
   </div>
-  <p id="topic-loading" class="hint" aria-live="polite" hidden></p>
+  <div id="topic-loading" aria-live="polite" hidden>
+    <p class="hint" id="topic-loading-text"></p>
+    <div class="skeleton" aria-hidden="true"><div style="width:40%"></div><div class="big"></div><div style="width:70%"></div></div>
+  </div>
 
-  <!-- Start page: what the topics are. -->
+  <!-- Start page: what the topics are. The world numbers are computed by the engine when the page is built. -->
   <div class="topic" id="topic-home">
-    <p class="lead" data-i18n="home_lead"></p>
-    <p class="note" data-i18n="home_note"></p>
-    <div class="tiles">
-      <a class="tile" href="#/water"><b data-i18n="topic_water"></b><span data-i18n="topic_water_text"></span></a>
-      <a class="tile" href="#/population"><b data-i18n="topic_population"></b><span data-i18n="topic_population_text"></span></a>
-      <a class="tile" href="#/food"><b data-i18n="topic_food"></b><span data-i18n="topic_food_text"></span></a>
-      <a class="tile" href="#/climate"><b data-i18n="topic_climate"></b><span data-i18n="topic_climate_text"></span></a>
-      <a class="tile" href="#/economy"><b data-i18n="topic_economy"></b><span data-i18n="topic_economy_text"></span></a>
-      <a class="tile" href="#/conflict"><b data-i18n="topic_conflict"></b><span data-i18n="topic_conflict_text"></span></a>
+    <div class="hero">
+      <div>
+        <h1 class="hero-title" data-i18n="home_title"></h1>
+        <p class="hero-lead" data-i18n="home_lead"></p>
+        <div class="cta">
+          <a class="btn primary" href="#/population" data-i18n="home_start"></a>
+          <!-- Only on the web site (not in the offline file): the file with everything inside. -->
+          <a class="btn" id="offline-link" href="systemimundi.html" download hidden></a>
+        </div>
+        <p class="hint" data-i18n="home_note"></p>
+      </div>
+      <div class="worldnums" id="world-numbers"></div>
     </div>
-    <p class="hint" data-i18n="home_data"></p>
-    <!-- Only on the web site (not in the offline file): the file with everything inside. -->
-    <p class="hint" id="offline-link" hidden><a href="systemimundi-offline.html" download data-i18n="home_offline"></a>
-      <span id="offline-size"></span></p>
-    <p class="hint"><a href="https://github.com/WinsArt/SystemiMundi/discussions" rel="noopener" data-i18n="feedback_all"></a></p>
+    <div class="section-title"><h2 data-i18n="home_topics"></h2><span class="hint" data-i18n="home_data"></span></div>
+    <div class="tiles">
+      <a class="tile" href="#/water" style="--tc:var(--c-water)"><span class="ic" data-icon="water"></span>
+        <span><b data-i18n="topic_water"></b><span data-i18n="topic_water_text"></span></span></a>
+      <a class="tile" href="#/population" style="--tc:var(--c-population)"><span class="ic" data-icon="population"></span>
+        <span><b data-i18n="topic_population"></b><span data-i18n="topic_population_text"></span></span></a>
+      <a class="tile" href="#/food" style="--tc:var(--c-food)"><span class="ic" data-icon="food"></span>
+        <span><b data-i18n="topic_food"></b><span data-i18n="topic_food_text"></span></span></a>
+      <a class="tile" href="#/climate" style="--tc:var(--c-climate)"><span class="ic" data-icon="climate"></span>
+        <span><b data-i18n="topic_climate"></b><span data-i18n="topic_climate_text"></span></span></a>
+      <a class="tile" href="#/economy" style="--tc:var(--c-economy)"><span class="ic" data-icon="economy"></span>
+        <span><b data-i18n="topic_economy"></b><span data-i18n="topic_economy_text"></span></span></a>
+      <a class="tile" href="#/conflict" style="--tc:var(--c-conflict)"><span class="ic" data-icon="conflict"></span>
+        <span><b data-i18n="topic_conflict"></b><span data-i18n="topic_conflict_text"></span></span></a>
+    </div>
+    <div class="section-title"><h2 data-i18n="home_questions"></h2><span class="hint" data-i18n="home_questions_hint"></span></div>
+    <div class="stories">
+      <a class="story" href="#/population?country=NGA&amp;births=0.8"><q data-i18n="story_births"></q><small data-i18n="story_births_how"></small><span class="go" data-i18n="story_go"></span></a>
+      <a class="story" href="#/population?country=JPN"><q data-i18n="story_ages"></q><small data-i18n="story_ages_how"></small><span class="go" data-i18n="story_go"></span></a>
+      <a class="story" href="#/population?country=DEU&amp;migration=0"><q data-i18n="story_migration"></q><small data-i18n="story_migration_how"></small><span class="go" data-i18n="story_go"></span></a>
+    </div>
+    <div class="feedback"><span data-i18n="feedback_all_text"></span>
+      <a class="btn" href="https://github.com/WinsArt/SystemiMundi/discussions" rel="noopener" data-i18n="feedback_all"></a></div>
   </div>
 
   <!-- Teaching model: four groups share a river (invented numbers or the water of a real country). -->
@@ -223,10 +263,23 @@
   <section aria-labelledby="h-pop" id="population">
     <h2 id="h-pop" data-i18n="h_population"></h2>
     <p class="hint" data-i18n="hint_population"></p>
-    <p id="pop-text"></p>
-    <div id="pop-legend" class="legend"></div>
-    <div id="pop-chart"></div>
-    <p id="pop-info" class="hint" aria-live="polite"></p>
+    <!-- Key figures of the chosen country; the "what if" sliders beside the chart (style B, docs/web.md). -->
+    <div class="kpis" id="pop-kpis"></div>
+    <div class="play">
+      <div class="controls">
+        <h3 data-i18n="h_pop_whatif"></h3>
+        <div id="pop-whatif"></div>
+        <button type="button" id="pop-reset" data-i18n="pop_reset"></button>
+      </div>
+      <div>
+        <div id="pop-legend" class="legend"></div>
+        <div id="pop-chart" class="chart"></div>
+        <p id="pop-info" class="hint" aria-live="polite"></p>
+      </div>
+    </div>
+    <p id="pop-text" class="say"></p>
+    <p id="pop-world" aria-live="polite"></p>
+    <details class="how"><summary data-i18n="how_calculated"></summary><p class="hint" data-i18n="hint_pop_whatif"></p></details>
     <h3 data-i18n="h_ages"></h3>
     <p class="hint" data-i18n="hint_ages"></p>
     <div id="age-legend" class="legend"></div>
@@ -255,11 +308,6 @@
     <div id="map"></div>
     <p id="map-info" class="hint" aria-live="polite"></p>
     <p id="map-credit" class="hint"></p>
-    <h3 data-i18n="h_pop_whatif"></h3>
-    <p class="hint" data-i18n="hint_pop_whatif"></p>
-    <div id="pop-whatif"></div>
-    <button type="button" id="pop-reset" data-i18n="pop_reset"></button>
-    <p id="pop-world" aria-live="polite"></p>
     <h3 data-i18n="h_education"></h3>
     <p class="hint" data-i18n="hint_education"></p>
     <div id="edu-controls"></div>
@@ -570,8 +618,8 @@
   </div>
 
   <!-- At the end of every topic: where to discuss it (topics.js fills the link). -->
-  <p class="hint" id="topic-feedback" hidden><a id="topic-feedback-link" rel="noopener"></a>
-    <span data-i18n="feedback_note"></span></p>
+  <div class="feedback" id="topic-feedback" hidden><span id="topic-feedback-text"></span>
+    <a class="btn" id="topic-feedback-link" rel="noopener"></a></div>
 </main>
 
 <footer class="wrap">

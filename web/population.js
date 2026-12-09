@@ -1606,25 +1606,28 @@ function drawPopulation() {
   }
   const pts = (from, to) =>
     values.slice(from, to + 1).map((v, k) => `${x(from + k).toFixed(1)},${y(v).toFixed(1)}`).join(" ");
-  svg += `<polyline fill="none" stroke="var(--g1)" stroke-width="2.4" points="${pts(0, jNow)}"/>`;
-  svg += `<polyline fill="none" stroke="var(--g1)" stroke-width="2.4" stroke-dasharray="6 4" points="${pts(jNow, frames.length - 1)}"/>`;
-  // Model with the chosen factors: starts at the last UN estimate, one value per later year.
+  // Model with the chosen factors: starts at the last UN estimate, one value per later year. The area between
+  // it and the UN projection shows the difference.
   let modelValues = null;
   if (showModel) {
     const mi = popModel.record.variables.find((v) => v.id === MODEL_TOTAL).labels.indexOf(id);
     modelValues = [values[jNow], ...popModel.record.frames.map((f) => f.values[MODEL_TOTAL][mi])];
     const mPts = modelValues.map((v, k) => `${x(jNow + k).toFixed(1)},${y(v).toFixed(1)}`).join(" ");
-    svg += `<polyline fill="none" stroke="var(--g3)" stroke-width="2.4" points="${mPts}"/>`;
+    svg += `<polygon fill="var(--g3)" opacity=".22" points="${mPts} ${pts(jNow, frames.length - 1).split(" ").reverse().join(" ")}"/>`;
+    svg += `<polyline fill="none" stroke="var(--g3)" stroke-width="2.6" points="${mPts}"/>`;
   }
+  svg += `<polyline fill="none" stroke="var(--tc)" stroke-width="2.6" points="${pts(0, jNow)}"/>`;
+  svg += `<polyline fill="none" stroke="var(--tc)" stroke-width="2.6" stroke-dasharray="6 4" points="${pts(jNow, frames.length - 1)}"/>`;
   svg += `<text x="${left}" y="${H - 8}">${years[0]}</text>`;
   svg += `<text x="${x(jNow)}" y="${H - 8}" text-anchor="middle">${POP_LAST_ESTIMATE}</text>`;
   svg += `<text x="${W - right}" y="${H - 8}" text-anchor="end">${years[years.length - 1]}</text>`;
   svg += `<text x="${left + 4}" y="${top + 14}">${escapeHtml(unit)}</text>`;
-  svg += `<line id="pop-cursor" y1="${top}" y2="${H - bottom}" stroke="var(--fg)" opacity="0"/></svg>`;
+  svg += `<line id="pop-cursor" y1="${top}" y2="${H - bottom}" stroke="var(--fg)" opacity="0"/>`;
+  svg += `<circle id="pop-dot" r="4.5" fill="var(--tc)" opacity="0"/></svg>`;
   $("pop-chart").innerHTML = svg;
   $("pop-legend").innerHTML =
-    `<span><i style="background:var(--g1)"></i>${escapeHtml(t("pop_estimate"))}</span>` +
-    `<span><i style="border-top:2px dashed var(--g1);height:0"></i>${escapeHtml(t("pop_projection"))}</span>` +
+    `<span><i style="background:var(--tc)"></i>${escapeHtml(t("pop_estimate"))}</span>` +
+    `<span><i style="border-top:2px dashed var(--tc);height:0"></i>${escapeHtml(t("pop_projection"))}</span>` +
     (showModel ? `<span><i style="background:var(--g3)"></i>${escapeHtml(t("pop_model"))}</span>` : "");
 
   const el = $("pop-chart").firstChild;
@@ -1639,7 +1642,28 @@ function drawPopulation() {
     let info = t("pop_info", { year: years[j], value: fmt(values[j]), kind: kind(years[j]) });
     if (modelValues && j > jNow) info += " · " + t("pop_model") + ": " + fmt(modelValues[j - jNow]);
     $("pop-info").textContent = info;
+    // The same as a label at the point (display only; the line above is the accessible text).
+    const dot = el.querySelector("#pop-dot");
+    dot.setAttribute("cx", x(j));
+    dot.setAttribute("cy", y(values[j]));
+    dot.setAttribute("opacity", 1);
+    let tip = $("pop-tip");
+    if (!tip) {
+      tip = document.createElement("div");
+      tip.id = "pop-tip";
+      tip.className = "chart-tip";
+      tip.setAttribute("aria-hidden", "true");
+      $("pop-chart").append(tip);
+    }
+    tip.textContent = `${years[j]} · ${fmt(values[j] / div, 1)} ${unit}` + (modelValues && j > jNow ? ` · ${t("pop_model")} ${fmt(modelValues[j - jNow] / div, 1)}` : "");
+    tip.style.left = (x(j) / W) * b.width + "px";
+    tip.style.top = (y(values[j]) / H) * b.height + "px";
+    tip.hidden = false;
   };
+  el.addEventListener("pointerleave", () => {
+    el.querySelector("#pop-dot").setAttribute("opacity", 0);
+    if ($("pop-tip")) $("pop-tip").hidden = true;
+  });
   el.addEventListener("pointermove", showYear);
   el.addEventListener("pointerdown", showYear);
   $("pop-info").textContent = t("pop_hint");
@@ -1661,6 +1685,27 @@ function drawPopulation() {
       POP_FACTORS.map((f) => `--set modules.${MODEL_ID}.${f.key}=${tomlNumber(popFactors[f.key])}`).join(" ") +
       " --format csv"
     : "systemimundi run --scenario scenarios/population_un_wpp.toml --set start_year=1950 --set years=151 --format csv";
+
+  // Key figures: 1950, the last estimate, the UN projection for 2100 and the model with the chosen factors.
+  const last = values.length - 1;
+  const big = (v) => `${fmt(v / div, v / div < 10 ? 1 : 0)} ${escapeHtml(unit)}`;
+  const kpi = (label, value, note, cls = "") =>
+    `<div class="kpi"><span>${escapeHtml(label)}</span><b class="${cls}">${value}</b><small>${escapeHtml(note)}</small></div>`;
+  let modelKpi = kpi(t("pop_model"), big(values[last]), t("pop_kpi_same"));
+  if (modelValues) {
+    const diff = (modelValues.at(-1) / values[last] - 1) * 100;
+    modelKpi = kpi(
+      t("pop_model"),
+      big(modelValues.at(-1)),
+      t("pop_kpi_diff", { diff: (diff > 0 ? "+" : "") + fmt(diff, 1) + " %" }),
+      diff >= 0 ? "up" : "down",
+    );
+  }
+  $("pop-kpis").innerHTML =
+    kpi(String(years[0]), big(values[0]), t("pop_estimate")) +
+    kpi(String(POP_LAST_ESTIMATE), big(values[jNow]), t("pop_kpi_now", { factor: fmt(values[jNow] / values[0], 1) })) +
+    kpi(String(years[last]), big(values[last]), t("pop_kpi_un")) +
+    modelKpi;
 
   $("pop-text").textContent = t("pop_text", {
     name,
