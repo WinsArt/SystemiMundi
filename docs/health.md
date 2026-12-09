@@ -57,8 +57,9 @@ somewhat more hopeful than the UN.
 - **Differences between countries, not causes.** The fit shows how income and sanitation go together with
   health across countries; part of it is other things that come with them (schooling of mothers, clinics,
   vaccines, clean water, food). The yearly shift carries on the progress of 2014–2023.
-- **No feedback to the population yet.** The deaths of the population model stay those of the UN rates;
-  fewer child deaths do not yet add people (a step for later, like the births of the education model).
+- **Feedback to the population for children only.** In `health_population.toml` the change of child
+  mortality against a reference path changes the deaths aged 0–14 ([health_population.md](health_population.md));
+  life expectancy does not yet change the deaths of adults.
 - **Drinking water is in the data but not in the model:** it rises together with sanitation and income, and
   the fit cannot separate it.
 - **No heat, epidemics or wars**; no limit to life expectancy (by 2050 still far from one).

@@ -58,9 +58,9 @@ ergibt für diese 133 Länder schon 2050 78,6 Jahre, ist also etwas zuversichtli
   über Länder hinweg mit Gesundheit zusammenhängen; ein Teil davon sind andere Dinge, die mit ihnen kommen
   (Schulbildung der Mütter, Kliniken, Impfungen, sauberes Wasser, Nahrung). Die jährliche Verschiebung schreibt
   den Fortschritt von 2014–2023 fort.
-- **Noch keine Rückwirkung auf die Bevölkerung.** Die Sterbefälle des Bevölkerungsmodells bleiben die der
-  UN-Raten; weniger gestorbene Kinder fügen noch keine Menschen hinzu (ein späterer Schritt, wie die Geburten
-  des Bildungsmodells).
+- **Rückwirkung auf die Bevölkerung nur bei Kindern.** In `health_population.toml` ändert die Kindersterblichkeit
+  gegenüber einem Referenzpfad die Sterbefälle von 0–14 ([gesundheit_bevoelkerung.md](gesundheit_bevoelkerung.md));
+  die Lebenserwartung ändert die Sterbefälle Erwachsener noch nicht.
 - **Trinkwasser ist in den Daten, aber nicht im Modell:** Es steigt mit Sanitärversorgung und Einkommen, die
   Anpassung kann es nicht trennen.
 - **Keine Hitze, Seuchen oder Kriege**; keine Obergrenze der Lebenserwartung (bis 2050 noch weit entfernt).

@@ -1,0 +1,26 @@
+# Change of the child deaths of the population model from health (docs/health_population.md,
+# docs/formulas/health_population.md). Included after `health_mortality` in the same model; it uses that file's
+# learned values, constants, stocks and `child_mortality`.
+#
+# The UN projection, which the population model follows, already holds a fall of child mortality. To count only
+# what a scenario changes, the model also calculates a reference: the under-five mortality with the GDP per
+# person of the reference path (`gdp_reference`) and basic sanitation spreading as in 2014-2023
+# (sanitation_factor 1). The deaths of the group 0-14 change by the ratio of both:
+#   child_death_change = child_mortality / mortality_reference - 1
+# With the file values both are the same calculation and the change is exactly 0.
+# The scenario gives `gdp_reference`, e.g. the GDP per person of a second growth model run with the UN population:
+#   [modules.stock_flow.health.reads]
+#   gdp_reference = { variable = "economy_reference.gdp_per_person", unit = "USD2021PPP/people/year" }
+per_region = true
+
+[flows]
+sanitation_reference_change = { unit = "%/year", formula = "min(max(0, sanitation_gain), (full_access - sanitation_reference_level) / dt)", write = false, description = "Change of the share with basic sanitation on the reference path (as in 2014-2023), up to 100 %" }
+
+[stocks]
+sanitation_reference_level = { unit = "%", initial = "sanitation_start", change = "sanitation_reference_change", nonnegative = true, write = false, description = "Share with basic sanitation on the reference path at the end of the year" }
+
+[auxiliaries]
+sanitation_reference = { unit = "%", formula = "sanitation_reference_level + sanitation_reference_change * dt", write = false, description = "People with at least basic sanitation in the year on the reference path" }
+income_change_reference = { unit = "1", formula = "ln(gdp_reference / gdp_pp_start)", write = false, description = "Change of ln(GDP per person) since the year before the first on the reference path" }
+mortality_reference = { unit = "per1000births", formula = "mortality_start * exp(mortality_income * income_change_reference + mortality_sanitation * (sanitation_reference - sanitation_start) + mortality_shift_level + mortality_drift * dt)", write = true, description = "Under-five mortality of the year on the reference path (as child_mortality, with the reference income and sanitation)" }
+child_death_change = { unit = "1", formula = "child_mortality / mortality_reference - 1", write = true, description = "Change of the deaths aged 0-14 against the reference path (0 = none, -0.1 = 10 % fewer); the population model reads it in the year after" }

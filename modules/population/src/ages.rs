@@ -17,6 +17,8 @@
 //! births(Y)         = birth_rate_factor × births_UN(Y) × scale_15-49(Y)  (mothers are mostly 15–49)
 //!                     × (1 + birth_change(Y)) if `birth_change` names a variable of another module
 //! deaths_g(Y)       = death_rate_factor × deaths_g,UN(Y) × scale_g(Y)
+//!                     × (1 + child_death_change(Y-1)) for the group 0–14 if `child_death_change` names a
+//!                     variable of another module (its value of the year before: no loop within a year)
 //! ageing_out_g(Y)   = ageing_g,UN(Y) × scale_g(Y)
 //! net_migration_g(Y) = migration_factor × net_migration_g,UN(Y)          (people, not a rate)
 //! ```
@@ -129,6 +131,12 @@ pub struct AgesConfig {
     /// births × (1 + change). Not set = no change.
     #[serde(default)]
     pub birth_change: Option<String>,
+    /// Optional: a per-country variable of another module, read with its value of the year before, by which
+    /// the deaths of the group 0–14 change (0 = none, -0.1 = 10 % fewer), e.g. "health.child_death_change"
+    /// (docs/health_population.md): deaths × (1 + change). The year before, because the other module may
+    /// itself read this model in the same year (births, people); in the first year the value is 0.
+    #[serde(default)]
+    pub child_death_change: Option<String>,
 }
 
 fn default_migration() -> String {
@@ -356,7 +364,11 @@ impl Module for PopulationByAge {
             Some(id) => vec![Read::new(id, "1")],
             None => Vec::new(),
         };
-        Declaration { writes, reads, ..Default::default() }
+        let reads_previous = match &self.config.child_death_change {
+            Some(id) => vec![Read::new(id, "1")],
+            None => Vec::new(),
+        };
+        Declaration { writes, reads, reads_previous }
     }
 
     fn init(&mut self, ctx: &mut Context) -> Result<(), EngineError> {
@@ -558,6 +570,17 @@ impl Module for PopulationByAge {
             }
             None => None,
         };
+        // Change of the child deaths from another module (year before), 1 + change per region; none = 1.
+        let child_death_multiplier: Option<Vec<f64>> = match &c.child_death_change {
+            Some(id) => {
+                let change = ctx.read_previous(id)?;
+                if change.len() != n {
+                    return Err(error(format!("`{id}` has {} values, expected one per region ({n})", change.len())));
+                }
+                Some(change.iter().map(|x| js_max(0.0, 1.0 + x)).collect())
+            }
+            None => None,
+        };
         // All flows are computed from the stocks at the start of the year, before any group changes.
         if let Some(rates) = &mut self.rates {
             // Backtest: rates per person times the simulated stocks (docs/backtest.md).
@@ -593,6 +616,9 @@ impl Module for PopulationByAge {
                         None => rates.deaths[g][i] * libm::exp(rates.death_slope[g][i] * since_centre),
                     };
                     deaths[g][i] = c.death_rate_factor * rate * p;
+                    if let (0, Some(m)) = (g, &child_death_multiplier) {
+                        deaths[g][i] *= m[i];
+                    }
                     ageing[g][i] = rates.ageing[g][i] * p;
                     migration[g][i] = match &rates.migration_people {
                         Some(people) => c.migration_factor * people[g][i],
@@ -613,6 +639,9 @@ impl Module for PopulationByAge {
                 for g in 0..GROUPS.len() {
                     let s = scale(&self.stock, g, i);
                     deaths[g][i] = c.death_rate_factor * data.deaths[g][i] * s;
+                    if let (0, Some(m)) = (g, &child_death_multiplier) {
+                        deaths[g][i] *= m[i];
+                    }
                     ageing[g][i] = data.ageing[g][i] * s;
                     migration[g][i] = c.migration_factor * data.net_migration[g][i];
                 }
