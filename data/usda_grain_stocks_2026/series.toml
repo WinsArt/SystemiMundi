@@ -1,0 +1,12 @@
+# Time series of this pack (docs/data.md).
+[stocks]
+file = "stocks.csv"
+column = "stocks"
+unit = "t"
+description = "Ending stocks of cereals (nine grains, rice milled) at the end of the market year"
+
+[consumption]
+file = "stocks.csv"
+column = "consumption"
+unit = "t/year"
+description = "Domestic consumption of cereals (food, feed, seed, industry, waste) in the market year"

@@ -10,12 +10,12 @@ It asks: **is there enough grain in the world for every country to keep its supp
 
 - Scenario: `scenarios/food_market.toml` (132 countries, 2024–2050). "What if" with
   `--set modules.stock_flow.cereals.constants.harvest_factor.value=0.9` (a tenth less harvest
-  everywhere), `rest_of_world_factor` (supply of the countries outside the set) or the factors of the
-  population model.
+  everywhere), `rest_of_world_factor` (supply of the countries outside the set), `shock_factor` (one bad
+  year everywhere in 2026, [grain_stocks.md](grain_stocks.md)) or the factors of the population model.
 - Web page: section "Is there enough to eat?", "Trade: world market" ([web.md](web.md)).
 - New in model files: `total(name)`, the sum over all regions ([model_files.md](model_files.md)).
 - The market itself is the model file `models/cereal_world_market.toml`; the scenario includes it
-  together with `cereal_harvest` and `cereal_balance`.
+  together with `cereal_harvest`, `cereal_balance` and `cereal_no_stocks` (stocks unchanged).
 - Data as in the food balance, plus `un_wpp_2024_population` for the people of 2014–2023.
 - Formulas: [formulas/food_market.md](formulas/food_market.md). Assumptions:
   [assumptions/food_market.md](assumptions/food_market.md).
@@ -86,7 +86,7 @@ grows more slowly.
   no less waste. Exporters keep what they cannot sell (more food and feed for them).
 - **The rest of the world is a fixed amount** and does not react to the market; its own harvest is not
   modelled.
-- **No stocks.** A bad year is not softened by grain in store.
+- **No stocks.** A bad year is not softened by grain in store; with stocks: [grain_stocks.md](grain_stocks.md).
 - `harvest_factor` acts on every country in the same year in the same way; real bad years are regional.
 - The limits of the food balance ([food_balance.md](food_balance.md)) apply: country means, food supply
   instead of intake, other foods fixed per person.

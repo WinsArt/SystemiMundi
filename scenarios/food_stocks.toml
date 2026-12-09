@@ -1,0 +1,32 @@
+# Grain stocks as a buffer (docs/grain_stocks.md): as scenarios/food_market.toml, but every country keeps
+# its cereal stocks of 2023/24 (USDA). When the world market cannot meet its wish it takes from its stocks,
+# down to working stocks; afterwards it fills them up again. Try a bad year everywhere in 2026:
+#   systemimundi --data data run --scenario scenarios/food_stocks.toml --set modules.stock_flow.cereals.constants.shock_factor.value=0.9
+#   systemimundi --data data run --scenario scenarios/food_market.toml --set modules.stock_flow.cereals.constants.shock_factor.value=0.9
+# FAOSTAT and USDA data: profile `open` only (packs fao_cereals_2025, fao_food_balances_2026, usda_grain_stocks_2026).
+format_version = 1
+name = "Grain stocks as a buffer: cereals, stocks and food energy per person with a world market (FAOSTAT, USDA PSD, UN WPP 2024)"
+description = "Cereal supply, stocks and food energy per person of 132 countries 2024-2050; stocks soften a bad year."
+seed = 1
+years = 27
+start_year = 2024
+
+# The 132 countries of the cereal region set with a complete food balance 2014-2023.
+[regions]
+set = "fao_food_balances_2026"
+
+[modules.population_ages]
+age_pack = "un_wpp_2024_ages"
+pack = "un_wpp_2024_population"
+birth_rate_factor = 1.0
+death_rate_factor = 1.0
+migration_factor = 1.0
+
+[modules.stock_flow.cereals]
+description = "Cereal harvest per country as in food_population.toml, a world market for cereals with grain stocks, then supply, use and food energy per person."
+# Harvest, world market and balance: the model files in models/ (docs/model_files.md).
+include = ["cereal_harvest", "cereal_balance", "cereal_world_market", "cereal_stocks"]
+
+# The population of the age-group model of the same year (it runs first).
+[modules.stock_flow.cereals.reads]
+people = { variable = "population_ages.total", unit = "people" }

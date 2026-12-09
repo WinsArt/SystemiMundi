@@ -1,0 +1,30 @@
+# Grain stocks as a buffer for bad years (docs/grain_stocks.md, docs/formulas/grain_stocks.md): every
+# country starts with its stocks at the end of 2023/24 (USDA) and wants to keep them. Below its target it
+# wants a part of the gap every year, from its own harvest or the world market. What the market cannot
+# deliver hits the refill first; what is still missing of the country's wish comes out of its stocks, down
+# to a floor of working stocks. Included after models/cereal_world_market.toml instead of cereal_no_stocks;
+# needs `wanted`, `import_wish` and `imports` from the world market.
+per_region = true
+
+# Learned from the year before the first simulated year.
+[learned]
+stocks_start = { pack = "usda_grain_stocks_2026", series = "stocks", unit = "t", method = "last", description = "Cereal stocks at the end of the market year before the first simulated year (USDA PSD)" }
+
+[constants]
+target_factor = { value = 1.0, unit = "1", range = [0.0, 3.0], source = "scenario choice; 1 = the stocks of 2023/24 (docs/assumptions/grain_stocks.md)", description = "Stocks every country wants to keep, as a multiple of its stocks of 2023/24" }
+floor_share = { value = 0.5, unit = "1", range = [0.0, 1.0], source = "scenario choice: grain at farms, ports and mills that keeps the supply chain going counts as stock but cannot be eaten (USDA PSD definition of stocks; docs/assumptions/grain_stocks.md)", description = "Share of the target that stays in store as working stocks" }
+refill_rate = { value = 0.25, unit = "1/year", range = [0.05, 1.0], source = "scenario choice: a quarter of the gap each year; after 2010/11 world stocks grew by 12-101 Mt a year (USDA PSD; docs/assumptions/grain_stocks.md)", description = "Share of the gap to the target the country wants to fill each year" }
+
+[auxiliaries]
+stock_target = { unit = "t", formula = "target_factor * stocks_start", write = false, description = "Stocks the country wants to keep" }
+refill_wish = { unit = "t/year", formula = "refill_rate * max(0, stock_target - grain_stock)", write = true, description = "Cereals the country wants for its stocks this year" }
+short = { unit = "t/year", formula = "max(0, import_wish - imports)", write = false, description = "What the world market could not deliver of the country's import wish (0 when it is met)" }
+stocks = { unit = "t", formula = "max(0, grain_stock + stock_intake * dt - stock_release * dt)", write = true, description = "Cereal stocks at the end of the year" }
+stock_share = { unit = "1", formula = "if(wanted > 0, stocks / (wanted * dt), 0)", write = true, description = "Stocks at the end of the year as a share of a year's wish" }
+
+[flows]
+stock_intake = { unit = "t/year", formula = "max(0, refill_wish - short)", write = true, description = "Cereals put into stocks: the refill wish, less what the market could not deliver" }
+stock_release = { unit = "t/year", formula = "min(max(0, grain_stock - floor_share * stock_target) / dt, max(0, short - refill_wish))", write = true, description = "Cereals taken from stocks: what the market could not deliver of the country's own wish, down to the working stocks" }
+
+[stocks]
+grain_stock = { unit = "t", initial = "stocks_start", change = "stock_intake - stock_release", nonnegative = true, write = false, description = "Cereal stocks at the start of the year" }

@@ -369,6 +369,21 @@ for (const sets of [
     () => wasm.run_loaded(marketText, overridesToml(sets)),
   );
 }
+// Grain stocks as a buffer (docs/grain_stocks.md): a bad year with and without stocks.
+const stocksFile = path.join(root, "scenarios/food_stocks.toml");
+const stocksText = readFileSync(stocksFile, "utf8");
+for (const sets of [
+  [],
+  ["modules.stock_flow.cereals.constants.shock_factor.value=0.8", "modules.stock_flow.cereals.constants.floor_share.value=0.2"],
+  ["modules.stock_flow.cereals.constants.shock_factor.value=0.9", "modules.stock_flow.cereals.constants.target_factor.value=2"],
+]) {
+  expectSameBoth(
+    `grain stocks ${sets.join(" ") || "(file values)"}`,
+    cliOutput([...folders, "run", "--scenario", stocksFile, "--format", "json", ...setArgs(sets)]),
+    () => wasm.run_with_data(stocksText, overridesToml(sets), packs),
+    () => wasm.run_loaded(stocksText, overridesToml(sets)),
+  );
+}
 
 // CO2 with the Kaya identity, the warming and the CO2 in the air from it (docs/climate_co2.md): forecast with "what if" factors, and the backtests.
 const co2File = path.join(root, "scenarios/climate_co2.toml");

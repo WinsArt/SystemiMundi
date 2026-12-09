@@ -14,4 +14,4 @@ Model: [../food_market.md](../food_market.md), formulas:
 | no prices, no money | every wish counts the same | prices and purchasing power are not modelled; the result is what trade could do at most |
 | rest of the world | net supply as in 2014–2023 (108 million t a year), times `rest_of_world_factor` (1, range 0–2) | the countries outside the set have no harvest model here; 0 asks "what if they supply nothing" |
 | `harvest_factor` | 1, range 0.5–1.5 | scenario choice: every country's harvest as a multiple of its trend in every year, e.g. 0.9 for a bad year everywhere |
-| unsold grain | stays with the exporter as supply | no stocks in the model |
+| unsold grain | stays with the exporter as supply | stocks unchanged (`cereal_no_stocks`); with stocks: [grain_stocks.md](grain_stocks.md) |

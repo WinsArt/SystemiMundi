@@ -54,6 +54,8 @@ const harvestScenario = read(root, "scenarios", "water_harvest_egypt.toml");
 const balanceScenario = read(root, "scenarios", "food_balance.toml");
 // The same with a world market instead of fixed trade (docs/food_market.md).
 const marketScenario = read(root, "scenarios", "food_market.toml");
+// The same with grain stocks as a buffer (docs/grain_stocks.md).
+const stocksScenario = read(root, "scenarios", "food_stocks.toml");
 // Climate: CO2 by country with the Kaya identity (docs/climate_co2.md).
 const climateScenario = read(root, "scenarios", "climate_co2.toml");
 // Climate and harvest: the warming lowers the cereal yield (docs/climate_harvest.md).
@@ -122,6 +124,7 @@ const data =
   `const HARVEST_SCENARIO = ${JSON.stringify(harvestScenario)};\n` +
   `const BALANCE_SCENARIO = ${JSON.stringify(balanceScenario)};\n` +
   `const MARKET_SCENARIO = ${JSON.stringify(marketScenario)};\n` +
+  `const STOCKS_SCENARIO = ${JSON.stringify(stocksScenario)};\n` +
   `const CLIMATE_SCENARIO = ${JSON.stringify(climateScenario)};\n` +
   `const CLIMATE_HARVEST_SCENARIO = ${JSON.stringify(climateHarvestScenario)};\n` +
   `const CLIMATE_WATER_SCENARIO = ${JSON.stringify(climateWaterScenario)};\n` +

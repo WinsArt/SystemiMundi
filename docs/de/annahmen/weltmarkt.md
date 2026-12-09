@@ -14,4 +14,4 @@ Nettoeinfuhr vom Markt kommt.
 | keine Preise, kein Geld | jeder Wunsch zählt gleich | Preise und Kaufkraft sind nicht modelliert; das Ergebnis ist, was Handel höchstens leisten könnte |
 | übrige Welt | Nettolieferung wie 2014–2023 (108 Mio. t im Jahr), mal `rest_of_world_factor` (1, Bereich 0–2) | die Länder außerhalb des Sets haben hier kein Erntemodell; 0 fragt „was wäre, wenn sie nichts liefern“ |
 | `harvest_factor` | 1, Bereich 0,5–1,5 | Wahl im Szenario: die Ernte jedes Landes als Vielfaches ihres Trends in jedem Jahr, z. B. 0,9 für ein schlechtes Jahr überall |
-| unverkauftes Getreide | bleibt beim Ausfuhrland als Versorgung | keine Lager im Modell |
+| unverkauftes Getreide | bleibt beim Ausfuhrland als Versorgung | Lager unverändert (`cereal_no_stocks`); mit Lagern: [getreidelager.md](getreidelager.md) |

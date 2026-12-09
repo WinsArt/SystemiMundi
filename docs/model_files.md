@@ -149,7 +149,9 @@ The model files in `models/`:
 | `cereal_harvest` | area, yield trend, production, cereals per person (needs `people`) | all cereal scenarios except the backtest |
 | `cereal_balance` | uses of the supply, food per person, food energy, need | `food_balance`, `food_market` |
 | `cereal_trade_fixed` | net imports as in 2014-2023 times `trade_factor`, supply | `food_balance` |
-| `cereal_world_market` | the world market of [food_market.md](food_market.md), supply | `food_market` |
+| `cereal_world_market` | the world market of [food_market.md](food_market.md) with an optional bad year, supply; needs `refill_wish`, `stock_intake`, `stock_release` | `food_market`, `food_stocks` |
+| `cereal_no_stocks` | stocks unchanged: the three stock terms are 0 ([food_market.md](food_market.md)) | `food_market` |
+| `cereal_stocks` | grain stocks of 2023/24 (USDA) as a buffer after the world market, refilled afterwards ([grain_stocks.md](grain_stocks.md)) | `food_stocks` |
 | `co2_kaya` | CO₂ with the Kaya identity ([climate_co2.md](climate_co2.md)); needs `people` | `climate_co2`, `climate_co2_backtest` |
 | `co2_kaya_energy` | CO₂ with the Kaya identity including energy (energy per dollar, CO₂ per energy); needs `people` | `climate_energy`, `climate_energy_backtest` |
 | `co2_land_use` | CO₂ from land-use change per country (mean of three bookkeeping models, then a yearly share) | `climate_co2`, `climate_energy`, `food_climate` |

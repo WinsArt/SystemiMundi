@@ -1,0 +1,12 @@
+id = "usda_grain_stocks_2026"
+title = "Cereal stocks and consumption by country, market years 2010-2024 (USDA PSD)"
+source = "https://apps.fas.usda.gov/psdonline/downloads/psd_grains_pulses_csv.zip (USDA Foreign Agricultural Service, Production, Supply and Distribution, grains, file dated 10 Nov 2026)"
+retrieved = "2026-12-09"
+license = "LicenseRef-USDA-PublicDomain"
+# USDA: most information on its web site is public domain; credit is asked for (read 9 Dec 2026,
+# LICENSES/LicenseRef-USDA-PublicDomain.txt). The values of the EU member states are shared out with FAOSTAT
+# production (pack fao_cereals_2025, open profile only), so this pack stays in the open profile too.
+commercial = false
+share_alike = false
+attribution = "U.S. Department of Agriculture, Foreign Agricultural Service: Production, Supply and Distribution (PSD Online), grains, November 2026."
+notes = "Sum of the nine cereals of PSD (wheat, milled rice, corn, barley, sorghum, millet, oats, rye, mixed grain): ending stocks and domestic consumption, 1000 t times 1000. Market year 2023 is 2023/24. PSD names matched to data/countries; former states left out. The European Union (one value in PSD) is shared out among the 27 member states by their mean cereal production 2014-2023 (fao_cereals_2025), rounded to whole tonnes. Countries of the region set fao_food_balances_2026 that PSD does not list are written as 0 (11 countries, and Barbados after 2022). Built with tools/make_usda_stocks_pack.py."

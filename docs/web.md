@@ -382,6 +382,11 @@ births × 1.2, and for a need of 2500 kcal. "Trade:" switches to the world marke
 (`scenarios/food_market.toml`, [food_market.md](food_market.md)): its sliders are the harvest everywhere
 (0.5–1.5 × trend), the supply of the countries outside the set (0–2 ×), births and the need, and the
 text adds the share of all import wishes the market meets; `check.mjs` compares three settings of it.
+"World market with grain stocks" runs `scenarios/food_stocks.toml` ([grain_stocks.md](grain_stocks.md)) with
+two more sliders: the stocks every country wants to keep (0–3 × 2023/24) and the working stocks (0–1). Both
+market modes have a slider for the harvest in a bad year 2026 (0.5–1 × trend); the text then adds the
+countries below the need in that year, and with stocks a line on the chosen country's stocks and those of
+all countries. `check.mjs` compares three settings with stocks.
 
 **Meat and feed** (pack `fao_meat_2026`, [livestock.md](livestock.md)): below the limits, two sliders run
 `scenarios/food_livestock.toml` (127 countries, fixed trade): the change of diets (−5 to +2 % per year) and

@@ -116,7 +116,10 @@ and every exporter at least as much (`food_balance.rs`, [food_balance.md](food_b
 food balance; in every year no country imports and exports at once, nobody trades more than offered
 or asked, and every importer gets the same share of its wish; with the scenario's values every wish is
 met exactly, with a tenth less harvest everywhere it is not and nobody has more food energy
-(`food_market.rs`, [food_market.md](food_market.md)). `total(...)` is checked by hand in `formula.rs`.
+(`food_market.rs`, [food_market.md](food_market.md)). Grain stocks: without a bad year the world market
+with stocks runs bit for bit as without; in a bad year the market is the same, the stocks move by intake
+and release bit for bit, never fall below the working stocks and are filled up again; 11 instead of 16
+countries below the need in 2026 (`grain_stocks.rs`, [grain_stocks.md](grain_stocks.md)). `total(...)` is checked by hand in `formula.rs`.
 CO₂ (Kaya identity): GDP and CO₂ are recalculated by hand from the written factors and the UN population,
 bit for bit, for all 177 countries and years; a faster fall of CO₂ per dollar and no growth give less
 CO₂; both backtests (from 2000 and 2010) are closer than the naive forecast for the world and the

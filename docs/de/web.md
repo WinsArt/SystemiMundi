@@ -404,7 +404,12 @@ die Grenzen ([ernaehrungsbilanz.md](ernaehrungsbilanz.md)). Die Expertenansicht 
 und für einen Bedarf von 2500 kcal. „Trade:“ schaltet auf den Weltmarkt um (`scenarios/food_market.toml`,
 [weltmarkt.md](weltmarkt.md)): Seine Regler sind die Ernte überall (0,5–1,5 × Trend), die Lieferung der
 Länder außerhalb des Sets (0–2 ×), Geburten und Bedarf, und der Text nennt zusätzlich den Anteil aller
-Einfuhrwünsche, den der Markt erfüllt; `check.mjs` vergleicht drei Einstellungen davon.
+Einfuhrwünsche, den der Markt erfüllt; `check.mjs` vergleicht drei Einstellungen davon. „World market with
+grain stocks“ rechnet `scenarios/food_stocks.toml` ([getreidelager.md](getreidelager.md)) mit zwei weiteren
+Reglern: die Lager, die jedes Land halten will (0–3 × 2023/24), und die Arbeitsbestände (0–1). Beide
+Marktarten haben einen Regler für die Ernte in einem schlechten Jahr 2026 (0,5–1 × Trend); der Text nennt
+dann die Länder unter dem Bedarf in diesem Jahr, mit Lagern eine Zeile zu den Lagern des gewählten Landes und
+aller Länder. `check.mjs` vergleicht drei Einstellungen mit Lagern.
 
 **Meat and feed** (Paket `fao_meat_2026`, [tierhaltung.md](tierhaltung.md)): Unter den Grenzen rechnen zwei
 Regler `scenarios/food_livestock.toml` (127 Länder, fester Handel): die Änderung der Ernährung (−5 bis +2 %

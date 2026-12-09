@@ -1,0 +1,10 @@
+# The world market without grain stocks (docs/food_market.md): included after models/cereal_world_market.toml,
+# it keeps the stocks unchanged, as the food balance of 2014-2023 assumes. scenarios/food_stocks.toml uses
+# models/cereal_stocks.toml instead (docs/grain_stocks.md).
+# A formula needs a unit: "0 * wanted" is 0 tonnes per year.
+per_region = true
+
+[auxiliaries]
+refill_wish = { unit = "t/year", formula = "0 * wanted", write = false, description = "Cereals wanted for the stocks: none here" }
+stock_intake = { unit = "t/year", formula = "0 * wanted", write = false, description = "Cereals put into stocks: none here" }
+stock_release = { unit = "t/year", formula = "0 * wanted", write = false, description = "Cereals taken from stocks: none here" }

@@ -616,14 +616,31 @@ const I18N = {
     balance_mode: "Trade:",
     balance_mode_fixed: "as in 2014–2023",
     balance_mode_market: "world market",
+    balance_mode_stocks: "world market with grain stocks",
     hint_balance_mode:
       "“As in 2014–2023”: every country buys and sells as much as then. “World market”: every country wants as much " +
       "cereals per person as then; what its harvest does not cover it buys from the countries that have more, and " +
-      "when there is not enough for all, every importer gets the same share (no prices, no money).",
+      "when there is not enough for all, every importer gets the same share (no prices, no money). “With grain " +
+      "stocks”: in addition every country keeps its cereal stocks of 2023/24 (USDA); what the market cannot deliver " +
+      "comes out of its stocks, down to the working stocks, and afterwards it fills them up again. Try a bad harvest " +
+      "everywhere in 2026 with and without stocks.",
     balance_harvest: "Harvest everywhere",
     balance_harvest_unit: "× trend",
     balance_rest: "Supply of the other countries (e.g. Russia, Ukraine)",
     balance_model_market: "Model (world market)",
+    balance_model_stocks: "Model (world market with stocks)",
+    balance_shock: "Harvest everywhere in the bad year 2026",
+    balance_target: "Stocks every country wants to keep",
+    balance_target_unit: "× 2023/24",
+    balance_floor: "Working stocks that stay in store",
+    balance_floor_unit: "share of those stocks",
+    balance_shock_world:
+      "In the bad year {ys} the market meets {met} % of the import wishes; {c} countries with {p} billion people are " +
+      "below the need.",
+    balance_stocks:
+      "Grain stocks of {name}: {s0} million t at the end of {y0} ({share} % of a year's use); taken out in {ys}: " +
+      "{out} million t, left: {s1} million t. All countries: {w0} million t in {y0}, {wout} million t taken out in " +
+      "{ys}, {w1} million t in {y1}. Stocks help only the country that holds them: China holds more than half.",
     balance_market: "The world market meets {m0} % of all import wishes in {y0} and {m1} % in {y1}.",
     balance_trade: "Cereal trade (imports minus exports)",
     balance_trade_unit: "× 2014–2023",
