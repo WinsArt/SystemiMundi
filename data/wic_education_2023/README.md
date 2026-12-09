@@ -6,6 +6,9 @@
 | `fertility_index_ssp1`, `…_ssp2`, `…_ssp3` | children/woman | children per woman if every education level kept its births per woman of SSP2 in 2020–2025 |
 | `upper_secondary_gap_ssp1`, `…_ssp3` | % | SSP1 or SSP3 minus SSP2 of the share above, five years earlier (0 up to 2025) |
 | `fertility_gap_ssp1`, `…_ssp3` | children/woman | SSP1 or SSP3 minus SSP2 of the index, five years earlier (0 up to 2025) |
+| `schooling_ssp1`, `…_ssp2`, `…_ssp3` | year | mean years of schooling of the people aged 15–64 (both sexes), with durations of 0, 3, 6, 9, 12 and 15 years for the six levels |
+| `human_capital_ssp1`, `…_ssp2`, `…_ssp3` | 1 | human capital index of the Penn World Table for that schooling: exp(φ), φ rising by 0.134 per year for the first 4 years, 0.101 for the next 4, 0.068 after (Feenstra, Inklaar and Timmer 2015, after Caselli 2005) |
+| `human_capital_gap_ssp1`, `…_ssp3` | 1 | ln of the index of SSP1 or SSP3 minus ln of SSP2, five years earlier (0 up to 2025) |
 
 - **Source:** Wittgenstein Centre for Demography and Global Human Capital, Population and Human Capital
   Projections 2023, version V15 (KC et al. 2024), Zenodo: population by country, year, sex, five-year age

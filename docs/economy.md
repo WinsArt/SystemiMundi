@@ -92,7 +92,8 @@ growth: without their growth the world economy of 2050 would be an eighth smalle
   the births but not yet the skills.
 - **No feedback from climate, harvest or prices yet.** Damages from warming are not in it. The GDP of the
   model drives CO₂ ([climate_economy.md](climate_economy.md)), meat ([livestock_economy.md](livestock_economy.md))
-  and water withdrawal ([water_economy.md](water_economy.md)) in coupled scenarios; the other scenarios of
+  and water withdrawal ([water_economy.md](water_economy.md)) in coupled scenarios, and the education path
+  changes its skills ([education_economy.md](education_economy.md)); the other scenarios of
   those models still use the straight line.
 - **Two sources.** The growth rates come from the Penn World Table (national prices), the level of GDP
   from the World Bank (PPP); 22 countries without a labour share in the Penn World Table (e.g. Bangladesh,

@@ -131,6 +131,11 @@ pub struct AgesConfig {
     /// births × (1 + change). Not set = no change.
     #[serde(default)]
     pub birth_change: Option<String>,
+    /// Which year of `birth_change` is read: "current" (default, the same year; the other module runs first) or
+    /// "previous" (the year before, 0 in the first year), for scenarios where the other module itself needs this
+    /// model in the same year, e.g. a growth model that reads the workers (docs/education_economy.md).
+    #[serde(default = "default_current")]
+    pub birth_change_year: String,
     /// Optional: a per-country variable of another module, read with its value of the year before, by which
     /// the deaths of the group 0–14 change (0 = none, -0.1 = 10 % fewer), e.g. "health.child_death_change"
     /// (docs/health_population.md): deaths × (1 + change). The year before, because the other module may
@@ -141,6 +146,9 @@ pub struct AgesConfig {
 
 fn default_migration() -> String {
     "rate".into()
+}
+fn default_current() -> String {
+    "current".into()
 }
 fn default_fixed() -> String {
     "fixed".into()
@@ -315,6 +323,12 @@ impl PopulationByAge {
                 config.fertility
             )));
         }
+        if !["current", "previous"].contains(&config.birth_change_year.as_str()) {
+            return Err(error(format!(
+                "`birth_change_year` must be \"current\" or \"previous\", got \"{}\"",
+                config.birth_change_year
+            )));
+        }
         let trends = config.mortality != "fixed" || config.migration != "rate" || config.fertility != "fixed";
         if trends && config.calibration_years.is_none() {
             return Err(error("`mortality`, `migration` and `fertility` need `calibration_years` (backtest)".into()));
@@ -360,14 +374,18 @@ impl Module for PopulationByAge {
             };
             writes.push(VarMeta::per_region(&group_var(group), "people", label));
         }
-        let reads = match &self.config.birth_change {
-            Some(id) => vec![Read::new(id, "1")],
-            None => Vec::new(),
-        };
-        let reads_previous = match &self.config.child_death_change {
-            Some(id) => vec![Read::new(id, "1")],
-            None => Vec::new(),
-        };
+        let mut reads = Vec::new();
+        let mut reads_previous = Vec::new();
+        if let Some(id) = &self.config.birth_change {
+            if self.config.birth_change_year == "previous" {
+                reads_previous.push(Read::new(id, "1"));
+            } else {
+                reads.push(Read::new(id, "1"));
+            }
+        }
+        if let Some(id) = &self.config.child_death_change {
+            reads_previous.push(Read::new(id, "1"));
+        }
         Declaration { writes, reads, reads_previous }
     }
 
@@ -562,7 +580,7 @@ impl Module for PopulationByAge {
         // Change of the births from another module (same year), 1 + change per region; none = 1.
         let birth_multiplier: Option<Vec<f64>> = match &c.birth_change {
             Some(id) => {
-                let change = ctx.read(id)?;
+                let change = if c.birth_change_year == "previous" { ctx.read_previous(id)? } else { ctx.read(id)? };
                 if change.len() != n {
                     return Err(error(format!("`{id}` has {} values, expected one per region ({n})", change.len())));
                 }

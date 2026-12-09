@@ -68,7 +68,12 @@ Futter und Entnahme (`climate_economy.rs`, `livestock_economy.rs`, `water_econom
 Referenzsterblichkeit bewegt sich nicht mit dem Szenario; die Änderung wird bitgenau nachgerechnet; 2024 ändert sich
 nichts, 2025 unterscheiden sich die Kinder von 0–14 um die UN-Sterbefälle mal die Änderung von 2024 (auf ein
 Millionstel); mehr Sanitärversorgung gibt weniger gestorbene Kinder und mehr Menschen (`health_population.rs`,
-[gesundheit_bevoelkerung.md](gesundheit_bevoelkerung.md)). Bildung und Bevölkerung gekoppelt:
+[gesundheit_bevoelkerung.md](gesundheit_bevoelkerung.md)). Bildung und Wirtschaft gekoppelt: Auf dem mittleren Pfad
+sind BIP, Fähigkeiten und Bevölkerung bitgenau die von `economy_growth.toml`; die Änderung der Fähigkeiten wird
+bitgenau aus dem Paket nachgerechnet, und die Fähigkeiten sind die des mittleren Pfades mal 1 + Änderung; vor
+2026 ändert sich nichts; schnellere Bildung gibt mehr BIP je Person, stockende weniger; ein falsches
+`birth_change_year` wird abgelehnt (`education_economy.rs`, [bildung_wirtschaft.md](bildung_wirtschaft.md)). Der
+Neubau von `wic_education_2023` aus den heruntergeladenen WIC-Dateien ergibt die früheren Spalten byteweise gleich. Bildung und Bevölkerung gekoppelt:
 Die Regionen sind die 200 Länder des Wittgenstein-Pakets; auf dem Mittelweg sind Bevölkerung, Geburten und
 Kinder bitgleich zu denen ohne Bildungsmodell; auf den Pfaden 1, −1 und 0,5 werden die Bildung der Frauen,
 der Fruchtbarkeitsindex und die Änderung der Geburten bitgenau aus dem Paket nachgerechnet, die Pfade

@@ -62,7 +62,12 @@ and population coupled: with the file values the change of the child deaths is 0
 equals that of `health_economy.toml` bit for bit; the reference mortality does not move when the scenario does;
 the change is recalculated bit for bit; in 2024 nothing changes, in 2025 the children aged 0–14 differ by the UN
 deaths times the change of 2024 (to a millionth); more sanitation gives fewer child deaths and more people
-(`health_population.rs`, [health_population.md](health_population.md)). Education
+(`health_population.rs`, [health_population.md](health_population.md)). Education and economy coupled: on the
+middle path GDP, skills and population equal `economy_growth.toml` bit for bit; the change of the skills is
+recalculated bit for bit from the pack, and the skills are those of the middle path times 1 + the change; nothing
+changes before 2026; faster schooling gives more GDP per person, stalled less; a wrong `birth_change_year` is
+refused (`education_economy.rs`, [education_economy.md](education_economy.md)). Rebuilding `wic_education_2023`
+from the downloaded WIC files gives the earlier columns byte for byte. Education
 and population coupled: the regions are the 200 countries of the Wittgenstein Centre pack; on the middle path
 the population, births and children equal those without the education model bit for bit; on the paths 1,
 −1 and 0.5 the education of the women, the fertility index and the change of the births are recalculated bit

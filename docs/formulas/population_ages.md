@@ -45,6 +45,9 @@ With the option `child_death_change = "<variable>"` the deaths of the group 0–
 `1 + change` of that per-country variable **of the year before**, at least 0 (e.g. `health.child_death_change`,
 [health_population.md](../health_population.md)); the year before, because the other model reads births and people
 of this model in the same year; in the first year the value is 0. Not set = no change.
+With `birth_change_year = "previous"` the births read `birth_change` of the year before as well (0 in the first
+year), for scenarios where the other model reads this one in the same year ([education_economy.md](../education_economy.md));
+default `"current"`.
 The UN publishes no migration by age, so it is computed from the balance of the UN numbers:
 ```
 M_g,UN(Y) = P_g,UN(Y) − (P_g,UN(Y-1) + I_g,UN(Y) − D_g,UN(Y) − O_g,UN(Y))

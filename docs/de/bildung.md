@@ -81,8 +81,9 @@ stockenden Pfad leben 2100 0,63 Mrd. Menschen mehr auf der Welt, mehr als der sc
 „fast alle“ hinaus.
 
 ## Grenzen
-- **Bildung ändert hier nur die Geburten.** Schule senkt auch die Kindersterblichkeit, hebt das Einkommen
-  und ändert die Wanderung; das Wittgenstein Centre nimmt einiges davon in seine Szenarien (SSP1 hat zum
+- **Bildung ändert hier nur die Geburten.** Mit dem Wachstumsmodell hebt sie auch die Fähigkeiten der
+  Arbeitskräfte ([bildung_wirtschaft.md](bildung_wirtschaft.md)). Schule senkt auch die Kindersterblichkeit und
+  ändert die Wanderung; das Wittgenstein Centre nimmt einiges davon in seine Szenarien (SSP1 hat zum
   Beispiel eine niedrigere Sterblichkeit), das Modell nicht.
 - **Die Geburten je Bildungsstufe bleiben die von 2020–2025.** Im Index behält jede Bildungsstufe ihre
   Geburten je Frau; dass sie in allen Stufen sinken, steckt in der UN-Vorausschau, nicht in der Änderung.

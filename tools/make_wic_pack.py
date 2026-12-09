@@ -32,11 +32,20 @@
 #     upper_secondary_gap_ssp1(Y) = women_upper_secondary_ssp1(Y - 5) - women_upper_secondary_ssp2(Y - 5)
 #     fertility_gap_ssp1(Y)       = fertility_index_ssp1(Y - 5) - fertility_index_ssp2(Y - 5)
 #   (the same for SSP3), 0 up to 2025 (the scenarios are the same in 2020);
+# - schooling = mean years of schooling of the people aged 15-64 (both sexes, WIC age groups 15-60), with the
+#   durations 0, 3, 6, 9, 12 and 15 years for the levels e1 (no education) to e6 (post-secondary); WIC uses
+#   durations per country, which are not in the files; only the ratio between two scenarios is used, so the
+#   durations matter little;
+# - human_capital = exp(phi(schooling)), the human capital index of the Penn World Table (Feenstra, Inklaar and
+#   Timmer 2015 after Caselli 2005): phi rises by 0.134 per year of schooling for the first 4 years, by 0.101
+#   for the next 4 and by 0.068 after 8;
+# - human_capital_gap_ssp1(Y) = ln(human_capital_ssp1(Y - 5)) - ln(human_capital_ssp2(Y - 5)), the same for
+#   SSP3, 0 up to 2025, as the other gaps;
 # - every value is written with 6 significant digits (the source has fewer certain digits; keeps the
 #   page small);
 # - countries: WIC region codes "reg<M49>" with region_level "country", mapped to the ids of
 #   data/countries/regions.csv by the M49 code; WIC regions without a match are printed and left out.
-import csv, os, sys
+import csv, math, os, sys
 
 folder, out = sys.argv[1], sys.argv[2]
 PACK = 'wic_education_2023'
@@ -44,6 +53,8 @@ SCENARIOS = ['SSP1', 'SSP2', 'SSP3']
 LEVELS = ['e1', 'e2', 'e3', 'e4', 'e5', 'e6']
 MOTHER_AGES = [15, 20, 25, 30, 35, 40, 45]
 YOUNG = [20, 25, 30, 35]  # women aged 20-39
+WORKING = [15, 20, 25, 30, 35, 40, 45, 50, 55, 60]  # people aged 15-64
+YEARS_OF = {'e1': 0.0, 'e2': 3.0, 'e3': 6.0, 'e4': 9.0, 'e5': 12.0, 'e6': 15.0}
 RATES_YEAR = 2020         # ASFR of the period 2020-2025
 FIRST, LAST = 2020, 2100
 
@@ -62,15 +73,22 @@ with open(os.path.join(folder, 'ASFR_AE_SSPs_V15.csv'), encoding='utf-8', newlin
         if int(r['Time']) == RATES_YEAR and r['sex'] == 'f':
             asfr[(r['region'], int(r['agest']), r['edu'])] = float(r['SSP2'])
 
-# Women in thousands: (scenario, region, year, age, level) -> people.
+# Women in thousands: (scenario, region, year, age, level) -> people. People aged 15-64 of both sexes in
+# thousands: (scenario, region, year, level) -> people.
 women = {}
+working = {}
 labels = {}
 for s in SCENARIOS:
     with open(os.path.join(folder, 'PROJresult_AGE_%s_V15.csv' % s), encoding='utf-8', newline='') as f:
         for r in csv.DictReader(f):
-            if r['region_level'] != 'country' or r['sex'] != 'f' or r['edu'] not in LEVELS:
+            if r['region_level'] != 'country' or r['edu'] not in LEVELS:
                 continue
             age = int(r['agest'])
+            if age in WORKING and r['sex'] in ('f', 'm'):
+                key = (s, r['region'], int(r['Time']), r['edu'])
+                working[key] = working.get(key, 0.0) + float(r['pop'])
+            if r['sex'] != 'f':
+                continue
             if age < 15 or age > 45:
                 continue
             labels[r['region']] = r['region_label']
@@ -108,7 +126,15 @@ def values(s, code, t):
             return None
         for e, x in zip(LEVELS, sh):
             index += x * asfr[(code, age, e)]
-    return 100.0 * young_upper / young_total, 5.0 * index / 1000.0
+    people = sum(working[(s, code, t, e)] for e in LEVELS)
+    years = sum(working[(s, code, t, e)] * YEARS_OF[e] for e in LEVELS) / people
+    return 100.0 * young_upper / young_total, 5.0 * index / 1000.0, years, human_capital(years)
+
+
+def human_capital(years):
+    """Human capital index of the Penn World Table for the mean years of schooling `years`."""
+    phi = 0.134 * min(years, 4.0) + 0.101 * min(max(years - 4.0, 0.0), 4.0) + 0.068 * max(years - 8.0, 0.0)
+    return math.exp(phi)
 
 
 rows = []
@@ -134,6 +160,11 @@ for cid in sorted(regions):
             return 0.0
         return at(s, column, year - 5) - at('SSP2', column, year - 5)
 
+    def log_gap(s, column, year):
+        if year - 5 < FIRST:
+            return 0.0
+        return math.log(at(s, column, year - 5)) - math.log(at('SSP2', column, year - 5))
+
     for year in range(FIRST, LAST + 1):
         row = [cid, year]
         for column in range(2):
@@ -142,6 +173,11 @@ for cid in sorted(regions):
         for column in range(2):
             for s in ('SSP1', 'SSP3'):
                 row.append(gap(s, column, year))
+        for column in (2, 3):
+            for s in SCENARIOS:
+                row.append(at(s, column, year))
+        for s in ('SSP1', 'SSP3'):
+            row.append(log_gap(s, 3, year))
         rows.append(row)
 
 for cid, why in missing:
@@ -149,7 +185,7 @@ for cid, why in missing:
 
 os.makedirs(os.path.join(out, PACK), exist_ok=True)
 columns = ['women_upper_secondary_' + s.lower() for s in SCENARIOS] + \
-          ['fertility_index_' + s.lower() for s in SCENARIOS] +           ['upper_secondary_gap_ssp1', 'upper_secondary_gap_ssp3', 'fertility_gap_ssp1', 'fertility_gap_ssp3']
+          ['fertility_index_' + s.lower() for s in SCENARIOS] +           ['upper_secondary_gap_ssp1', 'upper_secondary_gap_ssp3', 'fertility_gap_ssp1', 'fertility_gap_ssp3'] +           ['schooling_' + s.lower() for s in SCENARIOS] + ['human_capital_' + s.lower() for s in SCENARIOS] +           ['human_capital_gap_ssp1', 'human_capital_gap_ssp3']
 with open(os.path.join(out, PACK, 'education.csv'), 'w', encoding='utf-8', newline='') as f:
     w = csv.writer(f, lineterminator='\n')
     w.writerow(['region', 'year'] + columns)
@@ -169,4 +205,5 @@ for cid in ['DEU', 'NGA', 'IND', 'NER', 'BRA']:
         r25 = next(r for r in rows if r[0] == cid and r[1] == 2025)
         r50 = next(r for r in rows if r[0] == cid and r[1] == 2050)
         print(cid, 'upper secondary 2025', ['%.1f' % x for x in r25[2:5]], '2050', ['%.1f' % x for x in r50[2:5]],
-              '| index 2025', ['%.2f' % x for x in r25[5:8]], '2050', ['%.2f' % x for x in r50[5:8]])
+              '| index 2025', ['%.2f' % x for x in r25[5:8]], '2050', ['%.2f' % x for x in r50[5:8]],
+              '| schooling 2025', ['%.1f' % x for x in r25[12:15]], '2050', ['%.1f' % x for x in r50[12:15]])

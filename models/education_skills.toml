@@ -1,0 +1,20 @@
+# Change of the human capital per worker from the education path (docs/education_economy.md,
+# docs/formulas/education_economy.md). Included after `education_births` in the same model; it uses that file's
+# `path_up` and `path_down` (weights of SSP1 and SSP3).
+#
+# The human capital index of the Penn World Table rises with the mean years of schooling of the people aged 15-64
+# (pack wic_education_2023, tools/make_wic_pack.py). The growth model carries on the rise of 2014-2023, about the
+# middle path SSP2; this file gives the change against it:
+#   skill_change = exp(path_up x gap of SSP1 + path_down x gap of SSP3) - 1
+# with the gaps of ln(human capital) to SSP2 five years earlier. On the middle path (education_path 0) it is
+# exactly 0. The growth model multiplies its skills by 1 + skill_change:
+#   [modules.stock_flow.economy.reads]
+#   education_skills = { variable = "education.skill_change", unit = "1" }
+per_region = true
+
+[data]
+capital_gap_ssp1 = { pack = "wic_education_2023", series = "human_capital_gap_ssp1", unit = "1" }
+capital_gap_ssp3 = { pack = "wic_education_2023", series = "human_capital_gap_ssp3", unit = "1" }
+
+[auxiliaries]
+skill_change = { unit = "1", formula = "exp(path_up * capital_gap_ssp1 + path_down * capital_gap_ssp3) - 1", write = true, description = "Change of the human capital per worker against the middle path (0 = none, 0.05 = 5 % more), from the mean years of schooling of the people aged 15-64" }
