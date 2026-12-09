@@ -1,0 +1,11 @@
+id = "wb_wgi_2026"
+title = "Worldwide Governance Indicators: six governance scores by country, 1996-2025 (World Bank, 2025 revision)"
+source = "https://www.worldbank.org/en/publication/worldwide-governance-indicators (World Bank API, source 3, series GOV_WGI_VA.SC, GOV_WGI_PV.SC, GOV_WGI_GE.SC, GOV_WGI_RQ.SC, GOV_WGI_RL.SC, GOV_WGI_CC.SC)"
+retrieved = "2026-12-08"
+license = "CC-BY-4.0"
+# World Bank metadata of the six series (read 8 Dec 2026): License_Type CC BY-4.0. Open profile only for now,
+# like wdi_gdp_2026 and the other World Bank packs (docs/data.md).
+commercial = false
+share_alike = false
+attribution = "World Bank, Worldwide Governance Indicators, 2025 revision (www.govindicators.org): governance scores 0-100, retrieved 8 December 2026, CC BY 4.0."
+notes = "governance.csv: the six governance scores (0-100, 100 = best) by country and year 1996-2025 where published (every second year until 2002). regions.csv: the 205 countries with a rule-of-law score in every year 2014-2024 (South Sudan from 2010). Built with tools/make_wb_wgi_pack.py."

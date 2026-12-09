@@ -1,0 +1,34 @@
+# Governance (docs/governance.md, docs/formulas/governance.md): the rule-of-law score of every country (World Bank
+# Worldwide Governance Indicators, 0-100) and, as a view, the chance of a war year: a year with at least 1000
+# battle-related deaths (UCDP).
+# - The score stays as in the year before the first: in the backtest the ten-year trend was worse than keeping
+#   the last value (tools/fit_governance_war.py). `reform` adds points every year (or takes them away).
+# - War risk: a logistic curve fitted to 205 countries and 2005-2024 (tools/fit_governance_war.py): countries
+#   with weak rule of law have far more war years. Cause and effect run both ways (wars also destroy the rule of
+#   law), so this is a view, not a law: `link` sets how strongly the score counts (1 = as fitted, 0 = not at all).
+# - `risk_ratio` (chance now / chance with the score of 2024) is what the conflict model reads in
+#   scenarios/governance_conflict.toml: flight and battle deaths change with it.
+per_region = true
+
+[learned]
+rule_start = { pack = "wb_wgi_2026", series = "rule_of_law", unit = "points", method = "last", description = "Rule-of-law score in the year before the first" }
+
+[constants]
+reform = { value = 0.0, unit = "points/year", range = [-1.0, 1.0], source = "scenario choice; 0 = the score stays; e.g. 0.5 for half a point more every year: in 2014-2024 one country in ten gained at least that much, one in ten lost at least as much (World Bank WGI, docs/assumptions/governance.md)", description = "Change of the rule-of-law score every year" }
+intercept = { value = -3.7411, unit = "1", range = [-3.7411, -3.7411], source = "own fit, tools/fit_governance_war.py: logistic regression of war years (>= 1000 battle-related deaths, UCDP via World Bank WDI) on the rule-of-law score of the year before (World Bank WGI), 205 countries 2005-2024 (docs/assumptions/governance.md)", description = "Log-odds of a war year at a score of 50" }
+slope = { value = -0.13353, unit = "1/points", range = [-0.13353, -0.13353], source = "own fit, tools/fit_governance_war.py, as intercept (docs/assumptions/governance.md)", description = "Change of the log-odds of a war year per point of rule of law" }
+centre = { value = 50.0, unit = "points", range = [50.0, 50.0], source = "definition: the score the fit is centred at", description = "Score at which the log-odds equal the intercept" }
+link = { value = 1.0, unit = "1", range = [0.0, 1.5], source = "view: 1 = the link as fitted; 0 = the score does not matter (every country then has the chance at a score of 50, 2.3 % a year) (docs/assumptions/governance.md)", description = "Strength of the link between rule of law and war risk" }
+top = { value = 100.0, unit = "points", range = [100.0, 100.0], source = "definition: the best score of the WGI scale", description = "Highest score" }
+
+[flows]
+rule_change = { unit = "points/year", formula = "max(0 - rule_level / dt, min((top - rule_level) / dt, reform))", write = false, description = "Change of the score during the year, so that it stays between 0 and 100" }
+
+[stocks]
+rule_level = { unit = "points", initial = "rule_start", change = "rule_change", nonnegative = true, write = false, description = "Rule-of-law score at the start of the year" }
+
+[auxiliaries]
+rule_of_law = { unit = "points", formula = "rule_level + rule_change * dt", write = true, description = "Rule-of-law score at the end of the year (0-100, World Bank WGI scale)" }
+war_risk = { unit = "1", formula = "1 / (1 + exp(0 - (intercept + link * slope * (rule_of_law - centre))))", write = true, description = "Chance of a war year (at least 1000 battle-related deaths) in the next year, as a view" }
+risk_start = { unit = "1", formula = "1 / (1 + exp(0 - (intercept + link * slope * (rule_start - centre))))", write = false, description = "Chance of a war year with the score of the year before the first" }
+risk_ratio = { unit = "1", formula = "war_risk / risk_start", write = true, description = "Chance of a war year as a multiple of that with the score of the year before the first; read by the conflict model (docs/governance.md)" }

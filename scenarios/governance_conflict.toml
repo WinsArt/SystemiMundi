@@ -1,0 +1,36 @@
+# Governance and conflicts (docs/governance.md, docs/conflict.md): the rule of law of the governance model changes
+# the chance of a war year, and flight and battle deaths of the conflict model change with it, as a view. With
+# reform 0 every chance stays as in 2024 and the conflict model runs as in scenarios/conflict_displacement.toml,
+# only for the 205 countries of the governance pack. Change a value to ask "what if":
+#   systemimundi --data data run --scenario scenarios/governance_conflict.toml --set modules.stock_flow.governance.constants.reform.value=0.5
+#   systemimundi --data data run --scenario scenarios/governance_conflict.toml --set modules.stock_flow.governance.constants.link.value=0
+# World Bank, UNHCR and UCDP data: profile `open` only (packs wb_wgi_2026, unhcr_displacement_2026).
+format_version = 1
+name = "Governance and conflicts: rule of law, war risk, refugees and battle deaths by country (World Bank WGI; UNHCR; UCDP)"
+description = "Rule of law of 205 countries 2025-2050 with an optional reform; the chance of a war year changes flight and battle deaths of the conflict model, as a view."
+seed = 1
+years = 26
+start_year = 2025
+
+# The 205 countries with a rule-of-law score in every year 2014-2024.
+[regions]
+set = "wb_wgi_2026"
+
+[modules.population_ages]
+age_pack = "un_wpp_2024_ages"
+pack = "un_wpp_2024_population"
+birth_rate_factor = 1.0
+death_rate_factor = 1.0
+migration_factor = 1.0
+
+[modules.stock_flow.governance]
+description = "Rule-of-law score with an optional reform, and the chance of a war year as a view."
+include = ["governance_war"]
+
+[modules.stock_flow.conflict]
+description = "Refugees and asylum-seekers from every country; flight and battle deaths change with the chance of a war year."
+include = ["conflict_displacement"]
+
+[modules.stock_flow.conflict.reads]
+people = { variable = "population_ages.total", unit = "people" }
+risk_factor = { variable = "governance.risk_ratio", unit = "1" }

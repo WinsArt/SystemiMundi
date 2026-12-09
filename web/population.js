@@ -147,6 +147,7 @@ function loadPopulation() {
   loadForest();
   loadFish();
   loadDisaster();
+  loadGovernance();
   runPopModel();
 }
 
@@ -1215,6 +1216,142 @@ function drawDisaster(id, name) {
   $("disaster-text").textContent = text;
 }
 
+// ---- Governance: rule of law, the chance of a war year and with it refugees and battle deaths ----------
+// The engine runs scenarios/governance_conflict.toml (GOVERNANCE_SCENARIO, models/governance_war.toml and
+// models/conflict_displacement.toml) from 2025 to 2050 (docs/governance.md). Not in the commercial build (World
+// Bank pack, profile open).
+const GOVERNANCE_FILE = "scenarios/governance_conflict.toml";
+const GOVERNANCE_KEYS = [
+  { key: "governance.constants.reform", name: "gov_reform", unit: "gov_reform_unit", min: -1, max: 1, step: 0.1 },
+  { key: "governance.constants.link", name: "gov_link", unit: "gov_link_unit", min: 0, max: 1.5, step: 0.1 },
+];
+/** @type {Record<string, number>} */
+const governanceValues = {
+  "governance.constants.reform": 0,
+  "governance.constants.link": 1,
+};
+/** @type {{ base: RunReport | null, run: RunReport | null }} */
+const governance = { base: null, run: null };
+
+function governanceSets() {
+  return GOVERNANCE_KEYS.map((k) => `modules.stock_flow.${k.key}.value=${tomlNumber(governanceValues[k.key])}`);
+}
+
+function governanceOverrides() {
+  return GOVERNANCE_KEYS.map((k) => `[modules.stock_flow.${k.key}]\nvalue = ${tomlNumber(governanceValues[k.key])}\n`).join(
+    "",
+  );
+}
+
+function loadGovernance() {
+  try {
+    governance.base = JSON.parse(wasm_bindgen.run_loaded(GOVERNANCE_SCENARIO, ""));
+  } catch (_) {
+    return; // pack not built in (commercial build): no part
+  }
+  governance.run = governance.base;
+  $("governance").hidden = false;
+  const box = $("governance-controls");
+  let pending = false;
+  for (const k of GOVERNANCE_KEYS) {
+    const control = sliderControl(box, {
+      id: "governance_" + k.key.replace(/\./g, "_"),
+      name: t(k.name),
+      unit: t(k.unit),
+      min: k.min,
+      max: k.max,
+      step: k.step,
+      value: governanceValues[k.key],
+      meta: null,
+      onChange: (v) => {
+        if (!Number.isFinite(v) || v < k.min || v > k.max) return control.set(governanceValues[k.key]);
+        governanceValues[k.key] = v;
+        if (pending) return;
+        pending = true;
+        requestAnimationFrame(() => {
+          pending = false;
+          try {
+            governance.run = JSON.parse(wasm_bindgen.run_loaded(GOVERNANCE_SCENARIO, governanceOverrides()));
+          } catch (e) {
+            lastError = e && e.message ? e.message : String(e);
+            showError();
+            governance.run = null;
+          }
+          if (population) drawGovernance($("pop-country").value, population.names[$("pop-country").value]);
+        });
+      },
+    });
+  }
+}
+
+/**
+ * @param {string} id
+ * @param {string} name
+ */
+function drawGovernance(id, name) {
+  if (!governance.base) return;
+  $("governance-command").textContent =
+    `systemimundi --data data run --scenario ${GOVERNANCE_FILE} --format csv` +
+    governanceSets().map((s) => ` --set ${s}`).join("");
+  const run = governance.run;
+  if (!run) {
+    $("governance-text").textContent = "";
+    return;
+  }
+  const frames = run.record.frames;
+  const start = frames[0].values, end = frames[frames.length - 1].values;
+  const year = frames[frames.length - 1].year, first = frames[0].year;
+  const labels = run.record.variables.find((v) => v.id === "governance.rule_of_law").labels;
+  const i = labels.indexOf(id);
+  let text = "";
+  if (i < 0) {
+    text = t("gov_none", { name });
+  } else {
+    text = t("gov_country", {
+      name,
+      first,
+      year,
+      sFrom: fmt(start["governance.rule_of_law"][i], 1),
+      sTo: fmt(end["governance.rule_of_law"][i], 1),
+      rFrom: fmt(100 * start["governance.war_risk"][i], 1),
+      rTo: fmt(100 * end["governance.war_risk"][i], 1),
+    });
+    text +=
+      " " +
+      t("gov_conflict_country", {
+        year,
+        abroad: peopleText(end["conflict.displaced_abroad"][i]),
+        deaths: fmt(end["conflict.battle_deaths"][i]),
+      });
+  }
+  const sumOf = (/** @type {number[]} */ xs) => xs.reduce((x, y) => x + y, 0);
+  const wars = (/** @type {RunReport} */ r) => sumOf(r.record.frames[r.record.frames.length - 1].values["governance.war_risk"]);
+  const expected = wars(run), diff = expected - wars(/** @type {RunReport} */ (governance.base));
+  const rounded = fmt(Math.abs(diff), 1);
+  text +=
+    " " +
+    t("gov_world", {
+      n: labels.length,
+      year,
+      wars: fmt(expected, 1),
+      diff: (rounded === fmt(0, 1) ? "±" : diff > 0 ? "+" : "−") + rounded,
+      high: end["governance.war_risk"].filter((x) => x > 0.1).length,
+    });
+  const last = (/** @type {RunReport} */ r, /** @type {string} */ v) =>
+    sumOf(r.record.frames[r.record.frames.length - 1].values[v]);
+  const abroad = last(run, "conflict.displaced_abroad");
+  const away = abroad - last(/** @type {RunReport} */ (governance.base), "conflict.displaced_abroad");
+  const millions = fmt(Math.abs(away) / 1e6, 1);
+  text +=
+    " " +
+    t("gov_conflict_world", {
+      abroad: fmt(abroad / 1e6, 1),
+      diff: (millions === fmt(0, 1) ? "±" : away > 0 ? "+" : "−") + millions,
+      deaths: fmt(last(run, "conflict.battle_deaths") / 1e3),
+    });
+  $("governance-text").textContent = text;
+}
+
 // ---- Urbanization: urban share with the urban-rural growth difference ------------------------------
 // The engine runs scenarios/urban_population.toml (URBAN_SCENARIO, models/urban_share.toml) from 2025 to
 // 2050 (docs/urban.md). Not in the commercial build (World Bank pack, profile open).
@@ -1540,6 +1677,7 @@ function drawPopulation() {
   drawForest(id, name);
   drawFish(id, name);
   drawDisaster(id, name);
+  drawGovernance(id, name);
   drawHistory(id, name);
   drawBacktest(id);
 

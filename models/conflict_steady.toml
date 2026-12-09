@@ -1,0 +1,7 @@
+# Conflicts and displacement without a link to governance (docs/conflict.md): included after
+# models/conflict_displacement.toml, it keeps the risk of war as in 2015-2024. scenarios/governance_conflict.toml
+# instead reads `risk_factor` from the governance model.
+per_region = true
+
+[auxiliaries]
+risk_factor = { unit = "1", formula = "1", write = false, description = "Risk of war as a multiple of 2015-2024: always 1 here" }

@@ -23,7 +23,7 @@ migration_factor = 1.0
 
 [modules.stock_flow.conflict]
 description = "Refugees and asylum-seekers from every country: flight and returns as in 2015-2024, wars as a view."
-include = ["conflict_displacement"]
+include = ["conflict_displacement", "conflict_steady"]
 
 [modules.stock_flow.conflict.reads]
 people = { variable = "population_ages.total", unit = "people" }

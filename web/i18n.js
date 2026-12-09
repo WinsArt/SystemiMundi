@@ -455,6 +455,29 @@ const I18N = {
     disaster_world:
       "The {n} countries in {year}: {total} million a year ({diff} against the file values), {extra} million of them " +
       "from the warming; warming {warming} K.",
+    h_governance: "What if? Rule of law and war",
+    hint_governance:
+      "How well do laws, courts and police work, and does that make wars less likely? The rule-of-law score of the " +
+      "World Bank (0–100) stays as in 2024; the first slider adds or removes points every year. As a view: countries " +
+      "with weak rule of law had far more war years (at least 1000 battle deaths, UCDP) in 2005–2024. Cause and effect " +
+      "run both ways, so the second slider sets how strongly the score counts (1 = as fitted, 0 = not at all). " +
+      "Flight and battle deaths of the conflict model change by the same factor as the chance of a war year.",
+    gov_reform: "Change of the rule-of-law score",
+    gov_reform_unit: "points a year",
+    gov_link: "Link between rule of law and war",
+    gov_link_unit: "× fitted",
+    gov_country:
+      "{name}: rule of law {sFrom} of 100 in {first}, {sTo} in {year}; chance of a war year {rFrom} % in {first}, " +
+      "{rTo} % in {year} (a view).",
+    gov_none: "{name}: no rule-of-law score of the World Bank for every year 2014–2024.",
+    gov_world:
+      "The {n} countries in {year}: {wars} war years expected a year ({diff} against the file values; 2015–2024: " +
+      "8.8 a year), {high} countries with a chance above 10 %.",
+    gov_conflict_country:
+      "Refugees and asylum-seekers from there in {year}: {abroad}; battle deaths {deaths} a year (expected).",
+    gov_conflict_world:
+      "Flight and battle deaths change with the chance of a war year: {abroad} million people abroad ({diff} million " +
+      "against the file values), {deaths} thousand battle deaths a year (expected).",
     h_urban: "What if? Towns and cities",
     hint_urban:
       "How many people live in towns and cities? As in the UN projections, urban people grow faster than rural " +

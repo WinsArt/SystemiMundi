@@ -68,7 +68,9 @@ from Iran and Pakistan. The model does not know such turns. Change the sliders t
 
 ## Limits
 - **Wars are not explained.** The model carries on the wars of 2015–2024 or ends them. It does not start new
-  ones, and it does not know where the next one will be.
+  ones, and it does not know where the next one will be. Coupled with the rule of law
+  (`scenarios/governance_conflict.toml`, [governance.md](governance.md)), flight and battle deaths change with
+  the chance of a war year, but only where there was flight or war in 2015–2024.
 - **One return rate for the whole world.** In reality people return when a war ends, all at once (Syria
   2025), or never.
 - **Hosts keep their share.** In reality new refugees go mostly to neighbouring countries, so a new war in

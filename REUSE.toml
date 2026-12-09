@@ -182,6 +182,13 @@ precedence = "aggregate"
 SPDX-FileCopyrightText = "2026 The World Bank (World Development Indicators; Internal Displacement Monitoring Centre), adapted by SystemiMundi contributors"
 SPDX-License-Identifier = "CC-BY-4.0"
 
+# Adapted from the World Bank Worldwide Governance Indicators (data/wb_wgi_2026/README.md, tools/make_wb_wgi_pack.py).
+[[annotations]]
+path = ["data/wb_wgi_2026/**"]
+precedence = "aggregate"
+SPDX-FileCopyrightText = "2026 The World Bank (Worldwide Governance Indicators), adapted by SystemiMundi contributors"
+SPDX-License-Identifier = "CC-BY-4.0"
+
 # Adapted from the IMF World Economic Outlook (data/imf_weo_fiscal_2026/README.md, tools/make_imf_weo_pack.py);
 # IMF terms for data, pointer and notes in LICENSES/.
 [[annotations]]

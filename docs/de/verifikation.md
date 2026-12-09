@@ -106,7 +106,13 @@ nachgerechnet; mit Zuchtfaktor 0 bleibt die Aquakultur wie 2024; der Rückwärts
 (`fishery.rs`, [fischerei.md](fischerei.md)). Naturkatastrophen: Die Regionen sind die des Klimamodells; die
 erwarteten Vertreibungen, je 1000 Menschen und durch die Erwärmung werden aus dem IDMC-Anteil, den Menschen und
 der Erwärmung bitgenau nachgerechnet; ohne den Erwärmungsterm folgen sie nur den Menschen, und das Klima bleibt
-bitgleich; der Rückwärtstest lernt nur bis 2017 (`disaster.rs`, [naturkatastrophen.md](naturkatastrophen.md)).
+bitgleich; der Rückwärtstest lernt nur bis 2017 (`disaster.rs`, [naturkatastrophen.md](naturkatastrophen.md)). Regierungsführung: Die Regionen sind die 205
+Länder des Governance-Pakets; Wert und Wahrscheinlichkeit eines Kriegsjahres werden bitgenau nachgerechnet,
+auch wenn der Wert fällt; ohne Reform bleibt der Wert wie 2024; ohne Verbindung hat jedes Land die
+Wahrscheinlichkeit bei einem Wert von 50 (`governance.rs`, [regierungsfuehrung.md](regierungsfuehrung.md)). Regierungsführung und Konflikte: Ohne Reform
+rechnet das Konfliktmodell für die 205 Länder bitgleich wie allein; mit Reform sind Flucht und Kampftote die des
+Konfliktmodells allein mal dem Risikoverhältnis, bitgenau, und weniger Menschen sind im Ausland
+(`governance_conflict.rs`).
 Bevölkerung und Nahrung gekoppelt: Mit allen Faktoren 1 ist Getreide
 je Person bitgleich zur Fortschreibung mit UN-Bevölkerung und wird aus dem Bevölkerungsmodell von Hand
 nachgerechnet; mit weniger Geburten bleibt die Ernte bitgleich, und jedes Land hat weniger Menschen und

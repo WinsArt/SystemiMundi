@@ -675,6 +675,31 @@ expectSameBoth(
   () => wasm.backtest(disasterBacktestText, "", packs),
   () => wasm.backtest_loaded(disasterBacktestText, ""),
 );
+// Governance (docs/governance.md): rule of law and, as a view, the chance of a war year.
+const governanceFile = path.join(root, "scenarios/governance_war.toml");
+const governanceText = readFileSync(governanceFile, "utf8");
+for (const sets of [
+  [],
+  ["modules.stock_flow.governance.constants.reform.value=-0.6", "modules.stock_flow.governance.constants.link.value=0.5"],
+]) {
+  expectSameBoth(
+    `governance ${sets.join(" ") || "(file values)"}`,
+    cliOutput([...folders, "run", "--scenario", governanceFile, "--format", "json", ...setArgs(sets)]),
+    () => wasm.run_with_data(governanceText, overridesToml(sets), packs),
+    () => wasm.run_loaded(governanceText, overridesToml(sets)),
+  );
+}
+// Governance and conflicts (docs/governance.md): the chance of a war year changes flight and battle deaths.
+const governanceConflictFile = path.join(root, "scenarios/governance_conflict.toml");
+const governanceConflictText = readFileSync(governanceConflictFile, "utf8");
+for (const sets of [[], ["modules.stock_flow.governance.constants.reform.value=0.5"]]) {
+  expectSameBoth(
+    `governance and conflicts ${sets.join(" ") || "(file values)"}`,
+    cliOutput([...folders, "run", "--scenario", governanceConflictFile, "--format", "json", ...setArgs(sets)]),
+    () => wasm.run_with_data(governanceConflictText, overridesToml(sets), packs),
+    () => wasm.run_loaded(governanceConflictText, overridesToml(sets)),
+  );
+}
 // Sea level (docs/sea_level.md): global mean sea level from the warming, people near sea level.
 const seaFile = path.join(root, "scenarios/climate_sea_level.toml");
 const seaText = readFileSync(seaFile, "utf8");

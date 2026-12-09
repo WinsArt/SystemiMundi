@@ -33,6 +33,7 @@ declare const FINANCE_SCENARIO: string;
 declare const SEA_SCENARIO: string;
 declare const FOREST_SCENARIO: string;
 declare const FISH_SCENARIO: string;
+declare const GOVERNANCE_SCENARIO: string;
 declare const DISASTER_SCENARIO: string;
 /** Licence profile of the build: "open" or "commercial" (web/build.mjs). */
 declare const PROFILE: string;
