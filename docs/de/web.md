@@ -381,12 +381,13 @@ Eine Zeile nennt für das gewählte Land den erzeugten Fisch je Person, Wildfang
 gezüchteten Anteil; eine zweite den Fisch aller 204 Länder, den gezüchteten Anteil und den Fisch je Person. Die
 Expertenansicht zeigt den Terminal-Befehl.
 
-**What if? Natural disasters.** Nur im Bau mit Profil `open` (Pakete `wdi_disaster_2026`, `wdi_gdp_2026`).
-Zwei Schieberegler rechnen `scenarios/disaster_climate.toml` ([naturkatastrophen.md](naturkatastrophen.md)) von
-2025 bis 2050 für 177 Länder: den Anteil der Vertreibungen, den Schutz erspart (0–90 %), und die Zunahme der
-Vertreibungen je Grad Erwärmung (0–30 %). Eine Zeile nennt für das gewählte Land die erwarteten Vertreibungen
-durch Katastrophen im Jahr, je 1000 Menschen und durch die Erwärmung; eine zweite die aller 177 Länder und die
-Erwärmung. Die Expertenansicht zeigt den Terminal-Befehl.
+**What if? Natural disasters.** Nur im Bau mit Profil `open` (Pakete `wdi_disaster_2026`, `wdi_gdp_2026`,
+`wdi_coast_2026`). Drei Schieberegler rechnen `scenarios/disaster_sea.toml` ([naturkatastrophen.md](naturkatastrophen.md),
+[naturkatastrophen_meer.md](naturkatastrophen_meer.md)) von 2025 bis 2050 für 177 Länder: den Anteil der
+Vertreibungen, den Schutz erspart (0–90 %), die Zunahme der Vertreibungen je Grad Erwärmung (0–30 %) und den Anstieg
+des Meeresspiegels, der Küstenfluten verdoppelt (5–50 cm). Eine Zeile nennt für das gewählte Land die erwarteten
+Vertreibungen durch Katastrophen im Jahr, je 1000 Menschen, durch die Erwärmung und durch das höhere Meer; eine
+zweite die aller 177 Länder, den Anstieg des Meeresspiegels und die Erwärmung. Die Expertenansicht zeigt den Terminal-Befehl.
 
 **What if? Rule of law and war.** Nur im Bau mit Profil `open` (Paket `wb_wgi_2026`). Zwei Schieberegler rechnen
 `scenarios/governance_conflict.toml` ([regierungsfuehrung.md](regierungsfuehrung.md)) von 2025 bis 2050 für 205 Länder:
@@ -403,10 +404,12 @@ gewählte Land den Stadtanteil 2025 und 2050 sowie Stadt- und Landbevölkerung 2
 Landbevölkerung aller 204 Länder. Die Expertenansicht zeigt den Terminal-Befehl.
 
 **What if? Wars and refugees.** Nur im Bau mit Profil `open` (Paket `unhcr_displacement_2026`). Drei
-Schieberegler rechnen `scenarios/conflict_displacement.toml` ([konflikt.md](konflikt.md)) von 2025 bis 2050 für
+Schieberegler rechnen `scenarios/conflict_population.toml` ([konflikt.md](konflikt.md),
+[konflikt_bevoelkerung.md](konflikt_bevoelkerung.md)) von 2025 bis 2050 für
 237 Länder: die Kriege von 2015–2024 (0–3 × so heftig), die Flucht aus den übrigen Ländern (0–3 ×) und die
 Rückkehr (0–5 × die von 2015–2024). Eine Zeile nennt für das gewählte Land die Geflüchteten und Asylsuchenden
-aus ihm und in ihm 2025 und 2050 mit ihrem Anteil an der Bevölkerung, bei einem Land mit Krieg die Kampftoten;
+aus ihm und in ihm 2025 und 2050 mit ihrem Anteil an der Bevölkerung, bei einem Land mit Krieg die Kampftoten
+und seine Menschen 2050 gegenüber Flucht und Rückkehr wie 2015–2024 (der UN-Projektion);
 eine zweite die Menschen im Ausland aller Länder 2050, den Unterschied zu den Werten der Datei und die
 Kampftoten. Die Expertenansicht zeigt den Terminal-Befehl.
 

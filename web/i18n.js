@@ -560,18 +560,23 @@ const I18N = {
       "at random; this is the expected number a year. Every country keeps its mean share of people displaced in " +
       "2014–2023 (IDMC), applied to its growing population. The first slider adds protection (warnings, dikes, safer " +
       "houses); the second says how much more displacement each degree of warming above 2014–2023 brings (7 % like " +
-      "heavy rain, an assumption). The warming comes from the climate model.",
+      "heavy rain, an assumption). The third says how much sea-level rise doubles coastal floods (15 cm, Vitousek et " +
+      "al. 2017); the coastal share of the displacements is the share of people living 5 m or less above the sea. The " +
+      "warming and the sea level come from the climate model.",
     disaster_protection: "Displacements avoided by protection",
     disaster_protection_unit: "%",
     disaster_weather: "More displacement per degree of warming",
     disaster_weather_unit: "% per K",
+    disaster_doubling: "Sea-level rise that doubles coastal floods",
+    disaster_doubling_unit: "cm",
     disaster_country:
       "{name}: expected {from} thousand people displaced by disasters a year in {first}, {to} thousand in {year} " +
-      "({per} per 1000 people), {extra} thousand of them from the warming above 2014–2023.",
+      "({per} per 1000 people), {extra} thousand of them from the warming above 2014–2023 ({sea} thousand from the " +
+      "higher sea).",
     disaster_none: "{name}: not among the countries of the climate model.",
     disaster_world:
       "The {n} countries in {year}: {total} million a year ({diff} against the file values), {extra} million of them " +
-      "from the warming; warming {warming} K.",
+      "from the warming ({sea} million from a sea {rise} cm higher than in 2025); warming {warming} K.",
     h_governance: "What if? Rule of law and war",
     hint_governance:
       "How well do laws, courts and police work, and does that make wars less likely? The rule-of-law score of the " +
@@ -616,7 +621,8 @@ const I18N = {
       "of 2015–2024 (UNHCR); each year 2.6 % of all people abroad return home, as in 2015–2024. Wars are a view here, " +
       "not explained: the first slider changes how violent the wars of 2015–2024 stay (21 countries with at least 1000 " +
       "battle deaths in a year, UCDP), the second the flight from all other countries, the third the returns. Every " +
-      "host country keeps its share of 2024.",
+      "host country keeps its share of 2024. The UN population projection already holds flight and returns as in " +
+      "2015–2024; only the people who flee or return beyond that move between the countries of origin and the hosts.",
     conflict_war: "Wars of 2015–2024",
     conflict_other: "Flight from other countries",
     conflict_return: "Returns",
@@ -627,6 +633,7 @@ const I18N = {
       "{name}: {aFrom} refugees and asylum-seekers from the country in {first}, {aTo} in {year} ({aShare} % of its " +
       "people); it hosts {hFrom} → {hTo} ({hShare} % of its people).",
     conflict_war_country: "War in 2015–2024: on average {deaths} battle deaths a year.",
+    conflict_people: "People of the country in {year}: {people} ({diff} against flight and returns as in 2015–2024).",
     conflict_world:
       "All {n} countries in {year}: {abroad} million people abroad ({diff} million against the file values); " +
       "{deaths} thousand battle deaths a year.",

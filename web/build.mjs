@@ -93,7 +93,7 @@ const healthScenario = read(root, "scenarios", "health_economy.toml");
 // Poverty: incomes, extreme poverty and the affordability of a healthy diet (docs/poverty.md).
 const povertyScenario = read(root, "scenarios", "poverty_economy.toml");
 // Conflicts and displacement: refugees and asylum-seekers by country (docs/conflict.md).
-const conflictScenario = read(root, "scenarios", "conflict_displacement.toml");
+const conflictScenario = read(root, "scenarios", "conflict_population.toml");
 // Urbanization: urban share with the urban-rural growth difference (docs/urban.md).
 const urbanScenario = read(root, "scenarios", "urban_population.toml");
 // Public finances: public debt with the growth model (docs/finance.md).
@@ -104,8 +104,9 @@ const seaScenario = read(root, "scenarios", "climate_sea_level.toml");
 const forestScenario = read(root, "scenarios", "forest_species.toml");
 // Fisheries and aquaculture: wild catch, farmed fish and fish per person (docs/fishery.md).
 const fishScenario = read(root, "scenarios", "fish_production.toml");
-// Natural disasters: expected displacements with people, protection and warming (docs/disasters.md).
-const disasterScenario = read(root, "scenarios", "disaster_climate.toml");
+// Natural disasters: expected displacements with people, protection, warming and sea level (docs/disasters.md,
+// docs/disaster_sea.md).
+const disasterScenario = read(root, "scenarios", "disaster_sea.toml");
 // Governance: rule of law, the chance of a war year and with it refugees and battle deaths (docs/governance.md).
 const governanceScenario = read(root, "scenarios", "governance_conflict.toml");
 // All packs of data/, read like the command line reads them. Only packs whose licence allows

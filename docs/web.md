@@ -363,11 +363,12 @@ farmed; a second line the fish of all 204 countries, the share farmed and the fi
 shows the terminal command.
 
 **What if? Natural disasters.** Only in the build with profile `open` (packs `wdi_disaster_2026`,
-`wdi_gdp_2026`). Two sliders run `scenarios/disaster_climate.toml` ([disasters.md](disasters.md)) from 2025 to
-2050 for 177 countries: the share of the displacements avoided by protection (0–90 %) and the growth of the
-displacements per degree of warming (0–30 %). A line gives, for the chosen country, the expected displacements
-by disasters a year, per 1000 people and from the warming; a second line those of all 177 countries and the
-warming. The expert view shows the terminal command.
+`wdi_gdp_2026`, `wdi_coast_2026`). Three sliders run `scenarios/disaster_sea.toml` ([disasters.md](disasters.md),
+[disaster_sea.md](disaster_sea.md)) from 2025 to 2050 for 177 countries: the share of the displacements avoided by
+protection (0–90 %), the growth of the displacements per degree of warming (0–30 %) and the sea-level rise that
+doubles coastal floods (5–50 cm). A line gives, for the chosen country, the expected displacements by disasters a
+year, per 1000 people, from the warming and from the higher sea; a second line those of all 177 countries, the
+sea-level rise and the warming. The expert view shows the terminal command.
 
 **What if? Rule of law and war.** Only in the build with profile `open` (pack `wb_wgi_2026`). Two sliders run
 `scenarios/governance_conflict.toml` ([governance.md](governance.md)) from 2025 to 2050 for 205 countries: the yearly
@@ -383,10 +384,11 @@ urban share in 2025 and 2050 and the urban and rural people in 2050; a second li
 all 204 countries. The expert view shows the terminal command.
 
 **What if? Wars and refugees.** Only in the build with profile `open` (pack `unhcr_displacement_2026`). Three
-sliders run `scenarios/conflict_displacement.toml` ([conflict.md](conflict.md)) from 2025 to 2050 for 237
+sliders run `scenarios/conflict_population.toml` ([conflict.md](conflict.md), [conflict_population.md](conflict_population.md)) from 2025 to 2050 for 237
 countries: the wars of 2015–2024 (0–3 × as violent), the flight from the other countries (0–3 ×) and the returns
 (0–5 × those of 2015–2024). A line gives, for the chosen country, the refugees and asylum-seekers from it and in
-it in 2025 and 2050 with their share of its people, and for a country with a war its battle deaths; a second
+it in 2025 and 2050 with their share of its people, for a country with a war its battle deaths, and its people
+in 2050 against flight and returns as in 2015–2024 (the UN projection); a second
 line the people abroad of all countries in 2050, the difference to the file values and the battle deaths. The
 expert view shows the terminal command.
 
