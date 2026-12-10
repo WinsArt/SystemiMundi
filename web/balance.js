@@ -3,7 +3,8 @@
 //
 // Display only; the engine runs scenarios/food_balance.toml (BALANCE_SCENARIO, trade as in 2014-2023),
 // scenarios/food_market.toml (MARKET_SCENARIO, a world market) or scenarios/food_stocks.toml
-// (STOCKS_SCENARIO, a world market with grain stocks), as chosen on the page.
+// (STOCKS_SCENARIO, a world market with grain stocks) or scenarios/food_prices.toml (PRICES_SCENARIO, a world
+// market with a world price, docs/food_prices.md), as chosen on the page.
 // The page scripts are plain scripts that share one global scope; web/build.mjs puts them into the
 // page in the order of index.html (core, water, place, harvest, population, map, food, balance, climate, main).
 // Types: web/types.d.ts, checked by `npm run typecheck` in web/ (docs/web.md).
@@ -20,22 +21,26 @@ const BALANCE_MODES = {
   fixed: { scenario: () => BALANCE_SCENARIO, file: "scenarios/food_balance.toml", model: "balance_model" },
   market: { scenario: () => MARKET_SCENARIO, file: "scenarios/food_market.toml", model: "balance_model_market" },
   stocks: { scenario: () => STOCKS_SCENARIO, file: "scenarios/food_stocks.toml", model: "balance_model_stocks" },
+  prices: { scenario: () => PRICES_SCENARIO, file: "scenarios/food_prices.toml", model: "balance_model_prices" },
 };
+/** @param {string} mode */
+const balanceModeOf = (mode) => (mode === "market" || mode === "stocks" || mode === "prices" ? mode : "fixed");
 // The bad year of the shock slider: `shock_after` years after the first simulated year (model file).
 const BALANCE_SHOCK_AFTER = 2;
 // The sliders: where the value sits in the scenario, its range and step, and in which mode it exists.
 // Defaults are those of the files.
 const BALANCE_SETTINGS = [
   { key: "trade", modes: ["fixed"], name: "balance_trade", unit: "balance_trade_unit", table: "modules.stock_flow.cereals.constants.trade_factor", field: "value", value: 1, min: 0, max: 2, step: 0.05 },
-  { key: "harvest", modes: ["market", "stocks"], name: "balance_harvest", unit: "balance_harvest_unit", table: "modules.stock_flow.cereals.constants.harvest_factor", field: "value", value: 1, min: 0.5, max: 1.5, step: 0.05 },
-  { key: "shock", modes: ["market", "stocks"], name: "balance_shock", unit: "balance_harvest_unit", table: "modules.stock_flow.cereals.constants.shock_factor", field: "value", value: 1, min: 0.5, max: 1, step: 0.05 },
-  { key: "rest", modes: ["market", "stocks"], name: "balance_rest", unit: "balance_trade_unit", table: "modules.stock_flow.cereals.constants.rest_of_world_factor", field: "value", value: 1, min: 0, max: 2, step: 0.05 },
+  { key: "harvest", modes: ["market", "stocks", "prices"], name: "balance_harvest", unit: "balance_harvest_unit", table: "modules.stock_flow.cereals.constants.harvest_factor", field: "value", value: 1, min: 0.5, max: 1.5, step: 0.05 },
+  { key: "shock", modes: ["market", "stocks", "prices"], name: "balance_shock", unit: "balance_harvest_unit", table: "modules.stock_flow.cereals.constants.shock_factor", field: "value", value: 1, min: 0.5, max: 1, step: 0.05 },
+  { key: "rest", modes: ["market", "stocks", "prices"], name: "balance_rest", unit: "balance_trade_unit", table: "modules.stock_flow.cereals.constants.rest_of_world_factor", field: "value", value: 1, min: 0, max: 2, step: 0.05 },
   { key: "target", modes: ["stocks"], name: "balance_target", unit: "balance_target_unit", table: "modules.stock_flow.cereals.constants.target_factor", field: "value", value: 1, min: 0, max: 3, step: 0.1 },
   { key: "floor", modes: ["stocks"], name: "balance_floor", unit: "balance_floor_unit", table: "modules.stock_flow.cereals.constants.floor_share", field: "value", value: 0.5, min: 0, max: 1, step: 0.05 },
-  { key: "births", modes: ["fixed", "market", "stocks"], name: "pop_factor_birth", unit: "pop_factor_unit", table: "modules.population_ages", field: "birth_rate_factor", value: 1, min: 0.5, max: 1.5, step: 0.05 },
-  { key: "need", modes: ["fixed", "market", "stocks"], name: "balance_need", unit: "balance_kcal_unit", table: "modules.stock_flow.cereals.constants.need", field: "value", value: 2100, min: 1800, max: 2500, step: 50 },
+  { key: "response", modes: ["prices"], name: "balance_response", unit: "balance_response_unit", table: "modules.stock_flow.cereals.constants.price_response", field: "value", value: 1, min: 0, max: 2, step: 0.1 },
+  { key: "births", modes: ["fixed", "market", "stocks", "prices"], name: "pop_factor_birth", unit: "pop_factor_unit", table: "modules.population_ages", field: "birth_rate_factor", value: 1, min: 0.5, max: 1.5, step: 0.05 },
+  { key: "need", modes: ["fixed", "market", "stocks", "prices"], name: "balance_need", unit: "balance_kcal_unit", table: "modules.stock_flow.cereals.constants.need", field: "value", value: 2100, min: 1800, max: 2500, step: 50 },
 ];
-/** @type {"fixed" | "market" | "stocks"} */
+/** @type {"fixed" | "market" | "stocks" | "prices"} */
 let balanceMode = "fixed";
 const balanceActive = () => BALANCE_SETTINGS.filter((s) => s.modes.includes(balanceMode));
 const balanceValues = Object.fromEntries(BALANCE_SETTINGS.map((s) => [s.key, s.value]));
@@ -100,7 +105,7 @@ function loadBalance() {
   });
   const mode = $("balance-mode");
   const savedMode = recall("balance-mode");
-  mode.value = savedMode === "market" || savedMode === "stocks" ? savedMode : "fixed";
+  mode.value = balanceModeOf(savedMode);
   mode.addEventListener("change", () => {
     remember("balance-mode", mode.value);
     setBalanceMode(mode.value);
@@ -136,7 +141,7 @@ function loadBalance() {
 
 // Shows the sliders of the mode and runs it (its own values once, then with the sliders).
 function setBalanceMode(mode) {
-  balanceMode = mode === "market" || mode === "stocks" ? mode : "fixed";
+  balanceMode = balanceModeOf(mode);
   for (const s of BALANCE_SETTINGS) balanceControls[s.key].div.hidden = !s.modes.includes(balanceMode);
   if (!balance.base[balanceMode]) {
     try {
@@ -266,6 +271,25 @@ function drawBalance() {
       wout: fmt(total("stock_release", ys) / 1e6),
       w1: fmt(total("stocks", y1) / 1e6),
       y1,
+    });
+  } else if (balanceMode === "prices") {
+    // The world price (one number for the world) and what the chosen country gives up because of it.
+    const price = (/** @type {number} */ year) => fmt(at(run, "world_price", year), 2);
+    const peak = run.record.frames.reduce((best, f) => {
+      const p = f.values[`${BALANCE_MODEL}.world_price`][0];
+      return p > best.p ? { p, year: f.year } : best;
+    }, { p: 0, year: y0 });
+    const cut = (/** @type {number} */ year) => fmt(at(run, "cut_share", year) * 100, 1);
+    $("balance-stocks").textContent = t("balance_prices", {
+      y0,
+      y1,
+      p0: price(y0),
+      p1: price(y1),
+      peak: fmt(peak.p, 2),
+      py: peak.year,
+      name,
+      e: fmt(at(run, "elasticity", y0), 2),
+      cut: cut(peak.year),
     });
   } else {
     $("balance-stocks").textContent = "";

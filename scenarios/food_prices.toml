@@ -1,0 +1,31 @@
+# Is there enough to eat with a world market and a world price? (docs/food_prices.md) As scenarios/food_market.toml,
+# but when the grain offered is less than the grain wanted, a world price rises and every country buys less by its
+# price elasticity: poorer countries more. With price_response = 0 it gives exactly food_market.
+#   systemimundi --data data run --scenario scenarios/food_prices.toml --set modules.stock_flow.cereals.constants.harvest_factor.value=0.9
+# FAOSTAT and World Bank data: profile `open` only.
+format_version = 1
+name = "Food balance with a world market and a world price: cereals and food energy per person (FAOSTAT, World Bank, ERS)"
+description = "As food_market, but when grain is short a world price rises and poorer countries buy less (price elasticities by income)."
+seed = 1
+years = 27
+start_year = 2024
+
+# The 132 countries of the cereal region set with a complete food balance 2014-2023.
+[regions]
+set = "fao_food_balances_2026"
+
+[modules.population_ages]
+age_pack = "un_wpp_2024_ages"
+pack = "un_wpp_2024_population"
+birth_rate_factor = 1.0
+death_rate_factor = 1.0
+migration_factor = 1.0
+
+[modules.stock_flow.cereals]
+description = "Cereal harvest per country as in food_population.toml, a world market for cereals with a world price, then supply, use and food energy per person."
+# Harvest, world market and balance: the model files in models/ (docs/model_files.md).
+include = ["cereal_harvest", "cereal_balance", "cereal_world_market", "cereal_prices", "cereal_no_stocks"]
+
+# The population of the age-group model of the same year (it runs first).
+[modules.stock_flow.cereals.reads]
+people = { variable = "population_ages.total", unit = "people" }

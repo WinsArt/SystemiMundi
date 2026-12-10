@@ -369,6 +369,21 @@ for (const sets of [
     () => wasm.run_loaded(marketText, overridesToml(sets)),
   );
 }
+// A world price of cereals (docs/food_prices.md): elasticities from income, with a second source for gaps.
+const pricesFile = path.join(root, "scenarios/food_prices.toml");
+const pricesText = readFileSync(pricesFile, "utf8");
+for (const sets of [
+  [],
+  ["modules.stock_flow.cereals.constants.harvest_factor.value=0.9"],
+  ["modules.stock_flow.cereals.constants.harvest_factor.value=0.8", "modules.stock_flow.cereals.constants.price_response.value=0.5"],
+]) {
+  expectSameBoth(
+    `food prices ${sets.join(" ") || "(file values)"}`,
+    cliOutput([...folders, "run", "--scenario", pricesFile, "--format", "json", ...setArgs(sets)]),
+    () => wasm.run_with_data(pricesText, overridesToml(sets), packs),
+    () => wasm.run_loaded(pricesText, overridesToml(sets)),
+  );
+}
 // Grain stocks as a buffer (docs/grain_stocks.md): a bad year with and without stocks.
 const stocksFile = path.join(root, "scenarios/food_stocks.toml");
 const stocksText = readFileSync(stocksFile, "utf8");

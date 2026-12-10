@@ -128,6 +128,17 @@ pub struct LearnedSpec {
     /// on is ever read.
     #[serde(default)]
     pub until: Option<i32>,
+    /// Optional: what a region gets that has no value in one of the years. "median": the median of the
+    /// learned values of the other regions (sorted, so the order of the regions does not matter); or the
+    /// name of another learned value from a second source (which itself may only use "median"), times
+    /// the constant `missing_factor` that converts its unit into this one. Without it a missing value
+    /// is an error.
+    #[serde(default)]
+    pub missing: Option<String>,
+    /// With `missing` naming another learned value: the name of a constant whose unit is this unit
+    /// divided by the unit of the other value (e.g. 1 international dollar per dollar).
+    #[serde(default)]
+    pub missing_factor: Option<String>,
     #[serde(default)]
     pub description: Option<String>,
 }
@@ -398,10 +409,41 @@ impl Model {
                     )));
                 }
             };
+            match (l.missing.as_deref(), l.missing_factor.as_deref()) {
+                (None | Some("median"), None) => {}
+                (None | Some("median"), Some(_)) => {
+                    return Err(at("`missing_factor` only with `missing` naming another learned value"));
+                }
+                (Some(other), factor) => {
+                    let Some(o) = spec.learned.get(other) else {
+                        return Err(at(&format!(
+                            "missing = \"{other}\": use \"median\" or the name of another learned value"
+                        )));
+                    };
+                    if !matches!(o.missing.as_deref(), None | Some("median")) {
+                        return Err(at(&format!("missing = \"{other}\": that value itself may only use \"median\"")));
+                    }
+                    let Some(f) = factor.and_then(|f| spec.constants.get(f)) else {
+                        return Err(at(&format!(
+                            "missing = \"{other}\" needs `missing_factor`, the name of a constant in {} per {}",
+                            l.unit, o.unit
+                        )));
+                    };
+                    let need = unit(element, &l.unit)?.divided_by(&unit(other, &o.unit)?);
+                    if unit(element, &f.unit)? != need {
+                        return Err(at(&format!(
+                            "missing_factor: the constant is in {}, but must be in {need}",
+                            f.unit
+                        )));
+                    }
+                }
+            }
             let dim = unit(element, &l.unit)?;
             let slot = add(&mut model, element, Kind::Learned, dim)?;
             model.learned.push(LearnedSlot { slot, spec: l.clone(), years });
         }
+        // A learned value that falls back on another one is learned after it.
+        model.learned.sort_by_key(|l| matches!(l.spec.missing.as_deref(), Some(m) if m != "median"));
         for (element, r) in &spec.reads {
             if !r.variable.contains('.') {
                 return Err(fail(format!("read '{element}': variables have the form topic.name")));
@@ -740,9 +782,20 @@ impl Model {
                 )));
             }
             let mut values = Vec::with_capacity(regions.len());
-            for region in regions {
+            // Regions without a value in one of the years (only with `missing`), filled in below.
+            let mut gaps: Vec<usize> = Vec::new();
+            'regions: for (i, region) in regions.iter().enumerate() {
                 let mut ys = Vec::with_capacity(years as usize);
                 for year in end + 1 - years as i32..=end {
+                    let got = series.get(region, year).and_then(|y| match (&per, &spec.per) {
+                        (Some(per), Some(_)) => per.get(region, year).map(|d| (y, Some(d))),
+                        _ => Ok((y, None)),
+                    });
+                    if got.is_err() && spec.missing.is_some() {
+                        gaps.push(i);
+                        values.push(f64::NAN);
+                        continue 'regions;
+                    }
                     let mut y = series.get(region, year).map_err(|e| at(format!("series '{}': {e}", spec.series)))?;
                     if let (Some(per), Some(p)) = (&per, &spec.per) {
                         let d = per.get(region, year).map_err(|e| at(format!("series '{}': {e}", p.series)))?;
@@ -757,6 +810,34 @@ impl Model {
                     ys.push(y);
                 }
                 values.push(learn_value(&spec.method, &ys));
+            }
+            if !gaps.is_empty() {
+                let fill: Vec<f64> = match spec.missing.as_deref() {
+                    Some("median") => {
+                        let mut known: Vec<f64> =
+                            values.iter().enumerate().filter(|(i, _)| !gaps.contains(i)).map(|(_, v)| *v).collect();
+                        if known.is_empty() {
+                            return Err(at("no region has a value for the median".to_string()));
+                        }
+                        known.sort_by(f64::total_cmp);
+                        let k = known.len();
+                        let m = if k % 2 == 1 { known[k / 2] } else { (known[k / 2 - 1] + known[k / 2]) / 2.0 };
+                        vec![m; regions.len()]
+                    }
+                    // The other learned value (learned before this one, sorted in `new`) times the factor.
+                    Some(other) => {
+                        let slot_of =
+                            |name: &str| self.names.iter().position(|n| n == name).expect("checked in Model::new");
+                        let from = &self.slots[slot_of(other)];
+                        let factor_name = spec.missing_factor.as_deref().expect("checked in Model::new");
+                        let factor = &self.slots[slot_of(factor_name)];
+                        (0..regions.len()).map(|i| from[i] * factor[if factor.len() == 1 { 0 } else { i }]).collect()
+                    }
+                    None => unreachable!("gaps only with `missing`"),
+                };
+                for i in gaps {
+                    values[i] = fill[i];
+                }
             }
             self.slots[slot] = values;
         }

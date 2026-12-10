@@ -31,7 +31,9 @@ supply(Y)     = max(0, own(Y) + M(Y) − In(Y) + Out(Y))
 
 `shock(Y)` is 1 except in one bad year (`shock_factor`, default 1); `F`, `In` and `Out` are the refill wish,
 the intake and the release of grain stocks. In `scenarios/food_market.toml` they are 0
-(`models/cereal_no_stocks.toml`); with stocks see [grain_stocks.md](grain_stocks.md).
+(`models/cereal_no_stocks.toml`); with stocks see [grain_stocks.md](grain_stocks.md). In the model file `wish` and
+`surplus` use `demand`, the wish at the world price; without a price (`models/cereal_no_prices.toml`, elasticity
+0) `demand` = `wanted` exactly, so the formulas above hold; with a price see [food_prices.md](food_prices.md).
 `harvest_factor` = 1, `rest_of_world_factor` = 1, `need` = 2100 kcal per person and day
 ([../assumptions/food_market.md](../assumptions/food_market.md)).
 

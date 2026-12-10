@@ -182,7 +182,12 @@ Szenarios wird jeder Wunsch genau erfüllt, mit einem Zehntel weniger Ernte übe
 mehr Nahrungsenergie (`food_market.rs`, [weltmarkt.md](weltmarkt.md)). Getreidelager: Ohne schlechtes Jahr rechnet der
 Weltmarkt mit Lagern bitgleich wie ohne; in einem schlechten Jahr ist der Markt derselbe, die Lager ändern
 sich bitgenau um Ein- und Auslagerung, fallen nie unter die Arbeitsbestände und werden wieder aufgefüllt;
-2026 11 statt 16 Länder unter dem Bedarf (`grain_stocks.rs`, [getreidelager.md](getreidelager.md)). `total(...)` wird in `formula.rs`
+2026 11 statt 16 Länder unter dem Bedarf (`grain_stocks.rs`, [getreidelager.md](getreidelager.md)). Weltmarktpreis: mit
+`price_response = 0` und mit der Trendernte (genug Getreide, Preis 1) ist jeder Wert bitgleich der des Weltmarkts
+ohne Preis; mit einem Zehntel weniger Ernte steigt der Preis (1,32), der Markt wird geräumt, jedes Land spart genau
+seine Elastizität mal den Preisanstieg, und ärmere Länder haben die größeren Elastizitäten; die Länder ohne
+WDI-Einkommen bekommen eines aus der Penn World Table; unbekannte oder verschachtelte `missing`-Quellen und eine
+falsche Einheit von `missing_factor` sind Fehler (`food_prices.rs`, [weltmarkt_preise.md](weltmarkt_preise.md)). `total(...)` wird in `formula.rs`
 von Hand nachgerechnet. CO₂ (Kaya-Identität): BIP und CO₂ werden aus den geschriebenen Faktoren und der
 UN-Bevölkerung von Hand nachgerechnet, bitgenau, für alle 177 Länder und Jahre; ein schnellerer Rückgang
 des CO₂ je Dollar und kein Wachstum ergeben weniger CO₂; beide Rückwärtstests (ab 2000 und 2010) liegen
