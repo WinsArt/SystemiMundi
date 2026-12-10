@@ -182,6 +182,13 @@ mit Ländern, Links mit allen Reglern (außer *Sharing water*).
 - Rest der Rechenzeit (Altersgruppen ~120–230 ms): die Rechnung selbst und das große JSON-Ergebnis;
   erst angehen, wenn es auf der Seite spürbar wird.
 
+## Version 0.1.0 und Auffindbarkeit (10. Dez. 2026)
+Version 0.1.0 als GitHub-Release (Tag `v0.1.0`, Stand `main` nach PR #75). Der Inhaber lässt den Stand erst einmal
+stehen und schaut, ob die Seite gefunden wird. SEO erledigt: eine Seite je Thema (`food/` usw., gleiche Seite mit
+eigenem Titel, Beschreibung und kanonischer Adresse), Texte beim Bauen ins HTML, Meta- und Open-Graph-Angaben,
+`sitemap.xml`, `robots.txt` (docs/web.md). Offen (Inhaber): Domain in Google Search Console und Bing Webmaster
+Tools anmelden, Sitemap einreichen; Hinweise in passenden Foren. Danach WebMCP (unten).
+
 ## Werkzeuge für KI-Agenten im Browser (WebMCP, später; Wunsch des Inhabers, 10. Dez. 2026)
 WebMCP (W3C-Entwurf von Google und Microsoft, `navigator.modelContext`): Die Seite meldet dem KI-Assistenten
 des Browsers eigene Werkzeuge mit Name, Beschreibung und JSON-Schema, statt dass er Regler über Bildschirmfotos

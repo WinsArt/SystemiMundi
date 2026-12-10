@@ -15,6 +15,29 @@ const I18N = {
   en: {
     locale: "en-GB",
     page_title: "SystemiMundi – the world in numbers",
+    // Descriptions for search engines and shared links (<meta name="description">, web/build.mjs);
+    // one per topic page. About 150 characters, plain text.
+    meta_home:
+      "Open simulation of the world with real data: population, food, water, climate, economy and conflict. " +
+      "Change the assumptions and see what follows.",
+    meta_water:
+      "A teaching model: four groups share a river. Compare rules like majority, veto, lottery and council, change " +
+      "droughts and see who gets water and who wants to split off.",
+    meta_population:
+      "Population of every country 1950–2100 from UN data, with age groups, schooling, towns and cities. " +
+      "What if births, deaths or migration change?",
+    meta_food:
+      "Is there enough to eat? Cereal harvests, food balance and a world market with stocks, prices and " +
+      "climate for 132 countries, plus meat and feed.",
+    meta_climate:
+      "CO₂, warming, water and harvests per country; sea level, forests, fish and natural disasters. " +
+      "A transparent what-if model with real data.",
+    meta_economy:
+      "Economic growth from work, capital and productivity; research, health, poverty, the cost of a healthy " +
+      "diet and public debt, country by country.",
+    meta_conflict:
+      "Wars and refugees, rule of law and the chance of a war, shown as viewpoints with UNHCR, UCDP and " +
+      "World Bank data. What if wars end?",
     skip: "Skip to content",
     title: "SystemiMundi",
     subtitle: "The world in numbers: what if?",
