@@ -128,7 +128,12 @@ Erwärmung, DICE-2023 etwa 1 % weniger BIP 2050 (`climate_damage.rs`, [klimascha
 Fleisch- und Gasdaten, und die Reste enthalten die weggelassenen Länder; auf der Referenz ist das zusätzliche Methan
 genau 0 und Methan und GWP*-Ausstoß jedes Landes bitgenau die von `climate_co2.toml`; das Methan ist bitgenau das der
 Referenz plus das zusätzliche Methan, mit einem Methanwert je kg Fleisch für alle Länder; weniger Fleisch senkt die
-Erwärmung, mehr hebt sie (`livestock_climate.rs`, [tierhaltung_klima.md](tierhaltung_klima.md)). Fisch: Die Regionen sind die 204 Länder des Fischpakets; Fang, Aquakultur,
+Erwärmung, mehr hebt sie (`livestock_climate.rs`, [tierhaltung_klima.md](tierhaltung_klima.md)). Bildung und Gesundheit gekoppelt: Auf dem
+mittleren Pfad ist jeder Wert bitgenau der von `health_population.toml`; die Änderung der Kindersterblichkeit wird
+bitgenau aus dem Paket nachgerechnet, und die Kindersterblichkeit ist die ohne den Bildungsweg mal 1 + Änderung,
+solange Geburten und Einkommen gleich sind; vor 2026 ändert sich nichts; schnellere Bildung gibt weniger gestorbene
+Kinder, Stillstand mehr, und der Weg wirkt zusätzlich zu Geburten und Einkommen (`education_health.rs`,
+[bildung_gesundheit.md](bildung_gesundheit.md)). Fisch: Die Regionen sind die 204 Länder des Fischpakets; Fang, Aquakultur,
 gezüchteter Anteil und Fisch je Person werden aus dem Paket und den Menschen des Bevölkerungsmodells bitgenau
 nachgerechnet; mit Zuchtfaktor 0 bleibt die Aquakultur wie 2024; der Rückwärtstest lernt nur bis 2013
 (`fishery.rs`, [fischerei.md](fischerei.md)). Naturkatastrophen: Die Regionen sind die des Klimamodells; die

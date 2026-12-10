@@ -121,7 +121,11 @@ gives less GDP, CO₂ and warming, DICE-2023 about 1 % less GDP in 2050 (`climat
 gas data and the rests hold the countries left out; on the reference the extra methane is exactly 0 and the methane
 and GWP* emissions of every country those of `climate_co2.toml` bit for bit; the methane is that of the reference
 plus the extra methane bit for bit, with one methane per kg of meat for all countries; less meat lowers the warming,
-more raises it (`livestock_climate.rs`, [livestock_climate.md](livestock_climate.md)). Fish: the regions are the 204 countries of the fish
+more raises it (`livestock_climate.rs`, [livestock_climate.md](livestock_climate.md)). Education and health coupled: on the middle path
+every value equals `health_population.toml` bit for bit; the change of child mortality is recalculated bit for bit
+from the pack, and child mortality is that without the schooling link times 1 + the change while births and income
+are the same; nothing changes before 2026; faster schooling gives fewer child deaths, stalled more, and the link adds
+to the effect of births and income (`education_health.rs`, [education_health.md](education_health.md)). Fish: the regions are the 204 countries of the fish
 pack; catch, aquaculture, share farmed and fish per person are recalculated bit for bit from the pack and the
 people of the population model; with farm factor 0 aquaculture stays as in 2024; the backtest learns only until
 2013 (`fishery.rs`, [fishery.md](fishery.md)). Disasters: the regions are those of the climate model;
