@@ -48,6 +48,10 @@ of this model in the same year; in the first year the value is 0. Not set = no c
 With `birth_change_year = "previous"` the births read `birth_change` of the year before as well (0 in the first
 year), for scenarios where the other model reads this one in the same year ([education_economy.md](../education_economy.md));
 default `"current"`.
+With the option `migration_change = "<variable>"` that per-country variable (people per year) **of the year before**
+is added to the net migration, shared by the age groups as the people at the start of the year:
+`net_migration_g(Y) += change(Y−1) × population_g(Y−1) / population(Y−1)` (e.g. `conflict.migration_change`,
+[conflict_population.md](../conflict_population.md)); in the first year the value is 0. Not set = no change.
 The UN publishes no migration by age, so it is computed from the balance of the UN numbers:
 ```
 M_g,UN(Y) = P_g,UN(Y) − (P_g,UN(Y-1) + I_g,UN(Y) − D_g,UN(Y) − O_g,UN(Y))

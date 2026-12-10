@@ -176,8 +176,9 @@ The model files in `models/`:
 | `disaster_climate` | the same with the warming, after `disaster_displacement` ([disasters.md](disasters.md)); needs `warming`, `people` | `disaster_climate` |
 | `governance_war` | rule-of-law score with an optional reform, and as a view the chance of a war year from a logistic fit ([governance.md](governance.md)); needs nothing | `governance_war`, `governance_conflict` |
 | `urban_share` | urban share with the urban-rural growth difference, urban and rural people ([urban.md](urban.md)); needs `people` | `urban_population`, `urban_backtest` |
-| `conflict_displacement` | refugees and asylum-seekers from and in every country: flight and returns of 2015–2024, wars as a view ([conflict.md](conflict.md)); needs `people` and `risk_factor` | `conflict_displacement`, `governance_conflict` |
-| `conflict_steady` | sets `risk_factor` to 1, for the conflict model on its own ([conflict.md](conflict.md)); needs nothing | `conflict_displacement` |
+| `conflict_migration` | net migration of the refugees beyond the flight and returns of 2015–2024, for the population model (option `migration_change`) ([conflict_population.md](conflict_population.md)); needs `conflict_displacement` | `conflict_population` |
+| `conflict_displacement` | refugees and asylum-seekers from and in every country: flight and returns of 2015–2024, wars as a view ([conflict.md](conflict.md)); needs `people` and `risk_factor` | `conflict_displacement`, `governance_conflict`, `conflict_population` |
+| `conflict_steady` | sets `risk_factor` to 1, for the conflict model on its own ([conflict.md](conflict.md)); needs nothing | `conflict_displacement`, `conflict_population` |
 | `poverty_income` | log-normal incomes, extreme poverty and the affordability of a healthy diet ([poverty.md](poverty.md)); needs `gdp_per_person` and `people` | `poverty_economy` |
 | `research_productivity` | extra growth of productivity from extra R&D, at home and through spillovers ([research.md](research.md)); needs `economy_growth` in the same model and the scenario's `tfp_growth` | `economy_research` |
 

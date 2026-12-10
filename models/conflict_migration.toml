@@ -1,0 +1,26 @@
+# Net migration from refugees beyond the trend (docs/conflict_population.md, docs/formulas/conflict_population.md).
+# Included after `conflict_displacement` in the same model; it uses that file's `flight`, `returns`, `new_flight`,
+# `return_rate`, `abroad_start` and `hosted_start`.
+#
+# The net migration of the UN projection that drives the population model already holds people fleeing and returning
+# about as in the past. This file follows a reference with the flight and returns of 2015-2024 (all factors 1, no
+# change of the risk of war) next to the refugees of the scenario and gives the net migration of the difference:
+#   - a country of origin loses the extra people who flee and gains the extra people who return;
+#   - the host countries take the extra refugees by their share of all people abroad of 2024 (as `hosted`).
+# With all factors 1 and the risk of 2015-2024 the change is exactly 0. The population model adds it to its net
+# migration, with the value of the year before:
+#   [modules.population_ages]
+#   migration_change = "conflict.migration_change"
+per_region = true
+
+[flows]
+flight_reference = { unit = "people/year", formula = "new_flight", write = false, description = "People who flee the country during the year on the reference (as in 2015-2024)" }
+returns_reference = { unit = "people/year", formula = "return_rate * abroad_reference_level", write = false, description = "People who return to the country during the year on the reference" }
+
+[stocks]
+abroad_reference_level = { unit = "people", initial = "abroad_start", change = "flight_reference - returns_reference", nonnegative = true, write = false, description = "Refugees and asylum-seekers from the country on the reference, at the start of the year" }
+
+[auxiliaries]
+leaving_extra = { unit = "people/year", formula = "(flight - returns) - (flight_reference - returns_reference)", write = false, description = "People leaving the country as refugees beyond the reference, net of returns" }
+arriving_extra = { unit = "people/year", formula = "hosted_start / total(abroad_start) * total(leaving_extra)", write = false, description = "Refugees arriving in the country beyond the reference: its share of all people abroad of 2024" }
+migration_change = { unit = "people/year", formula = "arriving_extra - leaving_extra", write = true, description = "Net migration of the year from refugees beyond the reference (+ more arrive, - more leave); 0 on the reference" }

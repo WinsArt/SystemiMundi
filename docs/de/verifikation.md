@@ -137,7 +137,11 @@ Kinder, Stillstand mehr, und der Weg wirkt zusätzlich zu Geburten und Einkommen
 des Wachstumsmodells und des Schuldenpakets, und die Reste enthalten die weggelassenen Länder; im ersten Jahr ändert
 der Schaden keine Schuld; im zweiten Jahr hebt er die Schuldenquote jedes Landes mit Schulden; ein stärkerer Schaden
 gibt eine höhere Schuldenquote aller Länder zusammen (`finance_climate.rs`,
-[staatsfinanzen_klima.md](staatsfinanzen_klima.md)). Fisch: Die Regionen sind die 204 Länder des Fischpakets; Fang, Aquakultur,
+[staatsfinanzen_klima.md](staatsfinanzen_klima.md)). Geflüchtete und Bevölkerung: Mit allen Faktoren 1 ist die
+Wanderungsänderung genau 0 und jeder Wert bitgenau der des Konfliktszenarios; im ersten Jahr ändern sich die
+Menschen nicht; im zweiten Jahr unterscheiden sie sich um die Änderung des Vorjahres; Frieden gibt der Ukraine,
+Syrien, Afghanistan und dem Sudan mehr Menschen und Deutschland und den USA weniger, mehr Krieg das Gegenteil
+(`conflict_population.rs`, [konflikt_bevoelkerung.md](konflikt_bevoelkerung.md)). Fisch: Die Regionen sind die 204 Länder des Fischpakets; Fang, Aquakultur,
 gezüchteter Anteil und Fisch je Person werden aus dem Paket und den Menschen des Bevölkerungsmodells bitgenau
 nachgerechnet; mit Zuchtfaktor 0 bleibt die Aquakultur wie 2024; der Rückwärtstest lernt nur bis 2013
 (`fishery.rs`, [fischerei.md](fischerei.md)). Naturkatastrophen: Die Regionen sind die des Klimamodells; die

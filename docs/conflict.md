@@ -75,8 +75,9 @@ from Iran and Pakistan. The model does not know such turns. Change the sliders t
   2025), or never.
 - **Hosts keep their share.** In reality new refugees go mostly to neighbouring countries, so a new war in
   Africa would not raise the number in Germany as much.
-- **No feedback to the population model.** UN migration figures already contain refugees, and the people
-  abroad are not added again. The model counts them; it does not move them.
+- **Feedback to the population model only in the coupled scenario.** UN migration figures already contain
+  refugees, so here the people abroad are not added again. `conflict_population.toml` moves only the refugees
+  beyond the flight and returns of 2015–2024 ([conflict_population.md](conflict_population.md)).
 - **Not included:** people displaced inside their own country (more than 70 million, IDMC data with other
   terms), Palestine refugees (UNRWA) and others in need of international protection such as many
   Venezuelans.

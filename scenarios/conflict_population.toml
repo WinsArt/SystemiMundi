@@ -1,0 +1,30 @@
+# Refugees and population coupled (docs/conflict_population.md): people who flee or return beyond the flight and
+# returns of 2015-2024 change the net migration of the population model (models/conflict_migration.toml): the country
+# of origin has fewer people, the host countries more. With all factors 1 the population is the UN projection.
+#   systemimundi --data data run --scenario scenarios/conflict_population.toml --set modules.stock_flow.conflict.constants.war_factor.value=0
+#   systemimundi --data data run --scenario scenarios/conflict_population.toml --set modules.stock_flow.conflict.constants.return_factor.value=2
+# UNHCR and UCDP data: profile `open` only (pack unhcr_displacement_2026).
+format_version = 1
+name = "Refugees and population: flight and returns beyond the trend change the people of countries of origin and host countries (UNHCR, UCDP, UN WPP 2024)"
+description = "Refugees and asylum-seekers from and in 237 countries 2025-2050; flight and returns beyond those of 2015-2024 change the net migration of the population model."
+seed = 1
+years = 26
+start_year = 2025
+
+[regions]
+set = "countries"
+
+[modules.population_ages]
+age_pack = "un_wpp_2024_ages"
+pack = "un_wpp_2024_population"
+birth_rate_factor = 1.0
+death_rate_factor = 1.0
+migration_factor = 1.0
+migration_change = "conflict.migration_change"  # the year before (the conflict model reads the people of the same year)
+
+[modules.stock_flow.conflict]
+description = "Refugees and asylum-seekers from every country: flight and returns as in 2015-2024, wars as a view; the net migration of the refugees beyond the trend."
+include = ["conflict_displacement", "conflict_steady", "conflict_migration"]
+
+[modules.stock_flow.conflict.reads]
+people = { variable = "population_ages.total", unit = "people" }

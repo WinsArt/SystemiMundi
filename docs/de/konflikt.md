@@ -78,9 +78,10 @@ nicht. Mit den Reglern lassen sie sich ausprobieren.
   auf einmal (Syrien 2025), oder nie.
 - **Aufnahmeländer behalten ihren Anteil.** In Wirklichkeit gehen neue Geflüchtete meist in Nachbarländer;
   ein neuer Krieg in Afrika würde die Zahl in Deutschland also weniger heben.
-- **Keine Rückwirkung auf das Bevölkerungsmodell.** Die Wanderungszahlen der UN enthalten Geflüchtete schon,
-  und die Menschen im Ausland werden nicht noch einmal dazugezählt. Das Modell zählt sie; es bewegt sie
-  nicht.
+- **Rückwirkung auf das Bevölkerungsmodell nur im gekoppelten Szenario.** Die Wanderungszahlen der UN
+  enthalten Geflüchtete schon, deshalb werden die Menschen im Ausland hier nicht noch einmal dazugezählt.
+  `conflict_population.toml` bewegt nur die Geflüchteten über Flucht und Rückkehr von 2015–2024 hinaus
+  ([konflikt_bevoelkerung.md](konflikt_bevoelkerung.md)).
 - **Nicht enthalten:** Binnenvertriebene im eigenen Land (mehr als 70 Millionen, Daten von IDMC mit anderen
   Bedingungen), palästinensische Geflüchtete (UNRWA) und andere, die internationalen Schutz brauchen, etwa
   viele Venezolanerinnen und Venezolaner.

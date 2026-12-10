@@ -180,8 +180,9 @@ Die Modelldateien in `models/`:
 | `disaster_climate` | dasselbe mit der Erwärmung, nach `disaster_displacement` ([naturkatastrophen.md](naturkatastrophen.md)); braucht `warming`, `people` | `disaster_climate` |
 | `governance_war` | Rechtsstaatlichkeit mit wählbarer Reform und als Sichtweise die Wahrscheinlichkeit eines Kriegsjahres aus einer logistischen Anpassung ([regierungsfuehrung.md](regierungsfuehrung.md)); braucht nichts | `governance_war`, `governance_conflict` |
 | `urban_share` | Stadtanteil mit dem Wachstumsunterschied Stadt–Land, Stadt- und Landbevölkerung ([verstaedterung.md](verstaedterung.md)); braucht `people` | `urban_population`, `urban_backtest` |
-| `conflict_displacement` | Geflüchtete und Asylsuchende aus und in jedem Land: Flucht und Rückkehr wie 2015–2024, Kriege als Sichtweise ([konflikt.md](konflikt.md)); braucht `people` und `risk_factor` | `conflict_displacement`, `governance_conflict` |
-| `conflict_steady` | setzt `risk_factor` auf 1, für das Konfliktmodell allein ([konflikt.md](konflikt.md)); braucht nichts | `conflict_displacement` |
+| `conflict_migration` | Nettowanderung der Geflüchteten über Flucht und Rückkehr von 2015–2024 hinaus, für das Bevölkerungsmodell (Option `migration_change`) ([konflikt_bevoelkerung.md](konflikt_bevoelkerung.md)); braucht `conflict_displacement` | `conflict_population` |
+| `conflict_displacement` | Geflüchtete und Asylsuchende aus und in jedem Land: Flucht und Rückkehr wie 2015–2024, Kriege als Sichtweise ([konflikt.md](konflikt.md)); braucht `people` und `risk_factor` | `conflict_displacement`, `governance_conflict`, `conflict_population` |
+| `conflict_steady` | setzt `risk_factor` auf 1, für das Konfliktmodell allein ([konflikt.md](konflikt.md)); braucht nichts | `conflict_displacement`, `conflict_population` |
 | `poverty_income` | log-normale Einkommen, extreme Armut und ob gesunde Ernährung bezahlbar ist ([armut.md](armut.md)); braucht `gdp_per_person` und `people` | `poverty_economy` |
 | `research_productivity` | zusätzliches Produktivitätswachstum aus zusätzlicher FuE, im Land und über Spillover ([forschung.md](forschung.md)); braucht `economy_growth` im selben Modell und das `tfp_growth` des Szenarios | `economy_research` |
 
