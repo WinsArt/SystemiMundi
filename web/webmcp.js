@@ -300,16 +300,29 @@ const WEBMCP_TOOLS = [
   },
 ];
 
-// Registers the tools when the browser has WebMCP; does nothing otherwise.
+// Registers the tools when the browser has WebMCP; does nothing otherwise. The console says what happened
+// (DevTools: Application > WebMCP lists the tools), so a refusal is not silent.
 function startWebMcp() {
   const context = document.modelContext || navigator.modelContext;
-  if (!context || typeof context.registerTool !== "function") return;
-  for (const tool of WEBMCP_TOOLS) {
-    try {
-      // The draft returns a promise; a refusal (e.g. inside a frame without permission) leaves the page as it is.
-      Promise.resolve(context.registerTool(tool)).catch(() => {});
-    } catch (_) {
-      // An older form of the API: the page works on without the tools.
-    }
+  if (!context || typeof context.registerTool !== "function") {
+    console.info("WebMCP: not offered by this browser (Chrome: chrome://flags/#enable-webmcp-testing); no tools registered.");
+    return;
   }
+  const where = document.modelContext ? "document.modelContext" : "navigator.modelContext";
+  const results = WEBMCP_TOOLS.map((tool) => {
+    try {
+      return Promise.resolve(context.registerTool(tool)).then(
+        () => null,
+        (e) => `${tool.name}: ${e && e.message ? e.message : e}`,
+      );
+    } catch (e) {
+      return Promise.resolve(`${tool.name}: ${e && e.message ? e.message : e}`);
+    }
+  });
+  Promise.all(results).then((errors) => {
+    const failed = errors.filter((e) => e !== null);
+    const done = WEBMCP_TOOLS.length - failed.length;
+    if (failed.length) console.warn(`WebMCP (${where}): ${done} of ${WEBMCP_TOOLS.length} tools registered; refused:\n${failed.join("\n")}`);
+    else console.info(`WebMCP (${where}): ${done} tools registered: ${WEBMCP_TOOLS.map((t) => t.name).join(", ")}.`);
+  });
 }

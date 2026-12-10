@@ -54,11 +54,18 @@ markiert.
 
 ## Ausprobieren
 
-Stand Dezember 2026 hat Chrome WebMCP als Versuch: für Entwickler hinter einem Schalter (in about:flags
-nach „WebMCP“ suchen) und als Origin Trial ab Chrome 149. Edge hat einen Origin Trial ab Edge 150. Firefox und Safari
+Stand Dezember 2026 hat Chrome WebMCP als Versuch: für Entwickler hinter einem Schalter (`chrome://flags/#enable-webmcp-testing`,
+danach Chrome neu starten) und als Origin Trial ab Chrome 149. Edge hat einen Origin Trial ab Edge 150. Firefox und Safari
 haben nichts zugesagt. Die öffentliche Seite hat kein Origin-Trial-Token; die Werkzeuge erscheinen dort also nur
-bei Nutzern, die den Schalter selbst eingeschaltet haben. Die DevTools von Chrome haben ein WebMCP-Panel, das die
-Werkzeuge auflistet und aufrufen kann.
+bei Nutzern, die den Schalter selbst eingeschaltet haben. Die DevTools von Chrome haben ein WebMCP-Panel
+(Application > WebMCP), das die Werkzeuge des offenen Tabs auflistet und aufrufen kann.
+
+Die Konsole der Seite sagt beim Start, was passiert ist:
+- `WebMCP: not offered by this browser …`: Der Browser hat kein `document.modelContext` (Schalter aus oder ein
+  anderer Browser). Keine Werkzeuge.
+- `WebMCP (document.modelContext): 4 tools registered: …`: Alle Werkzeuge sind da.
+- `WebMCP (…): n of 4 tools registered; refused: …`: Der Browser hat Werkzeuge abgelehnt; die Meldung nennt je
+  Werkzeug seinen Grund.
 
 Ohne die API lassen sich die Werkzeuge in der Konsole des Browsers aufrufen:
 

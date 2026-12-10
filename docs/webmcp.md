@@ -53,11 +53,18 @@ The tools run in the page like the sliders: they send nothing anywhere and read 
 
 ## Trying it out
 
-As of December 2026, Chrome has WebMCP as an experiment: behind a flag for developers (in about:flags,
-search for "WebMCP"), and as an origin trial from Chrome 149. Edge has an origin trial from Edge 150. Firefox and
+As of December 2026, Chrome has WebMCP as an experiment: behind a flag for developers (`chrome://flags/#enable-webmcp-testing`,
+then relaunch Chrome), and as an origin trial from Chrome 149. Edge has an origin trial from Edge 150. Firefox and
 Safari have not committed to it. The public site has no origin trial token, so the tools appear there only for
-users who turned on the flag themselves. Chrome's DevTools has a WebMCP panel that lists the tools and can
-call them.
+users who turned on the flag themselves. Chrome's DevTools has a WebMCP panel (Application > WebMCP) that
+lists the tools of the open tab and can call them.
+
+The console of the page says what happened when it started:
+- `WebMCP: not offered by this browser …`: the browser has no `document.modelContext` (flag off, or another
+  browser). No tools.
+- `WebMCP (document.modelContext): 4 tools registered: …`: all tools are there.
+- `WebMCP (…): n of 4 tools registered; refused: …`: the browser refused some tools; the message gives its reason
+  for each.
 
 Without the API, the tools can be called in the browser console:
 
