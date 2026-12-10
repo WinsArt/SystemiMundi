@@ -1,0 +1,117 @@
+# Research, economy and climate (docs/research_efficiency.md): scenarios/climate_economy.toml with the R&D of
+# models/research_productivity.toml. More R&D raises the growth of productivity and so the GDP; the same gain also
+# lowers the CO2 per dollar of GDP (models/research_efficiency.toml). With the R&D of 2014-2023 every value is that of
+# climate_economy.toml bit for bit.
+#   systemimundi --data data run --scenario scenarios/climate_research.toml --set modules.stock_flow.economy.constants.rd_factor.value=1.5
+#   systemimundi --data data run --scenario scenarios/climate_research.toml --set modules.stock_flow.economy.constants.rd_factor.value=1.5 --set modules.stock_flow.co2.constants.efficiency_share.value=0
+# Packs: pwt_11_0, gcb_co2_2026, gcb_land_use_2026, primap_gases_2024, ceds_so2_2025, un_wpp_2024_population,
+# un_wpp_2024_ages; wdi_gdp_2026 and wdi_research_2026 (profile `open` only).
+format_version = 1
+name = "Research, economy and climate: R&D raises productivity and lowers the CO2 per dollar (Penn World Table 11.0, World Bank, UNESCO UIS, Global Carbon Budget, UN WPP 2024)"
+description = "138 countries 2025-2050: GDP of the growth model with extra productivity from R&D, CO2 and warming from it; the gain from research also lowers the CO2 per dollar."
+seed = 1
+years = 26
+start_year = 2025
+
+# The 138 countries of the growth model (pack pwt_11_0, 140) that are also in gcb_co2_2026 (177); Namibia and
+# Serbia have no CO2 series there. Left out of the 177: 39 countries and territories (Uzbekistan, Belarus, Libya,
+# Oman, Turkmenistan, Azerbaijan, Papua New Guinea, many small islands); their emissions are in the rests below.
+# Checked by modules/stock_flow/tests/climate_economy.rs.
+[regions]
+ids = ["AGO", "ALB", "ARE", "ARG", "ARM", "AUS", "AUT", "BDI", "BEL", "BEN", "BFA", "BGD", "BGR", "BHR", "BLZ",
+  "BOL", "BRA", "BRB", "BRN", "BWA", "CAF", "CAN", "CHE", "CHL", "CHN", "CIV", "CMR", "COD", "COG", "COL", "CRI",
+  "CYP", "CZE", "DEU", "DNK", "DOM", "DZA", "ECU", "EGY", "ESP", "EST", "ETH", "FIN", "FJI", "FRA", "GAB", "GBR",
+  "GHA", "GMB", "GRC", "GTM", "HKG", "HND", "HRV", "HTI", "HUN", "IDN", "IND", "IRL", "IRN", "IRQ", "ISL", "ISR",
+  "ITA", "JAM", "JOR", "JPN", "KAZ", "KEN", "KGZ", "KHM", "KOR", "KWT", "LAO", "LBR", "LKA", "LSO", "LTU", "LUX",
+  "LVA", "MAC", "MAR", "MDA", "MDG", "MDV", "MEX", "MLI", "MLT", "MMR", "MNG", "MOZ", "MRT", "MUS", "MWI", "MYS",
+  "NER", "NGA", "NIC", "NLD", "NOR", "NPL", "NZL", "PAK", "PAN", "PER", "PHL", "POL", "PRT", "PRY", "QAT", "ROU",
+  "RUS", "RWA", "SAU", "SDN", "SEN", "SGP", "SLE", "SLV", "SVK", "SVN", "SWE", "SWZ", "TGO", "THA", "TJK", "TTO",
+  "TUN", "TUR", "TZA", "UGA", "UKR", "URY", "USA", "VNM", "ZAF", "ZMB", "ZWE"]
+
+# People: the engine's own age-group model (with all factors 1 the UN projection).
+[modules.population_ages]
+age_pack = "un_wpp_2024_ages"
+pack = "un_wpp_2024_population"
+birth_rate_factor = 1.0
+death_rate_factor = 1.0
+migration_factor = 1.0
+
+[modules.stock_flow.economy]
+description = "GDP per country from capital, workers aged 15-64, their skills and productivity."
+include = ["economy_growth", "research_productivity"]
+
+# The Penn World Table ends in 2023, the CO2 data in 2024. The CO2 model starts in 2025, so the growth model
+# starts there too: its means are taken over 2014-2023 (`until = 2023`), the capital per GDP of 2023 stands for
+# 2024 (docs/assumptions/climate_economy.md). GDP and people of 2024 come from the World Bank and the UN as usual.
+[modules.stock_flow.economy.learned]
+capital_share = { pack = "pwt_11_0", series = "capital_share", unit = "1", method = "mean", years = 10, until = 2023, description = "Share of capital in GDP (1 - labour share): mean of 2014-2023" }
+depreciation = { pack = "pwt_11_0", series = "depreciation", unit = "1/year", method = "mean", years = 10, until = 2023, description = "Share of the capital stock used up per year: mean of 2014-2023" }
+investment_rate = { pack = "pwt_11_0", series = "investment_rate", unit = "1", method = "mean", years = 10, until = 2023, description = "Investment relative to the GDP of the year before: mean of 2014-2023" }
+capital_output_start = { pack = "pwt_11_0", series = "capital_output", unit = "year", method = "last", years = 1, until = 2023, description = "Capital stock per GDP in 2023, standing for 2024" }
+tfp_growth_mean = { pack = "pwt_11_0", series = "tfp_growth", unit = "1/year", method = "mean", years = 10, until = 2023, description = "Growth of total factor productivity per year: mean of 2014-2023" }
+skill_growth_mean = { pack = "pwt_11_0", series = "human_capital_growth", unit = "1/year", method = "mean", years = 10, until = 2023, description = "Growth of the human capital index per year: mean of 2014-2023" }
+
+rd_reference = { pack = "wdi_research_2026", series = "rd_reference", unit = "1", method = "last", years = 1, until = 2023, description = "R&D expenditure per GDP to start from, given for 2023 (mean of 2014-2023, or older, or the median of similar countries)" }
+
+[modules.stock_flow.economy.reads]
+people = { variable = "population_ages.total", unit = "people" }
+young = { variable = "population_ages.age_15_49", unit = "people" }
+older = { variable = "population_ages.age_50_64", unit = "people" }
+
+# Productivity of economy_growth plus the gain from research (as scenarios/economy_research.toml); the gain is
+# written for the CO2 model.
+[modules.stock_flow.economy.auxiliaries]
+tfp_growth = { unit = "1/year", formula = "max(tfp_low, min(tfp_high, tfp_growth_mean)) + tfp_extra + research_gain", write = false, description = "Growth of productivity per year: the calibration years, kept between tfp_low and tfp_high, plus the extra growth and the gain from research" }
+research_gain = { unit = "1/year", formula = "own_gain + spill_gain", write = true, description = "Extra growth of productivity from research" }
+
+[modules.stock_flow.co2]
+description = "CO2 per country: GDP of the growth model x CO2 per dollar of GDP; the warming and the CO2 in the air from it."
+include = ["co2_kaya", "research_efficiency", "co2_land_use", "co2_gases", "co2_aerosols", "co2_warming", "co2_air"]
+
+[modules.stock_flow.co2.reads]
+people = { variable = "population_ages.total", unit = "people" }
+model_gdp = { variable = "economy.gdp", unit = "USD2021PPP/year" }  # GDP of the same year (the growth model runs first)
+research_gain = { variable = "economy.research_gain", unit = "1/year" }  # same year (the growth model runs first)
+
+# The coupling: GDP and GDP per person of the growth model replace the straight line of co2_kaya. The line is
+# still calculated inside co2_kaya (not written); `growth_factor` has no effect here, use the constants of the
+# growth model instead (tfp_extra, investment_factor, skill_factor).
+[modules.stock_flow.co2.auxiliaries]
+gdp = { unit = "USD2021PPP/year", formula = "model_gdp", write = true, description = "GDP of the year from the growth model" }
+gdp_per_person = { unit = "USD2021PPP/people/year", formula = "model_gdp / people", write = true, description = "GDP per person of the year from the growth model" }
+
+# The coupling: CO2 per dollar falls faster by the saving from research (models/research_efficiency.toml).
+[modules.stock_flow.co2.flows]
+intensity_change = { unit = "tCO2/USD2021PPP/year", formula = "(min(0, intensity_gain / intensity_start) + intensity_extra - research_saving) * intensity_level", write = false, description = "Change of CO2 per dollar during the year: the yearly share of the calibration years (a rising share is not carried on) plus the extra change, minus the saving from research" }
+
+# Emissions outside these 138 countries: as in the model files (outside the 177 countries) plus the 39
+# countries left out here, from the packs (docs/assumptions/climate_economy.md).
+[modules.stock_flow.co2.constants.other_fossil]
+value = 2240000000.0
+range = [1950000000.0, 2550000000.0]
+source = "Global Carbon Budget 2026 v0.1: world minus the 177 countries of gcb_co2_2026 (1.725 Gt) plus the 39 of them not in this scenario (0.513 Gt, pack gcb_co2_2026), means 2015-2024 (docs/assumptions/climate_economy.md)"
+
+[modules.stock_flow.co2.constants.land_use_rest]
+value = 173000000.0
+range = [100000000.0, 300000000.0]
+source = "Global Carbon Budget 2026 v0.1, national land-use file: Global minus the 177 countries of gcb_co2_2026 (0.033 Gt) plus the 39 of them not in this scenario (0.140 Gt, pack gcb_land_use_2026), mean of the three models 2020-2024 (docs/assumptions/climate_economy.md)"
+
+[modules.stock_flow.co2.constants.ch4_rest]
+value = 18200000.0
+range = [14000000.0, 23000000.0]
+source = "PRIMAP-hist v2.6: EARTH minus the 177 countries of gcb_co2_2026 (7.55 Mt) plus the 39 of them not in this scenario (10.6 Mt, pack primap_gases_2024), mean 2019-2023 (docs/assumptions/climate_economy.md)"
+
+[modules.stock_flow.co2.constants.n2o_rest]
+value = 510000.0
+range = [400000.0, 650000.0]
+source = "PRIMAP-hist v2.6: EARTH minus the 177 countries of gcb_co2_2026 (0.269 Mt) plus the 39 of them not in this scenario (0.241 Mt, pack primap_gases_2024), mean 2019-2023 (docs/assumptions/climate_economy.md)"
+
+[modules.stock_flow.co2.constants.fgases_rest]
+value = 49400000.0
+range = [35000000.0, 65000000.0]
+source = "PRIMAP-hist v2.6: EARTH minus the 177 countries of gcb_co2_2026 (32.6 Mt) plus the 39 of them not in this scenario (16.8 Mt CO2 equivalent, pack primap_gases_2024), mean 2019-2023 (docs/assumptions/climate_economy.md)"
+
+[modules.stock_flow.co2.constants.so2_rest]
+value = 6900000.0
+range = [5000000.0, 9000000.0]
+source = "CEDS v_2025_03_18: world minus the 177 countries of gcb_co2_2026 (5.55 Mt) plus the 39 of them not in this scenario (1.35 Mt, pack ceds_so2_2025) in 2023 (docs/assumptions/climate_economy.md)"
