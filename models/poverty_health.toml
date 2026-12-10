@@ -1,0 +1,19 @@
+# Inequality and health (docs/poverty_health.md, docs/formulas/poverty_health.md): at the same mean income, a country
+# where income is spread more unequally has a poorer typical household, and more children die (Waldmann 1992). The
+# health model (models/health_mortality.toml) moves with the GDP per person, a mean. This file gives the change of the
+# median income of the poverty model against the median at the spread of the year before the first, as a log:
+#   income_gap = ln(median income / median income at the starting spread)
+# and the scenario adds `mortality_income * income_gap` to the log of child mortality and `life_income * income_gap`
+# to the life expectancy. With `spread_factor = 1` of the poverty model the gap is exactly 0. Included after
+# `health_mortality` in the same model; the scenario gives the incomes of the poverty model:
+#   [modules.stock_flow.health.reads]
+#   poverty_mean = { variable = "poverty.mean_income", unit = "USD2021PPP/people/day" }
+#   poverty_median = { variable = "poverty.median_income", unit = "USD2021PPP/people/day" }
+per_region = true
+
+[learned]
+spread_reference = { pack = "wb_pip_2026", series = "income_spread", unit = "1", method = "last", years = 1, description = "Spread of the log-normal income distribution in the year before the first (as spread_start of poverty_income)" }
+
+[auxiliaries]
+median_reference = { unit = "USD2021PPP/people/day", formula = "poverty_mean * exp(-(spread_reference * spread_reference) / (1 + 1))", write = false, description = "Median income at the mean income of the year and the spread of the year before the first" }
+income_gap = { unit = "1", formula = "ln(poverty_median / median_reference)", write = true, description = "Log of the median income against the median at the starting spread: below 0 when income is spread more unequally" }

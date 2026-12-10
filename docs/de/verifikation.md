@@ -145,7 +145,10 @@ Syrien, Afghanistan und dem Sudan mehr Menschen und Deutschland und den USA weni
 Länder des Wasserszenarios mit Daten zur Verstädterung, und die Reste enthalten die weggelassenen Länder; mit
 `urban_water_ratio = 1` ist jeder Wert bitgenau der des Szenarios ohne Kopplung; mit einem Verhältnis von 2 steigt
 der Wasserstress, wo der Stadtanteil seit 2022 stieg, und sinkt, wo er sank; schnellere Verstädterung gibt mehr
-Haushaltswasser (`urban_water.rs`, [stadt_wasser.md](stadt_wasser.md)). Fisch: Die Regionen sind die 204 Länder des Fischpakets; Fang, Aquakultur,
+Haushaltswasser (`urban_water.rs`, [stadt_wasser.md](stadt_wasser.md)). Ungleichheit und Gesundheit: Die Regionen sind die 118
+Länder des Armutspakets mit Gesundheitsdaten; mit `spread_factor = 1` ist die Einkommenslücke genau 0 und jeder Wert
+bitgenau der des Szenarios ohne Kopplung; weniger Ungleichheit gibt in jedem Land eine geringere Kindersterblichkeit
+und ein längeres Leben, mehr Ungleichheit das Gegenteil (`poverty_health.rs`, [armut_gesundheit.md](armut_gesundheit.md)). Fisch: Die Regionen sind die 204 Länder des Fischpakets; Fang, Aquakultur,
 gezüchteter Anteil und Fisch je Person werden aus dem Paket und den Menschen des Bevölkerungsmodells bitgenau
 nachgerechnet; mit Zuchtfaktor 0 bleibt die Aquakultur wie 2024; der Rückwärtstest lernt nur bis 2013
 (`fishery.rs`, [fischerei.md](fischerei.md)). Naturkatastrophen: Die Regionen sind die des Klimamodells; die

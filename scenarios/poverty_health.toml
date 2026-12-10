@@ -1,0 +1,66 @@
+# Inequality and health (docs/poverty_health.md): scenarios/poverty_economy.toml plus the health model of
+# scenarios/health_economy.toml. At the same mean income a more unequal country has a poorer typical household; the
+# median income against the starting spread (models/poverty_health.toml) moves child mortality and life expectancy.
+#   systemimundi --data data run --scenario scenarios/poverty_health.toml --set modules.stock_flow.poverty.constants.spread_factor.value=0.8
+#   systemimundi --data data run --scenario scenarios/poverty_health.toml --set modules.stock_flow.poverty.constants.spread_factor.value=1.2
+# Packs: pwt_11_0, un_wpp_2024_population, un_wpp_2024_ages; wb_pip_2026, wdi_health_2026 and wdi_gdp_2026 (profile
+# `open` only).
+format_version = 1
+name = "Inequality and health: the median income of the poverty model moves child mortality and life expectancy (World Bank PIP, WDI; Penn World Table 11.0)"
+description = "118 countries 2024-2050: poverty and income spread with the income of the growth model; child mortality and life expectancy with the GDP per person, sanitation and the median income against the starting spread."
+seed = 1
+years = 27
+start_year = 2024
+
+# The 122 countries of the growth model with PIP incomes in 2021 and 2023 and food affordability in 2021.
+# The 118 countries of the poverty pack (122) that are also in the health pack (133); checked by
+# modules/stock_flow/tests/poverty_health.rs.
+[regions]
+ids = ["ALB", "ARE", "ARM", "AUS", "AUT", "BDI", "BEL", "BEN", "BFA", "BGD", "BGR", "BLZ", "BOL", "BRA", "BWA",
+  "CAF", "CAN", "CHE", "CHL", "CHN", "CIV", "CMR", "COD", "COL", "CRI", "CYP", "CZE", "DEU", "DNK", "DOM", "DZA",
+  "ECU", "EGY", "ESP", "EST", "ETH", "FIN", "FJI", "FRA", "GAB", "GBR", "GHA", "GMB", "GRC", "GTM", "HND", "HTI",
+  "HUN", "IDN", "IND", "IRL", "IRN", "IRQ", "ISL", "ISR", "ITA", "JAM", "JOR", "JPN", "KAZ", "KEN", "KGZ", "KOR",
+  "LAO", "LBR", "LKA", "LSO", "LTU", "LUX", "LVA", "MAR", "MDA", "MDG", "MDV", "MEX", "MLI", "MLT", "MNG", "MOZ",
+  "MRT", "MUS", "MWI", "MYS", "NAM", "NER", "NGA", "NLD", "NOR", "NPL", "PAK", "PAN", "PER", "PHL", "POL", "PRT",
+  "PRY", "QAT", "ROU", "RUS", "RWA", "SEN", "SLE", "SRB", "SVK", "SVN", "SWE", "SWZ", "TGO", "TTO", "TUN", "TUR",
+  "TZA", "UGA", "URY", "USA", "VNM", "ZAF", "ZMB"]
+
+[modules.population_ages]
+age_pack = "un_wpp_2024_ages"
+pack = "un_wpp_2024_population"
+birth_rate_factor = 1.0
+death_rate_factor = 1.0
+migration_factor = 1.0
+
+[modules.stock_flow.economy]
+description = "GDP per country from capital, workers aged 15-64, their skills and productivity."
+include = ["economy_growth"]
+
+[modules.stock_flow.economy.reads]
+people = { variable = "population_ages.total", unit = "people" }
+young = { variable = "population_ages.age_15_49", unit = "people" }
+older = { variable = "population_ages.age_50_64", unit = "people" }
+
+[modules.stock_flow.poverty]
+description = "Income distribution of every country, extreme poverty and the affordability of a healthy diet."
+include = ["poverty_income"]
+
+[modules.stock_flow.poverty.reads]
+gdp_per_person = { variable = "economy.gdp_per_person", unit = "USD2021PPP/people/year" }
+people = { variable = "population_ages.total", unit = "people" }
+
+[modules.stock_flow.health]
+description = "Under-five mortality and life expectancy with the income of the year, basic sanitation and the median income."
+include = ["health_mortality", "poverty_health"]
+
+[modules.stock_flow.health.reads]
+gdp_per_person = { variable = "economy.gdp_per_person", unit = "USD2021PPP/people/year" }
+births = { variable = "population_ages.births", unit = "people/year" }
+poverty_mean = { variable = "poverty.mean_income", unit = "USD2021PPP/people/day" }  # same year (the poverty model runs first)
+poverty_median = { variable = "poverty.median_income", unit = "USD2021PPP/people/day" }
+
+# The coupling: the median income against the starting spread (models/poverty_health.toml) moves child mortality and
+# life expectancy with the same income slopes as the GDP per person.
+[modules.stock_flow.health.auxiliaries]
+child_mortality = { unit = "per1000births", formula = "mortality_start * exp(mortality_income * income_change + mortality_sanitation * (sanitation - sanitation_start) + mortality_shift_level + mortality_drift * dt + mortality_income * income_gap)", write = true, description = "Under-five deaths per 1000 live births: with income, sanitation, the yearly shift and the median income against the starting spread" }
+life_expectancy = { unit = "year", formula = "life_start + life_income * income_change + life_sanitation * (sanitation - sanitation_start) + life_shift_level + life_drift * dt + life_income * income_gap", write = true, description = "Life expectancy at birth: with income, sanitation, the yearly shift and the median income against the starting spread" }

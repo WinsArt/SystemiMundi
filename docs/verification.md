@@ -136,7 +136,10 @@ Afghanistan and Sudan more people and Germany and the USA fewer, more war the op
 the water scenario with urbanization data and the rests hold the countries left out; with `urban_water_ratio = 1`
 every value equals the scenario without the coupling bit for bit; with a ratio of 2 the water stress rises where the
 urban share rose since 2022 and falls where it fell; faster urbanization gives more household water
-(`urban_water.rs`, [urban_water.md](urban_water.md)). Fish: the regions are the 204 countries of the fish
+(`urban_water.rs`, [urban_water.md](urban_water.md)). Inequality and health: the regions are the 118 poverty
+countries with health data; with `spread_factor = 1` the income gap is exactly 0 and every value equals the scenario
+without the coupling bit for bit; less inequality gives lower child mortality and longer lives in every country, more
+inequality the opposite (`poverty_health.rs`, [poverty_health.md](poverty_health.md)). Fish: the regions are the 204 countries of the fish
 pack; catch, aquaculture, share farmed and fish per person are recalculated bit for bit from the pack and the
 people of the population model; with farm factor 0 aquaculture stays as in 2024; the backtest learns only until
 2013 (`fishery.rs`, [fishery.md](fishery.md)). Disasters: the regions are those of the climate model;
