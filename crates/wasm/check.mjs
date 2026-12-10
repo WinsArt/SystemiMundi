@@ -399,6 +399,14 @@ for (const sets of [
     () => wasm.run_loaded(climateMarketText, overridesToml(sets)),
   );
 }
+// The assumptions of a scenario that reads data (assumptions_loaded, used by the WebMCP tools, docs/webmcp.md).
+for (const sets of [[], ["modules.stock_flow.cereals.constants.warming_2050.value=3"]]) {
+  expectSame(
+    `climate market assumptions ${sets.join(" ") || "(file values)"}`,
+    cliOutput([...folders, "assumptions", "--scenario", climateMarketFile, "--format", "json", ...setArgs(sets)]),
+    wasm.assumptions_loaded(climateMarketText, overridesToml(sets)),
+  );
+}
 // Grain stocks as a buffer (docs/grain_stocks.md): a bad year with and without stocks.
 const stocksFile = path.join(root, "scenarios/food_stocks.toml");
 const stocksText = readFileSync(stocksFile, "utf8");

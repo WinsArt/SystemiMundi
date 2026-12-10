@@ -252,6 +252,16 @@ pub fn assumptions_json(scenario: &str, overrides: &str) -> Result<String, Strin
     to_json(&engine.assumptions())
 }
 
+/// The same with the packs given to `load_packs` / `add_packs`, for scenarios that read data (their
+/// learned values are assumptions too). Same JSON as `systemimundi assumptions --format json`.
+pub fn assumptions_loaded_json(scenario: &str, overrides: &str) -> Result<String, String> {
+    with_loaded(|catalog| {
+        let scenario = load(scenario, overrides)?;
+        let engine = scenario.build_engine_with_data(&registry(), catalog).map_err(|e| e.to_string())?;
+        to_json(&engine.assumptions())
+    })
+}
+
 /// Water allocation: all rules over seeds 1..=runs. Same JSON as
 /// `systemimundi compare --format json`.
 pub fn compare_water_json(scenario: &str, overrides: &str, runs: u32) -> Result<String, String> {
@@ -389,6 +399,11 @@ pub fn backtest_loaded(scenario: &str, overrides: &str) -> Result<String, JsErro
 #[wasm_bindgen]
 pub fn assumptions(scenario: &str, overrides: &str) -> Result<String, JsError> {
     assumptions_json(scenario, overrides).map_err(|e| JsError::new(&e))
+}
+
+#[wasm_bindgen]
+pub fn assumptions_loaded(scenario: &str, overrides: &str) -> Result<String, JsError> {
+    assumptions_loaded_json(scenario, overrides).map_err(|e| JsError::new(&e))
 }
 
 #[wasm_bindgen]

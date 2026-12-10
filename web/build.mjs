@@ -277,7 +277,7 @@ const data = (extra) =>
 const script = (code) => `<script>\n${code.replace(/<\/script/gi, "<\\/script")}\n</script>`;
 // The page scripts (web/*.js), each as its own inline <script>, in this fixed order. They are plain
 // scripts sharing one global scope (no import/export: a page opened from file:// cannot load modules).
-const PAGE_SCRIPTS = ["core", "water", "place", "harvest", "population", "map", "food", "balance", "climate", "coupled", "topics", "main"];
+const PAGE_SCRIPTS = ["core", "water", "place", "harvest", "population", "map", "food", "balance", "climate", "coupled", "webmcp", "topics", "main"];
 
 // The English texts (web/i18n.js), read here to put them into the HTML.
 const TEXTS = vm.runInNewContext(read(web, "i18n.js") + "\n;I18N", {}).en;

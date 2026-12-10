@@ -189,7 +189,11 @@ eigenem Titel, Beschreibung und kanonischer Adresse), Texte beim Bauen ins HTML,
 `sitemap.xml`, `robots.txt` (docs/web.md). Offen (Inhaber): Domain in Google Search Console und Bing Webmaster
 Tools anmelden, Sitemap einreichen; Hinweise in passenden Foren. Danach WebMCP (unten).
 
-## Werkzeuge für KI-Agenten im Browser (WebMCP, später; Wunsch des Inhabers, 10. Dez. 2026)
+## Werkzeuge für KI-Agenten im Browser (WebMCP; Wunsch des Inhabers, 10. Dez. 2026)
+Erster Schritt erledigt (10. Dez. 2026, docs/webmcp.md): `web/webmcp.js` mit `list_scenarios`, `get_assumptions`,
+`run_scenario` (Annahmen-Namen → `--set`-Schlüssel, nennt den Terminal-Befehl) und `open_topic`; neue Engine-Funktion
+`assumptions_loaded` (in check.mjs gegen das Terminal geprüft). Nur aktiv mit `document.modelContext`/`navigator.modelContext`.
+Offen: Test in Chrome mit eingeschaltetem Schalter, Origin-Trial-Token erst wenn gewünscht.
 WebMCP (W3C-Entwurf von Google und Microsoft, `navigator.modelContext`): Die Seite meldet dem KI-Assistenten
 des Browsers eigene Werkzeuge mit Name, Beschreibung und JSON-Schema, statt dass er Regler über Bildschirmfotos
 bedient. Stand 10. Dez. 2026: Chrome experimentell (Entwicklertest ab 146, Origin Trial 149–156, Freigabe frühestens

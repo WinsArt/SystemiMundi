@@ -23,7 +23,7 @@ as JSON).
 | `load_packs(packs)` | keeps the packs in the engine (replacing any kept before); returns their number | – |
 | `add_packs(packs)` | adds packs to the kept ones (a pack kept before is an error); returns the number kept in all | – |
 | `load_models(models)` | keeps the model files of `models/` (JSON `{name: text}`) that scenarios include ([model_files.md](model_files.md)); every function uses them; returns their number | `--models models` |
-| `run_loaded`, `backtest_loaded`, `data_table_loaded`, `historical_states_loaded`, `historical_sums_loaded`, `borders_sums_loaded` | the same as the functions above, with the packs given to `load_packs` (without the `packs` argument) | as above |
+| `run_loaded`, `assumptions_loaded`, `backtest_loaded`, `data_table_loaded`, `historical_states_loaded`, `historical_sums_loaded`, `borders_sums_loaded` | the same as the functions above, with the packs given to `load_packs` (without the `packs` argument) | as above |
 
 `packs` is a JSON text `{ "<pack id>": { "<file name>": "<text>" } }` with the files of `data/`.
 `web/packs.mjs` reads them exactly as the command line does; the build puts them into the page (or
@@ -589,6 +589,11 @@ title and description):
 The site is only listed once a search engine has found it. That is quickest when the owner adds the
 domain in Google Search Console and Bing Webmaster Tools and submits
 `https://systemimundi.wins.software/sitemap.xml` there.
+
+### Tools for AI agents (WebMCP)
+
+In browsers with WebMCP the page offers tools to the browser's AI assistant: list the scenarios, read
+their assumptions, run them with changed assumptions, and show a topic ([webmcp.md](webmcp.md)).
 
 ## Still open in milestone 2
 - Self-test in Safari (iPad) – needs an Apple device
