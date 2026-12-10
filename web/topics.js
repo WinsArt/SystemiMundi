@@ -85,6 +85,7 @@ const TOPIC_OPEN = {
   population: () => {
     loadPopulation();
     buildMap();
+    loadCoupled("population");
   },
   food: () => {
     loadFood();
@@ -98,12 +99,14 @@ const TOPIC_OPEN = {
     loadForest();
     loadFish();
     loadDisaster();
+    loadCoupled("climate");
   },
   economy: () => {
     loadEconomy();
     loadHealth();
     loadPoverty();
     loadFinance();
+    loadCoupled("economy");
   },
   conflict: () => {
     loadConflict();

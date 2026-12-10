@@ -1758,6 +1758,7 @@ function drawPopulation() {
   drawFish(id, name);
   drawDisaster(id, name);
   drawGovernance(id, name);
+  drawCoupled(id, name);
   drawHistory(id, name);
   drawBacktest(id);
 

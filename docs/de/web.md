@@ -389,6 +389,19 @@ des Meeresspiegels, der Küstenfluten verdoppelt (5–50 cm). Eine Zeile nennt f
 Vertreibungen durch Katastrophen im Jahr, je 1000 Menschen, durch die Erwärmung und durch das höhere Meer; eine
 zweite die aller 177 Länder, den Anstieg des Meeresspiegels und die Erwärmung. Die Expertenansicht zeigt den Terminal-Befehl.
 
+**Gekoppelte Modelle.** Nur im Bau mit Profil `open`. Am Ende der Themen „Population“, „Climate and environment“
+und „Economy and society“ ein Teil „What if?“ je gekoppeltem Szenario, gebaut von `web/coupled.js` aus einer Liste:
+Schulbildung der Mütter und Kindergesundheit (`education_health`, [bildung_gesundheit.md](bildung_gesundheit.md)),
+Städte und Haushaltswasser (`urban_water`, [stadt_wasser.md](stadt_wasser.md)); Wälder und Klima (`forest_climate`,
+[wald_klima.md](wald_klima.md)), Fleisch und Methan (`livestock_climate`, [tierhaltung_klima.md](tierhaltung_klima.md)),
+Forschung und CO₂ (`climate_research`, [forschung_effizienz.md](forschung_effizienz.md)); Klimaschäden und Wirtschaft
+(`climate_damage`, [klimaschaeden.md](klimaschaeden.md)), Klimaschäden und Staatsschulden (`finance_climate`,
+[staatsfinanzen_klima.md](staatsfinanzen_klima.md)), Ungleichheit und Gesundheit (`poverty_health`,
+[armut_gesundheit.md](armut_gesundheit.md)). Jeder Teil hat einen oder zwei Schieberegler, Kennzahlen und eine Grafik
+für das gewählte Land und eine Zeile über alle seine Länder; der Schaden der Erwärmung ist eine Wahl aus drei
+Sichtweisen (keiner, DICE-2023, Howard und Sterner). Ein Teil rechnet erst, wenn er zum ersten Mal ins Bild kommt.
+Die Expertenansicht zeigt den Terminal-Befehl.
+
 **What if? Rule of law and war.** Nur im Bau mit Profil `open` (Paket `wb_wgi_2026`). Zwei Schieberegler rechnen
 `scenarios/governance_conflict.toml` ([regierungsfuehrung.md](regierungsfuehrung.md)) von 2025 bis 2050 für 205 Länder:
 die jährliche Änderung der Rechtsstaatlichkeit (−1 bis 1 Punkte) und die Stärke der Verbindung zwischen
