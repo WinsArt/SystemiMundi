@@ -5,9 +5,11 @@
 Open, transparent simulation engine for parts of the world – the basis for a learning simulation
 (schools, research) and later a turn-based game.
 
-**Status:** milestone 1 done – engine core and first module (water allocation, a teaching model with
-invented numbers); the Rust version reproduces the JavaScript prototype bit for bit. Milestone 2 in
-progress – offline web page that computes exactly like the terminal.
+**Status:** version 0.1.0 (10 Dec 2026). The engine, a water teaching model and about 25 coupled
+models with real data (33 data packs): population, food and a world market for cereals, climate and
+environment, economy and society, conflicts. The web page computes bit for bit like the terminal and
+also works offline as one file. Each topic is a first step: what-if calculations, not forecasts. Still to
+come: actors that react, and a game ([PLAN.md](PLAN.md), German).
 
 ## Quick start
 ```

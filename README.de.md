@@ -5,9 +5,11 @@
 Offene, nachvollziehbare Simulations-Engine für Teile der Welt – Grundlage für eine Lernsimulation
 (Schule, Forschung) und später ein rundenbasiertes Spiel.
 
-**Stand:** Meilenstein 1 fertig – Engine-Kern und erstes Modul (Wasser-Verteilung, ein Lernmodell mit
-erfundenen Zahlen); die Rust-Fassung reproduziert den JavaScript-Prototyp bitgenau. Meilenstein 2 in Arbeit –
-Offline-Webseite, die genau wie das Terminal rechnet.
+**Stand:** Version 0.1.0 (10. Dez. 2026). Enthalten sind die Engine, ein Wasser-Lernmodell und rund 25
+gekoppelte Modelle mit echten Daten (33 Datenpakete): Bevölkerung, Nahrung und ein Weltmarkt für Getreide,
+Klima und Umwelt, Wirtschaft und Gesellschaft, Konflikte. Die Webseite rechnet bitgenau wie das Terminal
+und läuft auch offline als eine Datei. Jedes Thema ist ein erster Schritt: Was-wäre-wenn-Rechnungen, keine
+Vorhersagen. Noch offen: Akteure, die reagieren, und ein Spiel ([PLAN.md](PLAN.md)).
 
 ## Schnellstart
 ```

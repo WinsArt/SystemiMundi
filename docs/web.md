@@ -566,6 +566,28 @@ One-time setup (owner): repository Settings → Pages → Source: **GitHub Actio
 Hosting by GitHub means GitHub sees the IP addresses of visitors. For
 schools, the downloaded single file remains the option without any data transfer.
 
+### Found by search engines (10 Dec 2026)
+
+The topics of the page are addresses like `#/food`. Search engines treat everything after `#` as one
+page, so `web/build.mjs` adds the following to the site (not to the offline file, which only gets the
+title and description):
+- **One page per topic:** `water/`, `population/`, `food/`, `climate/`, `economy/` and `conflict/`, each
+  with `index.html`. It is the same page with its own title, description (`meta_<topic>` in
+  `web/i18n.js`) and canonical address, and with that topic shown from the start. A small script at the
+  top turns its address into the start page's (`food/` becomes `/#/food`) before anything is fetched.
+  So the engine and the packs come from the same place, and links and the back button work as on the
+  start page.
+- **Texts in the HTML:** the texts of elements marked `data-i18n` and `data-i18n-html` are written into
+  the HTML when the page is built. The page sets them again when it starts. This way search engines and
+  tools that run no scripts can read them. Texts with `{placeholders}` are still left to the scripts.
+- **Head:** `<meta name="description">`, `<link rel="canonical">`, Open Graph tags for shared links, and
+  on the start page a schema.org `WebApplication` block (data only, browsers do not run it).
+- **`sitemap.xml`** lists the start page and the topic pages, and **`robots.txt`** points to it.
+
+The site is only listed once a search engine has found it. That is quickest when the owner adds the
+domain in Google Search Console and Bing Webmaster Tools and submits
+`https://systemimundi.wins.software/sitemap.xml` there.
+
 ## Still open in milestone 2
 - Self-test in Safari (iPad) – needs an Apple device
 - Listen through the page with a screen reader (NVDA on Windows); the structure check above does not

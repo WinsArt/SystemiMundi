@@ -23,6 +23,7 @@ import { createRequire } from "node:module";
 import { mkdirSync, readFileSync, rmSync, writeFileSync } from "node:fs";
 import path from "node:path";
 import { fileURLToPath } from "node:url";
+import vm from "node:vm";
 import { readModels, readPacks } from "./packs.mjs";
 
 const root = path.resolve(path.dirname(fileURLToPath(import.meta.url)), "..");
@@ -278,9 +279,38 @@ const script = (code) => `<script>\n${code.replace(/<\/script/gi, "<\\/script")}
 // scripts sharing one global scope (no import/export: a page opened from file:// cannot load modules).
 const PAGE_SCRIPTS = ["core", "water", "place", "harvest", "population", "map", "food", "balance", "climate", "coupled", "topics", "main"];
 
-/** index.html with styles and scripts put in; `dataCode` is the text of data.js. */
-function page(dataCode, csp) {
+// The English texts (web/i18n.js), read here to put them into the HTML.
+const TEXTS = vm.runInNewContext(read(web, "i18n.js") + "\n;I18N", {}).en;
+const escapeHtml = (s) => s.replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;").replace(/"/g, "&quot;");
+
+/**
+ * index.html with the texts of the elements marked data-i18n / data-i18n-html put in. The page sets them
+ * again when it starts (applyStaticTexts in core.js); written into the HTML they are readable before that,
+ * and by search engines and tools that do not run scripts. Texts with {placeholders} stay to the scripts.
+ */
+function withTexts(html) {
+  for (const [attr, isHtml] of [["data-i18n", false], ["data-i18n-html", true]]) {
+    const element = new RegExp(`(<([a-z][a-z0-9]*)\\b[^>]*\\s${attr}="([^"]+)"[^>]*>)(</\\2>)`, "g");
+    html = html.replace(element, (all, open, tag, key, close) => {
+      const text = TEXTS[key];
+      if (typeof text !== "string" || text.includes("{")) return all;
+      return open + (isHtml ? text : escapeHtml(text)) + close;
+    });
+  }
+  return html;
+}
+
+/** `html` with `from` replaced by `to`; `from` must be there exactly once. */
+function replaceOnce(html, from, to) {
+  const count = html.split(from).length - 1;
+  if (count !== 1) throw new Error(`web/index.html: expected once, found ${count} times: ${from}`);
+  return html.replace(from, () => to);
+}
+
+/** index.html with styles and scripts put in; `dataCode` is the text of data.js, `head` the title and meta tags. */
+function page(dataCode, csp, head) {
   const replacements = [
+    ["<title>SystemiMundi</title>", head],
     ['<link rel="stylesheet" href="style.css">', `<style>\n${read(web, "style.css")}</style>`],
     ['<script src="pkg/systemimundi_wasm.js"></script>', script(read(pkg, "systemimundi_wasm.js"))],
     ['<script src="data.js"></script>', script(dataCode)],
@@ -290,7 +320,7 @@ function page(dataCode, csp) {
   for (const name of PAGE_SCRIPTS) {
     replacements.push([`<script src="${name}.js"></script>`, script(read(web, `${name}.js`))]);
   }
-  let html = read(web, "index.html");
+  let html = withTexts(read(web, "index.html"));
   for (const [from, to] of replacements) {
     if (!html.includes(from)) throw new Error(`web/index.html: placeholder not found: ${from}`);
     html = html.replace(from, () => to);
@@ -309,6 +339,7 @@ const offline = page(
       `const WASM_SOURCE = "${wasmBytes.toString("base64")}";\n`,
   ),
   "default-src 'none';",
+  `<title>${escapeHtml(TEXTS.page_title)}</title>\n<meta name="description" content="${escapeHtml(TEXTS.meta_home)}">`,
 );
 writeFileSync(outFile, offline);
 console.log(`\nwritten: ${path.relative(root, outFile)} (${kb(offline.length)})`);
@@ -325,17 +356,84 @@ for (const [id, text] of Object.entries(packTexts)) {
 }
 const wasmUrl = `engine.${hash(wasmBytes)}.wasm`;
 writeFileSync(path.join(siteDir, wasmUrl), wasmBytes);
-const site = page(
-  data(
-    `const BUILD = "site";\n` +
-      `const PACK_SOURCES = ${JSON.stringify(packUrls)};\n` +
-      `const WASM_SOURCE = ${JSON.stringify(wasmUrl)};\n` +
-      `const OFFLINE_FILE = ${JSON.stringify(path.basename(outFile))};\n` +
-      `const OFFLINE_MB = ${Math.round(offline.length / 1e6)};\n`,
-  ),
-  "default-src 'none'; connect-src 'self';",
+const siteData = data(
+  `const BUILD = "site";\n` +
+    `const PACK_SOURCES = ${JSON.stringify(packUrls)};\n` +
+    `const WASM_SOURCE = ${JSON.stringify(wasmUrl)};\n` +
+    `const OFFLINE_FILE = ${JSON.stringify(path.basename(outFile))};\n` +
+    `const OFFLINE_MB = ${Math.round(offline.length / 1e6)};\n`,
 );
+const siteCsp = "default-src 'none'; connect-src 'self';";
+
+// Found by search engines (docs/web.md): the topics of the page are addresses like #/food, which search
+// engines see as one page. So the site has one page per topic as well (food/index.html, ...): the same page
+// with its own title, description and canonical address, and that topic shown. A small script at the top
+// turns its address into the start page's (food/ -> #/food) before anything is fetched, so the engine and
+// the packs come from the same place, links and the back button work as on the start page, and the page is
+// the same for everyone who opens it from a search. sitemap.xml lists all pages, robots.txt points to it.
+const SITE_URL = "https://systemimundi.wins.software/";
+const SITE_TOPICS = ["water", "population", "food", "climate", "economy", "conflict"];
+
+/** The title and meta tags of the page of `topic` ("home" = the start page). */
+function siteHead(topic) {
+  const title = topic === "home" ? TEXTS.page_title : `${TEXTS["topic_" + topic]} – SystemiMundi`;
+  const url = topic === "home" ? SITE_URL : `${SITE_URL}${topic}/`;
+  const description = TEXTS["meta_" + topic];
+  const tags = [
+    `<title>${escapeHtml(title)}</title>`,
+    `<meta name="description" content="${escapeHtml(description)}">`,
+    `<link rel="canonical" href="${url}">`,
+    `<meta property="og:type" content="website">`,
+    `<meta property="og:site_name" content="SystemiMundi">`,
+    `<meta property="og:title" content="${escapeHtml(title)}">`,
+    `<meta property="og:description" content="${escapeHtml(description)}">`,
+    `<meta property="og:url" content="${url}">`,
+    `<meta property="og:locale" content="en_GB">`,
+    `<meta name="twitter:card" content="summary">`,
+  ];
+  if (topic === "home") {
+    // What the site is, for search engines (schema.org). A data block: browsers do not run it.
+    const about = {
+      "@context": "https://schema.org",
+      "@type": "WebApplication",
+      name: "SystemiMundi",
+      url: SITE_URL,
+      description,
+      applicationCategory: "EducationalApplication",
+      operatingSystem: "Any (web browser)",
+      isAccessibleForFree: true,
+      inLanguage: "en",
+      license: "https://www.apache.org/licenses/LICENSE-2.0",
+      codeRepository: "https://github.com/WinsArt/SystemiMundi",
+    };
+    tags.push(`<script type="application/ld+json">${JSON.stringify(about)}</script>`);
+  } else {
+    tags.unshift(
+      "<script>\n" +
+        `// The page of one topic for search engines (web/build.mjs): its address becomes #/${topic} of the start page.\n` +
+        `history.replaceState(null, "", "../" + (location.hash.startsWith("#/") ? location.hash : "#/${topic}"));\n` +
+        "</script>",
+    );
+  }
+  return tags.join("\n");
+}
+
+const site = page(siteData, siteCsp, siteHead("home"));
 writeFileSync(path.join(siteDir, "index.html"), site);
+for (const topic of SITE_TOPICS) {
+  let html = page(siteData, siteCsp, siteHead(topic));
+  // The topic is shown from the start (the scripts would show it too, after the address changed).
+  html = replaceOnce(html, '<div class="topic" id="topic-home">', '<div class="topic" id="topic-home" hidden>');
+  html = replaceOnce(html, `<div class="topic" id="topic-${topic}" hidden>`, `<div class="topic" id="topic-${topic}">`);
+  mkdirSync(path.join(siteDir, topic), { recursive: true });
+  writeFileSync(path.join(siteDir, topic, "index.html"), html);
+}
+const sitemap =
+  `<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n` +
+  ["", ...SITE_TOPICS.map((t) => t + "/")].map((p) => `  <url><loc>${SITE_URL}${p}</loc></url>\n`).join("") +
+  `</urlset>\n`;
+writeFileSync(path.join(siteDir, "sitemap.xml"), sitemap);
+writeFileSync(path.join(siteDir, "robots.txt"), `User-agent: *\nAllow: /\n\nSitemap: ${SITE_URL}sitemap.xml\n`);
 writeFileSync(path.join(siteDir, path.basename(outFile)), offline);
 console.log(
   `written: ${path.relative(root, siteDir)}/ (index.html ${kb(site.length)}, ${wasmUrl} ${kb(wasmBytes.length)}, ` +

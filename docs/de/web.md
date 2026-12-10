@@ -594,6 +594,28 @@ Einmalig einzurichten (Inhaber): Repository Settings → Pages → Source: **Git
 Beim Hosting über GitHub sieht GitHub die IP-Adressen der Besucher. Für
 Schulen bleibt die heruntergeladene Einzeldatei der Weg ganz ohne Datenübertragung.
 
+### Von Suchmaschinen gefunden (10. Dez. 2026)
+
+Die Themen der Seite sind Adressen wie `#/food`. Suchmaschinen behandeln alles hinter `#` als eine Seite.
+Deshalb fügt `web/build.mjs` der Website Folgendes hinzu. Die Offline-Datei bekommt nur Titel und
+Beschreibung.
+- **Eine Seite je Thema:** `water/`, `population/`, `food/`, `climate/`, `economy/` und `conflict/`, jeweils
+  mit `index.html`. Es ist dieselbe Seite mit eigenem Titel, eigener Beschreibung (`meta_<Thema>` in
+  `web/i18n.js`) und eigener kanonischer Adresse, und das Thema ist von Anfang an zu sehen. Ein kleines
+  Skript ganz oben macht aus ihrer Adresse die der Startseite (`food/` wird `/#/food`), bevor etwas
+  geladen wird. So kommen Engine und Pakete vom selben Ort, und Links und der Zurück-Knopf funktionieren
+  wie auf der Startseite.
+- **Texte im HTML:** Die Texte der Elemente mit `data-i18n` und `data-i18n-html` werden beim Bauen ins HTML
+  geschrieben. Die Seite setzt sie beim Start noch einmal. So können Suchmaschinen und Werkzeuge ohne
+  Skripte sie lesen. Texte mit `{Platzhaltern}` bleiben weiter den Skripten überlassen.
+- **Kopf:** `<meta name="description">`, `<link rel="canonical">`, Open-Graph-Angaben für geteilte Links und
+  auf der Startseite ein schema.org-Block `WebApplication` (nur Daten, Browser führen ihn nicht aus).
+- **`sitemap.xml`** nennt die Startseite und die Themenseiten, und **`robots.txt`** verweist darauf.
+
+Aufgeführt wird die Seite erst, wenn eine Suchmaschine sie gefunden hat. Am schnellsten geht das, wenn der
+Inhaber die Domain in der Google Search Console und den Bing Webmaster Tools anmeldet und dort
+`https://systemimundi.wins.software/sitemap.xml` einreicht.
+
 ## Noch offen in Meilenstein 2
 - Selbsttest in Safari (iPad) – braucht ein Apple-Gerät
 - Seite mit Screenreader anhören (NVDA unter Windows); die Strukturprüfung oben ersetzt das nicht
