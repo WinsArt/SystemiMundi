@@ -36,6 +36,7 @@ declare const FOREST_SCENARIO: string;
 declare const FISH_SCENARIO: string;
 declare const GOVERNANCE_SCENARIO: string;
 declare const DISASTER_SCENARIO: string;
+declare const COUPLED_SCENARIOS: Record<string, string>;
 /** Licence profile of the build: "open" or "commercial" (web/build.mjs). */
 declare const PROFILE: string;
 /** "site" (engine and packs fetched from the same site) or "offline" (all built in); web/build.mjs. */

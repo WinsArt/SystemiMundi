@@ -109,6 +109,16 @@ const fishScenario = read(root, "scenarios", "fish_production.toml");
 const disasterScenario = read(root, "scenarios", "disaster_sea.toml");
 // Governance: rule of law, the chance of a war year and with it refugees and battle deaths (docs/governance.md).
 const governanceScenario = read(root, "scenarios", "governance_conflict.toml");
+// Coupled models, one "What if?" part each (web/coupled.js; docs of every scenario in docs/).
+const COUPLED_FILES = {
+  population: ["education_health", "urban_water"],
+  climate: ["forest_climate", "livestock_climate", "climate_research"],
+  economy: ["climate_damage", "finance_climate", "poverty_health"],
+};
+const coupledScenarios = Object.fromEntries(
+  Object.values(COUPLED_FILES).flat().map((name) => [name, read(root, "scenarios", `${name}.toml`)]),
+);
+const coupledOf = (topic) => (COUPLED_FILES[topic] || []).map((name) => coupledScenarios[name]);
 // All packs of data/, read like the command line reads them. Only packs whose licence allows
 // redistribution belong in data/ (docs/data.md); their attribution is shown on the page.
 // A commercial build leaves out every pack with `commercial = false` (NC licences, docs/data.md rule 5).
@@ -134,13 +144,13 @@ const wasmBytes = readFileSync(path.join(pkg, "systemimundi_wasm_bg.wasm"));
 const TOPIC_SCENARIOS = {
   home: [],
   water: [harvestScenario],
-  population: [populationModel, populationAges, populationBacktest, educationScenario, urbanScenario],
+  population: [populationModel, populationAges, populationBacktest, educationScenario, urbanScenario, ...coupledOf("population")],
   food: [foodBacktest, foodForecast, balanceScenario, marketScenario, stocksScenario, livestockScenario],
   climate: [
     climateScenario, climateHarvestScenario, climateWaterScenario, climateFullScenario, climateEnergyScenario,
-    seaScenario, forestScenario, fishScenario, disasterScenario,
+    seaScenario, forestScenario, fishScenario, disasterScenario, ...coupledOf("climate"),
   ],
-  economy: [economyScenario, healthScenario, povertyScenario, financeScenario],
+  economy: [economyScenario, healthScenario, povertyScenario, financeScenario, ...coupledOf("economy")],
   conflict: [conflictScenario, governanceScenario],
 };
 // Packs the scripts read themselves (data_table_loaded, water_sectors_loaded, historical_*_loaded).
@@ -249,6 +259,7 @@ const data = (extra) =>
   `const FISH_SCENARIO = ${JSON.stringify(fishScenario)};\n` +
   `const DISASTER_SCENARIO = ${JSON.stringify(disasterScenario)};\n` +
   `const GOVERNANCE_SCENARIO = ${JSON.stringify(governanceScenario)};\n` +
+  `const COUPLED_SCENARIOS = ${JSON.stringify(coupledScenarios)};\n` +
   `const PROFILE = ${JSON.stringify(profile)};\n` +
   `const MODELS = ${JSON.stringify(models)};\n` +
   `const TOPIC_PACKS = ${JSON.stringify(topicPacks)};\n` +
@@ -259,7 +270,7 @@ const data = (extra) =>
 const script = (code) => `<script>\n${code.replace(/<\/script/gi, "<\\/script")}\n</script>`;
 // The page scripts (web/*.js), each as its own inline <script>, in this fixed order. They are plain
 // scripts sharing one global scope (no import/export: a page opened from file:// cannot load modules).
-const PAGE_SCRIPTS = ["core", "water", "place", "harvest", "population", "map", "food", "balance", "climate", "topics", "main"];
+const PAGE_SCRIPTS = ["core", "water", "place", "harvest", "population", "map", "food", "balance", "climate", "coupled", "topics", "main"];
 
 /** index.html with styles and scripts put in; `dataCode` is the text of data.js. */
 function page(dataCode, csp) {

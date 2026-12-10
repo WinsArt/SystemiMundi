@@ -370,6 +370,18 @@ doubles coastal floods (5–50 cm). A line gives, for the chosen country, the ex
 year, per 1000 people, from the warming and from the higher sea; a second line those of all 177 countries, the
 sea-level rise and the warming. The expert view shows the terminal command.
 
+**Coupled models.** Only in the build with profile `open`. At the end of the topics "Population", "Climate and
+environment" and "Economy and society" one "What if?" part per coupled scenario, made by `web/coupled.js` from one
+list: schooling of mothers and child health (`education_health`, [education_health.md](education_health.md)), towns
+and household water (`urban_water`, [urban_water.md](urban_water.md)); forests and the climate (`forest_climate`,
+[forest_climate.md](forest_climate.md)), meat and methane (`livestock_climate`, [livestock_climate.md](livestock_climate.md)),
+research and CO₂ (`climate_research`, [research_efficiency.md](research_efficiency.md)); climate damage and the economy
+(`climate_damage`, [climate_damage.md](climate_damage.md)), climate damage and public debt (`finance_climate`,
+[finance_climate.md](finance_climate.md)), inequality and health (`poverty_health`, [poverty_health.md](poverty_health.md)).
+Each has one or two sliders, key figures and a chart for the chosen country and a line about all its countries; the
+damage of the warming is a choice of three views (none, DICE-2023, Howard and Sterner). A part runs the engine only
+when it first comes into view. The expert view shows the terminal command.
+
 **What if? Rule of law and war.** Only in the build with profile `open` (pack `wb_wgi_2026`). Two sliders run
 `scenarios/governance_conflict.toml` ([governance.md](governance.md)) from 2025 to 2050 for 205 countries: the yearly
 change of the rule-of-law score (−1 to 1 points) and the strength of the link between rule of law and war (0–1.5).

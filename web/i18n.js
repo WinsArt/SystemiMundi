@@ -577,6 +577,102 @@ const I18N = {
     disaster_world:
       "The {n} countries in {year}: {total} million a year ({diff} against the file values), {extra} million of them " +
       "from the warming ({sea} million from a sea {rise} cm higher than in 2025); warming {warming} K.",
+    h_coupled: "Coupled models: what if one thing changes another?",
+    hint_coupled:
+      "Each part joins two or more models: a change in one reaches the others. With the file values every part gives " +
+      "the same as its models alone; the sliders change the link. A part calculates when you scroll to it.",
+    cp_not_in: "{name}: not among the countries of this model.",
+    cp_times_trend: "× trend",
+    cp_times_then: "× 2014–2023",
+    cp_times_2023: "× 2023",
+    cp_times: "×",
+    cp_share: "share",
+    cp_percent_year: "% a year",
+    h_cp_forest: "What if? Forests and the climate",
+    hint_cp_forest:
+      "Forests store carbon. The forest area of every country follows its trend of 2014–2023 (first slider: 1 = the " +
+      "trend, 0 = the forest stays as it is, −1 = the trend reversed); the second plants new forest every year, as a share of " +
+      "the land. Lost forest releases 263 t of CO₂ per hectare, new forest takes it up over 20 years. That changes the " +
+      "CO₂ from land use and so the warming (docs/forest_climate.md).",
+    cp_forest_change: "Forest change",
+    cp_forest_planting: "New forest planted",
+    cp_forest_var: "Forest, % of the land",
+    cp_forest_world:
+      "The {n} countries in {year}: CO₂ from land use {lu} Gt a year ({diff} against the file values); warming {warming} K.",
+    h_cp_meat: "What if? Meat and methane",
+    hint_cp_meat:
+      "Cattle, sheep and goats give off methane, a strong greenhouse gas. The meat eaten per person grows with income " +
+      "(second slider: the growth of income as a multiple of its trend); the first changes the diet by a share every year. The methane " +
+      "of livestock follows the meat (60 % of livestock methane, world mean per kg) and with it the warming " +
+      "(docs/livestock_climate.md).",
+    cp_meat_diet: "Change of diet",
+    cp_meat_growth: "Growth of income",
+    cp_meat_var: "Meat per person and year",
+    cp_meat_world:
+      "The {n} countries in {year}: extra methane from meat beyond the trend {ch4} Mt a year ({diff} against the file values); " +
+      "warming {warming} K.",
+    h_cp_research: "What if? Research and CO₂",
+    hint_cp_research:
+      "Research raises productivity and so the GDP, which alone would mean more CO₂. Better technology also needs less " +
+      "energy: the second slider says which share of the gain also lowers the CO₂ per dollar (1 = all inputs alike, " +
+      "an assumption; 0 = none). First slider: R&D spending as a multiple of 2014–2023 (docs/research_efficiency.md).",
+    cp_research_rd: "R&D spending",
+    cp_research_share: "Share that saves energy",
+    cp_research_var: "CO₂ a year",
+    cp_research_world:
+      "The {n} countries in {year}: GDP {gdp} trillion $, CO₂ {co2} Gt ({diff} against the file values); warming {warming} K.",
+    h_cp_damage: "What if? Climate damage and the economy",
+    hint_cp_damage:
+      "Warming lowers the GDP: the warming of the year before reduces output by a damage that grows with the square of " +
+      "the warming. How large it is is disputed, so the first slider picks a view: 0 = no damage, 1 = DICE-2023, " +
+      "2 = Howard and Sterner (twice as much). The second lowers the CO₂ per dollar faster (docs/climate_damage.md).",
+    cp_damage_view: "View of the damage",
+    cp_damage_views: "0 none · 1 DICE · 2 H&S",
+    cp_intensity: "Extra change of CO₂ per dollar",
+    cp_gdp_pp_var: "GDP per person",
+    cp_damage_world:
+      "The {n} countries in {year}: GDP {gdp} trillion $ ({diff} against the file values); warming {warming} K.",
+    h_cp_finance: "What if? Climate damage and public debt",
+    hint_cp_finance:
+      "Less growth makes the same deficits weigh more against GDP. The debt model takes the GDP with climate damage " +
+      "(first slider: the view of the damage). The second slider says how strongly governments save when their debt " +
+      "rises (in % of GDP per 100 % more debt; 1 = as estimated for 2004–2023). Only the growth channel: disaster relief and " +
+      "adaptation are not in it (docs/finance_climate.md).",
+    cp_finance_reaction: "Saving when debt rises",
+    cp_finance_reaction_unit: "% per 100 %",
+    cp_finance_var: "Public debt, % of GDP",
+    cp_finance_world:
+      "The {n} countries in {year}: debt {debt} % of their GDP ({diff} points against the file values); warming {warming} K.",
+    h_cp_povhealth: "What if? Inequality and health",
+    hint_cp_povhealth:
+      "At the same mean income, a country where income is spread more unequally has a poorer typical household, and " +
+      "more of its children die. The slider changes the spread of incomes (1 = as in 2023); the median income then " +
+      "moves child mortality and life expectancy with the income slopes of the health model (docs/poverty_health.md).",
+    cp_spread: "Inequality of income",
+    cp_child_var: "Under-five deaths per 1000 births",
+    cp_povhealth_world:
+      "The {n} countries: {deaths} million children die before the age of five 2024–{year} ({diff} million against the " +
+      "file values); {poor} million people below $3.00 a day in {year}.",
+    h_cp_eduhealth: "What if? Schooling of mothers and child health",
+    hint_cp_eduhealth:
+      "Mothers with more schooling have fewer and healthier children. The slider picks the education path of the " +
+      "Wittgenstein Centre (−1 = stalled, 0 = middle, 1 = fast); it changes births, the skills of workers and child " +
+      "mortality, and child deaths change the population (docs/education_health.md).",
+    cp_edu_path: "Education path",
+    cp_edu_path_unit: "−1 slow · 1 fast",
+    cp_eduhealth_world:
+      "The {n} countries: {deaths} million children die before the age of five 2024–{year} ({diff} million against the " +
+      "file values).",
+    h_cp_urbanwater: "What if? Towns and household water",
+    hint_cp_urbanwater:
+      "People in towns use more water at home than in the countryside (taps in the house). The household water grows " +
+      "with the people weighted by the urban share: first slider, how many times as much an urban person uses (2, an " +
+      "assumption from WHO service levels); second, how fast towns grow. The chart shows household water per person " +
+      "against 2022 (docs/urban_water.md).",
+    cp_urban_ratio: "Urban water per person",
+    cp_urban_speed: "Growth of towns",
+    cp_urbanwater_var: "Household water per person vs 2022",
+    cp_urbanwater_world: "The {n} countries in {year}: {high} with water stress of 75 % or more.",
     h_governance: "What if? Rule of law and war",
     hint_governance:
       "How well do laws, courts and police work, and does that make wars less likely? The rule-of-law score of the " +
