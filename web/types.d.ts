@@ -74,6 +74,7 @@ declare const wasm_bindgen: {
   run(scenario: string, overrides: string): string;
   run_loaded(scenario: string, overrides: string): string;
   assumptions(scenario: string, overrides: string): string;
+  assumptions_loaded(scenario: string, overrides: string): string;
   compare_water(scenario: string, overrides: string, runs: number): string;
   sweep_water(
     scenario: string,
@@ -280,4 +281,24 @@ interface Group {
   name: string;
   pop: number;
   need: number;
+}
+
+/** A tool of the page for AI agents in the browser (WebMCP draft, web/webmcp.js, docs/webmcp.md). */
+interface WebMcpTool {
+  name: string;
+  description: string;
+  inputSchema?: object;
+  annotations?: { readOnlyHint?: boolean };
+  execute(input: any): Promise<any>;
+}
+
+/** WebMCP: document.modelContext in the draft, navigator.modelContext in early Chrome versions. */
+interface ModelContext {
+  registerTool(tool: WebMcpTool, options?: { signal?: AbortSignal }): unknown;
+}
+interface Document {
+  modelContext?: ModelContext;
+}
+interface Navigator {
+  modelContext?: ModelContext;
 }

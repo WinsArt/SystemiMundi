@@ -23,7 +23,7 @@ Text raus (Ergebnis als JSON).
 | `load_packs(pakete)` | behält die Pakete in der Engine (ersetzt vorher behaltene); gibt ihre Anzahl zurück | – |
 | `add_packs(pakete)` | fügt Pakete zu den behaltenen hinzu (ein schon behaltenes ist ein Fehler); gibt die Gesamtzahl zurück | – |
 | `load_models(modelle)` | behält die Modelldateien aus `models/` (JSON `{Name: Text}`), die Szenarien einbinden ([modelldateien.md](modelldateien.md)); alle Funktionen nutzen sie; gibt ihre Anzahl zurück | `--models models` |
-| `run_loaded`, `backtest_loaded`, `data_table_loaded`, `historical_states_loaded`, `historical_sums_loaded`, `borders_sums_loaded` | dasselbe wie die Funktionen oben, mit den Paketen aus `load_packs` (ohne das Argument `pakete`) | wie oben |
+| `run_loaded`, `assumptions_loaded`, `backtest_loaded`, `data_table_loaded`, `historical_states_loaded`, `historical_sums_loaded`, `borders_sums_loaded` | dasselbe wie die Funktionen oben, mit den Paketen aus `load_packs` (ohne das Argument `pakete`) | wie oben |
 
 `pakete` ist ein JSON-Text `{ "<paket-id>": { "<dateiname>": "<text>" } }` mit den Dateien aus `data/`.
 `web/packs.mjs` liest sie genau wie die Kommandozeile; der Bau legt sie in die Seite (auf der Website
@@ -617,6 +617,11 @@ Beschreibung.
 Aufgeführt wird die Seite erst, wenn eine Suchmaschine sie gefunden hat. Am schnellsten geht das, wenn der
 Inhaber die Domain in der Google Search Console und den Bing Webmaster Tools anmeldet und dort
 `https://systemimundi.wins.software/sitemap.xml` einreicht.
+
+### Werkzeuge für KI-Agenten (WebMCP)
+
+In Browsern mit WebMCP bietet die Seite dem KI-Assistenten des Browsers Werkzeuge an: Szenarien auflisten,
+ihre Annahmen lesen, sie mit geänderten Annahmen rechnen und ein Thema zeigen ([webmcp.md](webmcp.md)).
 
 ## Noch offen in Meilenstein 2
 - Selbsttest in Safari (iPad) – braucht ein Apple-Gerät
