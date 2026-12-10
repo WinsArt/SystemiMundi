@@ -1,0 +1,19 @@
+# Urbanization and household water (docs/urban_water.md, docs/formulas/urban_water.md): people in towns and cities
+# use more water at home than people in the countryside (taps in the house instead of a well or a public tap). The
+# household withdrawal of models/water_climate.toml then grows with the people weighted by where they live, not with
+# the people alone. Included after `water_climate` in the same model; the scenario gives the urban share:
+#   [modules.stock_flow.freshwater.reads]
+#   urban_share = { variable = "urban.urban_share", unit = "1" }
+# and multiplies `people / people_data` in `withdrawal_factor` by `domestic_scale`. With `urban_water_ratio = 1` the
+# scale is exactly 1 and the household water grows with the people as before.
+per_region = true
+
+[learned]
+urban_data = { pack = "wdi_urban_2026", series = "urban_share", unit = "%", method = "last", until = 2022, description = "Share of the people in urban areas in 2022, the year of the withdrawal data" }
+
+[constants]
+urban_water_ratio = { value = 2.0, unit = "1", range = [1.0, 4.0], source = "assumption from the service levels of Howard and Bartram 2003, WHO/SDE/WSH/03.02 (Domestic water quantity, service level and health): about 50 l a day with a tap on the plot or nearby, 100 l or more with several taps in the house, and urban households have taps in the house far more often (WHO/UNICEF JMP) (docs/assumptions/urban_water.md)", description = "Household water per person in urban areas as a multiple of that in rural areas" }
+percent_per_one = { value = 100.0, unit = "%", range = [100.0, 100.0], source = "definition: a share of 1 is 100 %", description = "Percent in a share of 1" }
+
+[auxiliaries]
+domestic_scale = { unit = "1", formula = "(1 + (urban_water_ratio - 1) * urban_share) / (1 + (urban_water_ratio - 1) * urban_data / percent_per_one)", write = true, description = "Household water per person of the year relative to 2022 because more or fewer people live in urban areas" }

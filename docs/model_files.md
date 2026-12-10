@@ -175,7 +175,8 @@ The model files in `models/`:
 | `disaster_displacement` | expected new displacements by disasters from the mean share of the ten years before the first, people and protection ([disasters.md](disasters.md)); needs `people` | `disaster_climate`, `disaster_backtest` |
 | `disaster_climate` | the same with the warming, after `disaster_displacement` ([disasters.md](disasters.md)); needs `warming`, `people` | `disaster_climate` |
 | `governance_war` | rule-of-law score with an optional reform, and as a view the chance of a war year from a logistic fit ([governance.md](governance.md)); needs nothing | `governance_war`, `governance_conflict` |
-| `urban_share` | urban share with the urban-rural growth difference, urban and rural people ([urban.md](urban.md)); needs `people` | `urban_population`, `urban_backtest` |
+| `urban_share` | urban share with the urban-rural growth difference, urban and rural people ([urban.md](urban.md)); needs `people` | `urban_population`, `urban_backtest`, `urban_water` |
+| `urban_water` | household water per person grows with the urban share: urban people use `urban_water_ratio` times as much as rural people ([urban_water.md](urban_water.md)); needs `water_climate` and `urban_share` | `urban_water` |
 | `conflict_migration` | net migration of the refugees beyond the flight and returns of 2015–2024, for the population model (option `migration_change`) ([conflict_population.md](conflict_population.md)); needs `conflict_displacement` | `conflict_population` |
 | `conflict_displacement` | refugees and asylum-seekers from and in every country: flight and returns of 2015–2024, wars as a view ([conflict.md](conflict.md)); needs `people` and `risk_factor` | `conflict_displacement`, `governance_conflict`, `conflict_population` |
 | `conflict_steady` | sets `risk_factor` to 1, for the conflict model on its own ([conflict.md](conflict.md)); needs nothing | `conflict_displacement`, `conflict_population` |

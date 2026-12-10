@@ -747,7 +747,7 @@ for (const sets of [
 // docs/water_economy.md); child mortality coupled to the deaths of the population (docs/health_population.md); education coupled to
 // births and skills (docs/education_economy.md); forest area coupled to the CO2 from land use (docs/forest_climate.md); climate damage to GDP (docs/climate_damage.md); meat to the methane of livestock (docs/livestock_climate.md); education to child mortality
 // (docs/education_health.md); public debt with climate damage (docs/finance_climate.md); refugees and
-// population (docs/conflict_population.md).
+// population (docs/conflict_population.md); towns and household water (docs/urban_water.md).
 for (const [label, file, sets] of [
   ["economy and climate", "scenarios/climate_economy.toml", []],
   ["economy and climate", "scenarios/climate_economy.toml", ["modules.stock_flow.economy.constants.tfp_extra.value=0.005", "modules.stock_flow.co2.constants.intensity_extra.value=-0.03"]],
@@ -765,6 +765,8 @@ for (const [label, file, sets] of [
   ["meat and climate", "scenarios/livestock_climate.toml", []],
   ["debt and climate damage", "scenarios/finance_climate.toml", []],
   ["refugees and population", "scenarios/conflict_population.toml", []],
+  ["towns and household water", "scenarios/urban_water.toml", []],
+  ["towns and household water", "scenarios/urban_water.toml", ["modules.stock_flow.urban.constants.speed_factor.value=2", "modules.stock_flow.freshwater.constants.urban_water_ratio.value=3"]],
   ["refugees and population", "scenarios/conflict_population.toml", ["modules.stock_flow.conflict.constants.war_factor.value=0", "modules.stock_flow.conflict.constants.return_factor.value=2"]],
   ["debt and climate damage", "scenarios/finance_climate.toml", ["modules.stock_flow.economy.constants.damage_coefficient.value=0.007438", "modules.stock_flow.finance.constants.reaction.value=0"]],
   ["education and health", "scenarios/education_health.toml", ["modules.stock_flow.education.constants.education_path.value=1"]],

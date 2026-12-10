@@ -141,7 +141,11 @@ gibt eine höhere Schuldenquote aller Länder zusammen (`finance_climate.rs`,
 Wanderungsänderung genau 0 und jeder Wert bitgenau der des Konfliktszenarios; im ersten Jahr ändern sich die
 Menschen nicht; im zweiten Jahr unterscheiden sie sich um die Änderung des Vorjahres; Frieden gibt der Ukraine,
 Syrien, Afghanistan und dem Sudan mehr Menschen und Deutschland und den USA weniger, mehr Krieg das Gegenteil
-(`conflict_population.rs`, [konflikt_bevoelkerung.md](konflikt_bevoelkerung.md)). Fisch: Die Regionen sind die 204 Länder des Fischpakets; Fang, Aquakultur,
+(`conflict_population.rs`, [konflikt_bevoelkerung.md](konflikt_bevoelkerung.md)). Städte und Haushaltswasser: Die Regionen sind die 149
+Länder des Wasserszenarios mit Daten zur Verstädterung, und die Reste enthalten die weggelassenen Länder; mit
+`urban_water_ratio = 1` ist jeder Wert bitgenau der des Szenarios ohne Kopplung; mit einem Verhältnis von 2 steigt
+der Wasserstress, wo der Stadtanteil seit 2022 stieg, und sinkt, wo er sank; schnellere Verstädterung gibt mehr
+Haushaltswasser (`urban_water.rs`, [stadt_wasser.md](stadt_wasser.md)). Fisch: Die Regionen sind die 204 Länder des Fischpakets; Fang, Aquakultur,
 gezüchteter Anteil und Fisch je Person werden aus dem Paket und den Menschen des Bevölkerungsmodells bitgenau
 nachgerechnet; mit Zuchtfaktor 0 bleibt die Aquakultur wie 2024; der Rückwärtstest lernt nur bis 2013
 (`fishery.rs`, [fischerei.md](fischerei.md)). Naturkatastrophen: Die Regionen sind die des Klimamodells; die
