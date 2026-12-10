@@ -65,7 +65,7 @@ den anderen gewinnt.
   keine Verzögerung.
 - **Spillover nach BIP.** Jedes Land erhält dasselbe zusätzliche Wachstum aus der FuE der Welt. In
   Wirklichkeit gewinnen Nachbarn, Handelspartner und Länder mit genug Bildung, um die Ideen zu nutzen, mehr.
-- **Nur die Produktivität der Wirtschaft.** Forschung spart auch Wasser und Energie und hebt die Erträge;
-  die Modelle für Wasser, Energie und Ernte nutzen weiter ihre festen Raten (die Grenzen von
-  [wirtschaft.md](wirtschaft.md) gelten auch).
+- **Die Produktivität der Wirtschaft, und das CO₂ je Dollar nur im gekoppelten Szenario.** In
+  [forschung_effizienz.md](forschung_effizienz.md) senkt der Gewinn auch das CO₂ je Dollar; die Modelle für Wasser
+  und Ernte nutzen weiter ihre festen Raten (die Grenzen von [wirtschaft.md](wirtschaft.md) gelten auch).
 - **Geschätzte FuE für 49 Länder**, die keine melden (Median ähnlicher Länder).

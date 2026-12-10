@@ -64,6 +64,7 @@ that share is large in Korea or Germany and small in Nigeria, which gains mostly
 - **The gain comes at once.** In reality research pays off after years; the model has no delay yet.
 - **Spillovers by GDP.** Every country gets the same extra growth from the R&D of the world. In reality
   neighbours, trade partners and countries with enough schooling to use the ideas get more.
-- **Productivity of the economy only.** Research also saves water and energy and raises yields; the water,
-  energy and harvest models still use their fixed rates ([economy.md](economy.md) limits apply too).
+- **Productivity of the economy, and CO₂ per dollar only in the coupled scenario.** In
+  [research_efficiency.md](research_efficiency.md) the gain also lowers the CO₂ per dollar; the water and harvest
+  models still use their fixed rates ([economy.md](economy.md) limits apply too).
 - **Guessed R&D for 49 countries** that report none (median of similar countries).

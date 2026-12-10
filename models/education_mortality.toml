@@ -1,0 +1,20 @@
+# Change of under-five mortality from the education path (docs/education_health.md,
+# docs/formulas/education_health.md). Included after `education_births` in the same model; it uses that file's
+# `women_upper_secondary`, `upper_ssp2` and `causal_share`.
+#
+# Children of mothers with secondary schooling die before the age of five about half as often as those of mothers
+# without schooling (UNESCO 2014, from household surveys). The health model carries on the fall of child mortality
+# of 2014-2023, about the middle path SSP2; this file gives the change against it from the share of women aged 20-39
+# with upper secondary schooling on the chosen path:
+#   mortality_change = exp(causal_share x mortality_schooling x (women_upper_secondary - upper_ssp2)) - 1
+# Only `causal_share` of the difference is taken as caused by the schooling (as for the births). On the middle path
+# (education_path 0) it is exactly 0. The health model multiplies its child mortality by 1 + mortality_change:
+#   [modules.stock_flow.health.reads]
+#   education_mortality = { variable = "education.mortality_change", unit = "1" }
+per_region = true
+
+[constants]
+mortality_schooling = { value = -0.00693, unit = "1/%", range = [-0.012, 0.0], source = "UNESCO 2014, EFA Global Monitoring Report 2013/4, Teaching and learning (from Demographic and Health Surveys): children of mothers with secondary education about half as likely to die before five as those of mothers without; ln(0.5) / 100 percentage points = -0.00693 per percentage point of women with upper secondary schooling (docs/assumptions/education_health.md)", description = "Change of ln(under-five mortality) per percentage point of young women with upper secondary schooling, before the causal share" }
+
+[auxiliaries]
+mortality_change = { unit = "1", formula = "exp(causal_share * mortality_schooling * (women_upper_secondary - upper_ssp2)) - 1", write = true, description = "Change of under-five mortality against the middle path (0 = none, -0.05 = 5 % lower), from the schooling of young women" }

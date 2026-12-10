@@ -67,7 +67,6 @@ selbst UN-Schätzungen; der Test prüft das Modell also eher an einer glatten Ku
   Die UN gehen zu einer Bestimmung für alle Länder über (Degree of Urbanisation), die andere Zahlen gibt.
 - **Der Wachstumsunterschied bleibt.** Länder, die 2015–2024 schnell verstädterten, machen so weiter. Ruanda
   zum Beispiel steigt von 32 % 2025 auf 76 % 2050.
-- **Noch keine Folgen** für Haushaltswasser, Energie oder Ackerland. Städte brauchen je Person mehr Wasser
-  im Haushalt und bedecken Ackerland. Das Modell liefert die Stadt- und Landbevölkerung, die diese
-  Verbindungen brauchen werden.
+- **Folgen nur für das Haushaltswasser**, in [stadt_wasser.md](stadt_wasser.md). Energie und Ackerland folgen
+  dem Stadtanteil noch nicht.
 - **Keine Wanderung zwischen Ländern** über die des Bevölkerungsmodells hinaus.

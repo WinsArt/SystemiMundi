@@ -116,7 +116,45 @@ ergeben bis 2050 13 cm mehr und lassen Erwärmung und Menschen bitgleich (`sea_l
 [meeresspiegel.md](meeresspiegel.md)). Wälder: Die Regionen sind die 201 Länder des Waldpakets; Wald, Anteil,
 Wald gegenüber 1993 und Arten in Gefahr werden aus der Steigung der zehn Jahre vor dem ersten bitgenau
 nachgerechnet; mit Änderungsfaktor 0 bleibt jeder Wald wie im Jahr davor; der Rückwärtstest lernt nur bis 2013
-(`forest.rs`, [wald.md](wald.md)). Fisch: Die Regionen sind die 204 Länder des Fischpakets; Fang, Aquakultur,
+(`forest.rs`, [wald.md](wald.md)). Wald und Klima gekoppelt: Die Regionen sind die 171 CO₂-Länder mit
+Walddaten, und die Reste enthalten die weggelassenen Länder; auf dem Trend ist das CO₂ des Waldes genau 0 und die
+Landnutzung jedes Landes bitgenau die von `climate_co2.toml`; die Landnutzung ist bitgenau die des Trends plus das
+CO₂ des Waldes; Stopp und Verdopplung des Trends ändern das erste Jahr um denselben Betrag in entgegengesetzte
+Richtungen; weniger Rodung und neuer Wald senken die Erwärmung, mehr Rodung hebt sie (`forest_climate.rs`,
+[wald_klima.md](wald_klima.md)). Klimaschäden gekoppelt: Regionen und Reste sind die von `climate_economy.toml`;
+ohne Schaden ist jeder Wert bitgenau derselbe; der Schadensfaktor wird bitgenau aus der Erwärmung des Vorjahres
+nachgerechnet (1 im ersten Jahr, wo das BIP das ohne Schaden ist); ein stärkerer Schaden gibt weniger BIP, CO₂ und
+Erwärmung, DICE-2023 etwa 1 % weniger BIP 2050 (`climate_damage.rs`, [klimaschaeden.md](klimaschaeden.md)). Fleisch und Klima gekoppelt: Die Regionen sind die 124 CO₂-Länder mit
+Fleisch- und Gasdaten, und die Reste enthalten die weggelassenen Länder; auf der Referenz ist das zusätzliche Methan
+genau 0 und Methan und GWP*-Ausstoß jedes Landes bitgenau die von `climate_co2.toml`; das Methan ist bitgenau das der
+Referenz plus das zusätzliche Methan, mit einem Methanwert je kg Fleisch für alle Länder; weniger Fleisch senkt die
+Erwärmung, mehr hebt sie (`livestock_climate.rs`, [tierhaltung_klima.md](tierhaltung_klima.md)). Bildung und Gesundheit gekoppelt: Auf dem
+mittleren Pfad ist jeder Wert bitgenau der von `health_population.toml`; die Änderung der Kindersterblichkeit wird
+bitgenau aus dem Paket nachgerechnet, und die Kindersterblichkeit ist die ohne den Bildungsweg mal 1 + Änderung,
+solange Geburten und Einkommen gleich sind; vor 2026 ändert sich nichts; schnellere Bildung gibt weniger gestorbene
+Kinder, Stillstand mehr, und der Weg wirkt zusätzlich zu Geburten und Einkommen (`education_health.rs`,
+[bildung_gesundheit.md](bildung_gesundheit.md)). Schulden mit Klimaschäden: Die Regionen sind die 127 CO₂-Länder
+des Wachstumsmodells und des Schuldenpakets, und die Reste enthalten die weggelassenen Länder; im ersten Jahr ändert
+der Schaden keine Schuld; im zweiten Jahr hebt er die Schuldenquote jedes Landes mit Schulden; ein stärkerer Schaden
+gibt eine höhere Schuldenquote aller Länder zusammen (`finance_climate.rs`,
+[staatsfinanzen_klima.md](staatsfinanzen_klima.md)). Geflüchtete und Bevölkerung: Mit allen Faktoren 1 ist die
+Wanderungsänderung genau 0 und jeder Wert bitgenau der des Konfliktszenarios; im ersten Jahr ändern sich die
+Menschen nicht; im zweiten Jahr unterscheiden sie sich um die Änderung des Vorjahres; Frieden gibt der Ukraine,
+Syrien, Afghanistan und dem Sudan mehr Menschen und Deutschland und den USA weniger, mehr Krieg das Gegenteil
+(`conflict_population.rs`, [konflikt_bevoelkerung.md](konflikt_bevoelkerung.md)). Städte und Haushaltswasser: Die Regionen sind die 149
+Länder des Wasserszenarios mit Daten zur Verstädterung, und die Reste enthalten die weggelassenen Länder; mit
+`urban_water_ratio = 1` ist jeder Wert bitgenau der des Szenarios ohne Kopplung; mit einem Verhältnis von 2 steigt
+der Wasserstress, wo der Stadtanteil seit 2022 stieg, und sinkt, wo er sank; schnellere Verstädterung gibt mehr
+Haushaltswasser (`urban_water.rs`, [stadt_wasser.md](stadt_wasser.md)). Ungleichheit und Gesundheit: Die Regionen sind die 118
+Länder des Armutspakets mit Gesundheitsdaten; mit `spread_factor = 1` ist die Einkommenslücke genau 0 und jeder Wert
+bitgenau der des Szenarios ohne Kopplung; weniger Ungleichheit gibt in jedem Land eine geringere Kindersterblichkeit
+und ein längeres Leben, mehr Ungleichheit das Gegenteil (`poverty_health.rs`, [armut_gesundheit.md](armut_gesundheit.md)). Forschung und CO₂ je Dollar: Mit der FuE von
+2014–2023 ist jeder Wert bitgenau der von `climate_economy.toml`; mehr FuE gibt in jedem Land mehr BIP und weniger CO₂
+je Dollar; ohne die Einsparung bleibt das CO₂ je Dollar wie mit der FuE von 2014–2023 und das CO₂ ist höher
+(`climate_research.rs`, [forschung_effizienz.md](forschung_effizienz.md)). Meeresspiegel und Naturkatastrophen:
+Mit `sea_effect = 0` ist jeder Wert bitgenau der von `disaster_climate.toml`; mit dem Meeresspiegel hat kein Land
+weniger Vertreibungen und mehr als 100 Länder haben mehr; weniger Anstieg je Verdopplung und ein schnellerer Anstieg
+geben mehr (`disaster_sea.rs`, [naturkatastrophen_meer.md](naturkatastrophen_meer.md)). Fisch: Die Regionen sind die 204 Länder des Fischpakets; Fang, Aquakultur,
 gezüchteter Anteil und Fisch je Person werden aus dem Paket und den Menschen des Bevölkerungsmodells bitgenau
 nachgerechnet; mit Zuchtfaktor 0 bleibt die Aquakultur wie 2024; der Rückwärtstest lernt nur bis 2013
 (`fishery.rs`, [fischerei.md](fischerei.md)). Naturkatastrophen: Die Regionen sind die des Klimamodells; die

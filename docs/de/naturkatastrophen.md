@@ -81,4 +81,4 @@ Kommandozeile (`systemimundi backtest --scenario scenarios/disaster_backtest.tom
   Katastrophenjahre zufällig ziehen (`Context::rng_stream`).
 - **Ein Faktor für alle Katastrophen.** Fluten, Stürme, Dürren und Erdbeben sind nicht getrennt; die WDI-Reihe
   hat nur die Summe.
-- **Meeresspiegel und Küsten** sind noch nicht verbunden ([meeresspiegel.md](meeresspiegel.md)).
+- **Meeresspiegel und Küsten** sind nur in [naturkatastrophen_meer.md](naturkatastrophen_meer.md) verbunden.

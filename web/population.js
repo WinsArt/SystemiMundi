@@ -1109,19 +1109,21 @@ function drawFish(id, name) {
   $("fish-text").textContent = text;
 }
 
-// ---- Natural disasters: expected displacements with people, protection and warming -------------------
-// The engine runs scenarios/disaster_climate.toml (DISASTER_SCENARIO, models/disaster_displacement.toml and
-// models/disaster_climate.toml) from 2025 to 2050 (docs/disasters.md). Not in the commercial build (World Bank
-// packs, profile open).
-const DISASTER_FILE = "scenarios/disaster_climate.toml";
+// ---- Natural disasters: expected displacements with people, protection, warming and sea level -------
+// The engine runs scenarios/disaster_sea.toml (DISASTER_SCENARIO, models/disaster_displacement.toml,
+// models/disaster_climate.toml, models/sea_level.toml and models/disaster_sea.toml) from 2025 to 2050
+// (docs/disasters.md, docs/disaster_sea.md). Not in the commercial build (World Bank packs, profile open).
+const DISASTER_FILE = "scenarios/disaster_sea.toml";
 const DISASTER_KEYS = [
   { key: "disaster.constants.protection", name: "disaster_protection", unit: "disaster_protection_unit", min: 0, max: 90, step: 5, scale: 100 },
   { key: "disaster.constants.weather_per_kelvin", name: "disaster_weather", unit: "disaster_weather_unit", min: 0, max: 30, step: 1, scale: 100 },
+  { key: "disaster.constants.flood_doubling", name: "disaster_doubling", unit: "disaster_doubling_unit", min: 5, max: 50, step: 5, scale: 100 },
 ];
 /** @type {Record<string, number>} */
 const disasterValues = {
   "disaster.constants.protection": 0,
   "disaster.constants.weather_per_kelvin": 7,
+  "disaster.constants.flood_doubling": 15,
 };
 /** @type {{ base: RunReport | null, run: RunReport | null }} */
 const disaster = { base: null, run: null };
@@ -1209,6 +1211,7 @@ function drawDisaster(id, name) {
       to: fmt(end["disaster.displaced"][i] / 1e3, 1),
       per: fmt(end["disaster.displaced_per_1000"][i], 1),
       extra: fmt(end["disaster.climate_extra"][i] / 1e3, 1),
+      sea: fmt(end["disaster.sea_extra"][i] / 1e3, 1),
     });
   }
   const sumOf = (/** @type {number[]} */ xs) => xs.reduce((x, y) => x + y, 0);
@@ -1224,6 +1227,8 @@ function drawDisaster(id, name) {
       total: fmt(people, 1),
       diff: (rounded === fmt(0, 1) ? "±" : diff > 0 ? "+" : "−") + rounded,
       extra: fmt(sumOf(end["disaster.climate_extra"]) / 1e6, 1),
+      sea: fmt(sumOf(end["disaster.sea_extra"]) / 1e6, 1),
+      rise: fmt(end["sea.sea_rise"][0] * 100, 0),
       warming: fmt(end["co2.warming"][0], 2),
     });
   $("disaster-text").textContent = text;
@@ -1456,9 +1461,11 @@ function drawUrban(id, name) {
 }
 
 // ---- Conflicts and displacement: refugees and asylum-seekers by country ---------------------------
-// The engine runs scenarios/conflict_displacement.toml (CONFLICT_SCENARIO, models/conflict_displacement.toml)
-// from 2025 to 2050 (docs/conflict.md). Not in the commercial build (UNHCR and UCDP pack, profile open).
-const CONFLICT_FILE = "scenarios/conflict_displacement.toml";
+// The engine runs scenarios/conflict_population.toml (CONFLICT_SCENARIO, models/conflict_displacement.toml and
+// models/conflict_migration.toml) from 2025 to 2050 (docs/conflict.md, docs/conflict_population.md): flight and
+// returns beyond those of 2015-2024 change the people of the countries. Not in the commercial build (UNHCR and UCDP
+// pack, profile open).
+const CONFLICT_FILE = "scenarios/conflict_population.toml";
 const CONFLICT_KEYS = [
   { key: "conflict.constants.war_factor", name: "conflict_war", min: 0, max: 3, step: 0.1 },
   { key: "conflict.constants.other_factor", name: "conflict_other", min: 0, max: 3, step: 0.1 },
@@ -1565,6 +1572,18 @@ function drawConflict(id, name) {
     if (end["conflict.battle_deaths"][i] >= 1) {
       text += " " + t("conflict_war_country", { deaths: fmt(end["conflict.battle_deaths"][i]) });
     }
+    // People of the country: flight and returns beyond those of 2015-2024 move them (conflict_population.toml).
+    const people = end["population_ages.total"][i];
+    const baseEnd = /** @type {RunReport} */ (conflict.base).record.frames[frames.length - 1].values;
+    const moved = people - baseEnd["population_ages.total"][i];
+    const movedText = peopleText(Math.abs(moved));
+    text +=
+      " " +
+      t("conflict_people", {
+        year,
+        people: peopleText(people),
+        diff: Math.abs(moved) < 500 ? "±0" : (moved > 0 ? "+" : "−") + movedText,
+      });
     text += " ";
   }
   const last = (/** @type {RunReport} */ r, /** @type {string} */ v) =>

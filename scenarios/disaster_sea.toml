@@ -1,0 +1,53 @@
+# Sea level and disasters (docs/disaster_sea.md): scenarios/disaster_climate.toml plus the sea-level model
+# (models/sea_level.toml). A higher sea makes coastal floods more frequent: the coastal share of the displacements
+# doubles with every 15 cm of sea-level rise (models/disaster_sea.toml).
+#   systemimundi --data data run --scenario scenarios/disaster_sea.toml
+#   systemimundi --data data run --scenario scenarios/disaster_sea.toml --set modules.stock_flow.sea.constants.ice_extra.value=0.005
+#   systemimundi --data data run --scenario scenarios/disaster_sea.toml --set modules.stock_flow.disaster.constants.flood_doubling.value=0.3
+# World Bank data: profile `open` only (packs wdi_disaster_2026, wdi_coast_2026, wdi_gdp_2026).
+format_version = 1
+name = "Natural disasters with the warming and the sea level of the climate model (World Bank WDI: IDMC, CIESIN LECZ; Global Carbon Budget 2026)"
+description = "Expected new displacements by disasters a year in 177 countries 2025-2050, from the mean of 2014-2023, the people, the warming and the sea level of the climate model."
+seed = 1
+years = 26
+start_year = 2025
+
+[regions]
+set = "gcb_co2_2026"
+
+[modules.population_ages]
+age_pack = "un_wpp_2024_ages"
+pack = "un_wpp_2024_population"
+birth_rate_factor = 1.0
+death_rate_factor = 1.0
+migration_factor = 1.0
+
+[modules.stock_flow.co2]
+description = "CO2 per country with the Kaya identity: people, GDP per person, CO2 per dollar of GDP."
+include = ["co2_kaya", "co2_land_use", "co2_gases", "co2_aerosols", "co2_warming", "co2_air"]
+
+[modules.stock_flow.co2.reads]
+people = { variable = "population_ages.total", unit = "people" }
+
+[modules.stock_flow.sea]
+description = "Global mean sea level from the warming, and the people living 5 metres or less above sea level."
+include = ["sea_level"]
+
+[modules.stock_flow.sea.reads]
+warming = { variable = "co2.warming", unit = "K" }
+people = { variable = "population_ages.total", unit = "people" }
+
+[modules.stock_flow.disaster]
+description = "Expected displacements by disasters: mean share of 2014-2023, people, protection, warming and sea level."
+include = ["disaster_displacement", "disaster_climate", "disaster_sea"]
+
+[modules.stock_flow.disaster.reads]
+warming = { variable = "co2.warming", unit = "K" }
+people = { variable = "population_ages.total", unit = "people" }
+sea_rise = { variable = "sea.sea_rise", unit = "m" }  # rise since the start, same year (the sea model runs first)
+
+# The coupling: the displacements of disaster_climate times the multiplier of the sea level (models/disaster_sea.toml).
+[modules.stock_flow.disaster.auxiliaries]
+displaced_weather = { unit = "people/year", formula = "displaced_same_climate * (1 + weather_per_kelvin * (warming - warming_ref))", write = false, description = "Expected new displacements with the weather of the warming (as in disaster_climate)" }
+displaced = { unit = "people/year", formula = "displaced_weather * sea_multiplier", write = true, description = "Expected new displacements by disasters during the year: with the weather of the warming and the coastal floods of the sea level" }
+sea_extra = { unit = "people/year", formula = "displaced - displaced_weather", write = true, description = "Displacements added by the sea-level rise" }

@@ -1,0 +1,41 @@
+# Methane of livestock changed by the meat people eat (docs/livestock_climate.md,
+# docs/formulas/livestock_climate.md). Included after `livestock_meat` in the same model; it uses that file's
+# `meat_per_person`, `meat_pp_mean`, `people_mean`, `gdp_pp_start`, `gdp_pp_gain`, `curve_mean`, `curve_slope`,
+# `curve_midpoint` and `people`.
+#
+# The methane of the climate model (co2_gases) carries on the straight line of 2014-2023, which already holds the
+# meat of a growing income. This file follows a reference meat with the income on that line (growth factor 1) and
+# no change of diet, next to the meat of the scenario, and gives the methane of the difference: the meat eaten
+# beyond the reference times the livestock methane per kg of meat. That is one value for all countries: the share of
+# the livestock methane that comes from meat (not milk or eggs) times the livestock methane of all countries of the
+# scenario (PRIMAP-hist category 3.A, enteric fermentation and manure) over the meat they ate, 2014-2023. Per
+# country it would be wrong where cattle are kept for milk or work (India: much livestock methane, little meat).
+# With growth factor 1 and no change of diet the methane is exactly 0. The CO2 model adds it to its methane:
+#   [modules.stock_flow.co2.reads]
+#   livestock_ch4 = { variable = "livestock.livestock_ch4", unit = "tCH4/year" }
+#   livestock_ch4_rise = { variable = "livestock.livestock_ch4_rise", unit = "tCH4/year/year" }
+per_region = true
+
+[learned]
+ch4_livestock_mean = { pack = "primap_gases_2024", series = "ch4_livestock", unit = "tCH4/year", method = "mean", years = 10, until = 2023, description = "Methane of livestock (enteric fermentation and manure management): mean of the ten years to 2023" }
+meat_pp_methane = { pack = "fao_meat_2026", series = "meat_per_person", unit = "kg/people/year", method = "mean", years = 10, until = 2023, description = "Meat available as food per person: mean of the same years as the methane" }
+people_methane = { pack = "un_wpp_2024_population", series = "population", unit = "people", method = "mean", years = 10, until = 2023, description = "People: mean of the same years as the methane" }
+
+[constants]
+methane_share = { value = 0.6, unit = "1", range = [0.4, 0.8], source = "Gerber et al. 2013 (FAO, Tackling climate change through livestock, GLEAM): of the emissions of livestock, beef 41 %, pig meat 9 %, buffalo, small ruminant and chicken meat together about 10 %, milk and eggs the rest; taken as the share of the livestock methane that comes from meat (docs/assumptions/livestock_climate.md)", description = "Share of the livestock methane that comes from meat (not milk or eggs)" }
+
+[flows]
+reference_gdp_change = { unit = "USD2021PPP/people/year/year", formula = "max(0, gdp_pp_gain)", write = false, description = "Change of GDP per person on the reference: the straight line of the calibration years (growth factor 1)" }
+livestock_ch4_change = { unit = "tCH4/year/year", formula = "(livestock_ch4 - livestock_ch4_level) / dt", write = false, description = "Change of the extra methane from the year before" }
+
+[stocks]
+reference_gdp_level = { unit = "USD2021PPP/people/year", initial = "gdp_pp_start", change = "reference_gdp_change", nonnegative = true, write = false, description = "GDP per person on the reference at the end of the year" }
+livestock_ch4_level = { unit = "tCH4/year", initial = "0 * ch4_livestock_mean", change = "livestock_ch4_change", write = false, description = "Extra methane of the year before (0 before the first year)" }
+
+[auxiliaries]
+reference_curve = { unit = "1", formula = "1 / (1 + exp(0 - curve_slope * ln((reference_gdp_level + reference_gdp_change * dt) / curve_midpoint)))", write = false, description = "Income curve at the GDP per person of the reference" }
+reference_meat_per_person = { unit = "kg/people/year", formula = "meat_pp_mean * reference_curve / curve_mean", write = true, description = "Meat per person on the reference: income on the line of the calibration years, no change of diet" }
+meat_eaten_methane = { unit = "kg/year", formula = "meat_pp_methane * people_methane", write = false, description = "Meat eaten in the country per year, mean of the ten years to 2023" }
+ch4_per_meat = { unit = "tCH4/kg", formula = "methane_share * total(ch4_livestock_mean) / total(meat_eaten_methane)", write = false, description = "Livestock methane from meat per kg of meat eaten, all countries of the scenario, mean of the ten years to 2023 (the same for every country)" }
+livestock_ch4 = { unit = "tCH4/year", formula = "ch4_per_meat * people * (meat_per_person - reference_meat_per_person)", write = true, description = "Extra methane of the year from meat eaten beyond the reference (0 on the reference)" }
+livestock_ch4_rise = { unit = "tCH4/year/year", formula = "livestock_ch4_change", write = true, description = "Change of the extra methane from the year before (for GWP*)" }

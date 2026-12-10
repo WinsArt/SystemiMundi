@@ -68,7 +68,7 @@ Jahre, und das Modell wird stattdessen an den Projektionen des IPCC geprüft.
 - **Eisschilde.** Ein halb-empirisches Modell lernt aus der Vergangenheit; ein schnellerer Eisverlust Grönlands und
   der Antarktis ist nur der Regler `ice_extra`. Nach 2050 wächst diese Unsicherheit schnell.
 - **Menschen nahe am Meeresspiegel sind nicht Menschen in Gefahr.** Deiche schützen viele von ihnen (Niederlande),
-  und der Anteil von 2015 bleibt gleich. Überschwemmungen, Stürme und Wegziehen sind noch nicht modelliert (Thema
-  „Naturkatastrophen“).
+  und der Anteil von 2015 bleibt gleich. Küstenfluten folgen dem Meeresspiegel nur in
+  [naturkatastrophen_meer.md](naturkatastrophen_meer.md); Wegziehen ist nicht modelliert.
 - **Temperaturen.** Die Anpassung nutzt die gemessene Temperatur, das Modell die vom Menschen verursachte Erwärmung
   des Klimamodells; sie unterscheiden sich um natürliche Schwankungen.

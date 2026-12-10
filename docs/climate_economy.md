@@ -7,7 +7,7 @@ along the straight line of 2015–2024, while the growth model ([economy.md](eco
 capital, workers aged 15–64, their skills and productivity. In this scenario **the CO₂ model takes the GDP
 of the growth model** of the same year: CO₂ = GDP × CO₂ per dollar. So the age structure, investment and
 productivity now act on the CO₂ and the warming. One direction only: the warming does not change the GDP
-(no climate damage yet).
+(the loop with climate damage: [climate_damage.md](climate_damage.md)).
 
 - Scenario: `scenarios/climate_economy.toml` (138 countries, 2025–2050). "What if" with all constants of
   the growth model (`tfp_extra`, `investment_factor`, `skill_factor`), of the CO₂ model (`intensity_extra`,
@@ -60,7 +60,7 @@ F-gases 16.8 Mt CO₂ eq., SO₂ 1.35 Mt (test `climate_economy.rs` recalculates
 - The warming moves little (0.02 °C) by 2050, because it follows the CO₂ summed up since 2024.
 
 ## Limits
-- One direction: no climate damage to GDP, no effect of energy prices.
+- One direction: no climate damage to GDP (that is [climate_damage.md](climate_damage.md)), no effect of energy prices.
 - The growth model is learned from 2014–2023 (one year earlier than the CO₂ model) and starts from the
   real GDP of 2024; the straight line starts from the trend line. Both already differ in 2025 (173 against
   171 trillion USD).

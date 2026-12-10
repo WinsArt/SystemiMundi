@@ -92,7 +92,8 @@ The model starts from the lines fitted to 2023 and 2021, so it is close to the p
   Nothing in the model makes inequality rise or fall by itself.
 - **Real food prices stay as in 2021** unless the slider changes them. The world cereal market
   ([food_market.md](food_market.md)) has no prices yet, so harvests do not move food prices.
-- **No feedback yet** to health, births or conflicts. People who cannot afford a healthy diet do not get
-  ill in the model.
+- **Feedback to health only through inequality**, in [poverty_health.md](poverty_health.md): a different spread
+  moves child mortality and life expectancy. No feedback to births or conflicts, and the cost of a healthy diet
+  does not reach health.
 - **Countries without data are missing:** among others Sudan, Myanmar, Zimbabwe and Ukraine. In Argentina
   the surveys cover only the cities.

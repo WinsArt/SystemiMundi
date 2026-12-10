@@ -49,6 +49,10 @@ Menschen dieses Modells im selben Jahr liest; im ersten Jahr ist der Wert 0. Nic
 Mit `birth_change_year = "previous"` lesen auch die Geburten `birth_change` aus dem Vorjahr (im ersten Jahr 0),
 für Szenarien, in denen das andere Modell dieses im selben Jahr liest ([bildung_wirtschaft.md](../bildung_wirtschaft.md));
 Standard `"current"`.
+Mit der Option `migration_change = "<Variable>"` wird diese Variable je Land (Menschen im Jahr) **aus dem Vorjahr**
+zur Nettowanderung addiert, auf die Altersgruppen verteilt wie die Menschen zu Jahresbeginn:
+`net_migration_g(Y) += Änderung(Y−1) × population_g(Y−1) / population(Y−1)` (z. B. `conflict.migration_change`,
+[konflikt_bevoelkerung.md](../konflikt_bevoelkerung.md)); im ersten Jahr ist der Wert 0. Nicht gesetzt = keine Änderung.
 Die UN veröffentlichen keine Wanderung nach Alter; sie ergibt sich aus der Bilanz der UN-Zahlen:
 ```
 M_g,UN(Y) = P_g,UN(Y) − (P_g,UN(Y-1) + I_g,UN(Y) − D_g,UN(Y) − O_g,UN(Y))

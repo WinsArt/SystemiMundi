@@ -1,0 +1,32 @@
+# CO2 from a forest area that differs from its trend (docs/forest_climate.md, docs/formulas/forest_climate.md).
+# Included after `forest_species` in the same model; it uses that file's `forest_level`, `forest_change`,
+# `forest_start`, `forest_gain` and `land`.
+#
+# The CO2 from land-use change of the Global Carbon Budget (co2_land_use) already holds the clearing and regrowth
+# of the years before. This file follows a reference forest with the trend (change_factor 1, no planting) next to
+# the forest of the scenario and gives the CO2 of the difference:
+#   - forest cleared beyond the reference (or clearing avoided) emits (or saves) its carbon in the year;
+#   - forest grown beyond the reference takes up the same carbon slowly, a share 1/regrowth_years of what is
+#     still young each year.
+# With the trend (change_factor 1, planting 0) both forests are the same and the CO2 is exactly 0. The CO2 model
+# adds it to its land use:
+#   [modules.stock_flow.co2.reads]
+#   forest_co2 = { variable = "forest.forest_land_use", unit = "tCO2/year" }
+per_region = true
+
+[constants]
+carbon_per_hectare = { value = 263.0, unit = "tCO2/ha", range = [150.0, 600.0], source = "FAO Global Forest Resources Assessment 2020: 662 Gt carbon in the forests of the world, 44 % in living biomass, on 4.06 billion ha = 72 tC/ha = 263 tCO2/ha; boreal forests have less, tropical forests up to about 600 (docs/assumptions/forest_climate.md)", description = "CO2 in the living biomass of one hectare of forest: released when it is cleared, taken up again by new forest" }
+regrowth_years = { value = 20.0, unit = "year", range = [10.0, 60.0], source = "IPCC 2006 Guidelines, Volume 4: default transition period of 20 years for land converted to another use; fast plantations take about 10 years, boreal forests longer (docs/assumptions/forest_climate.md)", description = "Mean time new forest takes to grow its carbon: each year it takes up 1/regrowth_years of the carbon still missing" }
+
+[flows]
+reference_change = { unit = "ha/year", formula = "max(0 - reference_level / dt, min((land - reference_level) / dt, forest_gain))", write = false, description = "Change of the reference forest during the year: the trend of the ten years before the first, as forest_change with change_factor 1 and no planting" }
+young_change = { unit = "ha/year", formula = "max(0, forest_change) - young_level / regrowth_years", write = false, description = "New forest added in the year minus the forest that grew up" }
+young_reference_change = { unit = "ha/year", formula = "max(0, reference_change) - young_reference_level / regrowth_years", write = false, description = "The same for the reference forest" }
+
+[stocks]
+reference_level = { unit = "ha", initial = "forest_start", change = "reference_change", nonnegative = true, write = false, description = "Area of the reference forest at the start of the year" }
+young_level = { unit = "ha", initial = "0 * land", change = "young_change", nonnegative = true, write = false, description = "Young forest of the scenario still growing its carbon, at the start of the year" }
+young_reference_level = { unit = "ha", initial = "0 * land", change = "young_reference_change", nonnegative = true, write = false, description = "Young forest of the reference, at the start of the year" }
+
+[auxiliaries]
+forest_land_use = { unit = "tCO2/year", formula = "carbon_per_hectare * (max(0, 0 - forest_change) - max(0, 0 - reference_change)) - carbon_per_hectare / regrowth_years * (young_level - young_reference_level)", write = true, description = "CO2 of the year from the forest differing from its trend: more clearing emits, less clearing and more new forest take up (0 on the trend)" }

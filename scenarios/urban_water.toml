@@ -1,0 +1,92 @@
+# Urbanization and household water (docs/urban_water.md): scenarios/water_climate.toml plus the urbanization model
+# (models/urban_share.toml). People in towns and cities use more water at home than in the countryside, so the household
+# withdrawal grows with the people weighted by the urban share (models/urban_water.toml), not with the people alone.
+#   systemimundi --data data run --scenario scenarios/urban_water.toml
+#   systemimundi --data data run --scenario scenarios/urban_water.toml --set modules.stock_flow.urban.constants.speed_factor.value=2
+#   systemimundi --data data run --scenario scenarios/urban_water.toml --set modules.stock_flow.freshwater.constants.urban_water_ratio.value=1
+# Packs: gcb_co2_2026, gcb_land_use_2026, primap_gases_2024, ceds_so2_2025, un_wpp_2024_population, un_wpp_2024_ages;
+# wdi_gdp_2026, wdi_water_sectors_2026, cckp_cmip6_2026 and wdi_urban_2026 (profile `open` only).
+format_version = 1
+name = "Urbanization and household water: people in towns use more water at home (World Bank WDI, UN World Urbanization Prospects, Global Carbon Budget, CMIP6, UN WPP 2024)"
+description = "149 countries 2025-2050: water stress as in water_climate, with the household water grown with the people weighted by the urban share of the urbanization model."
+seed = 1
+years = 26
+start_year = 2025
+
+# The 149 countries of scenarios/water_climate.toml (152) that are also in the urbanization pack wdi_urban_2026;
+# left out of the 152: Bahrain, Kuwait and Singapore (all people urban, no urban-rural difference to follow). Left
+# out of the 177 CO2 countries: 28; their emissions are in the rests below. Checked by
+# modules/stock_flow/tests/urban_water.rs.
+[regions]
+ids = ["AGO", "ALB", "ARE", "ARG", "ARM", "AUS", "AUT", "AZE", "BDI", "BEL", "BEN", "BFA", "BGD", "BGR", "BLR",
+  "BLZ", "BOL", "BRA", "BRB", "BTN", "BWA", "CAF", "CAN", "CHE", "CHL", "CHN", "CIV", "CMR", "COD", "COG", "COL",
+  "COM", "CPV", "CRI", "CZE", "DEU", "DNK", "DOM", "DZA", "ECU", "EGY", "ESP", "EST", "ETH", "FIN", "FJI", "FRA",
+  "GAB", "GBR", "GEO", "GHA", "GIN", "GMB", "GNB", "GNQ", "GRC", "GTM", "GUY", "HND", "HRV", "HTI", "HUN", "IDN",
+  "IND", "IRL", "IRN", "IRQ", "ISL", "ITA", "JAM", "JOR", "JPN", "KAZ", "KEN", "KGZ", "KHM", "KOR", "LAO", "LBN",
+  "LBR", "LBY", "LCA", "LKA", "LSO", "LUX", "LVA", "MAR", "MDA", "MDG", "MDV", "MEX", "MLI", "MLT", "MMR", "MNG",
+  "MOZ", "MRT", "MUS", "MWI", "MYS", "NER", "NGA", "NIC", "NLD", "NOR", "NPL", "NZL", "OMN", "PAK", "PAN", "PER",
+  "PHL", "PNG", "POL", "PRT", "PRY", "QAT", "ROU", "RUS", "RWA", "SAU", "SDN", "SEN", "SLE", "SLV", "STP", "SUR",
+  "SVK", "SVN", "SWE", "SWZ", "TCD", "TGO", "THA", "TJK", "TKM", "TTO", "TUN", "TUR", "TZA", "UGA", "URY", "USA",
+  "UZB", "VCT", "VNM", "ZAF", "ZMB", "ZWE"]
+
+# People: the engine's own age-group model (with all factors 1 the UN projection).
+[modules.population_ages]
+age_pack = "un_wpp_2024_ages"
+pack = "un_wpp_2024_population"
+birth_rate_factor = 1.0
+death_rate_factor = 1.0
+migration_factor = 1.0
+
+[modules.stock_flow.co2]
+description = "CO2 per country with the Kaya identity, the warming and the CO2 in the air from it."
+include = ["co2_kaya", "co2_land_use", "co2_gases", "co2_aerosols", "co2_warming", "co2_air"]
+
+[modules.stock_flow.co2.reads]
+people = { variable = "population_ages.total", unit = "people" }
+
+# Emissions outside these 149 countries: as in the model files (outside the 177 countries) plus the 28
+# countries left out here; same methods and years as in the model files (docs/assumptions/urban_water.md).
+[modules.stock_flow.co2.constants.other_fossil]
+value = 2270000000.0
+source = "1.725 Gt outside the 177 countries of gcb_co2_2026 plus 0.544 Gt of the 28 of them not in this scenario, means 2015-2024 (docs/assumptions/urban_water.md)"
+
+[modules.stock_flow.co2.constants.land_use_rest]
+value = 32100000.0
+source = "0.033 Gt outside the 177 countries plus -0.001 Gt of the 28 not in this scenario, mean of the three models 2020-2024 (docs/assumptions/urban_water.md)"
+
+[modules.stock_flow.co2.constants.ch4_rest]
+value = 11800000.0
+source = "7.55 Mt outside the 177 countries plus 4.24 Mt of the 28 not in this scenario, mean 2019-2023 (docs/assumptions/urban_water.md)"
+
+[modules.stock_flow.co2.constants.n2o_rest]
+value = 446000.0
+source = "0.269 Mt outside the 177 countries plus 0.177 Mt of the 28 not in this scenario, mean 2019-2023 (docs/assumptions/urban_water.md)"
+
+[modules.stock_flow.co2.constants.fgases_rest]
+value = 69300000.0
+source = "32.6 Mt CO2 eq. outside the 177 countries plus 36.7 Mt of the 28 not in this scenario, mean 2019-2023 (docs/assumptions/urban_water.md)"
+
+[modules.stock_flow.co2.constants.so2_rest]
+value = 6730000.0
+source = "5.55 Mt outside the 177 countries plus 1.18 Mt of the 28 not in this scenario in 2023 (docs/assumptions/urban_water.md)"
+
+[modules.stock_flow.urban]
+description = "Urban share with the urban-rural growth difference of the ten years before the first, urban and rural people."
+include = ["urban_share"]
+
+[modules.stock_flow.urban.reads]
+people = { variable = "population_ages.total", unit = "people" }
+
+[modules.stock_flow.freshwater]
+description = "Renewable water and water stress of every country, changed by the warming of the year; household water with the urban share."
+include = ["water_climate", "urban_water"]
+
+[modules.stock_flow.freshwater.reads]
+warming = { variable = "co2.warming", unit = "K" }  # warming of the same year (the CO2 model runs first)
+gdp = { variable = "co2.gdp", unit = "USD2021PPP/year" }  # GDP of the same year (the CO2 model runs first)
+people = { variable = "population_ages.total", unit = "people" }
+urban_share = { variable = "urban.urban_share", unit = "1" }  # urban share of the same year (the urban model runs first)
+
+# The coupling: the household water grows with the people times `domestic_scale` (models/urban_water.toml).
+[modules.stock_flow.freshwater.auxiliaries]
+withdrawal_factor = { unit = "1", formula = "1 + withdrawal_growth * ((agriculture_share + industry_share * gdp / gdp_data * efficiency + domestic_share * people * domestic_scale / people_data * efficiency) / (agriculture_share + industry_share + domestic_share) - 1)", write = true, description = "Freshwater withdrawal of the year relative to that of 2022: agriculture as in 2022, industry with the GDP, households with the people weighted by the urban share, both with the efficiency" }

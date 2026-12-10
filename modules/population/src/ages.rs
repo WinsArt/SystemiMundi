@@ -21,6 +21,9 @@
 //!                     variable of another module (its value of the year before: no loop within a year)
 //! ageing_out_g(Y)   = ageing_g,UN(Y) × scale_g(Y)
 //! net_migration_g(Y) = migration_factor × net_migration_g,UN(Y)          (people, not a rate)
+//!                     + migration_change(Y-1) × population_g(Y-1) / population(Y-1) if `migration_change`
+//!                     names a variable of another module (extra people per year, shared by the age groups;
+//!                     its value of the year before: no loop within a year)
 //! ```
 //!
 //! The UN publishes no migration by age. `net_migration_g,UN` is therefore computed from the balance
@@ -142,6 +145,12 @@ pub struct AgesConfig {
     /// itself read this model in the same year (births, people); in the first year the value is 0.
     #[serde(default)]
     pub child_death_change: Option<String>,
+    /// Optional: a per-country variable of another module in people per year, read with its value of the year
+    /// before, added to the net migration (+ more people arrive, − more leave), e.g. "conflict.migration_change"
+    /// (docs/conflict_population.md). It is shared by the age groups as the people at the start of the year. The
+    /// year before, because the other module may itself read this model in the same year; in the first year it is 0.
+    #[serde(default)]
+    pub migration_change: Option<String>,
 }
 
 fn default_migration() -> String {
@@ -386,6 +395,9 @@ impl Module for PopulationByAge {
         if let Some(id) = &self.config.child_death_change {
             reads_previous.push(Read::new(id, "1"));
         }
+        if let Some(id) = &self.config.migration_change {
+            reads_previous.push(Read::new(id, "people/year"));
+        }
         Declaration { writes, reads, reads_previous }
     }
 
@@ -599,6 +611,17 @@ impl Module for PopulationByAge {
             }
             None => None,
         };
+        // Extra net migration from another module (year before), people per year per region; none = no change.
+        let migration_extra: Option<Vec<f64>> = match &c.migration_change {
+            Some(id) => {
+                let extra = ctx.read_previous(id)?;
+                if extra.len() != n {
+                    return Err(error(format!("`{id}` has {} values, expected one per region ({n})", extra.len())));
+                }
+                Some(extra.to_vec())
+            }
+            None => None,
+        };
         // All flows are computed from the stocks at the start of the year, before any group changes.
         if let Some(rates) = &mut self.rates {
             // Backtest: rates per person times the simulated stocks (docs/backtest.md).
@@ -662,6 +685,16 @@ impl Module for PopulationByAge {
                     }
                     ageing[g][i] = data.ageing[g][i] * s;
                     migration[g][i] = c.migration_factor * data.net_migration[g][i];
+                }
+            }
+        }
+        // The extra migration, shared by the age groups as the people at the start of the year.
+        if let Some(extra) = &migration_extra {
+            for i in 0..n {
+                if total_before[i] > 0.0 {
+                    for g in 0..GROUPS.len() {
+                        migration[g][i] += extra[i] * (self.stock[g][i] / total_before[i]);
+                    }
                 }
             }
         }

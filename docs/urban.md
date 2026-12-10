@@ -65,6 +65,6 @@ model against a smooth curve more than against counts.
   are moving to one definition for all countries (Degree of Urbanisation), which gives other numbers.
 - **The growth difference stays.** Countries that urbanized fast in 2015–2024 carry on. Rwanda, for
   example, goes from 32 % in 2025 to 76 % in 2050.
-- **No consequences yet** for household water, energy or cropland. Towns use more water per person in
-  households and cover farmland. The model gives the urban and rural people these links will need.
+- **Consequences only for household water**, in [urban_water.md](urban_water.md). Energy and cropland do not
+  follow the urban share yet.
 - **No migration between countries** beyond that of the population model.

@@ -65,6 +65,6 @@ checked against the IPCC projections instead.
 - **Ice sheets.** A semi-empirical model learns from the past; a faster loss of the ice sheets of Greenland and
   Antarctica is only the `ice_extra` slider. After 2050 this uncertainty grows fast.
 - **People near sea level are not people in danger.** Dikes protect many of them (the Netherlands), and the
-  share of 2015 stays as it is. Floods, storms and moving away are not modelled yet (topic "natural disasters").
+  share of 2015 stays as it is. Coastal floods follow the sea level only in [disaster_sea.md](disaster_sea.md); moving away is not modelled.
 - **Temperatures.** The fit uses the measured temperature, the model the human-induced warming of the climate
   model; they differ by natural swings.

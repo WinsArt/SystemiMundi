@@ -108,7 +108,44 @@ countries; the rise is the same in every country; 5 mm a year more melt adds 13 
 and people bit-identical (`sea_level.rs`, [sea_level.md](sea_level.md)). Forests: the regions are the 201 countries of the forest
 pack; forest, share, forest against 1993 and species at risk are recalculated bit for bit from the slope of the
 ten years before the first; with change factor 0 every forest stays as in the year before; the backtest learns
-only until 2013 (`forest.rs`, [forest.md](forest.md)). Fish: the regions are the 204 countries of the fish
+only until 2013 (`forest.rs`, [forest.md](forest.md)). Forests and climate coupled: the regions are the 171 CO₂
+countries with forest data and the rests hold the countries left out; on the trend the CO₂ of the forest is exactly 0
+and the land use of every country that of `climate_co2.toml` bit for bit; the land use is that of the trend plus
+the CO₂ of the forest bit for bit; stopping and doubling the trend change the first year by the same amount in
+opposite directions; less clearing and new forest lower the warming, more clearing raises it
+(`forest_climate.rs`, [forest_climate.md](forest_climate.md)). Climate damage coupled: regions and rests are those of
+`climate_economy.toml`; with no damage every value equals it bit for bit; the damage factor is recalculated bit for
+bit from the warming of the year before (1 in the first year, where GDP is that without damage); a stronger damage
+gives less GDP, CO₂ and warming, DICE-2023 about 1 % less GDP in 2050 (`climate_damage.rs`,
+[climate_damage.md](climate_damage.md)). Meat and climate coupled: the regions are the 124 CO₂ countries with meat and
+gas data and the rests hold the countries left out; on the reference the extra methane is exactly 0 and the methane
+and GWP* emissions of every country those of `climate_co2.toml` bit for bit; the methane is that of the reference
+plus the extra methane bit for bit, with one methane per kg of meat for all countries; less meat lowers the warming,
+more raises it (`livestock_climate.rs`, [livestock_climate.md](livestock_climate.md)). Education and health coupled: on the middle path
+every value equals `health_population.toml` bit for bit; the change of child mortality is recalculated bit for bit
+from the pack, and child mortality is that without the schooling link times 1 + the change while births and income
+are the same; nothing changes before 2026; faster schooling gives fewer child deaths, stalled more, and the link adds
+to the effect of births and income (`education_health.rs`, [education_health.md](education_health.md)). Debt with climate damage: the regions are the 127 CO₂
+countries of the growth model and the debt pack and the rests hold the countries left out; in the first year the
+damage changes no debt; in the second year it raises the debt ratio of every country with debt; a stronger damage
+gives a higher debt ratio of all countries together (`finance_climate.rs`, [finance_climate.md](finance_climate.md)). Refugees and population: with all factors 1
+the migration change is exactly 0 and every value equals the conflict scenario bit for bit; in the first year the
+people do not change; in the second year they differ by the change of the year before; peace gives Ukraine, Syria,
+Afghanistan and Sudan more people and Germany and the USA fewer, more war the opposite (`conflict_population.rs`,
+[conflict_population.md](conflict_population.md)). Towns and household water: the regions are the 149 countries of
+the water scenario with urbanization data and the rests hold the countries left out; with `urban_water_ratio = 1`
+every value equals the scenario without the coupling bit for bit; with a ratio of 2 the water stress rises where the
+urban share rose since 2022 and falls where it fell; faster urbanization gives more household water
+(`urban_water.rs`, [urban_water.md](urban_water.md)). Inequality and health: the regions are the 118 poverty
+countries with health data; with `spread_factor = 1` the income gap is exactly 0 and every value equals the scenario
+without the coupling bit for bit; less inequality gives lower child mortality and longer lives in every country, more
+inequality the opposite (`poverty_health.rs`, [poverty_health.md](poverty_health.md)). Research and CO₂ per dollar: with the R&D of
+2014–2023 every value equals `climate_economy.toml` bit for bit; more R&D gives more GDP and a lower CO₂ per dollar in
+every country; without the saving the CO₂ per dollar stays as with the R&D of 2014–2023 and the CO₂ is higher
+(`climate_research.rs`, [research_efficiency.md](research_efficiency.md)). Sea level and disasters: with
+`sea_effect = 0` every value equals `disaster_climate.toml` bit for bit; with the sea level no country has fewer
+displacements and more than 100 countries have more; a smaller rise per doubling and a faster rise give more
+(`disaster_sea.rs`, [disaster_sea.md](disaster_sea.md)). Fish: the regions are the 204 countries of the fish
 pack; catch, aquaculture, share farmed and fish per person are recalculated bit for bit from the pack and the
 people of the population model; with farm factor 0 aquaculture stays as in 2024; the backtest learns only until
 2013 (`fishery.rs`, [fishery.md](fishery.md)). Disasters: the regions are those of the climate model;

@@ -95,7 +95,8 @@ veröffentlichten Werten.
   sie. Nichts im Modell lässt die Ungleichheit von selbst steigen oder sinken.
 - **Reale Lebensmittelpreise bleiben wie 2021**, außer der Regler ändert sie. Der Weltmarkt für Getreide
   ([weltmarkt.md](weltmarkt.md)) hat noch keine Preise, Ernten bewegen die Preise also nicht.
-- **Noch keine Rückwirkung** auf Gesundheit, Geburten oder Konflikte. Wer sich keine gesunde Ernährung
-  leisten kann, wird im Modell nicht krank.
+- **Rückwirkung auf die Gesundheit nur über die Ungleichheit**, in [armut_gesundheit.md](armut_gesundheit.md):
+  Eine andere Streuung bewegt Kindersterblichkeit und Lebenserwartung. Keine Rückwirkung auf Geburten oder
+  Konflikte, und die Kosten gesunder Ernährung erreichen die Gesundheit nicht.
 - **Länder ohne Daten fehlen:** unter anderem Sudan, Myanmar, Simbabwe und die Ukraine. In Argentinien
   erfassen die Erhebungen nur die Städte.

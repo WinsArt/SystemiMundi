@@ -46,6 +46,7 @@ pub const UNITS: &[Unit] = &[
     Unit { id: "tCO2/year", meaning: "tonnes of CO2 per year (emissions of a country)" },
     Unit { id: "tCO2/people/year", meaning: "tonnes of CO2 per person per year" },
     Unit { id: "tCH4/year", meaning: "tonnes of methane per year (emissions of a country)" },
+    Unit { id: "tCH4/year/year", meaning: "change of methane emissions from one year to the next (for GWP*)" },
     Unit { id: "tN2O/year", meaning: "tonnes of nitrous oxide per year (emissions of a country)" },
     Unit { id: "tSO2/year", meaning: "tonnes of sulphur dioxide per year (emissions of a country)" },
     Unit {

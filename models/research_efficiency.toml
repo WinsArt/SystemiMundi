@@ -1,0 +1,16 @@
+# Research and efficiency (docs/research_efficiency.md, docs/formulas/research_efficiency.md): the extra growth of
+# productivity from research (models/research_productivity.toml) also lowers the CO2 per dollar of GDP. Productivity
+# growth that is neutral among inputs (Hicks-neutral) makes the same output with less of every input, energy too; a
+# share `efficiency_share` of the research gain is taken to save energy in this way. Included after `co2_kaya` in the
+# same model; the scenario gives the gain of the growth model:
+#   [modules.stock_flow.co2.reads]
+#   research_gain = { variable = "economy.research_gain", unit = "1/year" }
+# and subtracts `research_saving` from the yearly change of the CO2 per dollar in `intensity_change`. With the R&D of
+# 2014-2023 (`rd_factor = 1`) the gain and the saving are exactly 0.
+per_region = true
+
+[constants]
+efficiency_share = { value = 1.0, unit = "1", range = [0.0, 1.0], source = "assumption: 1 = the productivity gain from research is neutral among inputs (Hicks-neutral technical change) and saves energy per dollar at the same rate; 0 = research saves no energy (docs/assumptions/research_efficiency.md)", description = "Share of the productivity gain from research that also lowers the energy and CO2 per dollar of GDP" }
+
+[auxiliaries]
+research_saving = { unit = "1/year", formula = "efficiency_share * research_gain", write = true, description = "Extra yearly fall of the CO2 per dollar of GDP from research" }

@@ -79,6 +79,6 @@ frei machen, ein Viertel mehr Nahrung als mit festem Anteil.
 - **Eine Kurve für alle.** Die Kurve stammt aus Unterschieden zwischen Ländern, nicht daraus, wie sich ein
   Land verändert hat; steigendes Einkommen in einem Land kann den Fleischverzehr weniger (oder mehr) heben.
   Das BIP je Person folgt einer Geraden; Krisen stecken nicht darin.
-- **Noch kein Methan, kein Land, kein Wasser aus der Tierhaltung.** Rinder sind eine große Methanquelle;
-  das CO₂-Modell schreibt das Methan jedes Landes als Trend fort ([klima_co2.md](klima_co2.md)), nicht aus
-  den Tieren.
+- **Methan nur im gekoppelten Szenario; noch kein Land, kein Wasser aus der Tierhaltung.** In
+  `food_livestock.toml` ändert das Fleisch das Methan nicht; `livestock_climate.toml` koppelt das Fleisch an das
+  Methan der Tierhaltung ([tierhaltung_klima.md](tierhaltung_klima.md)).

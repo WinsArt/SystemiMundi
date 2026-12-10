@@ -1,0 +1,25 @@
+# Sea level and disasters (docs/disaster_sea.md, docs/formulas/disaster_sea.md): a higher sea makes coastal floods
+# more frequent. Vitousek et al. 2017 found that 10-20 cm of sea-level rise doubles the frequency of extreme water
+# levels in the tropics. The share of the displacements of a country that happen near the coast is taken to be the
+# share of its people living 5 metres or less above sea level (2015, CIESIN LECZ v3 via World Bank WDI); that share
+# grows with the rise as
+#   sea_factor = 2 ^ (sea_rise / flood_doubling)
+# Included after `disaster_climate` in the same model; the scenario gives the rise of the sea model (the rise since the
+# start, models/sea_level.toml):
+#   [modules.stock_flow.disaster.reads]
+#   sea_rise = { variable = "sea.sea_rise", unit = "m" }
+# and multiplies the displacements by `sea_multiplier`. With `sea_effect = 0` the multiplier is exactly 1.
+per_region = true
+
+[learned]
+coastal_share = { pack = "wdi_coast_2026", series = "low_people", unit = "%", method = "last", until = 2015, description = "People living 5 metres or less above sea level, % of the population, in 2015" }
+
+[constants]
+flood_doubling = { value = 0.15, unit = "m", range = [0.05, 0.5], source = "Vitousek et al. 2017, Scientific Reports 7, 1399: 10-20 cm of sea-level rise doubles the frequency of extreme water levels in the tropics; the middle, and a wide range for places with larger tides and storms (docs/assumptions/disaster_sea.md)", description = "Sea-level rise that doubles the frequency of coastal floods" }
+sea_effect = { value = 1.0, unit = "1", range = [0.0, 1.0], source = "scenario choice; 1 = coastal floods follow the sea level, 0 = they do not (docs/assumptions/disaster_sea.md)", description = "Whether the sea level changes the coastal displacements" }
+ln_two = { value = 0.6931471805599453, unit = "1", range = [0.6931471805599453, 0.6931471805599453], source = "definition: ln 2, so that exp(ln 2 x) = 2^x", description = "Natural logarithm of 2" }
+percent_per_one = { value = 100.0, unit = "%", range = [100.0, 100.0], source = "definition: a share of 1 is 100 %", description = "Percent in a share of 1" }
+
+[auxiliaries]
+sea_factor = { unit = "1", formula = "exp(ln_two * sea_rise / flood_doubling)", write = true, description = "Frequency of coastal floods relative to the start: doubles with every flood_doubling of sea-level rise" }
+sea_multiplier = { unit = "1", formula = "1 + sea_effect * coastal_share / percent_per_one * (sea_factor - 1)", write = false, description = "Displacements relative to those without the sea-level rise: the coastal share grows with the sea factor" }

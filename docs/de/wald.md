@@ -65,8 +65,8 @@ von Geraden gegen Geraden.
 ## Grenzen
 - **Keine Ursachen.** Ackerland, Rinder, Holz und Feuer sind noch nicht mit dem Wald verbunden; der Trend enthält sie
   alle. Eine Verbindung zum Ackerland der Nahrungsmodelle ist der nächste Schritt.
-- **Kein Kohlenstoff.** Das CO₂ aus Landnutzung steckt im Klimamodell (Global Carbon Budget je Land), getrennt von
-  diesem Waldmodell; eine Änderung hier ändert die Erwärmung nicht.
+- **Kohlenstoff nur im gekoppelten Szenario.** In `forest_species.toml` ändert eine Änderung des Waldes die
+  Erwärmung nicht; `forest_climate.toml` koppelt den Wald an das CO₂ aus Landnutzung ([wald_klima.md](wald_klima.md)).
 - **Arten sind eine grobe Sichtweise.** Ein Exponent für alle Länder und Waldarten; die Qualität des Waldes (alter
   Wald oder Plantage) und andere Lebensräume zählen nicht. Die Arten-Flächen-Beziehung überschätzt Verluste eher,
   wenn Wald stückweise verloren geht.

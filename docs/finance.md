@@ -85,3 +85,5 @@ is 9.7 % too low, against 25.4 % for keeping the debt. Two reasons for the error
 - **No feedback to the economy.** Saving does not slow growth, and higher debt does not raise interest rates
   or lower investment.
 - **General government gross debt** as the IMF publishes it; assets of the state are not subtracted.
+- **Climate** reaches the debt only in [finance_climate.md](finance_climate.md), through the GDP lowered by climate
+  damage.

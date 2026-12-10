@@ -79,8 +79,8 @@ gain, and a faster path cannot go beyond almost everyone.
 
 ## Limits
 - **Education changes only the births here.** With the growth model it also raises the skills of the workers
-  ([education_economy.md](education_economy.md)). Schooling also lowers child mortality and changes migration; the Wittgenstein Centre puts some of that into its scenarios (SSP1 has lower
-  mortality, for instance), the model does not.
+  ([education_economy.md](education_economy.md)). With the health model it also lowers child mortality ([education_health.md](education_health.md)). Schooling also changes migration; the
+  model does not have that.
 - **The births per education level stay those of 2020–2025.** In the index, every education level keeps
   its births per woman; that they fall in all levels is in the UN projection, not in the change.
 - **The UN projection is taken as the middle path.** It is close to SSP2 but not the same; the change is

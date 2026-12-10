@@ -1,0 +1,77 @@
+# Education and health coupled (docs/education_health.md): the education path of the Wittgenstein Centre changes
+# the births (models/education_births.toml), the skills of workers (models/education_skills.toml) and child
+# mortality (models/education_mortality.toml); child mortality changes the deaths aged 0-14 as in
+# scenarios/health_population.toml. On the middle path (education_path 0) everything is that of health_population.toml.
+#   systemimundi --data data run --scenario scenarios/education_health.toml --set modules.stock_flow.education.constants.education_path.value=1
+#   systemimundi --data data run --scenario scenarios/education_health.toml --set modules.stock_flow.education.constants.education_path.value=-1
+# The population model reads the births change and the child deaths change of the year before (the growth and health
+# models read the population of the same year).
+# Packs: wic_education_2023, wdi_health_2026, pwt_11_0, un_wpp_2024_population, un_wpp_2024_ages; wdi_gdp_2026
+# (World Bank data: profile `open` only).
+format_version = 1
+name = "Education and health: schooling changes births, skills and child mortality (Wittgenstein Centre 2023, World Bank WDI, Penn World Table 11.0, UN WPP 2024)"
+description = "133 countries 2024-2050: a faster (SSP1) or stalled (SSP3) education path changes the births, the skills of workers and under-five mortality; child mortality changes the deaths aged 0-14."
+seed = 1
+years = 27
+start_year = 2024
+
+# The 133 countries of the growth model with child mortality, life expectancy and sanitation in every year
+# 2014-2023 (as scenarios/health_economy.toml); all are in the education pack.
+[regions]
+set = "wdi_health_2026"
+
+# Births x (1 + education.birth_change) and deaths aged 0-14 x (1 + health.child_death_change), both of the year before.
+[modules.population_ages]
+age_pack = "un_wpp_2024_ages"
+pack = "un_wpp_2024_population"
+birth_rate_factor = 1.0
+death_rate_factor = 1.0
+migration_factor = 1.0
+child_death_change = "health.child_death_change"
+birth_change = "education.birth_change"
+birth_change_year = "previous"
+
+[modules.stock_flow.education]
+description = "Education path: the births, the human capital per worker and the child mortality it changes."
+include = ["education_births", "education_skills", "education_mortality"]
+
+[modules.stock_flow.economy]
+description = "GDP per country from capital, workers aged 15-64, their skills and productivity."
+include = ["economy_growth"]
+
+[modules.stock_flow.economy.reads]
+people = { variable = "population_ages.total", unit = "people" }
+young = { variable = "population_ages.age_15_49", unit = "people" }
+older = { variable = "population_ages.age_50_64", unit = "people" }
+education_skills = { variable = "education.skill_change", unit = "1" }  # same year (the education model runs first)
+
+# The skills of the growth model times 1 + the change of the education path (as scenarios/education_economy.toml).
+[modules.stock_flow.economy.auxiliaries]
+skills = { unit = "1", formula = "(skill_level + skill_change * dt) * (1 + education_skills)", write = true, description = "Human capital per worker of the year relative to the year before the first, changed by the education path" }
+
+# The reference path: the same growth model with the people of the UN projection and the file values. Its
+# GDP per person is the income the reference child mortality is calculated with. Do not change its constants;
+# change those of `economy` above.
+[modules.stock_flow.economy_reference]
+description = "Reference path: GDP per country of the growth model with the UN population and the file values."
+include = ["economy_growth"]
+
+[modules.stock_flow.economy_reference.data]
+people = { pack = "un_wpp_2024_population", series = "population", unit = "people" }
+young = { pack = "un_wpp_2024_ages", series = "population_15_49", unit = "people" }
+older = { pack = "un_wpp_2024_ages", series = "population_50_64", unit = "people" }
+
+[modules.stock_flow.health]
+description = "Under-five mortality and life expectancy with the income of the year and basic sanitation, and the change of the child deaths against the reference path."
+include = ["health_mortality", "health_deaths"]
+
+[modules.stock_flow.health.reads]
+gdp_per_person = { variable = "economy.gdp_per_person", unit = "USD2021PPP/people/year" }
+gdp_reference = { variable = "economy_reference.gdp_per_person", unit = "USD2021PPP/people/year" }
+births = { variable = "population_ages.births", unit = "people/year" }
+education_mortality = { variable = "education.mortality_change", unit = "1" }  # same year (the education model runs first)
+
+# The coupling: child mortality of the year times 1 + the change of the education path. The reference path of
+# health_deaths does not have it, so the change reaches the deaths aged 0-14.
+[modules.stock_flow.health.auxiliaries]
+child_mortality = { unit = "per1000births", formula = "mortality_start * exp(mortality_income * income_change + mortality_sanitation * (sanitation - sanitation_start) + mortality_shift_level + mortality_drift * dt) * (1 + education_mortality)", write = true, description = "Under-five mortality of the year: children dying before the age of five per 1000 live births, changed by the education path" }
