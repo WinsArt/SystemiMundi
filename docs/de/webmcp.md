@@ -43,6 +43,11 @@ Das Werkzeug lehnt einen Namen ab, der keine Annahme des Szenarios ist, und eben
 nicht übernommen hat. Ein Wert außerhalb des belegten Bereichs wird trotzdem gerechnet, wie im Terminal, und das
 Ergebnis sagt das unter `notes`.
 
+Kann ein Werkzeug nicht tun, worum es gebeten wurde (etwa bei einem fehlenden oder falschen Namen), gibt es
+den Grund als Ergebnis zurück (`{"error": "..."}`, markiert als `isError`) und schreibt ihn in die Konsole. Ein
+geworfener Fehler käme beim Assistenten nur als „OperationError“ an. Eingaben als JSON-Text werden ebenfalls
+gelesen.
+
 Ein Wert, der für alle Regionen gleich ist, etwa der Weltpreis für Getreide, kommt nur einmal (`all`), wenn
 keine Regionen erfragt wurden.
 

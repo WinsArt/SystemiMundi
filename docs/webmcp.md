@@ -42,6 +42,10 @@ Names in `set` are the assumption names from `get_assumptions` (for example `cer
 The tool rejects a name that is not an assumption of the scenario, or a value the engine did not take. A
 value outside the documented range is still computed, as in the terminal, and the result says so in `notes`.
 
+If a tool cannot do what it was asked (a missing or wrong name, for example), it returns the reason as its
+result (`{"error": "..."}`, marked `isError`) and writes it to the console. A thrown error would reach the
+assistant only as "OperationError". Input given as JSON text is read as well.
+
 A value that is the same for every region, such as the world price of cereals, is given once (`all`) when no
 regions were asked for.
 

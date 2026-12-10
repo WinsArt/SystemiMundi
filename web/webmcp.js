@@ -74,6 +74,7 @@ function webmcpAbout(/** @type {string} */ text) {
  * @param {string} id
  */
 async function webmcpScenario(id) {
+  if (!id) throw new Error('"scenario" is missing, e.g. {"scenario": "food_prices"}; list_scenarios gives the names');
   const scenario = webmcpScenarios()[id];
   if (!scenario) throw new Error(`unknown scenario "${id}"; list_scenarios gives the names`);
   await engineReady;
@@ -292,13 +293,35 @@ const WEBMCP_TOOLS = [
       required: ["topic"],
     },
     execute: async (input) => {
-      if (!TOPICS.includes(input.topic)) throw new Error(`unknown topic "${input.topic}"`);
+      if (!TOPICS.includes(input.topic)) throw new Error(`unknown topic "${input.topic}"; one of ${TOPICS.join(", ")}`);
       const query = input.country ? "?country=" + encodeURIComponent(input.country) : "";
       location.hash = input.topic === "home" ? "#/" : `#/${input.topic}${query}`;
       return webmcpResult({ shown: location.hash });
     },
   },
 ];
+
+/**
+ * `tool` as the browser gets it: the input may also come as JSON text (early Chrome versions), and an error
+ * becomes a result with its reason (a thrown error reaches the assistant only as "OperationError").
+ * @param {WebMcpTool} tool
+ * @returns {WebMcpTool}
+ */
+function webmcpSafe(tool) {
+  return {
+    ...tool,
+    execute: async (input) => {
+      try {
+        const parsed = typeof input === "string" ? (input.trim() ? JSON.parse(input) : {}) : input || {};
+        return await tool.execute(parsed);
+      } catch (e) {
+        const message = e && e.message ? e.message : String(e);
+        console.warn(`WebMCP ${tool.name}: ${message}`);
+        return { content: [{ type: "text", text: JSON.stringify({ error: message }) }], isError: true };
+      }
+    },
+  };
+}
 
 // Registers the tools when the browser has WebMCP; does nothing otherwise. The console says what happened
 // (DevTools: Application > WebMCP lists the tools), so a refusal is not silent.
@@ -311,7 +334,7 @@ function startWebMcp() {
   const where = document.modelContext ? "document.modelContext" : "navigator.modelContext";
   const results = WEBMCP_TOOLS.map((tool) => {
     try {
-      return Promise.resolve(context.registerTool(tool)).then(
+      return Promise.resolve(context.registerTool(webmcpSafe(tool))).then(
         () => null,
         (e) => `${tool.name}: ${e && e.message ? e.message : e}`,
       );
