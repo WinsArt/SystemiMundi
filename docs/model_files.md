@@ -152,12 +152,12 @@ The model files in `models/`:
 | `cereal_world_market` | the world market of [food_market.md](food_market.md) with an optional bad year, supply; needs `refill_wish`, `stock_intake`, `stock_release` | `food_market`, `food_stocks` |
 | `cereal_no_stocks` | stocks unchanged: the three stock terms are 0 ([food_market.md](food_market.md)) | `food_market` |
 | `cereal_stocks` | grain stocks of 2023/24 (USDA) as a buffer after the world market, refilled afterwards ([grain_stocks.md](grain_stocks.md)) | `food_stocks` |
-| `co2_kaya` | CO₂ with the Kaya identity ([climate_co2.md](climate_co2.md)); needs `people` | `climate_co2`, `climate_co2_backtest`, `climate_economy`, `water_economy` (GDP from `economy_growth`) |
+| `co2_kaya` | CO₂ with the Kaya identity ([climate_co2.md](climate_co2.md)); needs `people` | `climate_co2`, `climate_co2_backtest`, `climate_economy`, `water_economy` (GDP from `economy_growth`), `forest_climate` |
 | `co2_kaya_energy` | CO₂ with the Kaya identity including energy (energy per dollar, CO₂ per energy); needs `people` | `climate_energy`, `climate_energy_backtest` |
-| `co2_land_use` | CO₂ from land-use change per country (mean of three bookkeeping models, then a yearly share) | `climate_co2`, `climate_energy`, `food_climate` |
-| `co2_gases` | methane and nitrous oxide per country (line of 2014–2023, learned with `until = 2023`) as CO₂-warming-equivalent emissions (GWP*) | `climate_co2`, `climate_energy`, `food_climate` |
-| `co2_warming` | warming from the summed-up CO₂ of the world (TCRE) and from methane and nitrous oxide; needs `co2`, `co2_land_use` and `co2_gases`, start in 2025 | `climate_co2`, `climate_energy`, `food_climate` |
-| `co2_air` | CO₂ in the air as a stock with ocean and land sinks that weaken with warming; needs `co2_warming` | `climate_co2`, `food_climate` |
+| `co2_land_use` | CO₂ from land-use change per country (mean of three bookkeeping models, then a yearly share) | `climate_co2`, `climate_energy`, `food_climate`, `forest_climate` |
+| `co2_gases` | methane and nitrous oxide per country (line of 2014–2023, learned with `until = 2023`) as CO₂-warming-equivalent emissions (GWP*) | `climate_co2`, `climate_energy`, `food_climate`, `forest_climate` |
+| `co2_warming` | warming from the summed-up CO₂ of the world (TCRE) and from methane and nitrous oxide; needs `co2`, `co2_land_use` and `co2_gases`, start in 2025 | `climate_co2`, `climate_energy`, `food_climate`, `forest_climate` |
+| `co2_air` | CO₂ in the air as a stock with ocean and land sinks that weaken with warming; needs `co2_warming` | `climate_co2`, `food_climate`, `forest_climate` |
 | `education_births` | births changed by the schooling of young women (Wittgenstein Centre), [education.md](education.md) | `education_population`, `education_economy` |
 | `education_skills` | change of the human capital per worker from the education path (Penn World Table index of the mean years of schooling), [education_economy.md](education_economy.md); needs `education_births` in the same model | `education_economy` |
 | `livestock_meat` | meat per person with the income and the feed it needs ([livestock.md](livestock.md)); needs `people` | `food_livestock`, `food_livestock_economy` (GDP from `economy_growth`) |
@@ -166,7 +166,8 @@ The model files in `models/`:
 | `health_deaths` | under-five mortality on a reference path and the change of the deaths aged 0–14 against it ([health_population.md](health_population.md)); needs `health_mortality` in the same model and `gdp_reference` | `health_population` |
 | `finance_debt` | public debt as a share of GDP with the effective rate, the primary balance and a fiscal reaction ([finance.md](finance.md)); needs `gdp_growth` | `finance_debt`, `finance_backtest` |
 | `sea_level` | global mean sea level from the warming (semi-empirical), people 5 m or less above sea level ([sea_level.md](sea_level.md)); needs `warming`, `people` | `climate_sea_level` |
-| `forest_species` | forest area with the trend of the ten years before the first, planting, and the forest species at risk from the species-area relationship ([forest.md](forest.md)); needs nothing | `forest_species`, `forest_backtest` |
+| `forest_species` | forest area with the trend of the ten years before the first, planting, and the forest species at risk from the species-area relationship ([forest.md](forest.md)); needs nothing | `forest_species`, `forest_backtest`, `forest_climate` |
+| `forest_carbon` | CO₂ of a forest area that differs from its trend (reference forest, young forest growing its carbon; [forest_climate.md](forest_climate.md)); needs `forest_species` in the same model | `forest_climate` |
 | `fish_production` | wild catch of the year before the first, aquaculture with the trend of the ten years before, fish per person ([fishery.md](fishery.md)); needs `people` | `fish_production`, `fish_backtest` |
 | `disaster_displacement` | expected new displacements by disasters from the mean share of the ten years before the first, people and protection ([disasters.md](disasters.md)); needs `people` | `disaster_climate`, `disaster_backtest` |
 | `disaster_climate` | the same with the warming, after `disaster_displacement` ([disasters.md](disasters.md)); needs `warming`, `people` | `disaster_climate` |

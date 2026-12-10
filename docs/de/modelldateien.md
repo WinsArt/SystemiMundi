@@ -156,12 +156,12 @@ Die Modelldateien in `models/`:
 | `cereal_world_market` | der Weltmarkt aus [weltmarkt.md](weltmarkt.md) mit wählbarem schlechtem Jahr, Angebot; braucht `refill_wish`, `stock_intake`, `stock_release` | `food_market`, `food_stocks` |
 | `cereal_no_stocks` | Lager unverändert: die drei Lagergrößen sind 0 ([weltmarkt.md](weltmarkt.md)) | `food_market` |
 | `cereal_stocks` | Getreidelager von 2023/24 (USDA) als Puffer nach dem Weltmarkt, danach aufgefüllt ([getreidelager.md](getreidelager.md)) | `food_stocks` |
-| `co2_kaya` | CO₂ mit der Kaya-Identität ([klima_co2.md](klima_co2.md)); braucht `people` | `climate_co2`, `climate_co2_backtest`, `climate_economy`, `water_economy` (BIP aus `economy_growth`) |
+| `co2_kaya` | CO₂ mit der Kaya-Identität ([klima_co2.md](klima_co2.md)); braucht `people` | `climate_co2`, `climate_co2_backtest`, `climate_economy`, `water_economy` (BIP aus `economy_growth`), `forest_climate` |
 | `co2_kaya_energy` | CO₂ mit der Kaya-Identität mit Energie (Energie je Dollar, CO₂ je Energie); braucht `people` | `climate_energy`, `climate_energy_backtest` |
-| `co2_land_use` | CO₂ aus Landnutzungsänderung je Land (Mittel dreier Buchhaltungsmodelle, dann ein jährlicher Anteil) | `climate_co2`, `climate_energy`, `food_climate` |
-| `co2_gases` | Methan und Lachgas je Land (Gerade von 2014–2023, gelernt mit `until = 2023`) als CO₂-erwärmungsgleicher Ausstoß (GWP*) | `climate_co2`, `climate_energy`, `food_climate` |
-| `co2_warming` | Erwärmung aus dem aufsummierten CO₂ der Welt (TCRE) und aus Methan und Lachgas; braucht `co2`, `co2_land_use` und `co2_gases`, Start 2025 | `climate_co2`, `climate_energy`, `food_climate` |
-| `co2_air` | CO₂ in der Luft als Bestand mit Senken in Ozean und Land, die mit Erwärmung schwächer werden; braucht `co2_warming` | `climate_co2`, `food_climate` |
+| `co2_land_use` | CO₂ aus Landnutzungsänderung je Land (Mittel dreier Buchhaltungsmodelle, dann ein jährlicher Anteil) | `climate_co2`, `climate_energy`, `food_climate`, `forest_climate` |
+| `co2_gases` | Methan und Lachgas je Land (Gerade von 2014–2023, gelernt mit `until = 2023`) als CO₂-erwärmungsgleicher Ausstoß (GWP*) | `climate_co2`, `climate_energy`, `food_climate`, `forest_climate` |
+| `co2_warming` | Erwärmung aus dem aufsummierten CO₂ der Welt (TCRE) und aus Methan und Lachgas; braucht `co2`, `co2_land_use` und `co2_gases`, Start 2025 | `climate_co2`, `climate_energy`, `food_climate`, `forest_climate` |
+| `co2_air` | CO₂ in der Luft als Bestand mit Senken in Ozean und Land, die mit Erwärmung schwächer werden; braucht `co2_warming` | `climate_co2`, `food_climate`, `forest_climate` |
 | `education_births` | Geburten, geändert durch die Schulbildung junger Frauen (Wittgenstein Centre), [bildung.md](bildung.md) | `education_population`, `education_economy` |
 | `education_skills` | Änderung des Humankapitals je Arbeitskraft durch den Bildungspfad (Index der Penn World Table aus den mittleren Schuljahren), [bildung_wirtschaft.md](bildung_wirtschaft.md); braucht `education_births` im selben Modell | `education_economy` |
 | `livestock_meat` | Fleisch je Person mit dem Einkommen und das Futter dafür ([tierhaltung.md](tierhaltung.md)); braucht `people` | `food_livestock`, `food_livestock_economy` (BIP aus `economy_growth`) |
@@ -170,7 +170,8 @@ Die Modelldateien in `models/`:
 | `health_deaths` | Kindersterblichkeit auf einem Referenzpfad und die Änderung der Sterbefälle von 0–14 dagegen ([gesundheit_bevoelkerung.md](gesundheit_bevoelkerung.md)); braucht `health_mortality` im selben Modell und `gdp_reference` | `health_population` |
 | `finance_debt` | Staatsschuld als Anteil am BIP mit wirksamem Zinssatz, Primärsaldo und fiskalischer Reaktion ([staatsfinanzen.md](staatsfinanzen.md)); braucht `gdp_growth` | `finance_debt`, `finance_backtest` |
 | `sea_level` | mittlerer Meeresspiegel aus der Erwärmung (halb-empirisch), Menschen höchstens 5 m über dem Meeresspiegel ([meeresspiegel.md](meeresspiegel.md)); braucht `warming`, `people` | `climate_sea_level` |
-| `forest_species` | Waldfläche mit dem Trend der zehn Jahre vor dem ersten, Aufforstung und die Waldarten in Gefahr aus der Arten-Flächen-Beziehung ([wald.md](wald.md)); braucht nichts | `forest_species`, `forest_backtest` |
+| `forest_species` | Waldfläche mit dem Trend der zehn Jahre vor dem ersten, Aufforstung und die Waldarten in Gefahr aus der Arten-Flächen-Beziehung ([wald.md](wald.md)); braucht nichts | `forest_species`, `forest_backtest`, `forest_climate` |
+| `forest_carbon` | CO₂ einer Waldfläche, die von ihrem Trend abweicht (Referenzwald, junger Wald, der seinen Kohlenstoff aufbaut; [wald_klima.md](wald_klima.md)); braucht `forest_species` im selben Modell | `forest_climate` |
 | `fish_production` | Wildfang des Jahres vor dem ersten, Aquakultur mit dem Trend der zehn Jahre davor, Fisch je Person ([fischerei.md](fischerei.md)); braucht `people` | `fish_production`, `fish_backtest` |
 | `disaster_displacement` | erwartete neue Vertreibungen durch Katastrophen aus dem mittleren Anteil der zehn Jahre vor dem ersten, Menschen und Schutz ([naturkatastrophen.md](naturkatastrophen.md)); braucht `people` | `disaster_climate`, `disaster_backtest` |
 | `disaster_climate` | dasselbe mit der Erwärmung, nach `disaster_displacement` ([naturkatastrophen.md](naturkatastrophen.md)); braucht `warming`, `people` | `disaster_climate` |

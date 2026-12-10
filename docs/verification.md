@@ -108,7 +108,12 @@ countries; the rise is the same in every country; 5 mm a year more melt adds 13 
 and people bit-identical (`sea_level.rs`, [sea_level.md](sea_level.md)). Forests: the regions are the 201 countries of the forest
 pack; forest, share, forest against 1993 and species at risk are recalculated bit for bit from the slope of the
 ten years before the first; with change factor 0 every forest stays as in the year before; the backtest learns
-only until 2013 (`forest.rs`, [forest.md](forest.md)). Fish: the regions are the 204 countries of the fish
+only until 2013 (`forest.rs`, [forest.md](forest.md)). Forests and climate coupled: the regions are the 171 CO₂
+countries with forest data and the rests hold the countries left out; on the trend the CO₂ of the forest is exactly 0
+and the land use of every country that of `climate_co2.toml` bit for bit; the land use is that of the trend plus
+the CO₂ of the forest bit for bit; stopping and doubling the trend change the first year by the same amount in
+opposite directions; less clearing and new forest lower the warming, more clearing raises it
+(`forest_climate.rs`, [forest_climate.md](forest_climate.md)). Fish: the regions are the 204 countries of the fish
 pack; catch, aquaculture, share farmed and fish per person are recalculated bit for bit from the pack and the
 people of the population model; with farm factor 0 aquaculture stays as in 2024; the backtest learns only until
 2013 (`fishery.rs`, [fishery.md](fishery.md)). Disasters: the regions are those of the climate model;

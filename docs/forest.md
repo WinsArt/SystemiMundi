@@ -63,8 +63,8 @@ against straight lines.
 ## Limits
 - **No causes.** Cropland, cattle, wood and fire are not linked to the forest yet; the trend contains them all.
   A link to the cropland of the food models is the next step.
-- **No carbon.** The CO₂ from land use is in the climate model (Global Carbon Budget per country), apart from
-  this forest model; a change here does not change the warming.
+- **Carbon only in the coupled scenario.** In `forest_species.toml` a change of the forest does not change the
+  warming; `forest_climate.toml` couples the forest to the CO₂ from land use ([forest_climate.md](forest_climate.md)).
 - **Species are a rough view.** One exponent for all countries and forest types; the quality of the forest
   (old forest or plantation) and other habitats are not counted. The species-area relationship tends to
   overstate losses when forest is lost in pieces.

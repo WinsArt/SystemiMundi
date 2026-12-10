@@ -116,7 +116,12 @@ ergeben bis 2050 13 cm mehr und lassen Erwärmung und Menschen bitgleich (`sea_l
 [meeresspiegel.md](meeresspiegel.md)). Wälder: Die Regionen sind die 201 Länder des Waldpakets; Wald, Anteil,
 Wald gegenüber 1993 und Arten in Gefahr werden aus der Steigung der zehn Jahre vor dem ersten bitgenau
 nachgerechnet; mit Änderungsfaktor 0 bleibt jeder Wald wie im Jahr davor; der Rückwärtstest lernt nur bis 2013
-(`forest.rs`, [wald.md](wald.md)). Fisch: Die Regionen sind die 204 Länder des Fischpakets; Fang, Aquakultur,
+(`forest.rs`, [wald.md](wald.md)). Wald und Klima gekoppelt: Die Regionen sind die 171 CO₂-Länder mit
+Walddaten, und die Reste enthalten die weggelassenen Länder; auf dem Trend ist das CO₂ des Waldes genau 0 und die
+Landnutzung jedes Landes bitgenau die von `climate_co2.toml`; die Landnutzung ist bitgenau die des Trends plus das
+CO₂ des Waldes; Stopp und Verdopplung des Trends ändern das erste Jahr um denselben Betrag in entgegengesetzte
+Richtungen; weniger Rodung und neuer Wald senken die Erwärmung, mehr Rodung hebt sie (`forest_climate.rs`,
+[wald_klima.md](wald_klima.md)). Fisch: Die Regionen sind die 204 Länder des Fischpakets; Fang, Aquakultur,
 gezüchteter Anteil und Fisch je Person werden aus dem Paket und den Menschen des Bevölkerungsmodells bitgenau
 nachgerechnet; mit Zuchtfaktor 0 bleibt die Aquakultur wie 2024; der Rückwärtstest lernt nur bis 2013
 (`fishery.rs`, [fischerei.md](fischerei.md)). Naturkatastrophen: Die Regionen sind die des Klimamodells; die

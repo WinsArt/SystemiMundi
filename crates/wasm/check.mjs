@@ -745,7 +745,7 @@ for (const sets of [
 }
 // GDP of the growth model coupled to CO2, meat and water (docs/climate_economy.md, docs/livestock_economy.md,
 // docs/water_economy.md); child mortality coupled to the deaths of the population (docs/health_population.md); education coupled to
-// births and skills (docs/education_economy.md).
+// births and skills (docs/education_economy.md); forest area coupled to the CO2 from land use (docs/forest_climate.md).
 for (const [label, file, sets] of [
   ["economy and climate", "scenarios/climate_economy.toml", []],
   ["economy and climate", "scenarios/climate_economy.toml", ["modules.stock_flow.economy.constants.tfp_extra.value=0.005", "modules.stock_flow.co2.constants.intensity_extra.value=-0.03"]],
@@ -758,6 +758,8 @@ for (const [label, file, sets] of [
   ["education and economy", "scenarios/education_economy.toml", []],
   ["education and economy", "scenarios/education_economy.toml", ["modules.stock_flow.education.constants.education_path.value=1"]],
   ["education and economy", "scenarios/education_economy.toml", ["modules.stock_flow.education.constants.education_path.value=-0.5", "modules.stock_flow.education.constants.causal_share.value=0"]],
+  ["forests and climate", "scenarios/forest_climate.toml", []],
+  ["forests and climate", "scenarios/forest_climate.toml", ["modules.stock_flow.forest.constants.change_factor.value=0", "modules.stock_flow.forest.constants.planting.value=0.002"]],
 ]) {
   const full = path.join(root, file);
   const text = readFileSync(full, "utf8");
