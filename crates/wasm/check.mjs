@@ -384,6 +384,21 @@ for (const sets of [
     () => wasm.run_loaded(pricesText, overridesToml(sets)),
   );
 }
+// Climate in the world market (docs/food_climate_market.md): heat losses on a warming path, with the price.
+const climateMarketFile = path.join(root, "scenarios/food_climate_market.toml");
+const climateMarketText = readFileSync(climateMarketFile, "utf8");
+for (const sets of [
+  [],
+  ["modules.stock_flow.cereals.constants.warming_2050.value=3", "modules.stock_flow.cereals.constants.shock_factor.value=0.8"],
+  ["modules.stock_flow.cereals.constants.heat_scale.value=0.5", "modules.stock_flow.cereals.constants.harvest_factor.value=0.9"],
+]) {
+  expectSameBoth(
+    `climate market ${sets.join(" ") || "(file values)"}`,
+    cliOutput([...folders, "run", "--scenario", climateMarketFile, "--format", "json", ...setArgs(sets)]),
+    () => wasm.run_with_data(climateMarketText, overridesToml(sets), packs),
+    () => wasm.run_loaded(climateMarketText, overridesToml(sets)),
+  );
+}
 // Grain stocks as a buffer (docs/grain_stocks.md): a bad year with and without stocks.
 const stocksFile = path.join(root, "scenarios/food_stocks.toml");
 const stocksText = readFileSync(stocksFile, "utf8");

@@ -838,6 +838,7 @@ const I18N = {
     balance_mode_market: "world market",
     balance_mode_stocks: "world market with grain stocks",
     balance_mode_prices: "world market with a price",
+    balance_mode_climate: "world market, climate and price",
     hint_balance_mode:
       "“As in 2014–2023”: every country buys and sells as much as then. “World market”: every country wants as much " +
       "cereals per person as then; what its harvest does not cover it buys from the countries that have more, and " +
@@ -846,13 +847,25 @@ const I18N = {
       "comes out of its stocks, down to the working stocks, and afterwards it fills them up again. Try a bad harvest " +
       "everywhere in 2026 with and without stocks. “With a price”: when there is not enough grain, a world price " +
       "rises and every country buys or eats less, poorer countries more (price elasticities from the income per " +
-      "person, USDA ERS); try a tenth less harvest with and without the price.",
+      "person, USDA ERS); try a tenth less harvest with and without the price. “Climate and price”: the same, with " +
+      "cereal yields lowered by the warming (maize 7.4 %, wheat 6 %, rice 3.2 % per degree) on a straight path to " +
+      "the warming of 2050 (2.03 °C from the climate model); try a bad year in 2045 at 2 °C and at 3 °C.",
     balance_harvest: "Harvest everywhere",
     balance_harvest_unit: "× trend",
     balance_rest: "Supply of the other countries (e.g. Russia, Ukraine)",
     balance_model_market: "Model (world market)",
     balance_model_stocks: "Model (world market with stocks)",
     balance_model_prices: "Model (world market with a price)",
+    balance_model_climate: "Model (world market, climate and price)",
+    balance_warming: "Warming reached in 2050",
+    balance_warming_unit: "°C",
+    balance_heat: "Heat losses not made up by adaptation",
+    balance_heat_unit: "share",
+    balance_bad_year: "Year of a bad harvest",
+    balance_bad_year_unit: "",
+    balance_bad_harvest: "Harvest everywhere in that year",
+    balance_climate:
+      "Warming {warming} °C in {y1}: the heat costs {name} {heat} % of its cereals and the world {lost} %.",
     balance_response: "How strongly countries buy less when the price rises",
     balance_response_unit: "× estimate",
     balance_prices:

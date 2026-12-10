@@ -472,7 +472,11 @@ all countries. `check.mjs` compares three settings with stocks. "World market wi
 `scenarios/food_prices.toml` ([food_prices.md](food_prices.md)) with the sliders of the world market and one
 more, how strongly countries buy less when the price rises (0–2 × the estimates); a line gives the world price
 in the first and last year and at its highest, the chosen country's elasticity and the share of its cereals it
-gives up then. `check.mjs` compares three settings with the price.
+gives up then. `check.mjs` compares three settings with the price. "World market, climate and price" runs
+`scenarios/food_climate_market.toml` ([food_climate_market.md](food_climate_market.md)) with sliders for the
+warming of 2050 (1.36–3.5 °C), the heat losses not made up (0–1.5) and a bad harvest in a chosen year
+(2024–2050, 0.5–1 × trend); the line adds the warming and what the heat costs the chosen country and the world.
+`check.mjs` compares three settings.
 
 **Meat and feed** (pack `fao_meat_2026`, [livestock.md](livestock.md)): below the limits, two sliders run
 `scenarios/food_livestock.toml` (127 countries, fixed trade): the change of diets (−5 to +2 % per year) and

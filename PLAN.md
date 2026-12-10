@@ -84,7 +84,7 @@ Sichtweise (stark / schwach / kein Effekt).
 Vorgeschlagene Reihenfolge: Bildung → Tierproduktion → Wirtschaft → Forschung und Technik → Gesundheit,
 Armut → Konflikte und Migration (M7) (erledigt bis 7. Dez. 2026). Danach (Wunsch des Inhabers, 7. Dez. 2026):
 Verstädterung → Staatsfinanzen → Meeresspiegel → Wälder und Artenvielfalt → Fischerei → Naturkatastrophen.
-Aus der Nahrung offen: Klima im Weltmarkt. Getreidelager als Puffer erster Schritt erledigt (9. Dez. 2026):
+Klima im Weltmarkt erster Schritt erledigt (10. Dez. 2026): Szenario `food_climate_market`, Modelldateien `cereal_heat` und `warming_path` (Erwärmung als Gerade bis zum Wert 2050 des Klimamodells, 2,03 °C, weil 8 der 132 Marktländer keine CO₂-Daten haben); Hitzeverluste je Frucht wie `food_climate`, Weltmarkt mit Preis: bis 2050 wird Getreide nicht knapp (Angebot 1,74- statt 2,04-mal die Wünsche), aber ein schlechtes Jahr 2045 mit −20 % hebt den Preis auf 1,48 statt 1,36, 15 statt 12 Länder unter dem Bedarf; bei 3 °C hebt schon −10 % den Preis (docs/food_climate_market.md). Offen: das Klimamodell selbst statt des Pfads (CO₂-Regler; braucht Daten oder Reste für die 8 Länder oder Module mit eigenen Regionen), Dürren und Wasser im Weltmarkt. Getreidelager als Puffer erster Schritt erledigt (9. Dez. 2026):
 Paket `usda_grain_stocks_2026` (USDA PSD, gemeinfrei, nur `open` wegen der EU-Aufteilung mit FAOSTAT, 166 Länder),
 Modelldateien `cereal_stocks` und `cereal_no_stocks`, Szenario `food_stocks`, schlechtes Jahr (`shock_factor`) auch im
 Weltmarkt: Lager 763 Mio. t in den 132 Ländern (China 451); ein Zehntel weniger Ernte 2026 → 11 statt 16 Länder unter

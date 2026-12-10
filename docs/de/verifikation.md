@@ -187,7 +187,11 @@ sich bitgenau um Ein- und Auslagerung, fallen nie unter die Arbeitsbestände und
 ohne Preis; mit einem Zehntel weniger Ernte steigt der Preis (1,32), der Markt wird geräumt, jedes Land spart genau
 seine Elastizität mal den Preisanstieg, und ärmere Länder haben die größeren Elastizitäten; die Länder ohne
 WDI-Einkommen bekommen eines aus der Penn World Table; unbekannte oder verschachtelte `missing`-Quellen und eine
-falsche Einheit von `missing_factor` sind Fehler (`food_prices.rs`, [weltmarkt_preise.md](weltmarkt_preise.md)). `total(...)` wird in `formula.rs`
+falsche Einheit von `missing_factor` sind Fehler (`food_prices.rs`, [weltmarkt_preise.md](weltmarkt_preise.md)). Klima im
+Weltmarkt: mit `heat_scale = 0` und ohne Erwärmung über 2024 hinaus ist jeder Wert bitgleich der von `food_prices`;
+die Erwärmung folgt ihrem Pfad bis 2,033 K, die Welternte 2050 liegt 3 bis 5 % unter den Trends, Maisländer
+verlieren mehr als Reisländer, und ein schlechtes Jahr 2045 hebt den Preis stärker als ohne Erwärmung
+(`food_climate_market.rs`, [klima_weltmarkt.md](klima_weltmarkt.md)). `total(...)` wird in `formula.rs`
 von Hand nachgerechnet. CO₂ (Kaya-Identität): BIP und CO₂ werden aus den geschriebenen Faktoren und der
 UN-Bevölkerung von Hand nachgerechnet, bitgenau, für alle 177 Länder und Jahre; ein schnellerer Rückgang
 des CO₂ je Dollar und kein Wachstum ergeben weniger CO₂; beide Rückwärtstests (ab 2000 und 2010) liegen

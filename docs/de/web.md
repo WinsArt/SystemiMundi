@@ -497,6 +497,10 @@ aller Länder. `check.mjs` vergleicht drei Einstellungen mit Lagern. „World ma
 einem weiteren: wie stark Länder weniger kaufen, wenn der Preis steigt (0–2 × die Schätzungen); eine Zeile nennt
 den Weltmarktpreis im ersten und letzten Jahr und an seiner höchsten Stelle, die Elastizität des gewählten Landes
 und den Anteil seines Getreides, den es dann abgibt. `check.mjs` vergleicht drei Einstellungen mit Preis.
+„World market, climate and price“ rechnet `scenarios/food_climate_market.toml` ([klima_weltmarkt.md](klima_weltmarkt.md))
+mit Reglern für die Erwärmung 2050 (1,36–3,5 °C), die nicht ausgeglichenen Hitzeverluste (0–1,5) und eine
+Missernte in einem wählbaren Jahr (2024–2050, 0,5–1 × Trend); die Zeile nennt zusätzlich die Erwärmung und was die
+Hitze das gewählte Land und die Welt kostet. `check.mjs` vergleicht drei Einstellungen.
 
 **Meat and feed** (Paket `fao_meat_2026`, [tierhaltung.md](tierhaltung.md)): Unter den Grenzen rechnen zwei
 Regler `scenarios/food_livestock.toml` (127 Länder, fester Handel): die Änderung der Ernährung (−5 bis +2 %

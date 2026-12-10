@@ -4,7 +4,8 @@
 // Display only; the engine runs scenarios/food_balance.toml (BALANCE_SCENARIO, trade as in 2014-2023),
 // scenarios/food_market.toml (MARKET_SCENARIO, a world market) or scenarios/food_stocks.toml
 // (STOCKS_SCENARIO, a world market with grain stocks) or scenarios/food_prices.toml (PRICES_SCENARIO, a world
-// market with a world price, docs/food_prices.md), as chosen on the page.
+// market with a world price, docs/food_prices.md) or scenarios/food_climate_market.toml (CLIMATE_MARKET_SCENARIO,
+// the same with heat losses on a warming path, docs/food_climate_market.md), as chosen on the page.
 // The page scripts are plain scripts that share one global scope; web/build.mjs puts them into the
 // page in the order of index.html (core, water, place, harvest, population, map, food, balance, climate, main).
 // Types: web/types.d.ts, checked by `npm run typecheck` in web/ (docs/web.md).
@@ -22,25 +23,31 @@ const BALANCE_MODES = {
   market: { scenario: () => MARKET_SCENARIO, file: "scenarios/food_market.toml", model: "balance_model_market" },
   stocks: { scenario: () => STOCKS_SCENARIO, file: "scenarios/food_stocks.toml", model: "balance_model_stocks" },
   prices: { scenario: () => PRICES_SCENARIO, file: "scenarios/food_prices.toml", model: "balance_model_prices" },
+  climate: { scenario: () => CLIMATE_MARKET_SCENARIO, file: "scenarios/food_climate_market.toml", model: "balance_model_climate" },
 };
 /** @param {string} mode */
-const balanceModeOf = (mode) => (mode === "market" || mode === "stocks" || mode === "prices" ? mode : "fixed");
+const balanceModeOf = (mode) =>
+  mode === "market" || mode === "stocks" || mode === "prices" || mode === "climate" ? mode : "fixed";
 // The bad year of the shock slider: `shock_after` years after the first simulated year (model file).
 const BALANCE_SHOCK_AFTER = 2;
 // The sliders: where the value sits in the scenario, its range and step, and in which mode it exists.
 // Defaults are those of the files.
 const BALANCE_SETTINGS = [
   { key: "trade", modes: ["fixed"], name: "balance_trade", unit: "balance_trade_unit", table: "modules.stock_flow.cereals.constants.trade_factor", field: "value", value: 1, min: 0, max: 2, step: 0.05 },
-  { key: "harvest", modes: ["market", "stocks", "prices"], name: "balance_harvest", unit: "balance_harvest_unit", table: "modules.stock_flow.cereals.constants.harvest_factor", field: "value", value: 1, min: 0.5, max: 1.5, step: 0.05 },
+  { key: "harvest", modes: ["market", "stocks", "prices", "climate"], name: "balance_harvest", unit: "balance_harvest_unit", table: "modules.stock_flow.cereals.constants.harvest_factor", field: "value", value: 1, min: 0.5, max: 1.5, step: 0.05 },
   { key: "shock", modes: ["market", "stocks", "prices"], name: "balance_shock", unit: "balance_harvest_unit", table: "modules.stock_flow.cereals.constants.shock_factor", field: "value", value: 1, min: 0.5, max: 1, step: 0.05 },
-  { key: "rest", modes: ["market", "stocks", "prices"], name: "balance_rest", unit: "balance_trade_unit", table: "modules.stock_flow.cereals.constants.rest_of_world_factor", field: "value", value: 1, min: 0, max: 2, step: 0.05 },
+  { key: "warming", modes: ["climate"], name: "balance_warming", unit: "balance_warming_unit", table: "modules.stock_flow.cereals.constants.warming_2050", field: "value", value: 2.033, min: 1.36, max: 3.5, step: 0.01 },
+  { key: "heat", modes: ["climate"], name: "balance_heat", unit: "balance_heat_unit", table: "modules.stock_flow.cereals.constants.heat_scale", field: "value", value: 1, min: 0, max: 1.5, step: 0.05 },
+  { key: "badyear", modes: ["climate"], name: "balance_bad_year", unit: "balance_bad_year_unit", table: "modules.stock_flow.cereals.constants.shock_after", field: "value", value: 2026, min: 2024, max: 2050, step: 1, offset: 2024 },
+  { key: "badharvest", modes: ["climate"], name: "balance_bad_harvest", unit: "balance_harvest_unit", table: "modules.stock_flow.cereals.constants.shock_factor", field: "value", value: 1, min: 0.5, max: 1, step: 0.05 },
+  { key: "rest", modes: ["market", "stocks", "prices", "climate"], name: "balance_rest", unit: "balance_trade_unit", table: "modules.stock_flow.cereals.constants.rest_of_world_factor", field: "value", value: 1, min: 0, max: 2, step: 0.05 },
   { key: "target", modes: ["stocks"], name: "balance_target", unit: "balance_target_unit", table: "modules.stock_flow.cereals.constants.target_factor", field: "value", value: 1, min: 0, max: 3, step: 0.1 },
   { key: "floor", modes: ["stocks"], name: "balance_floor", unit: "balance_floor_unit", table: "modules.stock_flow.cereals.constants.floor_share", field: "value", value: 0.5, min: 0, max: 1, step: 0.05 },
-  { key: "response", modes: ["prices"], name: "balance_response", unit: "balance_response_unit", table: "modules.stock_flow.cereals.constants.price_response", field: "value", value: 1, min: 0, max: 2, step: 0.1 },
-  { key: "births", modes: ["fixed", "market", "stocks", "prices"], name: "pop_factor_birth", unit: "pop_factor_unit", table: "modules.population_ages", field: "birth_rate_factor", value: 1, min: 0.5, max: 1.5, step: 0.05 },
-  { key: "need", modes: ["fixed", "market", "stocks", "prices"], name: "balance_need", unit: "balance_kcal_unit", table: "modules.stock_flow.cereals.constants.need", field: "value", value: 2100, min: 1800, max: 2500, step: 50 },
+  { key: "response", modes: ["prices", "climate"], name: "balance_response", unit: "balance_response_unit", table: "modules.stock_flow.cereals.constants.price_response", field: "value", value: 1, min: 0, max: 2, step: 0.1 },
+  { key: "births", modes: ["fixed", "market", "stocks", "prices", "climate"], name: "pop_factor_birth", unit: "pop_factor_unit", table: "modules.population_ages", field: "birth_rate_factor", value: 1, min: 0.5, max: 1.5, step: 0.05 },
+  { key: "need", modes: ["fixed", "market", "stocks", "prices", "climate"], name: "balance_need", unit: "balance_kcal_unit", table: "modules.stock_flow.cereals.constants.need", field: "value", value: 2100, min: 1800, max: 2500, step: 50 },
 ];
-/** @type {"fixed" | "market" | "stocks" | "prices"} */
+/** @type {"fixed" | "market" | "stocks" | "prices" | "climate"} */
 let balanceMode = "fixed";
 const balanceActive = () => BALANCE_SETTINGS.filter((s) => s.modes.includes(balanceMode));
 const balanceValues = Object.fromEntries(BALANCE_SETTINGS.map((s) => [s.key, s.value]));
@@ -49,13 +56,15 @@ let balancePending = false;
 /** @type {{ names: Record<string, string>, ids: string[], observed: Record<string, Record<number, number>>, base: Record<string, RunReport>, whatif: RunReport | null } | null} */
 let balance = null;
 
+// The value the model gets: the slider value, less `offset` (a year shown as a year, given as years after it).
+const balanceModelValue = (/** @type {{ key: string, offset?: number }} */ s) => balanceValues[s.key] - (s.offset || 0);
 const balanceDefault = () => balanceActive().every((s) => balanceValues[s.key] === s.value);
 
 // Changed sliders as an override text, one table each (only values that differ from the file).
 function balanceOverrides() {
   let text = "";
   for (const s of balanceActive()) {
-    if (balanceValues[s.key] !== s.value) text += `[${s.table}]\n${s.field} = ${tomlNumber(balanceValues[s.key])}\n`;
+    if (balanceValues[s.key] !== s.value) text += `[${s.table}]\n${s.field} = ${tomlNumber(balanceModelValue(s))}\n`;
   }
   return text;
 }
@@ -63,7 +72,7 @@ function balanceOverrides() {
 // The same as `--set` entries for the terminal.
 function balanceSets() {
   return balanceActive().filter((s) => balanceValues[s.key] !== s.value).map(
-    (s) => `${s.table}.${s.field}=${tomlNumber(balanceValues[s.key])}`,
+    (s) => `${s.table}.${s.field}=${tomlNumber(balanceModelValue(s))}`,
   );
 }
 
@@ -183,6 +192,18 @@ function runBalance() {
  * @param {number} year
  * @returns {{ ids: string[], people: number, all: number }}
  */
+/** Share of the world cereal harvest lost to the heat in `year`: production against production / heat factor. */
+function balanceHeatLoss(/** @type {RunReport} */ report, /** @type {number} */ year) {
+  const v = report.record.frames.find((f) => f.year === year).values;
+  const made = v[`${BALANCE_MODEL}.production`], heat = v[`${BALANCE_MODEL}.heat_factor`];
+  let now = 0, trend = 0;
+  made.forEach((x, i) => {
+    now += x;
+    trend += heat[i] > 0 ? x / heat[i] : 0;
+  });
+  return trend > 0 ? 1 - now / trend : 0;
+}
+
 function balanceBelow(report, year) {
   const f = report.record.frames.find((x) => x.year === year);
   const labels = report.record.variables.find((v) => v.id === `${BALANCE_MODEL}.need_covered`).labels;
@@ -249,8 +270,10 @@ function drawBalance() {
     // One number for the world, the same in every country's element.
     const met = (year) => fmt(at(run, "wish_met", year) * 100);
     world += " " + t("balance_market", { y0, y1, m0: met(y0), m1: met(y1) });
-    if (balanceValues.shock !== 1) {
-      const ys = y0 + BALANCE_SHOCK_AFTER, bs = balanceBelow(run, ys);
+    // The bad year: 2026 in the market modes, chosen in the climate mode.
+    const climate = balanceMode === "climate";
+    if (climate ? balanceValues.badharvest !== 1 : balanceValues.shock !== 1) {
+      const ys = climate ? balanceValues.badyear : y0 + BALANCE_SHOCK_AFTER, bs = balanceBelow(run, ys);
       world += " " + t("balance_shock_world", { ys, met: met(ys), c: bs.ids.length, p: billions(bs.people) });
     }
   }
@@ -272,7 +295,7 @@ function drawBalance() {
       w1: fmt(total("stocks", y1) / 1e6),
       y1,
     });
-  } else if (balanceMode === "prices") {
+  } else if (balanceMode === "prices" || balanceMode === "climate") {
     // The world price (one number for the world) and what the chosen country gives up because of it.
     const price = (/** @type {number} */ year) => fmt(at(run, "world_price", year), 2);
     const peak = run.record.frames.reduce((best, f) => {
@@ -291,6 +314,16 @@ function drawBalance() {
       e: fmt(at(run, "elasticity", y0), 2),
       cut: cut(peak.year),
     });
+    if (balanceMode === "climate") {
+      const heat = (/** @type {number} */ year) => fmt((1 - at(run, "heat_factor", year)) * 100, 1);
+      $("balance-stocks").textContent += " " + t("balance_climate", {
+        y1,
+        warming: fmt(at(run, "warming", y1), 2),
+        name,
+        heat: heat(y1),
+        lost: fmt(balanceHeatLoss(run, y1) * 100, 1),
+      });
+    }
   } else {
     $("balance-stocks").textContent = "";
   }

@@ -156,7 +156,9 @@ Die Modelldateien in `models/`:
 | `cereal_world_market` | der Weltmarkt aus [weltmarkt.md](weltmarkt.md) mit wählbarem schlechtem Jahr, Angebot; braucht `refill_wish`, `stock_intake`, `stock_release` und `elasticity` | `food_market`, `food_stocks`, `food_prices` |
 | `cereal_no_stocks` | Lager unverändert: die drei Lagergrößen sind 0 ([weltmarkt.md](weltmarkt.md)) | `food_market`, `food_prices` |
 | `cereal_no_prices` | kein Preis: die Elastizität ist 0, der Preis bleibt 1 ([weltmarkt.md](weltmarkt.md)) | `food_market`, `food_stocks` |
-| `cereal_prices` | Preiselastizität jedes Landes aus seinem Einkommen je Person; der Preis steigt, wenn Getreide knapp ist ([weltmarkt_preise.md](weltmarkt_preise.md)) | `food_prices` |
+| `cereal_prices` | Preiselastizität jedes Landes aus seinem Einkommen je Person; der Preis steigt, wenn Getreide knapp ist ([weltmarkt_preise.md](weltmarkt_preise.md)) | `food_prices`, `food_climate_market` |
+| `cereal_heat` | Ertragsverlust je Grad Erwärmung, nach den Anteilen der Früchte im Land (braucht `warming`; gibt `heat_factor`) ([klima_weltmarkt.md](klima_weltmarkt.md)) | `food_climate_market` |
+| `warming_path` | Erwärmung auf einer Geraden von 2024 zu einer gewählten Erwärmung 2050 (braucht `years_run`) ([klima_weltmarkt.md](klima_weltmarkt.md)) | `food_climate_market` |
 | `cereal_stocks` | Getreidelager von 2023/24 (USDA) als Puffer nach dem Weltmarkt, danach aufgefüllt ([getreidelager.md](getreidelager.md)) | `food_stocks` |
 | `co2_kaya` | CO₂ mit der Kaya-Identität ([klima_co2.md](klima_co2.md)); braucht `people` | `climate_co2`, `climate_co2_backtest`, `climate_economy`, `water_economy` (BIP aus `economy_growth`), `forest_climate`, `climate_damage`, `livestock_climate`, `finance_climate`, `climate_research` |
 | `co2_kaya_energy` | CO₂ mit der Kaya-Identität mit Energie (Energie je Dollar, CO₂ je Energie); braucht `people` | `climate_energy`, `climate_energy_backtest` |
