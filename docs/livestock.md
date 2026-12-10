@@ -76,5 +76,6 @@ share.
 - **One curve for all.** The curve comes from differences between countries, not from how one country
   changed; rising incomes in one country may raise meat less (or more). The GDP per person follows a
   straight line; crises are not in it.
-- **No methane, land or water from animals yet.** Cattle are a large source of methane; the CO₂ model
-  takes the methane of every country as a trend ([climate_co2.md](climate_co2.md)), not from the animals.
+- **Methane only in the coupled scenario; no land or water from animals yet.** In `food_livestock.toml` the meat
+  does not change the methane; `livestock_climate.toml` couples the meat to the methane of livestock
+  ([livestock_climate.md](livestock_climate.md)).

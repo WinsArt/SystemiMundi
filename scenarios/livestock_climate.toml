@@ -1,0 +1,93 @@
+# Meat and climate coupled (docs/livestock_climate.md): the meat per person of the livestock model
+# (models/livestock_meat.toml) changes the methane of livestock (models/livestock_methane.toml) and so the warming
+# (as scenarios/climate_co2.toml). With the income on the line of the calibration years (growth factor 1) and no
+# change of diet the methane and warming are those of climate_co2.toml for these countries.
+#   systemimundi --data data run --scenario scenarios/livestock_climate.toml --set modules.stock_flow.livestock.constants.diet_change.value=-0.02
+#   systemimundi --data data run --scenario scenarios/livestock_climate.toml --set modules.stock_flow.livestock.constants.growth_factor.value=0
+# Packs: fao_meat_2026, primap_gases_2024, gcb_co2_2026, gcb_land_use_2026, ceds_so2_2025, un_wpp_2024_population,
+# un_wpp_2024_ages; wdi_gdp_2026 (FAOSTAT and World Bank data: profile `open` only).
+format_version = 1
+name = "Meat and climate: meat per person changes the methane of livestock and the warming (FAOSTAT, PRIMAP-hist v2.6, Global Carbon Budget 2026, UN WPP 2024)"
+description = "124 countries 2025-2050: meat per person with the income and a choice of diet; meat eaten beyond the trend changes the methane of livestock, and with it the warming."
+seed = 1
+years = 26
+start_year = 2025
+
+# The 124 countries of the CO2 pack gcb_co2_2026 (177) that are also in the meat pack fao_meat_2026 (127) and the
+# gases pack. Left out: 53 countries and territories, among them Russia, Ukraine, Kazakhstan, Ethiopia, Belgium,
+# Czechia and many small islands (no meat or GDP data for all years 2014-2023). Their emissions are in the rests below.
+# Checked by modules/stock_flow/tests/livestock_climate.rs.
+[regions]
+ids = [
+  "AGO", "ALB", "ARG", "AUS", "AUT", "BEN", "BFA", "BGD", "BGR", "BHS", "BLZ", "BOL", "BRA", "BRB", "BWA",
+  "CAN", "CHE", "CHL", "CHN", "CIV", "CMR", "COD", "COG", "COL", "COM", "CPV", "CRI", "CYP", "DEU", "DMA",
+  "DNK", "DOM", "DZA", "ECU", "EGY", "ESP", "FIN", "FJI", "FRA", "GAB", "GBR", "GHA", "GIN", "GMB", "GNB",
+  "GRC", "GRD", "GTM", "GUY", "HND", "HTI", "HUN", "IDN", "IND", "IRL", "IRN", "IRQ", "ISR", "ITA", "JAM",
+  "JOR", "JPN", "KEN", "KHM", "KOR", "LAO", "LBN", "LBR", "LBY", "LKA", "LSO", "MAR", "MDG", "MDV", "MEX",
+  "MLI", "MMR", "MNG", "MOZ", "MRT", "MUS", "MWI", "MYS", "NER", "NGA", "NLD", "NOR", "NPL", "NZL", "OMN",
+  "PAK", "PAN", "PER", "PHL", "PNG", "POL", "PRT", "PRY", "ROU", "RWA", "SAU", "SEN", "SLE", "SLV", "STP",
+  "SUR", "SWE", "SWZ", "TCD", "TGO", "THA", "TTO", "TUN", "TUR", "TZA", "UGA", "URY", "USA", "VCT", "VNM",
+  "VUT", "ZAF", "ZMB", "ZWE",
+]
+
+# People: the engine's own age-group model (with all factors 1 the UN projection).
+[modules.population_ages]
+age_pack = "un_wpp_2024_ages"
+pack = "un_wpp_2024_population"
+birth_rate_factor = 1.0
+death_rate_factor = 1.0
+migration_factor = 1.0
+
+[modules.stock_flow.livestock]
+description = "Meat per person with the income and the diet, and the methane of the meat eaten beyond the trend."
+include = ["livestock_meat", "livestock_methane"]
+
+[modules.stock_flow.livestock.reads]
+people = { variable = "population_ages.total", unit = "people" }
+
+[modules.stock_flow.co2]
+description = "CO2 per country with the Kaya identity, methane changed by the meat eaten; the warming and the CO2 in the air from it."
+include = ["co2_kaya", "co2_land_use", "co2_gases", "co2_aerosols", "co2_warming", "co2_air"]
+
+[modules.stock_flow.co2.reads]
+people = { variable = "population_ages.total", unit = "people" }
+livestock_ch4 = { variable = "livestock.livestock_ch4", unit = "tCH4/year" }  # same year (the livestock model runs first)
+livestock_ch4_rise = { variable = "livestock.livestock_ch4_rise", unit = "tCH4/year/year" }
+
+# The coupling: the methane of the year plus that of the meat eaten beyond the trend; for GWP* its change from the
+# year before is the change of the line plus the change of the extra methane.
+[modules.stock_flow.co2.auxiliaries]
+ch4 = { unit = "tCH4/year", formula = "max(0, ch4_level + ch4_trend * dt + livestock_ch4)", write = true, description = "Methane of the country in the year, without land use, plus the methane of the meat eaten beyond the trend" }
+ch4_rise = { unit = "tCH4/year/year", formula = "(ch4 - livestock_ch4 - ch4_level) / dt + livestock_ch4_rise", write = false, description = "Change of methane from the year before: that of the line plus that of the extra methane" }
+
+# Emissions outside these 124 countries: as in the model files (outside the 177 countries) plus the 53 countries
+# left out here, from the packs (docs/assumptions/livestock_climate.md).
+[modules.stock_flow.co2.constants.other_fossil]
+value = 5150000000.0
+range = [4500000000.0, 5800000000.0]
+source = "Global Carbon Budget 2026 v0.1: world minus the 177 countries of gcb_co2_2026 (1.725 Gt) plus the 53 of them not in this scenario (3.421 Gt, pack gcb_co2_2026), means 2015-2024 (docs/assumptions/livestock_climate.md)"
+
+[modules.stock_flow.co2.constants.land_use_rest]
+value = 440000000.0
+range = [250000000.0, 650000000.0]
+source = "Global Carbon Budget 2026 v0.1, national land-use file: Global minus the 177 countries of gcb_co2_2026 (0.033 Gt) plus the 53 of them not in this scenario (0.407 Gt, pack gcb_land_use_2026), mean of the three models 2020-2024 (docs/assumptions/livestock_climate.md)"
+
+[modules.stock_flow.co2.constants.ch4_rest]
+value = 44900000.0
+range = [35000000.0, 55000000.0]
+source = "PRIMAP-hist v2.6: EARTH minus the 177 countries of gcb_co2_2026 (7.55 Mt) plus the 53 of them not in this scenario (37.3 Mt, pack primap_gases_2024), mean 2019-2023 (docs/assumptions/livestock_climate.md)"
+
+[modules.stock_flow.co2.constants.n2o_rest]
+value = 1270000.0
+range = [1000000.0, 1600000.0]
+source = "PRIMAP-hist v2.6: EARTH minus the 177 countries of gcb_co2_2026 (0.269 Mt) plus the 53 of them not in this scenario (1.00 Mt, pack primap_gases_2024), mean 2019-2023 (docs/assumptions/livestock_climate.md)"
+
+[modules.stock_flow.co2.constants.fgases_rest]
+value = 155000000.0
+range = [120000000.0, 200000000.0]
+source = "PRIMAP-hist v2.6: EARTH minus the 177 countries of gcb_co2_2026 (32.6 Mt CO2 equivalent) plus the 53 of them not in this scenario (122.6 Mt, pack primap_gases_2024), mean 2019-2023 (docs/assumptions/livestock_climate.md)"
+
+[modules.stock_flow.co2.constants.so2_rest]
+value = 15400000.0
+range = [11000000.0, 20000000.0]
+source = "CEDS v_2025_03_18: world with shipping and aviation minus the 177 countries of gcb_co2_2026 (5.55 Mt) plus the 53 of them not in this scenario (9.89 Mt, pack ceds_so2_2025), 2023 (docs/assumptions/livestock_climate.md)"

@@ -13,7 +13,8 @@
 # Processing:
 # - scenario HISTCR (country-reported data first, third-party data where there is none), category
 #   M.0.EL (national total without land use, land-use change and forestry), entities CH4, N2O and
-#   "FGASES (AR6GWP100)" (HFCs, PFCs, SF6 and NF3 as CO2 equivalent with the GWP100 of IPCC AR6);
+#   "FGASES (AR6GWP100)" (HFCs, PFCs, SF6 and NF3 as CO2 equivalent with the GWP100 of IPCC AR6); and
+#   category 3.A (livestock: enteric fermentation and manure management), entity CH4;
 #   years FIRST..LAST. The file gives three significant digits;
 # - gigagrams (Gg = 1000 t) per year are converted to tonnes per year, exact decimals;
 # - areas that are no country of data/countries/regions.csv (groups such as EARTH, ANNEXI, and ANT,
@@ -21,7 +22,7 @@
 # - ZERO: territories of the climate region sets (data/gcb_co2_2026/regions.csv) that the source does not
 #   list (Bermuda); written as 0 in every year and series (named in pack.toml and README.md), so the
 #   climate model can learn a value for every country of its set (the engine never fills in a value);
-# - F-gases: see no_fgases below;
+# - F-gases and livestock methane: see no_value below;
 # - regions.csv: every country with all three series in every year FIRST..LAST.
 import csv, os, re, sys
 from decimal import Decimal
@@ -30,8 +31,12 @@ source, out = sys.argv[1], sys.argv[2]
 FIRST, LAST = 1990, 2023
 PACK = 'primap_gases_2024'
 ZERO = ['BMU']  # Bermuda: not in the source
-ENTITIES = [('CH4', 'ch4', 'CH4 * gigagram / a'), ('N2O', 'n2o', 'N2O * gigagram / a'),
-            ('FGASES (AR6GWP100)', 'fgases', 'CO2 * gigagram / a')]
+# (entity, series, unit, category): the national totals, and the methane of livestock (enteric fermentation and
+# manure management, category 3.A) for the livestock coupling (docs/livestock_climate.md).
+ENTITIES = [('CH4', 'ch4', 'CH4 * gigagram / a', 'M.0.EL'), ('N2O', 'n2o', 'N2O * gigagram / a', 'M.0.EL'),
+            ('FGASES (AR6GWP100)', 'fgases', 'CO2 * gigagram / a', 'M.0.EL'),
+            ('CH4', 'ch4_livestock', 'CH4 * gigagram / a', '3.A')]
+CATEGORIES = {c for _, _, _, c in ENTITIES}
 
 countries = {}
 with open(os.path.join(out, 'countries', 'regions.csv'), encoding='utf-8', newline='') as f:
@@ -45,8 +50,8 @@ def plain(d):
     return text if text != '-0' else '0'
 
 
-values = {s: {} for _, s, _ in ENTITIES}  # series -> (id, year) -> text in t/year
-earth = {s: {} for _, s, _ in ENTITIES}
+values = {s: {} for _, s, _, _ in ENTITIES}  # series -> (id, year) -> text in t/year
+earth = {s: {} for _, s, _, _ in ENTITIES}
 left_out = set()
 with open(source, encoding='utf-8', newline='') as f:
     rows = csv.reader(f)
@@ -55,10 +60,10 @@ with open(source, encoding='utf-8', newline='') as f:
                           'category (IPCC2006_PRIMAP)'], header[:7]
     col = {int(h): i for i, h in enumerate(header) if h.isdigit()}
     for row in rows:
-        if row[1] != 'HISTCR' or row[6] != 'M.0.EL':
+        if row[1] != 'HISTCR' or row[6] not in CATEGORIES:
             continue
-        for entity, series, unit in ENTITIES:
-            if row[4] != entity:
+        for entity, series, unit, category in ENTITIES:
+            if row[4] != entity or row[6] != category:
                 continue
             assert row[5] == unit, row[:7]
             area = row[3]
@@ -74,26 +79,28 @@ with open(source, encoding='utf-8', newline='') as f:
                     left_out.add(area)
 
 source_ids = sorted({cid for v in values.values() for cid, _ in v})
-# F-gases: countries with methane and nitrous oxide but no F-gas value in any year (small countries the
-# source has no F-gas data for; EARTH does not count them either, see the check below) are written as 0
-# in every year (named in pack.toml and README.md). A country with only some years missing stops the script.
-no_fgases = []
-for cid in source_ids:
-    have = [y for y in range(FIRST, LAST + 1) if (cid, y) in values['fgases']]
-    if not have:
-        no_fgases.append(cid)
-        for y in range(FIRST, LAST + 1):
-            values['fgases'][(cid, y)] = '0'
-    else:
-        assert len(have) == LAST + 1 - FIRST, (cid, have)
+# F-gases and livestock methane: countries with methane and nitrous oxide but no value of these in any year
+# (small countries the source has no data for; EARTH does not count them either, see the check below) are
+# written as 0 in every year (named in pack.toml and README.md). A country with only some years missing stops
+# the script.
+no_value = {'fgases': [], 'ch4_livestock': []}
+for series, missing in no_value.items():
+    for cid in source_ids:
+        have = [y for y in range(FIRST, LAST + 1) if (cid, y) in values[series]]
+        if not have:
+            missing.append(cid)
+            for y in range(FIRST, LAST + 1):
+                values[series][(cid, y)] = '0'
+        else:
+            assert len(have) == LAST + 1 - FIRST, (cid, series, have)
 for cid in ZERO:
     assert cid not in source_ids, cid  # now in the source: take it out of ZERO
-    for _, s, _ in ENTITIES:
+    for _, s, _, _ in ENTITIES:
         for y in range(FIRST, LAST + 1):
             values[s][(cid, y)] = '0'
 ids = sorted({cid for v in values.values() for cid, _ in v})
 complete = [cid for cid in ids
-            if all((cid, y) in values[s] for _, s, _ in ENTITIES for y in range(FIRST, LAST + 1))]
+            if all((cid, y) in values[s] for _, s, _, _ in ENTITIES for y in range(FIRST, LAST + 1))]
 
 
 def write(file, header, rows):
@@ -105,14 +112,15 @@ def write(file, header, rows):
 
 
 keys = sorted({k for v in values.values() for k in v})
-write('gases.csv', ['region', 'year'] + [s for _, s, _ in ENTITIES],
-      [[cid, year] + [values[s].get((cid, year), '') for _, s, _ in ENTITIES] for cid, year in keys])
+write('gases.csv', ['region', 'year'] + [s for _, s, _, _ in ENTITIES],
+      [[cid, year] + [values[s].get((cid, year), '') for _, s, _, _ in ENTITIES] for cid, year in keys])
 write('regions.csv', ['id', 'name'], [[cid, countries[cid]] for cid in complete])
 print(f'{len(ids)} countries, {len(keys)} rows, complete in {FIRST}-{LAST}: {len(complete)}')
 print('left out (no country):', ' '.join(sorted(left_out)))
-print('F-gases written as 0:', ' '.join(no_fgases))
+for series, missing in no_value.items():
+    print(f'{series} written as 0:', ' '.join(missing))
 # Check: the countries against EARTH (Mt per year, 2023).
-for _, s, _ in ENTITIES:
+for _, s, _, _ in ENTITIES:
     total = sum(Decimal(values[s][(c, LAST)]) for c in ids if (c, LAST) in values[s])
     print(f'{s} {LAST}: countries {total / 10**6:.2f} Mt, EARTH {earth[s][LAST] / 10**6:.2f} Mt')
 for extra in sys.argv[3:]:
@@ -122,6 +130,6 @@ for extra in sys.argv[3:]:
         set_ids = re.findall(r'"([A-Z]{3})"', open(extra, encoding='utf-8').read().split('ids = [', 1)[1].split(']')[0])
     print(f'{extra}: {len(set_ids)} countries, not in the pack:', ' '.join(c for c in set_ids if c not in complete))
     # What the set leaves out: EARTH minus the set, mean 2019-2023 (the constants *_rest of the model).
-    for _, s, _ in ENTITIES:
+    for _, s, _, _ in ENTITIES:
         rest = sum(earth[s][y] - sum(Decimal(values[s][(c, y)]) for c in set_ids) for y in range(2019, 2024)) / 5
         print(f'  {s} rest {plain(rest)} t/year (2019-2023)')

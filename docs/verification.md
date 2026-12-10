@@ -117,7 +117,11 @@ opposite directions; less clearing and new forest lower the warming, more cleari
 `climate_economy.toml`; with no damage every value equals it bit for bit; the damage factor is recalculated bit for
 bit from the warming of the year before (1 in the first year, where GDP is that without damage); a stronger damage
 gives less GDP, CO₂ and warming, DICE-2023 about 1 % less GDP in 2050 (`climate_damage.rs`,
-[climate_damage.md](climate_damage.md)). Fish: the regions are the 204 countries of the fish
+[climate_damage.md](climate_damage.md)). Meat and climate coupled: the regions are the 124 CO₂ countries with meat and
+gas data and the rests hold the countries left out; on the reference the extra methane is exactly 0 and the methane
+and GWP* emissions of every country those of `climate_co2.toml` bit for bit; the methane is that of the reference
+plus the extra methane bit for bit, with one methane per kg of meat for all countries; less meat lowers the warming,
+more raises it (`livestock_climate.rs`, [livestock_climate.md](livestock_climate.md)). Fish: the regions are the 204 countries of the fish
 pack; catch, aquaculture, share farmed and fish per person are recalculated bit for bit from the pack and the
 people of the population model; with farm factor 0 aquaculture stays as in 2024; the backtest learns only until
 2013 (`fishery.rs`, [fishery.md](fishery.md)). Disasters: the regions are those of the climate model;

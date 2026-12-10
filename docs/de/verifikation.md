@@ -124,7 +124,11 @@ Richtungen; weniger Rodung und neuer Wald senken die Erwärmung, mehr Rodung heb
 [wald_klima.md](wald_klima.md)). Klimaschäden gekoppelt: Regionen und Reste sind die von `climate_economy.toml`;
 ohne Schaden ist jeder Wert bitgenau derselbe; der Schadensfaktor wird bitgenau aus der Erwärmung des Vorjahres
 nachgerechnet (1 im ersten Jahr, wo das BIP das ohne Schaden ist); ein stärkerer Schaden gibt weniger BIP, CO₂ und
-Erwärmung, DICE-2023 etwa 1 % weniger BIP 2050 (`climate_damage.rs`, [klimaschaeden.md](klimaschaeden.md)). Fisch: Die Regionen sind die 204 Länder des Fischpakets; Fang, Aquakultur,
+Erwärmung, DICE-2023 etwa 1 % weniger BIP 2050 (`climate_damage.rs`, [klimaschaeden.md](klimaschaeden.md)). Fleisch und Klima gekoppelt: Die Regionen sind die 124 CO₂-Länder mit
+Fleisch- und Gasdaten, und die Reste enthalten die weggelassenen Länder; auf der Referenz ist das zusätzliche Methan
+genau 0 und Methan und GWP*-Ausstoß jedes Landes bitgenau die von `climate_co2.toml`; das Methan ist bitgenau das der
+Referenz plus das zusätzliche Methan, mit einem Methanwert je kg Fleisch für alle Länder; weniger Fleisch senkt die
+Erwärmung, mehr hebt sie (`livestock_climate.rs`, [tierhaltung_klima.md](tierhaltung_klima.md)). Fisch: Die Regionen sind die 204 Länder des Fischpakets; Fang, Aquakultur,
 gezüchteter Anteil und Fisch je Person werden aus dem Paket und den Menschen des Bevölkerungsmodells bitgenau
 nachgerechnet; mit Zuchtfaktor 0 bleibt die Aquakultur wie 2024; der Rückwärtstest lernt nur bis 2013
 (`fishery.rs`, [fischerei.md](fischerei.md)). Naturkatastrophen: Die Regionen sind die des Klimamodells; die

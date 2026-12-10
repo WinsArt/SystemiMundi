@@ -16,3 +16,9 @@ file = "gases.csv"
 column = "fgases"
 unit = "tCO2/year"
 description = "F-gases (HFCs, PFCs, SF6, NF3) without land use, tonnes of CO2 equivalent per year with the GWP100 of IPCC AR6"
+
+[ch4_livestock]
+file = "gases.csv"
+column = "ch4_livestock"
+unit = "tCH4/year"
+description = "Methane emissions of livestock (enteric fermentation and manure management, IPCC category 3.A), tonnes of CH4 per year; part of ch4"
