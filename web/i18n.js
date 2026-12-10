@@ -837,18 +837,28 @@ const I18N = {
     balance_mode_fixed: "as in 2014–2023",
     balance_mode_market: "world market",
     balance_mode_stocks: "world market with grain stocks",
+    balance_mode_prices: "world market with a price",
     hint_balance_mode:
       "“As in 2014–2023”: every country buys and sells as much as then. “World market”: every country wants as much " +
       "cereals per person as then; what its harvest does not cover it buys from the countries that have more, and " +
       "when there is not enough for all, every importer gets the same share (no prices, no money). “With grain " +
       "stocks”: in addition every country keeps its cereal stocks of 2023/24 (USDA); what the market cannot deliver " +
       "comes out of its stocks, down to the working stocks, and afterwards it fills them up again. Try a bad harvest " +
-      "everywhere in 2026 with and without stocks.",
+      "everywhere in 2026 with and without stocks. “With a price”: when there is not enough grain, a world price " +
+      "rises and every country buys or eats less, poorer countries more (price elasticities from the income per " +
+      "person, USDA ERS); try a tenth less harvest with and without the price.",
     balance_harvest: "Harvest everywhere",
     balance_harvest_unit: "× trend",
     balance_rest: "Supply of the other countries (e.g. Russia, Ukraine)",
     balance_model_market: "Model (world market)",
     balance_model_stocks: "Model (world market with stocks)",
+    balance_model_prices: "Model (world market with a price)",
+    balance_response: "How strongly countries buy less when the price rises",
+    balance_response_unit: "× estimate",
+    balance_prices:
+      "World price of cereals (1 = 2014–2023): {p0} in {y0}, {p1} in {y1}, at most {peak} in {py}. {name} buys " +
+      "{e} % less for every 1 % of price and gives up {cut} % of its cereals in {py}. The strength of the reaction " +
+      "changes how high the price goes, not who gets what.",
     balance_shock: "Harvest everywhere in the bad year 2026",
     balance_target: "Stocks every country wants to keep",
     balance_target_unit: "× 2023/24",

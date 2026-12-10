@@ -70,6 +70,8 @@ const balanceScenario = read(root, "scenarios", "food_balance.toml");
 const marketScenario = read(root, "scenarios", "food_market.toml");
 // The same with grain stocks as a buffer (docs/grain_stocks.md).
 const stocksScenario = read(root, "scenarios", "food_stocks.toml");
+// The world market with a world price (docs/food_prices.md).
+const pricesScenario = read(root, "scenarios", "food_prices.toml");
 // Climate: CO2 by country with the Kaya identity (docs/climate_co2.md).
 const climateScenario = read(root, "scenarios", "climate_co2.toml");
 // Climate and harvest: the warming lowers the cereal yield (docs/climate_harvest.md).
@@ -145,7 +147,7 @@ const TOPIC_SCENARIOS = {
   home: [],
   water: [harvestScenario],
   population: [populationModel, populationAges, populationBacktest, educationScenario, urbanScenario, ...coupledOf("population")],
-  food: [foodBacktest, foodForecast, balanceScenario, marketScenario, stocksScenario, livestockScenario],
+  food: [foodBacktest, foodForecast, balanceScenario, marketScenario, stocksScenario, pricesScenario, livestockScenario],
   climate: [
     climateScenario, climateHarvestScenario, climateWaterScenario, climateFullScenario, climateEnergyScenario,
     seaScenario, forestScenario, fishScenario, disasterScenario, ...coupledOf("climate"),
@@ -241,6 +243,7 @@ const data = (extra) =>
   `const BALANCE_SCENARIO = ${JSON.stringify(balanceScenario)};\n` +
   `const MARKET_SCENARIO = ${JSON.stringify(marketScenario)};\n` +
   `const STOCKS_SCENARIO = ${JSON.stringify(stocksScenario)};\n` +
+  `const PRICES_SCENARIO = ${JSON.stringify(pricesScenario)};\n` +
   `const CLIMATE_SCENARIO = ${JSON.stringify(climateScenario)};\n` +
   `const CLIMATE_HARVEST_SCENARIO = ${JSON.stringify(climateHarvestScenario)};\n` +
   `const CLIMATE_WATER_SCENARIO = ${JSON.stringify(climateWaterScenario)};\n` +

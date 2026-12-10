@@ -468,7 +468,11 @@ text adds the share of all import wishes the market meets; `check.mjs` compares 
 two more sliders: the stocks every country wants to keep (0–3 × 2023/24) and the working stocks (0–1). Both
 market modes have a slider for the harvest in a bad year 2026 (0.5–1 × trend); the text then adds the
 countries below the need in that year, and with stocks a line on the chosen country's stocks and those of
-all countries. `check.mjs` compares three settings with stocks.
+all countries. `check.mjs` compares three settings with stocks. "World market with a price" runs
+`scenarios/food_prices.toml` ([food_prices.md](food_prices.md)) with the sliders of the world market and one
+more, how strongly countries buy less when the price rises (0–2 × the estimates); a line gives the world price
+in the first and last year and at its highest, the chosen country's elasticity and the share of its cereals it
+gives up then. `check.mjs` compares three settings with the price.
 
 **Meat and feed** (pack `fao_meat_2026`, [livestock.md](livestock.md)): below the limits, two sliders run
 `scenarios/food_livestock.toml` (127 countries, fixed trade): the change of diets (−5 to +2 % per year) and

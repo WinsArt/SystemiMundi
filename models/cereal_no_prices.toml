@@ -1,0 +1,8 @@
+# The world market without a price (docs/food_market.md): included after models/cereal_world_market.toml,
+# every country wants the same amount at any price, so the price stays 1 and a shortage is shared out in
+# proportion to the wishes. scenarios/food_prices.toml uses models/cereal_prices.toml instead
+# (docs/food_prices.md). A formula needs a unit: "0 * balance_per_harvest" is 0 (a share).
+per_region = true
+
+[auxiliaries]
+elasticity = { unit = "1", formula = "0 * balance_per_harvest", write = false, description = "How much less cereals the country wants when the price rises: not at all here" }

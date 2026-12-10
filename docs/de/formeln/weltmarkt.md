@@ -32,7 +32,10 @@ supply(Y)     = max(0, own(Y) + M(Y) − In(Y) + Out(Y))
 
 `shock(Y)` ist 1 außer in einem schlechten Jahr (`shock_factor`, Vorgabe 1); `F`, `In` und `Out` sind der
 Auffüllwunsch, die Ein- und die Auslagerung der Getreidelager. In `scenarios/food_market.toml` sind sie 0
-(`models/cereal_no_stocks.toml`); mit Lagern siehe [getreidelager.md](getreidelager.md).
+(`models/cereal_no_stocks.toml`); mit Lagern siehe [getreidelager.md](getreidelager.md). In der Modelldatei nutzen
+`wish` und `surplus` `demand`, den Wunsch zum Weltmarktpreis; ohne Preis (`models/cereal_no_prices.toml`,
+Elastizität 0) ist `demand` genau `wanted`, die Formeln oben gelten also; mit Preis siehe
+[weltmarkt_preise.md](weltmarkt_preise.md).
 `harvest_factor` = 1, `rest_of_world_factor` = 1, `need` = 2100 kcal je Person und Tag
 ([../annahmen/weltmarkt.md](../annahmen/weltmarkt.md)).
 

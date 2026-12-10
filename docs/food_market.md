@@ -81,7 +81,8 @@ grows more slowly.
   would import 40 million t in 2050 (23 in 2024); whether it can pay for that is not in the model.
 
 ## Limits
-- **No prices, no money, no trade costs.** Shares are given out in proportion to the wishes.
+- **No prices, no money, no trade costs.** Shares are given out in proportion to the wishes. With a world
+  price that rises when grain is short and poorer countries that buy less: [food_prices.md](food_prices.md).
 - **Wishes stay at the supply per person of 2014–2023**: no richer diets, no more feed for more meat,
   no less waste. Exporters keep what they cannot sell (more food and feed for them).
 - **The rest of the world is a fixed amount** and does not react to the market; its own harvest is not

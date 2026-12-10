@@ -85,6 +85,8 @@ langsamer wächst.
 
 ## Grenzen
 - **Keine Preise, kein Geld, keine Transportkosten.** Die Anteile richten sich nach den Wünschen.
+  Mit einem Weltmarktpreis, der bei Knappheit steigt, und ärmeren Ländern, die weniger kaufen:
+  [weltmarkt_preise.md](weltmarkt_preise.md).
 - **Die Wünsche bleiben bei der Versorgung je Person von 2014–2023**: keine reichere Ernährung, kein
   zusätzliches Futter für mehr Fleisch, nicht weniger Verschwendung. Ausfuhrländer behalten, was sie
   nicht verkaufen können (mehr Nahrung und Futter für sie).

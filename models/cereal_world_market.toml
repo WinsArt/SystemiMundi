@@ -4,7 +4,8 @@
 # proportion (no prices, no money). Sums over all countries with total(...). Gives `supply` to
 # cereal_balance; needs `production` (cereal_harvest) and `balance_per_harvest` (cereal_balance), and
 # `refill_wish`, `stock_intake`, `stock_release` from cereal_stocks (grain stocks as a buffer,
-# docs/grain_stocks.md) or cereal_no_stocks (stocks unchanged).
+# docs/grain_stocks.md) or cereal_no_stocks (stocks unchanged), and `elasticity` from cereal_prices (a price
+# that rises when grain is short, docs/food_prices.md) or cereal_no_prices (no price: elasticity 0).
 per_region = true
 
 # Learned from the ten years before the first simulated year only.
@@ -27,8 +28,17 @@ years_run = { unit = "1", initial = "0", change = "clock", write = false, descri
 shock = { unit = "1", formula = "if(years_run == shock_after, shock_factor, 1)", write = false, description = "The bad year: the shock factor in that year, else 1" }
 own = { unit = "t/year", formula = "production * harvest_factor * shock * balance_per_harvest", write = false, description = "Own harvest in balance terms, times the harvest factor and, in the bad year, the shock factor" }
 wanted = { unit = "t/year", formula = "supply_mean / people_mean * people", write = false, description = "Cereals the country wants: the supply per person of the calibration years for this year's people" }
-import_wish = { unit = "t/year", formula = "max(0, wanted + refill_wish - own)", write = true, description = "What the country wants to buy abroad, with what it wants for its stocks" }
-surplus = { unit = "t/year", formula = "max(0, own - wanted - refill_wish)", write = true, description = "What the country has over after its stocks and offers abroad" }
+# The price (docs/food_prices.md): what the wishes would be at the price of the calibration years, how far
+# they exceed the offers, and the price at which every country, buying less by its elasticity, closes that gap.
+free_wish = { unit = "t/year", formula = "max(0, wanted + refill_wish - own)", write = false, description = "What the country would buy abroad at the price of the calibration years" }
+free_surplus = { unit = "t/year", formula = "max(0, own - wanted - refill_wish)", write = false, description = "What the country would offer abroad at the price of the calibration years" }
+free_gap = { unit = "t/year", formula = "max(0, total(free_wish) + max(0, -rest_of_world) - total(free_surplus) - max(0, rest_of_world))", write = false, description = "How far all wishes exceed all offers at the price of the calibration years (0 if there is enough)" }
+wanted_cut = { unit = "t/year", formula = "elasticity * wanted", write = false, description = "How much less the country wants for a price higher by the whole price of the calibration years" }
+price_cut = { unit = "t/year", formula = "total(wanted_cut)", write = false, description = "How much less all countries together want for a price higher by the whole price of the calibration years" }
+price = { unit = "1", formula = "if(price_cut > 0, 1 + free_gap / price_cut, 1)", write = false, description = "World price of cereals as a multiple of the calibration years: 1 if there is enough, higher when grain is short" }
+demand = { unit = "t/year", formula = "max(0, wanted * (1 - elasticity * (price - 1)))", write = false, description = "Cereals the country wants at the price: less by its elasticity when the price is higher" }
+import_wish = { unit = "t/year", formula = "max(0, demand + refill_wish - own)", write = true, description = "What the country wants to buy abroad at the price, with what it wants for its stocks" }
+surplus = { unit = "t/year", formula = "max(0, own - demand - refill_wish)", write = true, description = "What the country has over after its stocks and offers abroad at the price" }
 calibration_net_imports = { unit = "t/year", formula = "imports_mean - exports_mean", write = false, description = "Net imports of the calibration years" }
 rest_of_world = { unit = "t/year", formula = "rest_of_world_factor * total(calibration_net_imports)", write = false, description = "What the countries outside the region set supply: as in the calibration years, times the factor (below 0: what they buy)" }
 offered = { unit = "t/year", formula = "total(surplus) + max(0, rest_of_world)", write = false, description = "All cereals offered on the world market" }

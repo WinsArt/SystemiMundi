@@ -492,7 +492,11 @@ grain stocks“ rechnet `scenarios/food_stocks.toml` ([getreidelager.md](getreid
 Reglern: die Lager, die jedes Land halten will (0–3 × 2023/24), und die Arbeitsbestände (0–1). Beide
 Marktarten haben einen Regler für die Ernte in einem schlechten Jahr 2026 (0,5–1 × Trend); der Text nennt
 dann die Länder unter dem Bedarf in diesem Jahr, mit Lagern eine Zeile zu den Lagern des gewählten Landes und
-aller Länder. `check.mjs` vergleicht drei Einstellungen mit Lagern.
+aller Länder. `check.mjs` vergleicht drei Einstellungen mit Lagern. „World market with a price“ rechnet
+`scenarios/food_prices.toml` ([weltmarkt_preise.md](weltmarkt_preise.md)) mit den Reglern des Weltmarkts und
+einem weiteren: wie stark Länder weniger kaufen, wenn der Preis steigt (0–2 × die Schätzungen); eine Zeile nennt
+den Weltmarktpreis im ersten und letzten Jahr und an seiner höchsten Stelle, die Elastizität des gewählten Landes
+und den Anteil seines Getreides, den es dann abgibt. `check.mjs` vergleicht drei Einstellungen mit Preis.
 
 **Meat and feed** (Paket `fao_meat_2026`, [tierhaltung.md](tierhaltung.md)): Unter den Grenzen rechnen zwei
 Regler `scenarios/food_livestock.toml` (127 Länder, fester Handel): die Änderung der Ernährung (−5 bis +2 %

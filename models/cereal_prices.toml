@@ -1,0 +1,23 @@
+# A world price of cereals and what countries can pay (docs/food_prices.md, docs/formulas/food_prices.md):
+# included after models/cereal_world_market.toml instead of cereal_no_prices. When the grain offered is less
+# than the grain wanted, the price rises until all countries together want no more than there is; each country
+# cuts its wish by its own price elasticity, and poorer countries cut more. The elasticity comes from the
+# income per person: a straight line on its logarithm fitted to the ERS estimates for 134 countries.
+per_region = true
+
+# Learned from the ten years before the first simulated year only.
+[learned]
+income = { pack = "wdi_gdp_2026", series = "gdp", per = { pack = "un_wpp_2024_population", series = "population" }, unit = "USD2021PPP/people/year", method = "mean", years = 10, missing = "income_pwt", missing_factor = "ppp_per_national", description = "GDP per person (World Bank WDI, PPP): mean of the calibration years; for countries without WDI values (Taiwan, Venezuela, Yemen, New Caledonia) the Penn World Table" }
+income_pwt = { pack = "pwt_11_0", series = "gdp_national", per = { pack = "un_wpp_2024_population", series = "population" }, unit = "USD2021/people/year", method = "mean", years = 10, missing = "median", description = "GDP per person (Penn World Table 11.0): mean of the calibration years; for a country in neither source (New Caledonia) the median of the others" }
+
+[constants]
+price_response = { value = 1.0, unit = "1", range = [0.0, 2.0], source = "scenario choice; 1 = the elasticities as estimated, 0 = no price (as models/cereal_no_prices.toml) (docs/assumptions/food_prices.md)", description = "How strongly countries buy less when the price rises, as a multiple of the estimates" }
+elasticity_slope = { value = 0.10739, unit = "1", range = [0.08, 0.135], source = "own least-squares fit, R² 0.81: ERS (Muhammad, Seale, Meade and Regmi 2011, USDA ERS TB-1929), unconditional own-price elasticity of cereals in 2005 for 134 countries, on the logarithm of GDP per person in 2005 (WDI PPP, UN WPP 2024); range ±25 % (docs/assumptions/food_prices.md)", description = "How much smaller the price elasticity of cereals is for every e-fold of income per person" }
+zero_income = { value = 127460.0, unit = "USD2021PPP/people/year", range = [80000.0, 200000.0], source = "same fit: the income per person at which the fitted elasticity reaches 0 (docs/assumptions/food_prices.md)", description = "GDP per person at which a country no longer buys less cereals when the price rises" }
+largest_elasticity = { value = 0.5024, unit = "1", range = [0.4, 0.6], source = "ERS (Muhammad, Seale, Meade and Regmi 2011, USDA ERS TB-1929): the largest own-price elasticity of cereals of the 144 countries, DR Congo 0.502 (docs/assumptions/food_prices.md)", description = "Upper limit of the elasticity: the fit is not carried below the poorest country of the estimates" }
+ppp_per_national = { value = 1.034, unit = "USD2021PPP/USD2021", range = [0.91, 1.16], source = "own comparison: WDI GDP (PPP) over PWT 11.0 GDP (rgdpna) in 2021, median of 178 countries 1.034, 80 % between 0.91 and 1.16 (docs/assumptions/food_prices.md)", description = "International dollars per dollar of the Penn World Table GDP: converts its income per person for the countries without WDI values" }
+
+[auxiliaries]
+elasticity = { unit = "1", formula = "price_response * min(largest_elasticity, max(0, elasticity_slope * ln(zero_income / income)))", write = true, description = "How much less cereals the country wants when the price rises (−% per % of price): larger for poorer countries" }
+world_price = { unit = "1", formula = "price", write = true, description = "World price of cereals as a multiple of the calibration years (the same for every country)" }
+cut_share = { unit = "1", formula = "1 - demand / wanted", write = true, description = "Share of its wish the country gives up because of the price" }

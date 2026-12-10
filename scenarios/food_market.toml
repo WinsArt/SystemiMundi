@@ -26,7 +26,7 @@ migration_factor = 1.0
 [modules.stock_flow.cereals]
 description = "Cereal harvest per country as in food_population.toml, a world market for cereals, then supply, use and food energy per person."
 # Harvest, world market and balance: the model files in models/ (docs/model_files.md).
-include = ["cereal_harvest", "cereal_balance", "cereal_world_market", "cereal_no_stocks"]
+include = ["cereal_harvest", "cereal_balance", "cereal_world_market", "cereal_no_prices", "cereal_no_stocks"]
 
 # The population of the age-group model of the same year (it runs first).
 [modules.stock_flow.cereals.reads]

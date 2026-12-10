@@ -171,7 +171,12 @@ met exactly, with a tenth less harvest everywhere it is not and nobody has more 
 (`food_market.rs`, [food_market.md](food_market.md)). Grain stocks: without a bad year the world market
 with stocks runs bit for bit as without; in a bad year the market is the same, the stocks move by intake
 and release bit for bit, never fall below the working stocks and are filled up again; 11 instead of 16
-countries below the need in 2026 (`grain_stocks.rs`, [grain_stocks.md](grain_stocks.md)). `total(...)` is checked by hand in `formula.rs`.
+countries below the need in 2026 (`grain_stocks.rs`, [grain_stocks.md](grain_stocks.md)). World price: with
+`price_response = 0`, and with the trend harvest (enough grain, price 1), every value is that of the world market
+without a price, bit for bit; with a tenth less harvest the price rises (1.32), the market clears, every country
+gives up exactly its elasticity times the rise of the price, and poorer countries have the larger elasticities;
+the countries without WDI income get one from the Penn World Table; unknown or circular `missing` sources and a
+wrong `missing_factor` unit are errors (`food_prices.rs`, [food_prices.md](food_prices.md)). `total(...)` is checked by hand in `formula.rs`.
 CO₂ (Kaya identity): GDP and CO₂ are recalculated by hand from the written factors and the UN population,
 bit for bit, for all 177 countries and years; a faster fall of CO₂ per dollar and no growth give less
 CO₂; both backtests (from 2000 and 2010) are closer than the naive forecast for the world and the
