@@ -151,7 +151,10 @@ bitgenau der des Szenarios ohne Kopplung; weniger Ungleichheit gibt in jedem Lan
 und ein längeres Leben, mehr Ungleichheit das Gegenteil (`poverty_health.rs`, [armut_gesundheit.md](armut_gesundheit.md)). Forschung und CO₂ je Dollar: Mit der FuE von
 2014–2023 ist jeder Wert bitgenau der von `climate_economy.toml`; mehr FuE gibt in jedem Land mehr BIP und weniger CO₂
 je Dollar; ohne die Einsparung bleibt das CO₂ je Dollar wie mit der FuE von 2014–2023 und das CO₂ ist höher
-(`climate_research.rs`, [forschung_effizienz.md](forschung_effizienz.md)). Fisch: Die Regionen sind die 204 Länder des Fischpakets; Fang, Aquakultur,
+(`climate_research.rs`, [forschung_effizienz.md](forschung_effizienz.md)). Meeresspiegel und Naturkatastrophen:
+Mit `sea_effect = 0` ist jeder Wert bitgenau der von `disaster_climate.toml`; mit dem Meeresspiegel hat kein Land
+weniger Vertreibungen und mehr als 100 Länder haben mehr; weniger Anstieg je Verdopplung und ein schnellerer Anstieg
+geben mehr (`disaster_sea.rs`, [naturkatastrophen_meer.md](naturkatastrophen_meer.md)). Fisch: Die Regionen sind die 204 Länder des Fischpakets; Fang, Aquakultur,
 gezüchteter Anteil und Fisch je Person werden aus dem Paket und den Menschen des Bevölkerungsmodells bitgenau
 nachgerechnet; mit Zuchtfaktor 0 bleibt die Aquakultur wie 2024; der Rückwärtstest lernt nur bis 2013
 (`fishery.rs`, [fischerei.md](fischerei.md)). Naturkatastrophen: Die Regionen sind die des Klimamodells; die

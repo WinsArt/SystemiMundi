@@ -749,7 +749,8 @@ for (const sets of [
 // (docs/education_health.md); public debt with climate damage (docs/finance_climate.md); refugees and
 // population (docs/conflict_population.md); towns and household water (docs/urban_water.md);
 // inequality and health (docs/poverty_health.md);
-// research and CO2 per dollar (docs/research_efficiency.md).
+// research and CO2 per dollar (docs/research_efficiency.md); sea level
+// and disasters (docs/disaster_sea.md).
 for (const [label, file, sets] of [
   ["economy and climate", "scenarios/climate_economy.toml", []],
   ["economy and climate", "scenarios/climate_economy.toml", ["modules.stock_flow.economy.constants.tfp_extra.value=0.005", "modules.stock_flow.co2.constants.intensity_extra.value=-0.03"]],
@@ -770,6 +771,8 @@ for (const [label, file, sets] of [
   ["towns and household water", "scenarios/urban_water.toml", []],
   ["inequality and health", "scenarios/poverty_health.toml", []],
   ["research and CO2", "scenarios/climate_research.toml", []],
+  ["sea level and disasters", "scenarios/disaster_sea.toml", []],
+  ["sea level and disasters", "scenarios/disaster_sea.toml", ["modules.stock_flow.sea.constants.ice_extra.value=0.005", "modules.stock_flow.disaster.constants.flood_doubling.value=0.3"]],
   ["research and CO2", "scenarios/climate_research.toml", ["modules.stock_flow.economy.constants.rd_factor.value=1.5", "modules.stock_flow.co2.constants.efficiency_share.value=0.5"]],
   ["inequality and health", "scenarios/poverty_health.toml", ["modules.stock_flow.poverty.constants.spread_factor.value=0.8"]],
   ["towns and household water", "scenarios/urban_water.toml", ["modules.stock_flow.urban.constants.speed_factor.value=2", "modules.stock_flow.freshwater.constants.urban_water_ratio.value=3"]],

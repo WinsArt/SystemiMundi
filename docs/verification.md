@@ -142,7 +142,10 @@ without the coupling bit for bit; less inequality gives lower child mortality an
 inequality the opposite (`poverty_health.rs`, [poverty_health.md](poverty_health.md)). Research and CO₂ per dollar: with the R&D of
 2014–2023 every value equals `climate_economy.toml` bit for bit; more R&D gives more GDP and a lower CO₂ per dollar in
 every country; without the saving the CO₂ per dollar stays as with the R&D of 2014–2023 and the CO₂ is higher
-(`climate_research.rs`, [research_efficiency.md](research_efficiency.md)). Fish: the regions are the 204 countries of the fish
+(`climate_research.rs`, [research_efficiency.md](research_efficiency.md)). Sea level and disasters: with
+`sea_effect = 0` every value equals `disaster_climate.toml` bit for bit; with the sea level no country has fewer
+displacements and more than 100 countries have more; a smaller rise per doubling and a faster rise give more
+(`disaster_sea.rs`, [disaster_sea.md](disaster_sea.md)). Fish: the regions are the 204 countries of the fish
 pack; catch, aquaculture, share farmed and fish per person are recalculated bit for bit from the pack and the
 people of the population model; with farm factor 0 aquaculture stays as in 2024; the backtest learns only until
 2013 (`fishery.rs`, [fishery.md](fishery.md)). Disasters: the regions are those of the climate model;

@@ -79,4 +79,4 @@ in 2023 is 87.5 % (keeping: 89.2 %).
   (`Context::rng_stream`).
 - **One factor for all disasters.** Floods, storms, droughts and earthquakes are not separated; the WDI series
   has only the total.
-- **Sea level and coasts** are not linked yet ([sea_level.md](sea_level.md)).
+- **Sea level and coasts** are linked only in [disaster_sea.md](disaster_sea.md).
