@@ -121,7 +121,10 @@ Walddaten, und die Reste enthalten die weggelassenen Länder; auf dem Trend ist 
 Landnutzung jedes Landes bitgenau die von `climate_co2.toml`; die Landnutzung ist bitgenau die des Trends plus das
 CO₂ des Waldes; Stopp und Verdopplung des Trends ändern das erste Jahr um denselben Betrag in entgegengesetzte
 Richtungen; weniger Rodung und neuer Wald senken die Erwärmung, mehr Rodung hebt sie (`forest_climate.rs`,
-[wald_klima.md](wald_klima.md)). Fisch: Die Regionen sind die 204 Länder des Fischpakets; Fang, Aquakultur,
+[wald_klima.md](wald_klima.md)). Klimaschäden gekoppelt: Regionen und Reste sind die von `climate_economy.toml`;
+ohne Schaden ist jeder Wert bitgenau derselbe; der Schadensfaktor wird bitgenau aus der Erwärmung des Vorjahres
+nachgerechnet (1 im ersten Jahr, wo das BIP das ohne Schaden ist); ein stärkerer Schaden gibt weniger BIP, CO₂ und
+Erwärmung, DICE-2023 etwa 1 % weniger BIP 2050 (`climate_damage.rs`, [klimaschaeden.md](klimaschaeden.md)). Fisch: Die Regionen sind die 204 Länder des Fischpakets; Fang, Aquakultur,
 gezüchteter Anteil und Fisch je Person werden aus dem Paket und den Menschen des Bevölkerungsmodells bitgenau
 nachgerechnet; mit Zuchtfaktor 0 bleibt die Aquakultur wie 2024; der Rückwärtstest lernt nur bis 2013
 (`fishery.rs`, [fischerei.md](fischerei.md)). Naturkatastrophen: Die Regionen sind die des Klimamodells; die

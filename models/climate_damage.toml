@@ -1,0 +1,19 @@
+# Damage of the warming to GDP (docs/climate_damage.md, docs/formulas/climate_damage.md): a view, not a fact.
+# Included after `economy_growth` in the same model. The share of GDP lost at a warming T (relative to 1850-1900)
+# is damage_coefficient x T^2, the quadratic damage function of the DICE model. The growth of 2014-2023 already
+# holds the damage of the warming of 2024, so only the change against it counts:
+#   damage_factor = (1 - damage_coefficient x T^2) / (1 - damage_coefficient x T_2024^2)
+# with T the warming of the year before (the CO2 model runs after the growth model). The scenario multiplies the
+# GDP index (`output`) of economy_growth by it, so less GDP also means less investment. With
+# damage_coefficient = 0 the factor is exactly 1. The scenario gives the warming:
+#   [modules.stock_flow.economy.reads]
+#   warming_before = { variable = "co2.warming", unit = "K", year = "previous" }
+per_region = true
+
+[constants]
+damage_coefficient = { value = 0.003467, unit = "1/K/K", range = [0.0, 0.0075], source = "view: Barrage and Nordhaus 2024 (DICE-2023, PNAS 121): 0.003467 per degree squared (3.1 % of GDP at 3 degrees); 0 = no damage; Howard and Sterner 2017 (meta-analysis, Environmental and Resource Economics 68): 0.007438, about twice as much (docs/assumptions/climate_damage.md)", description = "Share of GDP lost per degree of warming squared" }
+warming_reference = { value = 1.36, unit = "K", range = [1.1, 1.7], source = "Forster et al. 2025, Indicators of Global Climate Change 2024, ESSD 17: human-induced warming in 2024, as warming_start of co2_warming (docs/assumptions/climate_damage.md)", description = "Warming of 2024, whose damage is already in the growth of 2014-2023" }
+
+[auxiliaries]
+damage_warming = { unit = "K", formula = "if(warming_before > 0, warming_before, warming_reference)", write = false, description = "Warming of the year before; in the first year (no warming yet) that of 2024" }
+damage_factor = { unit = "1", formula = "(1 - damage_coefficient * damage_warming * damage_warming) / (1 - damage_coefficient * warming_reference * warming_reference)", write = true, description = "GDP with the damage of the warming of the year before relative to GDP with the damage of 2024 (1 = no change)" }

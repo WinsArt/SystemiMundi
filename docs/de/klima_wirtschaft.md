@@ -7,7 +7,7 @@ auf der Geraden von 2015–2024 fortgeschrieben, während das Wachstumsmodell ([
 das BIP aus Kapital, Arbeitskräften von 15 bis 64 Jahren, ihren Fähigkeiten und der Produktivität berechnet.
 In diesem Szenario **nimmt das CO₂-Modell das BIP des Wachstumsmodells** desselben Jahres: CO₂ = BIP × CO₂
 je Dollar. Damit wirken Altersaufbau, Investitionen und Produktivität jetzt auf CO₂ und Erwärmung. Nur in
-eine Richtung: Die Erwärmung ändert das BIP nicht (noch keine Klimaschäden).
+eine Richtung: Die Erwärmung ändert das BIP nicht (die Schleife mit Klimaschäden: [klimaschaeden.md](klimaschaeden.md)).
 
 - Szenario: `scenarios/climate_economy.toml` (138 Länder, 2025–2050). „Was wäre wenn“ mit allen Konstanten
   des Wachstumsmodells (`tfp_extra`, `investment_factor`, `skill_factor`), des CO₂-Modells
@@ -61,7 +61,7 @@ Paketen nach).
 - Die Erwärmung ändert sich bis 2050 wenig (0,02 °C), weil sie dem seit 2024 aufsummierten CO₂ folgt.
 
 ## Grenzen
-- Nur eine Richtung: keine Klimaschäden am BIP, keine Wirkung von Energiepreisen.
+- Nur eine Richtung: keine Klimaschäden am BIP (die stehen in [klimaschaeden.md](klimaschaeden.md)), keine Wirkung von Energiepreisen.
 - Das Wachstumsmodell lernt aus 2014–2023 (ein Jahr früher als das CO₂-Modell) und startet beim echten BIP
   von 2024; die Gerade startet auf der Trendlinie. Beide unterscheiden sich schon 2025 (173 gegen 171 Bio. USD).
 - Die 39 weggelassenen Länder behalten ihre mittleren Emissionen; ihr Wachstum ist nicht modelliert.

@@ -113,7 +113,11 @@ countries with forest data and the rests hold the countries left out; on the tre
 and the land use of every country that of `climate_co2.toml` bit for bit; the land use is that of the trend plus
 the CO₂ of the forest bit for bit; stopping and doubling the trend change the first year by the same amount in
 opposite directions; less clearing and new forest lower the warming, more clearing raises it
-(`forest_climate.rs`, [forest_climate.md](forest_climate.md)). Fish: the regions are the 204 countries of the fish
+(`forest_climate.rs`, [forest_climate.md](forest_climate.md)). Climate damage coupled: regions and rests are those of
+`climate_economy.toml`; with no damage every value equals it bit for bit; the damage factor is recalculated bit for
+bit from the warming of the year before (1 in the first year, where GDP is that without damage); a stronger damage
+gives less GDP, CO₂ and warming, DICE-2023 about 1 % less GDP in 2050 (`climate_damage.rs`,
+[climate_damage.md](climate_damage.md)). Fish: the regions are the 204 countries of the fish
 pack; catch, aquaculture, share farmed and fish per person are recalculated bit for bit from the pack and the
 people of the population model; with farm factor 0 aquaculture stays as in 2024; the backtest learns only until
 2013 (`fishery.rs`, [fishery.md](fishery.md)). Disasters: the regions are those of the climate model;

@@ -1,6 +1,6 @@
 # Economy and climate coupled (docs/climate_economy.md): the GDP of the growth model (models/economy_growth.toml:
 # capital, workers aged 15-64, skills, productivity) drives the CO2 of the Kaya identity instead of the straight
-# line of GDP per person. One direction only: the warming does not change the GDP (no climate damage yet).
+# line of GDP per person. One direction only: the warming does not change the GDP (climate damage: scenarios/climate_damage.toml).
 #   systemimundi --data data run --scenario scenarios/climate_economy.toml
 #   systemimundi --data data run --scenario scenarios/climate_economy.toml --set modules.stock_flow.economy.constants.tfp_extra.value=0.005
 #   systemimundi --data data run --scenario scenarios/climate_economy.toml --set modules.population_ages.birth_rate_factor=0.8
