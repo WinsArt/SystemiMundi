@@ -1,0 +1,38 @@
+# Climate in the world market (docs/food_climate_market.md): as scenarios/food_prices.toml (a world market with a
+# world price), but the cereal yield of every country falls with the warming, by the losses of wheat, rice and
+# maize per degree (models/cereal_heat.toml, as scenarios/food_climate.toml). The warming follows a straight path
+# to the 2050 warming of the climate model (models/warming_path.toml): the climate model needs CO2 data that 8 of
+# the 132 countries lack, so it does not run here. With heat_scale = 0 it gives exactly food_prices.
+#   systemimundi --data data run --scenario scenarios/food_climate_market.toml
+#   systemimundi --data data run --scenario scenarios/food_climate_market.toml --set modules.stock_flow.cereals.constants.warming_2050.value=2.5
+# FAOSTAT and World Bank data: profile `open` only.
+format_version = 1
+name = "Climate in the world market: warming lowers cereal yields, a world price shares out the loss (FAOSTAT, World Bank, ERS, Zhao et al. 2017)"
+description = "As food_prices, with cereal yields lowered by the warming on a straight path to the warming of 2050."
+seed = 1
+years = 27
+start_year = 2024
+
+# The 132 countries of the cereal region set with a complete food balance 2014-2023.
+[regions]
+set = "fao_food_balances_2026"
+
+[modules.population_ages]
+age_pack = "un_wpp_2024_ages"
+pack = "un_wpp_2024_population"
+birth_rate_factor = 1.0
+death_rate_factor = 1.0
+migration_factor = 1.0
+
+[modules.stock_flow.cereals]
+description = "Cereal harvest per country as in food_population.toml, a world market for cereals with a world price, then supply, use and food energy per person."
+# Harvest, world market and balance: the model files in models/ (docs/model_files.md).
+include = ["cereal_harvest", "cereal_balance", "cereal_world_market", "cereal_prices", "cereal_no_stocks", "cereal_heat", "warming_path"]
+
+# The population of the age-group model of the same year (it runs first).
+[modules.stock_flow.cereals.reads]
+people = { variable = "population_ages.total", unit = "people" }
+
+# The yield of the year: that of models/cereal_harvest.toml times the heat factor (1 without extra warming).
+[modules.stock_flow.cereals.auxiliaries]
+yield = { unit = "t/ha", formula = "max(0, yield_level + yield_change * dt) * heat_factor", write = true, description = "Cereal yield of the year on the trend of the calibration years, lowered by the heat" }

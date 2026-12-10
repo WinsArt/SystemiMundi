@@ -176,7 +176,11 @@ countries below the need in 2026 (`grain_stocks.rs`, [grain_stocks.md](grain_sto
 without a price, bit for bit; with a tenth less harvest the price rises (1.32), the market clears, every country
 gives up exactly its elasticity times the rise of the price, and poorer countries have the larger elasticities;
 the countries without WDI income get one from the Penn World Table; unknown or circular `missing` sources and a
-wrong `missing_factor` unit are errors (`food_prices.rs`, [food_prices.md](food_prices.md)). `total(...)` is checked by hand in `formula.rs`.
+wrong `missing_factor` unit are errors (`food_prices.rs`, [food_prices.md](food_prices.md)). Climate in the world
+market: with `heat_scale = 0`, and with no warming beyond 2024, every value is that of `food_prices`, bit for bit;
+the warming follows its path to 2.033 K, the world harvest of 2050 is 3 to 5 % below the trends, maize countries
+lose more than rice countries, and a bad year in 2045 raises the price more than without the warming
+(`food_climate_market.rs`, [food_climate_market.md](food_climate_market.md)). `total(...)` is checked by hand in `formula.rs`.
 CO₂ (Kaya identity): GDP and CO₂ are recalculated by hand from the written factors and the UN population,
 bit for bit, for all 177 countries and years; a faster fall of CO₂ per dollar and no growth give less
 CO₂; both backtests (from 2000 and 2010) are closer than the naive forecast for the world and the

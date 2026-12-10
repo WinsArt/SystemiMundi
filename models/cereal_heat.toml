@@ -1,0 +1,22 @@
+# Heat and cereal yields (docs/climate_harvest.md, docs/food_climate_market.md): every degree of warming above the
+# warming already in the yield trend lowers the yield of every country, by the losses of wheat, rice and maize
+# (Zhao et al. 2017) weighted by their shares in its cereals. Needs `warming` (a read of the climate model, or
+# models/warming_path.toml). Gives `heat_factor`; a scenario multiplies its yield by it.
+per_region = true
+
+# Learned from the ten years before the first simulated year only.
+[learned]
+wheat_share = { pack = "fao_cereal_crops_2025", series = "wheat_production", per = { pack = "fao_cereals_2025", series = "cereal_production" }, unit = "1", method = "mean", years = 10, description = "Share of wheat in the cereal production of the calibration years" }
+rice_share = { pack = "fao_cereal_crops_2025", series = "rice_production", per = { pack = "fao_cereals_2025", series = "cereal_production" }, unit = "1", method = "mean", years = 10, description = "Share of rice (paddy) in the cereal production of the calibration years" }
+maize_share = { pack = "fao_cereal_crops_2025", series = "maize_production", per = { pack = "fao_cereals_2025", series = "cereal_production" }, unit = "1", method = "mean", years = 10, description = "Share of maize in the cereal production of the calibration years" }
+
+[constants]
+wheat_loss = { value = 0.06, unit = "1/K", range = [0.0, 0.1], source = "Zhao et al. 2017, PNAS 114: each degree of global warming lowers global wheat yields by 6.0 %, without CO2 fertilization, effective adaptation and genetic improvement (docs/assumptions/climate_harvest.md)", description = "Share of the wheat yield lost per degree of warming" }
+rice_loss = { value = 0.032, unit = "1/K", range = [0.0, 0.1], source = "Zhao et al. 2017, PNAS 114: rice 3.2 % per degree of global warming, as wheat_loss (docs/assumptions/climate_harvest.md)", description = "Share of the rice yield lost per degree of warming" }
+maize_loss = { value = 0.074, unit = "1/K", range = [0.0, 0.1], source = "Zhao et al. 2017, PNAS 114: maize 7.4 % per degree of global warming, as wheat_loss (docs/assumptions/climate_harvest.md)", description = "Share of the maize yield lost per degree of warming" }
+other_loss = { value = 0.06, unit = "1/K", range = [0.031, 0.074], source = "assumption: Zhao et al. 2017 give no value for barley, sorghum, millet and oats; the 6 % of wheat, the middle of the crops they give (soybean 3.1 to maize 7.4 %) (docs/assumptions/climate_harvest.md)", description = "Share of the yield of other cereals lost per degree of warming" }
+heat_scale = { value = 1.0, unit = "1", range = [0.0, 1.5], source = "scenario choice: 1 = the losses of Zhao et al. 2017 without adaptation; 0 = all of it made up by adaptation, CO2 fertilization and breeding (docs/assumptions/climate_harvest.md)", description = "Share of the losses per degree that is not made up" }
+
+[auxiliaries]
+heat_loss = { unit = "1/K", formula = "wheat_share * wheat_loss + rice_share * rice_loss + maize_share * maize_loss + (1 - wheat_share - rice_share - maize_share) * other_loss", write = false, description = "Share of the cereal yield of the country lost per degree: the losses of its crops, weighted by their shares" }
+heat_factor = { unit = "1", formula = "max(0, 1 - heat_scale * heat_loss * max(0, warming - warming_reference))", write = true, description = "Yield relative to the trend from the heat: 1 - loss per degree x warming above that in the trend" }

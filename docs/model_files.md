@@ -152,7 +152,9 @@ The model files in `models/`:
 | `cereal_world_market` | the world market of [food_market.md](food_market.md) with an optional bad year, supply; needs `refill_wish`, `stock_intake`, `stock_release` and `elasticity` | `food_market`, `food_stocks`, `food_prices` |
 | `cereal_no_stocks` | stocks unchanged: the three stock terms are 0 ([food_market.md](food_market.md)) | `food_market`, `food_prices` |
 | `cereal_no_prices` | no price: the elasticity is 0, the price stays 1 ([food_market.md](food_market.md)) | `food_market`, `food_stocks` |
-| `cereal_prices` | price elasticity of every country from its income per person; the price rises when grain is short ([food_prices.md](food_prices.md)) | `food_prices` |
+| `cereal_prices` | price elasticity of every country from its income per person; the price rises when grain is short ([food_prices.md](food_prices.md)) | `food_prices`, `food_climate_market` |
+| `cereal_heat` | yield lost per degree of warming, by the crop shares of the country (needs `warming`; gives `heat_factor`) ([food_climate_market.md](food_climate_market.md)) | `food_climate_market` |
+| `warming_path` | warming on a straight line from 2024 to a chosen warming in 2050 (needs `years_run`) ([food_climate_market.md](food_climate_market.md)) | `food_climate_market` |
 | `cereal_stocks` | grain stocks of 2023/24 (USDA) as a buffer after the world market, refilled afterwards ([grain_stocks.md](grain_stocks.md)) | `food_stocks` |
 | `co2_kaya` | CO₂ with the Kaya identity ([climate_co2.md](climate_co2.md)); needs `people` | `climate_co2`, `climate_co2_backtest`, `climate_economy`, `water_economy` (GDP from `economy_growth`), `forest_climate`, `climate_damage`, `livestock_climate`, `finance_climate`, `climate_research` |
 | `co2_kaya_energy` | CO₂ with the Kaya identity including energy (energy per dollar, CO₂ per energy); needs `people` | `climate_energy`, `climate_energy_backtest` |
