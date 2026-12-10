@@ -130,6 +130,8 @@ and the link to the source code. Both choices are written to the browser's stora
 - **Topic head:** icon, name, one line, the country search (a text field with the names of the list; the
   list itself stays for the scripts) and "Copy a link to these settings".
 - **Parts:** under the head a row of pills, one per heading of the topic; the part in view is marked.
+  The row stays right under the page header, whose height is measured (`--head-h`), so large text on
+  phones does not cover it; pills that do not fit scroll sideways, and the right edge fades.
 - **Links with settings:** the address can hold the country and the sliders that differ from their defaults,
   e.g. `#/population?country=NGA&births=0.8` (for *Population* the short names `births`, `deaths`,
   `migration`) or `#/food?country=NGA&food_birth_rate_factor=0.8` (other sliders: their element name without
