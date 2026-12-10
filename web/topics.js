@@ -307,6 +307,15 @@ async function showTopic() {
 
 // ---- Look of the page: icons, topic heads, parts, country search, settings menu --------------------
 
+// The height of the header as --head-h: the pills of the parts stay right under it. It changes with the
+// screen width and the font size (on phones with large text the subtitle takes two lines or more).
+function watchHeaderHeight() {
+  const header = document.querySelector("header");
+  const set = () => document.documentElement.style.setProperty("--head-h", header.offsetHeight + "px");
+  new ResizeObserver(set).observe(header);
+  set();
+}
+
 // Icons of the topics (drawn for this page; stroke only, in the topic's colour).
 /** @type {Record<string, string>} */
 const ICONS = {

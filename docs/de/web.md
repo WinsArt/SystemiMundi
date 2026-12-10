@@ -141,6 +141,8 @@ des Browsers abgelegt.
 - **Kopf eines Themas:** Icon, Name, eine Zeile, die Ländersuche (ein Textfeld mit den Namen der Liste; die
   Liste selbst bleibt für die Skripte) und „Copy a link to these settings“.
 - **Teile:** unter dem Kopf eine Reihe Pillen, eine je Überschrift des Themas; der sichtbare Teil ist markiert.
+  Die Reihe bleibt direkt unter dem Seitenkopf, dessen Höhe gemessen wird (`--head-h`); so verdeckt große
+  Schrift auf Handys sie nicht. Pillen, die nicht passen, lassen sich seitlich schieben, der rechte Rand blendet aus.
 - **Links mit Einstellungen:** Die Adresse kann das Land und die Regler enthalten, die vom Standard abweichen,
   z. B. `#/population?country=NGA&births=0.8` (bei *Population* die Kurznamen `births`, `deaths`, `migration`)
   oder `#/food?country=NGA&food_birth_rate_factor=0.8` (andere Regler: ihr Elementname ohne `r_`). Ein Regler,

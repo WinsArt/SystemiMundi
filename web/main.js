@@ -10,6 +10,7 @@
 function start() {
   applyStaticTexts();
   buildLook();
+  watchHeaderHeight();
   const view = recall("view") === "expert" ? "expert" : "basic";
   for (const r of /** @type {NodeListOf<HTMLInputElement>} */ (document.querySelectorAll("input[name=view]"))) {
     r.checked = r.value === view;
