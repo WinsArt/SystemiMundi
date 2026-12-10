@@ -1,0 +1,120 @@
+# Public debt with climate damage (docs/finance_climate.md): the GDP of scenarios/climate_damage.toml (growth model,
+# lowered by the damage of the warming of the year before) drives the debt ratios of models/finance_debt.toml. With no
+# damage (damage_coefficient 0) the GDP is that of the growth model as in climate_economy.toml.
+#   systemimundi --data data run --scenario scenarios/finance_climate.toml
+#   systemimundi --data data run --scenario scenarios/finance_climate.toml --set modules.stock_flow.economy.constants.damage_coefficient.value=0.007438
+# Packs: imf_weo_fiscal_2026, pwt_11_0, gcb_co2_2026, gcb_land_use_2026, primap_gases_2024, ceds_so2_2025,
+# un_wpp_2024_population, un_wpp_2024_ages; wdi_gdp_2026 (IMF and World Bank data: profile `open` only).
+format_version = 1
+name = "Public debt with climate damage: the warming lowers GDP, the debt ratio rises (IMF WEO October 2026, Penn World Table 11.0, Global Carbon Budget 2026, UN WPP 2024)"
+description = "127 countries 2025-2050: GDP of the growth model lowered by the damage of the warming (a view); public debt as a share of that GDP with the effective rate and the primary balance."
+seed = 1
+years = 26
+start_year = 2025
+
+# The 127 countries of the growth model (pwt_11_0) and the debt pack (imf_weo_fiscal_2026) that are also in
+# gcb_co2_2026 (177). Left out of the 177: 50 countries and territories (among them Korea, Uzbekistan, Belarus, Iraq,
+# Libya, Oman, Zimbabwe and many small islands); their emissions are in the rests below. Checked by
+# modules/stock_flow/tests/finance_climate.rs.
+[regions]
+ids = [
+  "AGO", "ALB", "ARE", "ARG", "AUS", "AUT", "BDI", "BEL", "BEN", "BFA", "BGD", "BGR", "BHR", "BLZ", "BOL",
+  "BRA", "BRB", "BWA", "CAF", "CAN", "CHE", "CHL", "CHN", "CIV", "CMR", "COD", "COG", "COL", "CRI", "CYP",
+  "CZE", "DEU", "DNK", "DOM", "DZA", "ECU", "EGY", "ESP", "EST", "ETH", "FIN", "FJI", "FRA", "GAB", "GBR",
+  "GHA", "GMB", "GRC", "GTM", "HND", "HRV", "HTI", "HUN", "IDN", "IND", "IRL", "IRN", "ISL", "ISR", "ITA",
+  "JAM", "JOR", "JPN", "KAZ", "KEN", "KGZ", "KHM", "KWT", "LAO", "LBR", "LKA", "LSO", "LTU", "LUX", "LVA",
+  "MAR", "MDA", "MDG", "MDV", "MEX", "MLI", "MLT", "MMR", "MOZ", "MUS", "MWI", "MYS", "NER", "NGA", "NIC",
+  "NLD", "NOR", "NPL", "NZL", "PAK", "PAN", "PER", "PHL", "POL", "PRT", "PRY", "QAT", "ROU", "RUS", "RWA",
+  "SAU", "SDN", "SEN", "SLE", "SLV", "SVK", "SVN", "SWE", "SWZ", "THA", "TJK", "TTO", "TUN", "TUR", "TZA",
+  "UGA", "UKR", "URY", "USA", "VNM", "ZAF", "ZMB",
+]
+
+# People: the engine's own age-group model (with all factors 1 the UN projection).
+[modules.population_ages]
+age_pack = "un_wpp_2024_ages"
+pack = "un_wpp_2024_population"
+birth_rate_factor = 1.0
+death_rate_factor = 1.0
+migration_factor = 1.0
+
+[modules.stock_flow.economy]
+description = "GDP per country from capital, workers aged 15-64, their skills and productivity."
+include = ["economy_growth", "climate_damage"]
+
+# The Penn World Table ends in 2023, the CO2 data in 2024. The CO2 model starts in 2025, so the growth model
+# starts there too: its means are taken over 2014-2023 (`until = 2023`), the capital per GDP of 2023 stands for
+# 2024 (docs/assumptions/climate_economy.md). GDP and people of 2024 come from the World Bank and the UN as usual.
+[modules.stock_flow.economy.learned]
+capital_share = { pack = "pwt_11_0", series = "capital_share", unit = "1", method = "mean", years = 10, until = 2023, description = "Share of capital in GDP (1 - labour share): mean of 2014-2023" }
+depreciation = { pack = "pwt_11_0", series = "depreciation", unit = "1/year", method = "mean", years = 10, until = 2023, description = "Share of the capital stock used up per year: mean of 2014-2023" }
+investment_rate = { pack = "pwt_11_0", series = "investment_rate", unit = "1", method = "mean", years = 10, until = 2023, description = "Investment relative to the GDP of the year before: mean of 2014-2023" }
+capital_output_start = { pack = "pwt_11_0", series = "capital_output", unit = "year", method = "last", years = 1, until = 2023, description = "Capital stock per GDP in 2023, standing for 2024" }
+tfp_growth_mean = { pack = "pwt_11_0", series = "tfp_growth", unit = "1/year", method = "mean", years = 10, until = 2023, description = "Growth of total factor productivity per year: mean of 2014-2023" }
+skill_growth_mean = { pack = "pwt_11_0", series = "human_capital_growth", unit = "1/year", method = "mean", years = 10, until = 2023, description = "Growth of the human capital index per year: mean of 2014-2023" }
+
+[modules.stock_flow.economy.reads]
+people = { variable = "population_ages.total", unit = "people" }
+young = { variable = "population_ages.age_15_49", unit = "people" }
+older = { variable = "population_ages.age_50_64", unit = "people" }
+warming_before = { variable = "co2.warming", unit = "K", year = "previous" }  # the CO2 model runs after this one
+
+# The coupling: the GDP index of economy_growth times the damage factor of climate_damage. The investment of the
+# next year comes out of this lower GDP.
+[modules.stock_flow.economy.auxiliaries]
+output = { unit = "1", formula = "tfp * exp(capital_share * ln(capital)) * exp((1 - capital_share) * ln(labour * skills)) * damage_factor", write = true, description = "GDP of the year relative to the year before the first: productivity x capital^a x (workers x skills)^(1-a), times the damage factor of the warming" }
+
+[modules.stock_flow.co2]
+description = "CO2 per country: GDP of the growth model x CO2 per dollar of GDP; the warming and the CO2 in the air from it."
+include = ["co2_kaya", "co2_land_use", "co2_gases", "co2_aerosols", "co2_warming", "co2_air"]
+
+[modules.stock_flow.co2.reads]
+people = { variable = "population_ages.total", unit = "people" }
+model_gdp = { variable = "economy.gdp", unit = "USD2021PPP/year" }  # GDP of the same year (the growth model runs first)
+
+# The coupling: GDP and GDP per person of the growth model replace the straight line of co2_kaya. The line is
+# still calculated inside co2_kaya (not written); `growth_factor` has no effect here, use the constants of the
+# growth model instead (tfp_extra, investment_factor, skill_factor).
+[modules.stock_flow.co2.auxiliaries]
+gdp = { unit = "USD2021PPP/year", formula = "model_gdp", write = true, description = "GDP of the year from the growth model" }
+gdp_per_person = { unit = "USD2021PPP/people/year", formula = "model_gdp / people", write = true, description = "GDP per person of the year from the growth model" }
+
+# Emissions outside these 127 countries: as in the model files (outside the 177 countries) plus the 50
+# countries left out here, from the packs (docs/assumptions/finance_climate.md).
+[modules.stock_flow.co2.constants.other_fossil]
+value = 3226000000.0
+range = [2800000000.0, 3700000000.0]
+source = "Global Carbon Budget 2026 v0.1: world minus the 177 countries of gcb_co2_2026 (1.725 Gt) plus the 50 of them not in this scenario (1.501 Gt, pack gcb_co2_2026), means 2015-2024 (docs/assumptions/finance_climate.md)"
+
+[modules.stock_flow.co2.constants.land_use_rest]
+value = 168000000.0
+range = [100000000.0, 300000000.0]
+source = "Global Carbon Budget 2026 v0.1, national land-use file: Global minus the 177 countries of gcb_co2_2026 (0.033 Gt) plus the 50 of them not in this scenario (0.135 Gt, pack gcb_land_use_2026), mean of the three models 2020-2024 (docs/assumptions/finance_climate.md)"
+
+[modules.stock_flow.co2.constants.ch4_rest]
+value = 26900000.0
+range = [20000000.0, 34000000.0]
+source = "PRIMAP-hist v2.6: EARTH minus the 177 countries of gcb_co2_2026 (7.55 Mt) plus the 50 of them not in this scenario (19.3 Mt, pack primap_gases_2024), mean 2019-2023 (docs/assumptions/finance_climate.md)"
+
+[modules.stock_flow.co2.constants.n2o_rest]
+value = 711000.0
+range = [550000.0, 900000.0]
+source = "PRIMAP-hist v2.6: EARTH minus the 177 countries of gcb_co2_2026 (0.269 Mt) plus the 50 of them not in this scenario (0.442 Mt, pack primap_gases_2024), mean 2019-2023 (docs/assumptions/finance_climate.md)"
+
+[modules.stock_flow.co2.constants.fgases_rest]
+value = 81300000.0
+range = [60000000.0, 105000000.0]
+source = "PRIMAP-hist v2.6: EARTH minus the 177 countries of gcb_co2_2026 (32.6 Mt) plus the 50 of them not in this scenario (48.7 Mt CO2 equivalent, pack primap_gases_2024), mean 2019-2023 (docs/assumptions/finance_climate.md)"
+
+[modules.stock_flow.co2.constants.so2_rest]
+value = 8700000.0
+range = [6000000.0, 11500000.0]
+source = "CEDS v_2025_03_18: world minus the 177 countries of gcb_co2_2026 (5.55 Mt) plus the 50 of them not in this scenario (3.15 Mt, pack ceds_so2_2025) in 2023 (docs/assumptions/finance_climate.md)"
+
+# Public debt (as scenarios/finance_debt.toml) with the GDP growth of the growth model with climate damage. The model
+# starts in 2025: debt and primary balance of 2024, the effective rate of 2015-2024.
+[modules.stock_flow.finance]
+description = "Public debt as a share of GDP with the effective rate of the ten years before the first, the primary balance of the year before and the GDP growth of the growth model with climate damage."
+include = ["finance_debt"]
+
+[modules.stock_flow.finance.reads]
+gdp_growth = { variable = "economy.gdp_growth", unit = "1" }

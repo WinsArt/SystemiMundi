@@ -86,3 +86,5 @@ ist 9,7 % zu niedrig, beim Beibehalten 25,4 %. Zwei Gründe für die Fehler:
 - **Keine Rückwirkung auf die Wirtschaft.** Sparen bremst das Wachstum nicht, und eine höhere Schuld erhöht
   weder die Zinsen noch senkt sie die Investitionen.
 - **Bruttoschuld des Gesamtstaats**, wie der IWF sie veröffentlicht; Vermögen des Staates wird nicht abgezogen.
+- **Das Klima** erreicht die Schuld nur in [staatsfinanzen_klima.md](staatsfinanzen_klima.md), über das um
+  Klimaschäden gesenkte BIP.

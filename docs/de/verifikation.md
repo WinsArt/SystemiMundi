@@ -133,7 +133,11 @@ mittleren Pfad ist jeder Wert bitgenau der von `health_population.toml`; die Än
 bitgenau aus dem Paket nachgerechnet, und die Kindersterblichkeit ist die ohne den Bildungsweg mal 1 + Änderung,
 solange Geburten und Einkommen gleich sind; vor 2026 ändert sich nichts; schnellere Bildung gibt weniger gestorbene
 Kinder, Stillstand mehr, und der Weg wirkt zusätzlich zu Geburten und Einkommen (`education_health.rs`,
-[bildung_gesundheit.md](bildung_gesundheit.md)). Fisch: Die Regionen sind die 204 Länder des Fischpakets; Fang, Aquakultur,
+[bildung_gesundheit.md](bildung_gesundheit.md)). Schulden mit Klimaschäden: Die Regionen sind die 127 CO₂-Länder
+des Wachstumsmodells und des Schuldenpakets, und die Reste enthalten die weggelassenen Länder; im ersten Jahr ändert
+der Schaden keine Schuld; im zweiten Jahr hebt er die Schuldenquote jedes Landes mit Schulden; ein stärkerer Schaden
+gibt eine höhere Schuldenquote aller Länder zusammen (`finance_climate.rs`,
+[staatsfinanzen_klima.md](staatsfinanzen_klima.md)). Fisch: Die Regionen sind die 204 Länder des Fischpakets; Fang, Aquakultur,
 gezüchteter Anteil und Fisch je Person werden aus dem Paket und den Menschen des Bevölkerungsmodells bitgenau
 nachgerechnet; mit Zuchtfaktor 0 bleibt die Aquakultur wie 2024; der Rückwärtstest lernt nur bis 2013
 (`fishery.rs`, [fischerei.md](fischerei.md)). Naturkatastrophen: Die Regionen sind die des Klimamodells; die

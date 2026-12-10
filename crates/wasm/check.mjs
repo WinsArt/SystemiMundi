@@ -746,7 +746,7 @@ for (const sets of [
 // GDP of the growth model coupled to CO2, meat and water (docs/climate_economy.md, docs/livestock_economy.md,
 // docs/water_economy.md); child mortality coupled to the deaths of the population (docs/health_population.md); education coupled to
 // births and skills (docs/education_economy.md); forest area coupled to the CO2 from land use (docs/forest_climate.md); climate damage to GDP (docs/climate_damage.md); meat to the methane of livestock (docs/livestock_climate.md); education to child mortality
-// (docs/education_health.md).
+// (docs/education_health.md); public debt with climate damage (docs/finance_climate.md).
 for (const [label, file, sets] of [
   ["economy and climate", "scenarios/climate_economy.toml", []],
   ["economy and climate", "scenarios/climate_economy.toml", ["modules.stock_flow.economy.constants.tfp_extra.value=0.005", "modules.stock_flow.co2.constants.intensity_extra.value=-0.03"]],
@@ -762,6 +762,8 @@ for (const [label, file, sets] of [
   ["forests and climate", "scenarios/forest_climate.toml", []],
   ["climate damage", "scenarios/climate_damage.toml", []],
   ["meat and climate", "scenarios/livestock_climate.toml", []],
+  ["debt and climate damage", "scenarios/finance_climate.toml", []],
+  ["debt and climate damage", "scenarios/finance_climate.toml", ["modules.stock_flow.economy.constants.damage_coefficient.value=0.007438", "modules.stock_flow.finance.constants.reaction.value=0"]],
   ["education and health", "scenarios/education_health.toml", ["modules.stock_flow.education.constants.education_path.value=1"]],
   ["education and health", "scenarios/education_health.toml", ["modules.stock_flow.education.constants.education_path.value=-1", "modules.stock_flow.education.constants.causal_share.value=1"]],
   ["meat and climate", "scenarios/livestock_climate.toml", ["modules.stock_flow.livestock.constants.diet_change.value=-0.02", "modules.stock_flow.co2.constants.ch4_change.value=-0.03"]],
