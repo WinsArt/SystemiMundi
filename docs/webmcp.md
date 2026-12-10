@@ -42,6 +42,10 @@ Names in `set` are the assumption names from `get_assumptions` (for example `cer
 The tool rejects a name that is not an assumption of the scenario, or a value the engine did not take. A
 value outside the documented range is still computed, as in the terminal, and the result says so in `notes`.
 
+If a tool cannot do what it was asked (a missing or wrong name, for example), it returns the reason as its
+result (`{"error": "..."}`, marked `isError`) and writes it to the console. A thrown error would reach the
+assistant only as "OperationError". Input given as JSON text is read as well.
+
 A value that is the same for every region, such as the world price of cereals, is given once (`all`) when no
 regions were asked for.
 
@@ -53,11 +57,18 @@ The tools run in the page like the sliders: they send nothing anywhere and read 
 
 ## Trying it out
 
-As of December 2026, Chrome has WebMCP as an experiment: behind a flag for developers (in about:flags,
-search for "WebMCP"), and as an origin trial from Chrome 149. Edge has an origin trial from Edge 150. Firefox and
+As of December 2026, Chrome has WebMCP as an experiment: behind a flag for developers (`chrome://flags/#enable-webmcp-testing`,
+then relaunch Chrome), and as an origin trial from Chrome 149. Edge has an origin trial from Edge 150. Firefox and
 Safari have not committed to it. The public site has no origin trial token, so the tools appear there only for
-users who turned on the flag themselves. Chrome's DevTools has a WebMCP panel that lists the tools and can
-call them.
+users who turned on the flag themselves. Chrome's DevTools has a WebMCP panel (Application > WebMCP) that
+lists the tools of the open tab and can call them.
+
+The console of the page says what happened when it started:
+- `WebMCP: not offered by this browser …`: the browser has no `document.modelContext` (flag off, or another
+  browser). No tools.
+- `WebMCP (document.modelContext): 4 tools registered: …`: all tools are there.
+- `WebMCP (…): n of 4 tools registered; refused: …`: the browser refused some tools; the message gives its reason
+  for each.
 
 Without the API, the tools can be called in the browser console:
 

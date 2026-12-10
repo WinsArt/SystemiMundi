@@ -8,6 +8,9 @@
 "use strict";
 
 function start() {
+  // Tools for AI agents in the browser, only where the browser has WebMCP (webmcp.js); first, so they are there
+  // even if a later step of the start fails.
+  startWebMcp();
   applyStaticTexts();
   buildLook();
   watchHeaderHeight();
@@ -44,8 +47,6 @@ function start() {
     });
   }
   showTopic();
-  // Tools for AI agents in the browser, only where the browser has WebMCP (webmcp.js).
-  startWebMcp();
 }
 
 // The topic "Sharing water" (topics.js): the teaching model with invented or real groups.
