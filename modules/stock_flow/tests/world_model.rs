@@ -1,5 +1,6 @@
-//! The world model (docs/world_model.md): nine models in one run. The region set is the countries with data for every
-//! part; the rests outside them agree with the packs; without climate damage and on the middle education path the
+//! The world model (docs/world_model.md): nine models in one run. The region set is the countries with at
+//! least 1 million people; gaps in their data are filled from the pack `world_estimates` and nowhere else; the rests
+//! outside them agree with the packs; without climate damage and on the middle education path the
 //! parts give what their own scenarios give; the loops (warming -> GDP, child mortality -> people) act a year later.
 
 use std::path::Path;
@@ -8,7 +9,6 @@ use systemimundi_core::num::sum;
 use systemimundi_core::{Catalog, ModuleRegistry, Profile, Record, Scenario};
 
 const COUPLED: &str = include_str!("../../../scenarios/world_model.toml");
-const WATER: &str = include_str!("../../../scenarios/food_water_climate.toml");
 const ECONOMY: &str = include_str!("../../../scenarios/climate_economy.toml");
 
 /// Reads a scenario with the model files of `models/` put in (docs/model_files.md).
@@ -61,46 +61,69 @@ fn total(r: &Record, name: &str) -> f64 {
     sum(&r.frames.last().unwrap().values[name])
 }
 
+/// The countries with a replacement value in the pack `world_estimates`, and how many values there are.
+fn estimated(catalog: &Catalog) -> (Vec<String>, usize) {
+    let table = catalog.get("world_estimates", Profile::Open).unwrap().table("values.csv").unwrap();
+    let region = table.column("region").unwrap();
+    let mut ids: Vec<String> = table.rows.iter().map(|r| r[region].clone()).collect();
+    let n = ids.len();
+    ids.dedup();
+    (ids, n)
+}
+
 #[test]
-fn the_regions_are_the_countries_with_data_for_every_part() {
+fn the_regions_are_the_countries_with_a_million_people() {
     let catalog = catalog();
-    let water: toml::Table = toml::from_str(WATER).unwrap();
-    let water: Vec<&str> = water["regions"]["ids"].as_array().unwrap().iter().map(|v| v.as_str().unwrap()).collect();
-    let packs = [
-        "pwt_11_0",
-        "wdi_health_2026",
-        "wb_pip_2026",
-        "imf_weo_fiscal_2026",
-        "fao_food_balances_2026",
-        "wic_education_2023",
-    ];
-    let sets: Vec<Vec<String>> = packs.iter().map(|p| catalog.region_set(p, Profile::Open).unwrap()).collect();
-    let expected: Vec<String> = catalog
-        .region_set("gcb_co2_2026", Profile::Open)
-        .unwrap()
-        .into_iter()
-        .filter(|id| water.contains(&id.as_str()) && sets.iter().all(|s| s.contains(id)))
+    let people = catalog.get("un_wpp_2024_population", Profile::Open).unwrap().series("population").unwrap();
+    // Kosovo has no education projection, the emissions of Puerto Rico are counted in the USA.
+    let expected: Vec<String> = people
+        .values
+        .iter()
+        .filter(|((id, year), n)| *year == 2024 && **n >= 1e6 && id != "XKX" && id != "PRI")
+        .map(|((id, _), _)| id.clone())
         .collect();
-    assert_eq!(expected.len(), 87);
+    assert_eq!(expected.len(), 159);
     assert_eq!(ids(), expected);
-    assert_eq!(left_out(&catalog).len(), 90);
+    assert_eq!(catalog.region_set("world_estimates", Profile::Open).unwrap(), expected);
+}
+
+#[test]
+fn every_estimate_fills_a_gap_and_without_them_the_run_is_an_error() {
+    let catalog = catalog();
+    let (countries, n) = estimated(&catalog);
+    assert_eq!(ids().len() - countries.len(), 107);
+    // The engine takes an estimate only where the source has a gap: it used every one of the pack.
+    let mut engine = load(COUPLED, "").build_engine_with_data(&registry(), &catalog).unwrap();
+    engine.run_to_end().unwrap();
+    let summary = engine.summaries()["stock_flow"].clone();
+    let used: u64 = summary.as_object().unwrap().values().map(|m| m["estimated_values"].as_u64().unwrap()).sum();
+    assert_eq!(used as usize, n);
+    // Without the pack a gap is an error, never filled in silently.
+    let bare = COUPLED.replace("estimates = \"world_estimates\"\n", "");
+    let error = load(&bare, "").build_engine_with_data(&registry(), &catalog).err().unwrap().to_string();
+    assert!(error.contains("no value for region"), "{error}");
 }
 
 #[test]
 fn the_rests_hold_the_countries_left_out() {
     // The rests of the scenario are those of the model files (world minus the 177 countries of gcb_co2_2026)
-    // plus the countries left out here, rounded to three digits.
+    // plus those of the 177 left out here, minus the countries here that are not among the 177, rounded to three digits.
     let catalog = catalog();
     let out = left_out(&catalog);
+    let co2 = catalog.region_set("gcb_co2_2026", Profile::Open).unwrap();
+    let more: Vec<String> = ids().into_iter().filter(|id| !co2.contains(id)).collect();
+    assert_eq!((out.len(), more.len()), (33, 15));
     let scenario: toml::Table = toml::from_str(COUPLED).unwrap();
     let constants = &scenario["modules"]["stock_flow"]["co2"]["constants"];
     let value = |name: &str| constants[name]["value"].as_float().unwrap();
     let mean = |pack: &str, series: &str, years: std::ops::RangeInclusive<i32>| {
         let s = catalog.get(pack, Profile::Open).unwrap().series(series).unwrap();
         let n = years.clone().count() as f64;
-        let per_country: Vec<f64> =
-            out.iter().map(|r| sum(&years.clone().map(|y| s.get(r, y).unwrap()).collect::<Vec<_>>()) / n).collect();
-        sum(&per_country)
+        let total = |r: &String| sum(&years.clone().map(|y| s.get(r, y).unwrap()).collect::<Vec<_>>()) / n;
+        // Taiwan and Palestine lack some of these series; what is not published was not in the difference either.
+        let known = |r: &&String| years.clone().all(|y| s.get(r, y).is_ok());
+        let minus: Vec<f64> = more.iter().filter(known).map(total).collect();
+        sum(&out.iter().map(total).collect::<Vec<_>>()) - sum(&minus)
     };
     let land_use = (mean("gcb_land_use_2026", "luc_blue", 2020..=2024)
         + mean("gcb_land_use_2026", "luc_oscar", 2020..=2024)
@@ -127,13 +150,21 @@ fn without_damage_the_people_are_those_of_the_un_projection_and_the_gdp_that_of_
     engine.run_to_end().unwrap();
     let alone = engine.record();
     let labels = &alone.variables.iter().find(|v| v.id == "economy.gdp").unwrap().labels;
-    let at: Vec<usize> = ids().iter().map(|id| labels.iter().position(|l| l == id).unwrap()).collect();
+    // The countries of both scenarios without estimates.
+    let (estimated, _) = estimated(&catalog());
+    let pairs: Vec<(usize, usize)> = ids()
+        .iter()
+        .enumerate()
+        .filter(|(_, id)| !estimated.contains(id))
+        .filter_map(|(i, id)| labels.iter().position(|l| l == id).map(|k| (i, k)))
+        .collect();
+    assert!(pairs.len() > 90, "{}", pairs.len());
     for frame in 0..world.frames.len() {
         assert!(world.frames[frame].values["health.child_death_change"].iter().all(|x| *x == 0.0));
         for name in ["economy.gdp", "population_ages.total"] {
             let all = bits(alone, frame, name);
-            let own: Vec<u64> = at.iter().map(|i| all[*i]).collect();
-            assert_eq!(bits(&world, frame, name), own, "{name} in frame {frame}");
+            let own = bits(&world, frame, name);
+            assert!(pairs.iter().all(|(i, k)| own[*i] == all[*k]), "{name} in frame {frame}");
         }
     }
 }

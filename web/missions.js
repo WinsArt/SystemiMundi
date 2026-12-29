@@ -31,14 +31,14 @@ const MISSION_MEASURES = [
  */
 /** @type {Mission[]} */
 const MISSIONS = [
-  { id: "cool", goals: [{ number: "warming", limit: 1.9, most: true }, { number: "poor", limit: 6e8, most: true }], example: [1, 0, 1, 2, 3], best: 11 },
-  { id: "child", goals: [{ number: "children", limit: 16, most: true }, { number: "warming", limit: 2, most: true }], example: [2, 2, 2, 1, 1], best: 11 },
+  { id: "cool", goals: [{ number: "warming", limit: 1.9, most: true }, { number: "poor", limit: 8.8e8, most: true }], example: [1, 0, 1, 2, 3], best: 11 },
+  { id: "child", goals: [{ number: "children", limit: 17, most: true }, { number: "warming", limit: 2, most: true }], example: [2, 2, 2, 0, 1], best: 10 },
   {
     id: "growth",
     goals: [
-      { number: "gdp", limit: 39000, most: false },
+      { number: "gdp", limit: 37000, most: false },
       { number: "warming", limit: 1.9, most: true },
-      { number: "children", limit: 17.5, most: true },
+      { number: "children", limit: 18.5, most: true },
     ],
     example: [0, 1, 3, 0, 3],
     best: 13,

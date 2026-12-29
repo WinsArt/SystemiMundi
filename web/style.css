@@ -290,6 +290,8 @@ details.how summary { cursor: pointer; font-weight: 600; }
 .world-time output { font-size: 20px; font-weight: 700; font-variant-numeric: tabular-nums; }
 .world-time button { width: 44px; height: 40px; padding: 0; }
 .legend.world-legend i { height: 12px; border-radius: 3px; border: 1px solid var(--line); }
+.legend.world-legend i.hatched { background: repeating-linear-gradient(135deg, var(--mut) 0 3px, transparent 3px 7px); }
+#world-filled ul { margin: 6px 0 0; padding-left: 18px; max-height: 220px; overflow: auto; overflow-wrap: anywhere; }
 .world-side .chart svg { overflow: visible; }
 .world-side .chart svg text { font-size: 20px; } /* the chart is 640 units wide on about 300 px */
 .world-side h3 { margin: 14px 0 4px; }

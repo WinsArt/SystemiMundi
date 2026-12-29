@@ -31,5 +31,5 @@ Teile: [bildung.md](bildung.md), [wirtschaft.md](wirtschaft.md), [klimaschaeden.
 Armut, Gesundheit, Schulden. Zwei Verbindungen wären Kreise und nutzen daher das Vorjahr: Erwärmung → BIP und
 Kindersterblichkeit → Menschen (ebenso die Geburten, wie in [bildung_gesundheit.md](bildung_gesundheit.md)).
 
-**Weltzahlen auf der Seite** (`worldNumbers` in `web/world.js`): Summen über die 87 Länder; die Kindersterblichkeit ist
+**Weltzahlen auf der Seite** (`worldNumbers` in `web/world.js`): Summen über die 159 Länder; die Kindersterblichkeit ist
 nach Geburten gewichtet, das Einkommen je Person nach Menschen, die Schulden nach BIP.

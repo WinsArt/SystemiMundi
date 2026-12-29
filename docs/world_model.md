@@ -5,7 +5,7 @@
 Nine models of the project in one run: people, education, economy, climate, water, cereals, poverty, health and
 public debt. A setting in one of them reaches all others. It is shown on the globe ([globe.md](globe.md)).
 
-- Scenario: `scenarios/world_model.toml` (87 countries, 2025–2050). It contains no new model: every part is the
+- Scenario: `scenarios/world_model.toml` (159 countries, 2025–2050). It contains no new model: every part is the
   model file of its own scenario, this one only joins them.
 - Data: the packs of the parts (World Bank, FAO and IMF: profile `open` only).
 - Formulas: [formulas/world_model.md](formulas/world_model.md). Assumptions:
@@ -36,36 +36,40 @@ systemimundi --data data run --scenario scenarios/world_model.toml --set modules
 growth; prices of grain to poverty. Conflict, forests, fish, meat, towns and disasters are not part of it.
 
 ## Countries
-The 87 countries with data for every part hold 83 % of the people of the world. Of the 177 countries with CO₂ data
-90 are missing, the largest Russia, Ethiopia, Thailand, Myanmar, Sudan, Korea, Iraq, Argentina and Ukraine. Their
-emissions are held constant, their grain trade is that of 2015–2024 (`rest_of_world`).
+The 159 countries with at least 1 million people hold 99.7 % of the people of the world. Kosovo is left out (no education
+projection), and Puerto Rico (its emissions are counted in the USA). 107 countries have data for every part. The other
+52 lack some start values, which are filled in: 641 of 13,515 in all, 249 of them from another year or another free
+source, 392 estimated, mostly as the median of similar countries. Every one is listed with its origin
+([assumptions/world_estimates.md](assumptions/world_estimates.md)); on the globe these countries are hatched and their
+values carry a “≈”.
 
-## Results (29 Dec 2026)
-Values of 2050 for the 87 countries together (file values in 2025: 6.89 billion people, 1.39 °C, 629 million poor):
+## Results (30 Dec 2026)
+Values of 2050 for the 159 countries together (file values in 2025: 8.24 billion people, 1.39 °C, 855 million poor):
 
 | Setting | warming | people | GDP (trillion USD) | extreme poverty | child mortality | debt (% of GDP) |
 |---|---|---|---|---|---|---|
-| **file values** | **2.03 °C** | **7.92 bn** | **253.6** | **729 m** | **21.5 ‰** | **197** |
-| no climate damage | 2.03 °C | 7.92 bn | 256.2 | 723 m | 21.4 ‰ | 195 |
-| damage of Howard and Sterner | 2.03 °C | 7.91 bn | 250.7 | 737 m | 21.6 ‰ | 198 |
-| CO₂ per dollar −3 % a year more | 1.91 °C | 7.92 bn | 254.1 | 728 m | 21.5 ‰ | 196 |
-| CO₂ per dollar −6 % a year more | 1.84 °C | 7.92 bn | 254.4 | 727 m | 21.4 ‰ | 196 |
-| fast education (`education_path = 1`) | 2.03 °C | 7.87 bn | 257.7 | 662 m | 18.8 ‰ | 194 |
-| stalled education (`−1`) | 2.02 °C | 7.95 bn | 247.0 | 768 m | 23.2 ‰ | 200 |
-| incomes 20 % less spread | 2.03 °C | 7.92 bn | 253.7 | 575 m | 20.3 ‰ | 196 |
-| productivity +0.5 % a year | 2.06 °C | 7.92 bn | 300.7 | 623 m | 19.3 ‰ | 174 |
-| births ×0.8 | 2.02 °C | 7.33 bn | 246.3 | 603 m | 20.3 ‰ | 201 |
+| **file values** | **2.05 °C** | **9.66 bn** | **291.5** | **1,063 m** | **22.7 ‰** | **182** |
+| no climate damage | 2.06 °C | 9.66 bn | 294.6 | 1,054 m | 22.6 ‰ | 181 |
+| damage of Howard and Sterner | 2.05 °C | 9.66 bn | 288.0 | 1,075 m | 22.9 ‰ | 184 |
+| CO₂ per dollar −3 % a year more | 1.91 °C | 9.66 bn | 292.2 | 1,061 m | 22.7 ‰ | 182 |
+| CO₂ per dollar −6 % a year more | 1.83 °C | 9.66 bn | 292.6 | 1,060 m | 22.7 ‰ | 182 |
+| fast education (`education_path = 1`) | 2.06 °C | 9.59 bn | 296.3 | 957 m | 19.7 ‰ | 180 |
+| stalled education (`−1`) | 2.05 °C | 9.70 bn | 284.4 | 1,125 m | 24.7 ‰ | 186 |
+| incomes 20 % less spread | 2.05 °C | 9.67 bn | 291.6 | 855 m | 21.4 ‰ | 182 |
+| productivity +0.5 % a year | 2.09 °C | 9.67 bn | 345.8 | 912 m | 20.4 ‰ | 161 |
+| births ×0.8 | 2.05 °C | 8.91 bn | 283.2 | 879 m | 21.4 ‰ | 187 |
 
-- **Growth and climate pull in opposite directions:** more productivity means less poverty and debt, but 0.03 °C more
+- **Growth and climate pull in opposite directions:** more productivity means less poverty and debt, but 0.04 °C more
   warming. Together with less CO₂ per dollar both can improve.
 - **Education acts broadly:** fewer child deaths, less poverty, more GDP; the CO₂ rises slightly with the GDP.
-- **The warming moves little until 2050,** whatever is done: the CO₂ of the past stays, and the missing countries
-  are held constant.
-- **The world grain price stays at 1** in all these runs: the 87 countries together offer more than they ask for.
+- **The warming moves little until 2050,** whatever is done: the CO₂ of the past stays.
+- **The world grain price stays at 1** in all these runs: the 159 countries together offer more than they ask for.
 
 ## Limits
 - Links that are missing above are missing in the results: hunger, water shortage and heat harm people more than
   shown. The model says how the parts it has act on each other, not how the world will be in 2050.
+- Some countries give implausible results although their data are published: the income of Ireland triples by 2050
+  (profits of foreign companies in the GDP), the debt of Libya and Sudan grows without limit.
 - With climate damage the people differ slightly from the UN projection, because the reference path of the health
   model has no damage. The UN projection may already contain some of it.
 - The limits of every single model apply ([poverty.md](poverty.md), [climate_damage.md](climate_damage.md) ...).

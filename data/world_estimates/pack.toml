@@ -1,0 +1,10 @@
+id = "world_estimates"
+title = "Replacement values for gaps in the sources of the world model, 52 countries (own estimates)"
+source = "https://github.com/WinsArt/SystemiMundi (tools/make_world_estimates_pack.py), from the packs of the world model, World Bank WDI (water), Penn World Table 11.0 and Maddison Project Database 2023"
+retrieved = "2026-12-29"
+license = "CC-BY-4.0"
+# Made from World Bank, FAO and IMF packs, which are used in the open profile only; so is this one.
+commercial = false
+share_alike = false
+attribution = "SystemiMundi: own estimates for gaps in the data. Made from: World Bank (WDI, PIP), FAO (FAOSTAT), IMF (World Economic Outlook, October 2026), Penn World Table 11.0 (Feenstra, Inklaar and Timmer 2015), Maddison Project Database 2023 (Bolt and van Zanden 2024), UN WPP 2024. Changed: medians of similar countries, earlier years, recalculated units."
+notes = "NOT measured data. values.csv: every replaced value with its method and what it was made from: published = same series over fewer or earlier years, or another free source; similar = median of the 9 complete countries with the closest GDP per person; set = set by hand. estimates.csv: the same values as series for the engine (year 2024). regions.csv: the 159 countries of scenarios/world_model.toml. Built with tools/make_world_estimates_pack.py."

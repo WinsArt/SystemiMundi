@@ -53,6 +53,11 @@ pub struct ModelSpec {
     /// One value per region of the scenario (true) or one value for the whole world (false).
     #[serde(default)]
     pub per_region: bool,
+    /// Optional: a data pack with replacement values for `learned` (docs/model_files.md). A region without
+    /// a value in one of the years gets the value of the series `<model>.<learned value>` of this pack for
+    /// the year before the first simulated year. The summary counts them (`estimated_values`).
+    #[serde(default)]
+    pub estimates: Option<String>,
     #[serde(default)]
     pub constants: BTreeMap<String, ConstantSpec>,
     #[serde(default)]
@@ -295,6 +300,8 @@ struct Model {
     order: Vec<(usize, Expr)>,
     /// Slots written to the world, with their variable id.
     writes: Vec<(usize, String)>,
+    /// Learned values taken from the pack `estimates` (regions x learned values).
+    estimated: u32,
 }
 
 fn error(model: &str, message: String) -> EngineError {
@@ -335,6 +342,7 @@ impl Model {
             stocks: Vec::new(),
             order: Vec::new(),
             writes: Vec::new(),
+            estimated: 0,
         };
         let unit = |element: &str, text: &str| Dim::parse(text).map_err(|e| fail(format!("'{element}': {e}")));
 
@@ -781,6 +789,19 @@ impl Model {
                     self.dims[slot]
                 )));
             }
+            // Replacement values of the pack `estimates`; a pack need not have a series for every learned value.
+            let estimates = match &self.spec.estimates {
+                Some(pack) => {
+                    let (pack, name) = (ctx.data(pack)?, format!("{}.{}", self.name, self.names[slot]));
+                    if pack.has_series(&name)? { Some(pack.series(&name)?) } else { None }
+                }
+                None => None,
+            };
+            if let Some(e) = &estimates
+                && Dim::parse(&e.unit).map_err(at)? != self.dims[slot]
+            {
+                return Err(at(format!("the estimates are in {}, but the unit is {}", e.unit, self.dims[slot])));
+            }
             let mut values = Vec::with_capacity(regions.len());
             // Regions without a value in one of the years (only with `missing`), filled in below.
             let mut gaps: Vec<usize> = Vec::new();
@@ -791,6 +812,12 @@ impl Model {
                         (Some(per), Some(_)) => per.get(region, year).map(|d| (y, Some(d))),
                         _ => Ok((y, None)),
                     });
+                    let estimate = estimates.as_ref().and_then(|e| e.get(region, start - 1).ok());
+                    if let (Err(_), Some(estimate)) = (&got, estimate) {
+                        self.estimated += 1;
+                        values.push(estimate);
+                        continue 'regions;
+                    }
                     if got.is_err() && spec.missing.is_some() {
                         gaps.push(i);
                         values.push(f64::NAN);
@@ -1052,7 +1079,11 @@ impl Module for StockFlow {
                     clamped.insert(name, serde_json::json!(s.clamped));
                 }
             }
-            out.insert(m.name.clone(), serde_json::json!({ "stocks_at_end": at_end, "clamped_region_years": clamped }));
+            let mut entry = serde_json::json!({ "stocks_at_end": at_end, "clamped_region_years": clamped });
+            if m.spec.estimates.is_some() {
+                entry["estimated_values"] = serde_json::json!(m.estimated);
+            }
+            out.insert(m.name.clone(), entry);
         }
         serde_json::Value::Object(out)
     }

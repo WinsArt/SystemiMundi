@@ -86,6 +86,22 @@ function blocks(n, across, rows, joint, shift) {
 export const landNormals = () => normalMap(256, layers(256, 6, 11, 5), 9);
 export const seaNormals = () => normalMap(256, layers(256, 9, 5, 4), 6);
 
+/** Two pictures for the land: white, and diagonal stripes for countries whose value rests on estimates. */
+export function hatching() {
+  const n = 64;
+  const paint = (/** @type {(x: number, y: number) => number} */ f) => {
+    const data = new Uint8Array(n * n * 4);
+    for (let i = 0; i < n * n; i++) {
+      const v = f(i % n, Math.floor(i / n));
+      data.set([v, v, v, 255], i * 4);
+    }
+    const t = picture(n, data);
+    t.repeat.set(2.2, 2.2);
+    return t;
+  };
+  return { plain: paint(() => 255), hatched: paint((x, y) => ((x + y) % 32 < 11 ? 120 : 255)) };
+}
+
 /** Surface pictures for the materials of the small models, by the material's name in models.glb. */
 export function modelSurfaces() {
   const rough = normalMap(128, layers(128, 8, 21, 4), 4);

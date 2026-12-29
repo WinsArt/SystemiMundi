@@ -23,11 +23,11 @@ All other settings go back to their file values when a mission starts; changing 
 
 | Mission | Goals for 2050 (without measures) | Plans that reach them | Cheapest |
 |---|---|---|---|
-| A cooler planet | warming ≤ 1.90 °C (2.03), poor ≤ 600 m (729 m) | 34 of 958 | 11 points |
-| Every child counts | child mortality ≤ 16 ‰ (21.5), warming ≤ 2.00 °C (2.03) | 40 of 958 | 11 points |
-| Prosperity within limits | income ≥ 39,000 $ (32,047), warming ≤ 1.90 °C, child mortality ≤ 17.5 ‰ | 5 of 958 | 13 points |
+| A cooler planet | warming ≤ 1.90 °C (2.05), poor ≤ 880 m (1,063 m) | 34 of 958 | 11 points |
+| Every child counts | child mortality ≤ 17 ‰ (22.7), warming ≤ 2.00 °C (2.05) | 39 of 958 | 10 points |
+| Prosperity within limits | income ≥ 37,000 $ (30,178), warming ≤ 1.90 °C, child mortality ≤ 18.5 ‰ | 5 of 958 | 13 points |
 
-All 958 plans within 15 points were run with the engine (29 Dec 2026). `crates/wasm/check.mjs` checks in the CI that
+All 958 plans within 15 points were run with the engine (30 Dec 2026). `crates/wasm/check.mjs` checks in the CI that
 no mission is solved without measures and that the example of each one solves it. After a change of the world model or
 its data the counts and the cheapest plans have to be calculated again.
 

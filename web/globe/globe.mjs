@@ -12,7 +12,7 @@ import {
 import { OrbitControls } from "three/examples/jsm/controls/OrbitControls.js";
 import { GLTFLoader } from "three/examples/jsm/loaders/GLTFLoader.js";
 import { RoomEnvironment } from "three/examples/jsm/environments/RoomEnvironment.js";
-import { landNormals, modelSurfaces, seaColours, seaNormals } from "./surfaces.mjs";
+import { hatching, landNormals, modelSurfaces, seaColours, seaNormals } from "./surfaces.mjs";
 import modelBytes from "./models.glb"; // small models made with Blender (tools/make_globe_models.py), built in as bytes
 
 const RAD = Math.PI / 180;
@@ -277,12 +277,13 @@ export function createGlobe(box, shapes, options) {
   const countries = new Map();
   const land = new Group();
   const reliefMap = landNormals();
+  const { plain, hatched } = hatching();
   const borderMaterial = new LineBasicMaterial({ color: 0x0a141b, transparent: true, opacity: 0.55 });
   const chosenMaterial = new LineBasicMaterial({ color: 0xffffff });
   for (const [id, path] of shapes) {
     if (!ringsOf(path).length) continue; // a dot at this scale (tiny islands); the lists still have it
     const { geometry, border } = countryGeometry(path);
-    const material = new MeshStandardMaterial({ color: 0x3b464d, vertexColors: true, normalMap: reliefMap, normalScale: new Vector2(0.5, 0.5), roughness: 0.82 });
+    const material = new MeshStandardMaterial({ color: 0x3b464d, vertexColors: true, map: plain, normalMap: reliefMap, normalScale: new Vector2(0.5, 0.5), roughness: 0.82 });
     const mesh = new Mesh(geometry, material);
     mesh.userData.id = id;
     mesh.castShadow = mesh.receiveShadow = true;
@@ -443,12 +444,13 @@ export function createGlobe(box, shapes, options) {
   resize();
   return {
     canvas,
-    /** Colour ("#rrggbb") and height (0-1) of every country; one that is missing gets `none` and height 0. */
-    setValues(/** @type {Map<string, { colour: string, height: number }>} */ values, /** @type {string} */ none) {
+    /** Colour ("#rrggbb"), height (0-1) and hatching of every country; one that is missing gets `none` and height 0. */
+    setValues(/** @type {Map<string, { colour: string, height: number, hatched: boolean }>} */ values, /** @type {string} */ none) {
       for (const [id, c] of countries) {
         const v = values.get(id);
         c.toColour.set(v ? v.colour : none);
         c.toHeight = v ? v.height : 0;
+        c.material.map = v && v.hatched ? hatched : plain;
       }
       moving = 0.9;
     },

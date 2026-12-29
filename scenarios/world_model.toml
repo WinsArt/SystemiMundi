@@ -10,23 +10,29 @@
 # Packs of the World Bank, FAO and IMF: profile `open` only.
 format_version = 1
 name = "The world model: people, education, economy, climate, water, food, poverty, health and debt in one run"
-description = "87 countries 2025-2050 (83 % of the people of the world): nine models joined; every setting reaches the others."
+description = "159 countries 2025-2050 (99.7 % of the people of the world): nine models joined; every setting reaches the others. Gaps in the data are filled with marked estimates."
 seed = 1
 years = 26
 start_year = 2025
 
-# The 87 countries with data for every part. Left out of the 177 countries of gcb_co2_2026: 90, the largest Russia,
-# Ethiopia, Thailand, Myanmar, Sudan, Korea, Iraq, Argentina and Ukraine; their emissions are held constant in the
-# rests below and their grain in `rest_of_world`. Checked by modules/stock_flow/tests/world_model.rs.
+# The countries with at least 1 million people in 2024, without Kosovo (no education projection) and Puerto Rico (its
+# emissions are counted in the USA). 107 of them have data for every part. The others lack some start values: these
+# come from the pack `world_estimates` (`estimates` below), every one listed with its origin in its values.csv
+# (docs/assumptions/world_estimates.md). Checked by modules/stock_flow/tests/world_model.rs.
 [regions]
 ids = [
-  "ALB", "AUS", "AUT", "BEN", "BFA", "BGD", "BGR", "BLZ", "BOL", "BRA", "BWA", "CAN", "CHE", "CHL",
-  "CHN", "CIV", "CMR", "COD", "COL", "CRI", "DEU", "DNK", "DOM", "DZA", "ECU", "EGY", "ESP", "FIN",
-  "FJI", "FRA", "GAB", "GBR", "GHA", "GMB", "GRC", "GTM", "HND", "HTI", "HUN", "IDN", "IND", "IRN",
-  "ITA", "JAM", "JOR", "JPN", "KEN", "LAO", "LBR", "LKA", "LSO", "MAR", "MDG", "MEX", "MLI", "MOZ",
-  "MUS", "MWI", "MYS", "NER", "NGA", "NLD", "NOR", "NPL", "PAK", "PAN", "PER", "PHL", "POL", "PRT",
-  "PRY", "ROU", "RWA", "SEN", "SLE", "SWE", "SWZ", "TTO", "TUN", "TUR", "TZA", "UGA", "URY", "USA",
-  "VNM", "ZAF", "ZMB",
+  "AFG", "AGO", "ALB", "ARE", "ARG", "ARM", "AUS", "AUT", "AZE", "BDI", "BEL", "BEN", "BFA", "BGD",
+  "BGR", "BHR", "BIH", "BLR", "BOL", "BRA", "BWA", "CAF", "CAN", "CHE", "CHL", "CHN", "CIV", "CMR",
+  "COD", "COG", "COL", "CRI", "CUB", "CYP", "CZE", "DEU", "DJI", "DNK", "DOM", "DZA", "ECU", "EGY",
+  "ERI", "ESP", "EST", "ETH", "FIN", "FRA", "GAB", "GBR", "GEO", "GHA", "GIN", "GMB", "GNB", "GNQ",
+  "GRC", "GTM", "HKG", "HND", "HRV", "HTI", "HUN", "IDN", "IND", "IRL", "IRN", "IRQ", "ISR", "ITA",
+  "JAM", "JOR", "JPN", "KAZ", "KEN", "KGZ", "KHM", "KOR", "KWT", "LAO", "LBN", "LBR", "LBY", "LKA",
+  "LSO", "LTU", "LVA", "MAR", "MDA", "MDG", "MEX", "MKD", "MLI", "MMR", "MNG", "MOZ", "MRT", "MUS",
+  "MWI", "MYS", "NAM", "NER", "NGA", "NIC", "NLD", "NOR", "NPL", "NZL", "OMN", "PAK", "PAN", "PER",
+  "PHL", "PNG", "POL", "PRK", "PRT", "PRY", "PSE", "QAT", "ROU", "RUS", "RWA", "SAU", "SDN", "SEN",
+  "SGP", "SLE", "SLV", "SOM", "SRB", "SSD", "SVK", "SVN", "SWE", "SWZ", "SYR", "TCD", "TGO", "THA",
+  "TJK", "TKM", "TLS", "TTO", "TUN", "TUR", "TWN", "TZA", "UGA", "UKR", "URY", "USA", "UZB", "VEN",
+  "VNM", "YEM", "ZAF", "ZMB", "ZWE",
 ]
 
 # Births x (1 + education.birth_change) and deaths aged 0-14 x (1 + health.child_death_change), both of the year before.
@@ -43,10 +49,12 @@ birth_change_year = "previous"
 [modules.stock_flow.education]
 description = "Education path: the births, the human capital per worker and the child mortality it changes."
 include = ["education_births", "education_skills", "education_mortality"]
+estimates = "world_estimates"
 
 [modules.stock_flow.economy]
 description = "GDP per country from capital, workers aged 15-64, their skills and productivity, lowered by the damage of the warming."
 include = ["economy_growth", "climate_damage"]
+estimates = "world_estimates"
 
 # The Penn World Table ends in 2023: its means are those of 2014-2023 (as scenarios/climate_economy.toml).
 [modules.stock_flow.economy.learned]
@@ -73,6 +81,7 @@ output = { unit = "1", formula = "tfp * exp(capital_share * ln(capital)) * exp((
 [modules.stock_flow.economy_reference]
 description = "Reference path: GDP per country of the growth model with the UN population and the file values."
 include = ["economy_growth"]
+estimates = "world_estimates"
 
 [modules.stock_flow.economy_reference.learned]
 capital_share = { pack = "pwt_11_0", series = "capital_share", unit = "1", method = "mean", years = 10, until = 2023, description = "Share of capital in GDP (1 - labour share): mean of 2014-2023" }
@@ -90,6 +99,7 @@ older = { pack = "un_wpp_2024_ages", series = "population_50_64", unit = "people
 [modules.stock_flow.co2]
 description = "CO2 per country: GDP of the growth model x CO2 per dollar of GDP; the warming and the CO2 in the air from it."
 include = ["co2_kaya", "co2_land_use", "co2_gases", "co2_aerosols", "co2_warming", "co2_air"]
+estimates = "world_estimates"
 
 [modules.stock_flow.co2.reads]
 people = { variable = "population_ages.total", unit = "people" }
@@ -100,40 +110,42 @@ model_gdp = { variable = "economy.gdp", unit = "USD2021PPP/year" }  # GDP of the
 gdp = { unit = "USD2021PPP/year", formula = "model_gdp", write = true, description = "GDP of the year from the growth model" }
 gdp_per_person = { unit = "USD2021PPP/people/year", formula = "model_gdp / people", write = true, description = "GDP per person of the year from the growth model" }
 
-# Emissions outside these 87 countries: outside the 177 countries plus the 90 left out here.
+# Emissions outside these 159 countries: outside the 177 countries of gcb_co2_2026, plus those of them left out
+# here, minus the countries here that are not among the 177.
 [modules.stock_flow.co2.constants.other_fossil]
-value = 7520000000.0
-range = [6770000000.0, 8270000000.0]
-source = "Global Carbon Budget 2026 v0.1: world minus the 177 countries of gcb_co2_2026 (1.725 Gt) plus the 90 of them not in this scenario (5.80 Gt, pack gcb_co2_2026), means 2015-2024 (docs/assumptions/world_model.md)"
+value = 1180000000.0
+range = [1060000000.0, 1300000000.0]
+source = "Global Carbon Budget 2026 v0.1: world minus the 177 countries of gcb_co2_2026 (1.725 Gt) plus those of them not in this scenario minus the countries only in this scenario (-0.55 Gt, pack gcb_co2_2026), means 2015-2024 (docs/assumptions/world_model.md)"
 
 [modules.stock_flow.co2.constants.land_use_rest]
-value = 841000000.0
-range = [420000000.0, 1260000000.0]
-source = "Global Carbon Budget 2026 v0.1, national land-use file: Global minus the 177 countries of gcb_co2_2026 (0.033 Gt) plus the 90 of them not in this scenario (0.808 Gt, pack gcb_land_use_2026), mean of the three models 2020-2024 (docs/assumptions/world_model.md)"
+value = 3580000.0
+range = [1790000.0, 5370000.0]
+source = "Global Carbon Budget 2026 v0.1, national land-use file: Global minus the 177 countries of gcb_co2_2026 (0.033 Gt) plus those of them not in this scenario minus the countries only in this scenario (-0.029 Gt, pack gcb_land_use_2026), mean of the three models 2020-2024 (docs/assumptions/world_model.md)"
 
 [modules.stock_flow.co2.constants.ch4_rest]
-value = 74200000.0
-range = [55600000.0, 92800000.0]
-source = "PRIMAP-hist v2.6: EARTH minus the 177 countries of gcb_co2_2026 (7.55 Mt) plus the 90 of them not in this scenario (66.7 Mt, pack primap_gases_2024), mean 2019-2023 (docs/assumptions/world_model.md)"
+value = 565000.0
+range = [424000.0, 706000.0]
+source = "PRIMAP-hist v2.6: EARTH minus the 177 countries of gcb_co2_2026 (7.55 Mt) plus those of them not in this scenario minus the countries only in this scenario (-7.0 Mt, pack primap_gases_2024), mean 2019-2023 (docs/assumptions/world_model.md)"
 
 [modules.stock_flow.co2.constants.n2o_rest]
-value = 2010000.0
-range = [1510000.0, 2510000.0]
-source = "PRIMAP-hist v2.6: EARTH minus the 177 countries of gcb_co2_2026 (0.269 Mt) plus the 90 of them not in this scenario (1.74 Mt, pack primap_gases_2024), mean 2019-2023 (docs/assumptions/world_model.md)"
+value = 11700.0
+range = [8780.0, 14600.0]
+source = "PRIMAP-hist v2.6: EARTH minus the 177 countries of gcb_co2_2026 (0.269 Mt) plus those of them not in this scenario minus the countries only in this scenario (-0.26 Mt, pack primap_gases_2024), mean 2019-2023 (docs/assumptions/world_model.md)"
 
 [modules.stock_flow.co2.constants.fgases_rest]
-value = 281000000.0
-range = [211000000.0, 351000000.0]
-source = "PRIMAP-hist v2.6: EARTH minus the 177 countries of gcb_co2_2026 (32.6 Mt) plus the 90 of them not in this scenario (249 Mt CO2 equivalent, pack primap_gases_2024), mean 2019-2023 (docs/assumptions/world_model.md)"
+value = 2760000.0
+range = [2070000.0, 3450000.0]
+source = "PRIMAP-hist v2.6: EARTH minus the 177 countries of gcb_co2_2026 (32.6 Mt) plus those of them not in this scenario minus the countries only in this scenario (-30 Mt CO2 equivalent, pack primap_gases_2024), mean 2019-2023 (docs/assumptions/world_model.md)"
 
 [modules.stock_flow.co2.constants.so2_rest]
-value = 21600000.0
-range = [15100000.0, 28100000.0]
-source = "CEDS v_2025_03_18: world minus the 177 countries of gcb_co2_2026 (5.55 Mt) plus the 90 of them not in this scenario (16.1 Mt, pack ceds_so2_2025) in 2023 (docs/assumptions/world_model.md)"
+value = 2980000.0
+range = [2090000.0, 3870000.0]
+source = "CEDS v_2025_03_18: world minus the 177 countries of gcb_co2_2026 (5.55 Mt) plus those of them not in this scenario minus the countries only in this scenario (-2.6 Mt, pack ceds_so2_2025) in 2023 (docs/assumptions/world_model.md)"
 
 [modules.stock_flow.freshwater]
 description = "Renewable water, water stress and chance of drought years of every country, changed by the warming of the year."
 include = ["water_climate"]
+estimates = "world_estimates"
 
 [modules.stock_flow.freshwater.reads]
 warming = { variable = "co2.warming", unit = "K" }  # warming of the same year (the CO2 model runs first)
@@ -145,6 +157,7 @@ people = { variable = "population_ages.total", unit = "people" }
 [modules.stock_flow.cereals]
 description = "Cereal harvest with heat, missing irrigation water and more drought years; a world market with a price; food energy per person."
 include = ["cereal_harvest", "cereal_balance", "cereal_world_market", "cereal_prices", "cereal_no_stocks"]
+estimates = "world_estimates"
 
 [modules.stock_flow.cereals.learned]
 wheat_share = { pack = "fao_cereal_crops_2025", series = "wheat_production", per = { pack = "fao_cereals_2025", series = "cereal_production" }, unit = "1", method = "mean", years = 10, description = "Share of wheat in the cereal production, 2015-2024" }
@@ -187,6 +200,7 @@ production_trend = { unit = "t/year", formula = "area * yield_trend / dt", write
 [modules.stock_flow.poverty]
 description = "Income distribution of every country, extreme poverty and the affordability of a healthy diet."
 include = ["poverty_income"]
+estimates = "world_estimates"
 
 # As models/poverty_income.toml, but from 2023: the poverty and food lines of the pack are those of 2023. The income
 # of 2025 follows the growth of the GDP per person since 2023.
@@ -205,6 +219,7 @@ people = { variable = "population_ages.total", unit = "people" }
 [modules.stock_flow.health]
 description = "Under-five mortality and life expectancy with income, sanitation, education and the median income, and the change of the child deaths against the reference path."
 include = ["health_mortality", "health_deaths", "poverty_health"]
+estimates = "world_estimates"
 
 # The spread of 2023, as in the poverty model.
 [modules.stock_flow.health.learned]
@@ -227,6 +242,7 @@ life_expectancy = { unit = "year", formula = "life_start + life_income * income_
 [modules.stock_flow.finance]
 description = "Public debt as a share of GDP with the effective rate of the ten years before the first, the primary balance of the year before and the GDP growth of the growth model with climate damage."
 include = ["finance_debt"]
+estimates = "world_estimates"
 
 [modules.stock_flow.finance.reads]
 gdp_growth = { variable = "economy.gdp_growth", unit = "1" }

@@ -1,0 +1,642 @@
+region,model,value_name,value,unit,method,basis
+AFG,economy,capital_output_start,2.99523,year,similar,median of BFA COD HTI LBR LSO MDG MOZ MWI NER
+AFG,economy,capital_share,0.479204,1,similar,median of BFA COD HTI LBR LSO MDG MOZ MWI NER
+AFG,economy,depreciation,0.0450174,1/year,similar,median of BFA COD HTI LBR LSO MDG MOZ MWI NER
+AFG,economy,investment_rate,0.273596,1,similar,median of BFA COD HTI LBR LSO MDG MOZ MWI NER
+AFG,economy,skill_growth_mean,0.00787133,1/year,similar,median of BFA COD HTI LBR LSO MDG MOZ MWI NER
+AFG,economy,tfp_growth_mean,-0.00827693,1/year,similar,median of BFA COD HTI LBR LSO MDG MOZ MWI NER
+AFG,economy_reference,capital_output_start,2.99523,year,similar,median of BFA COD HTI LBR LSO MDG MOZ MWI NER
+AFG,economy_reference,capital_share,0.479204,1,similar,median of BFA COD HTI LBR LSO MDG MOZ MWI NER
+AFG,economy_reference,depreciation,0.0450174,1/year,similar,median of BFA COD HTI LBR LSO MDG MOZ MWI NER
+AFG,economy_reference,investment_rate,0.273596,1,similar,median of BFA COD HTI LBR LSO MDG MOZ MWI NER
+AFG,economy_reference,skill_growth_mean,0.00787133,1/year,similar,median of BFA COD HTI LBR LSO MDG MOZ MWI NER
+AFG,economy_reference,tfp_growth_mean,-0.00827693,1/year,similar,median of BFA COD HTI LBR LSO MDG MOZ MWI NER
+AFG,poverty,food_line,5.03344,USD2021PPP/people/day,similar,median of BFA COD HTI LBR LSO MDG MOZ MWI NER
+AFG,poverty,poverty_line,2.98263,USD2021PPP/people/day,published,"World Bank PIP 2023: line that gives the published share, as tools/make_wb_pip_pack.py"
+AGO,health,sanitation_gain,0.608738,%/year,published,"pack wdi_health_2026, years 2013-2022"
+AGO,health,sanitation_start,50.2951,%,published,"pack wdi_health_2026, years 2022"
+ARG,health,sanitation_gain,0.414929,%/year,published,"pack wdi_health_2026, years 2010-2016"
+ARG,health,sanitation_start,94.821,%,published,"pack wdi_health_2026, years 2016"
+ARG,health,spread_reference,0.724561,1,similar,median of CHL CHN CRI DOM MEX MUS SRB TTO URY
+ARG,poverty,consumption,0,1,similar,median of CHL CHN CRI DOM MEX MUS SRB TTO URY
+ARG,poverty,food_line,8.81363,USD2021PPP/people/day,similar,median of CHL CHN CRI DOM MEX MUS SRB TTO URY
+ARG,poverty,mean_start,24.1026,USD2021PPP/people/day,similar,median of CHL CHN CRI DOM MEX MUS SRB TTO URY
+ARG,poverty,poverty_line,2.65801,USD2021PPP/people/day,similar,median of CHL CHN CRI DOM MEX MUS SRB TTO URY
+ARG,poverty,spread_start,0.724561,1,similar,median of CHL CHN CRI DOM MEX MUS SRB TTO URY
+AZE,economy,skill_growth_mean,0.00866074,1/year,similar,median of ALB ARM BRA BWA CHN COL DOM GAB MEX
+AZE,economy,tfp_growth_mean,-9.56153e-05,1/year,similar,median of ALB ARM BRA BWA CHN COL DOM GAB MEX
+AZE,economy_reference,skill_growth_mean,0.00866074,1/year,similar,median of ALB ARM BRA BWA CHN COL DOM GAB MEX
+AZE,economy_reference,tfp_growth_mean,-9.56153e-05,1/year,similar,median of ALB ARM BRA BWA CHN COL DOM GAB MEX
+AZE,poverty,food_line,8.00301,USD2021PPP/people/day,similar,median of ALB ARM BRA BWA CHN COL DOM GAB MEX
+AZE,poverty,poverty_line,2.42151,USD2021PPP/people/day,published,"World Bank PIP 2023: line that gives the published share, as tools/make_wb_pip_pack.py"
+BDI,cereals,all_kcal_mean,2121.65,kcal/people/day,similar,median of BFA COD HTI LBR LSO MDG MOZ MWI NER
+BDI,cereals,balance_production_mean,604160,t/year,similar,"median of BFA COD HTI LBR LSO MDG MOZ MWI NER: own harvest, net imports per person and uses as in these countries"
+BDI,cereals,exports_mean,0,t/year,similar,"median of BFA COD HTI LBR LSO MDG MOZ MWI NER: own harvest, net imports per person and uses as in these countries"
+BDI,cereals,feed_mean,84357.3,t/year,similar,"median of BFA COD HTI LBR LSO MDG MOZ MWI NER: own harvest, net imports per person and uses as in these countries"
+BDI,cereals,food_kcal_mean,681.557,kcal/people/day,similar,"median of BFA COD HTI LBR LSO MDG MOZ MWI NER: own harvest, net imports per person and uses as in these countries"
+BDI,cereals,food_kg_mean,89.9952,kg/people/year,similar,"median of BFA COD HTI LBR LSO MDG MOZ MWI NER: own harvest, net imports per person and uses as in these countries"
+BDI,cereals,food_mean,1.13547e+06,t/year,similar,"median of BFA COD HTI LBR LSO MDG MOZ MWI NER: own harvest, net imports per person and uses as in these countries"
+BDI,cereals,imports_mean,684700,t/year,similar,"median of BFA COD HTI LBR LSO MDG MOZ MWI NER: own harvest, net imports per person and uses as in these countries"
+BDI,cereals,supply_mean,1.28886e+06,t/year,similar,"median of BFA COD HTI LBR LSO MDG MOZ MWI NER: own harvest, net imports per person and uses as in these countries"
+BHR,cereals,all_kcal_mean,3470.35,kcal/people/day,published,"pack fao_food_balances_2026, years 2019-2024"
+BHR,cereals,area,1,ha,set,"FAO publishes no cereal harvest, taken as 1 t"
+BHR,cereals,balance_production_mean,1,t/year,set,the harvest of the country
+BHR,cereals,exports_mean,52666.7,t/year,published,"pack fao_food_balances_2026, years 2019-2024"
+BHR,cereals,feed_mean,23333.3,t/year,published,"pack fao_food_balances_2026, years 2019-2024"
+BHR,cereals,food_kcal_mean,1081.38,kcal/people/day,published,"pack fao_food_balances_2026, years 2019-2024"
+BHR,cereals,food_kg_mean,161.552,kg/people/year,published,"pack fao_food_balances_2026, years 2019-2024"
+BHR,cereals,food_mean,247333,t/year,published,"pack fao_food_balances_2026, years 2019-2024"
+BHR,cereals,harvest_mean,1,t/year,set,"FAO publishes no cereal harvest, taken as 1 t"
+BHR,cereals,imports_mean,339500,t/year,published,"pack fao_food_balances_2026, years 2019-2024"
+BHR,cereals,maize_share,0,1,set,"FAO publishes no cereal harvest, taken as 1 t"
+BHR,cereals,rice_share,0,1,set,"FAO publishes no cereal harvest, taken as 1 t"
+BHR,cereals,supply_mean,275000,t/year,published,"pack fao_food_balances_2026, years 2019-2024"
+BHR,cereals,wheat_share,0,1,set,"FAO publishes no cereal harvest, taken as 1 t"
+BHR,cereals,yield_gain,0,t/ha/year,set,"FAO publishes no cereal harvest, taken as 1 t"
+BHR,cereals,yield_start,1,t/ha,set,"FAO publishes no cereal harvest, taken as 1 t"
+BHR,poverty,food_line,21.6456,USD2021PPP/people/day,similar,median of AUS CAN DEU FIN FRA GBR ITA KOR SWE
+BHR,poverty,poverty_line,7.15055,USD2021PPP/people/day,published,"World Bank PIP 2023: line that gives the published share, as tools/make_wb_pip_pack.py"
+BIH,cereals,stress_start,4.78966,%,similar,median of ALB ARM BRA BWA CHN COL DOM GAB MEX
+BIH,economy,skill_growth_mean,0.00866074,1/year,similar,median of ALB ARM BRA BWA CHN COL DOM GAB MEX
+BIH,economy,tfp_growth_mean,-9.56153e-05,1/year,similar,median of ALB ARM BRA BWA CHN COL DOM GAB MEX
+BIH,economy_reference,skill_growth_mean,0.00866074,1/year,similar,median of ALB ARM BRA BWA CHN COL DOM GAB MEX
+BIH,economy_reference,tfp_growth_mean,-9.56153e-05,1/year,similar,median of ALB ARM BRA BWA CHN COL DOM GAB MEX
+BIH,freshwater,agriculture_share,70.8908,%,similar,median of ALB ARM BRA BWA CHN COL DOM GAB MEX
+BIH,freshwater,domestic_share,20.1294,%,similar,median of ALB ARM BRA BWA CHN COL DOM GAB MEX
+BIH,freshwater,industry_share,8.85576,%,similar,median of ALB ARM BRA BWA CHN COL DOM GAB MEX
+BIH,freshwater,stress,4.78966,%,similar,median of ALB ARM BRA BWA CHN COL DOM GAB MEX
+BIH,health,sanitation_gain,0.0207391,%/year,published,"pack wdi_health_2026, years 2010-2018"
+BIH,health,sanitation_start,95.3851,%,published,"pack wdi_health_2026, years 2018"
+BIH,poverty,food_line,8.00301,USD2021PPP/people/day,similar,median of ALB ARM BRA BWA CHN COL DOM GAB MEX
+BIH,poverty,poverty_line,3.56676,USD2021PPP/people/day,published,"World Bank PIP 2023: line that gives the published share, as tools/make_wb_pip_pack.py"
+BLR,economy,skill_growth_mean,0.00658516,1/year,similar,median of BGR CHL CRI MUS MYS SRB TTO TUR URY
+BLR,economy,tfp_growth_mean,0.00184426,1/year,similar,median of BGR CHL CRI MUS MYS SRB TTO TUR URY
+BLR,economy_reference,skill_growth_mean,0.00658516,1/year,similar,median of BGR CHL CRI MUS MYS SRB TTO TUR URY
+BLR,economy_reference,tfp_growth_mean,0.00184426,1/year,similar,median of BGR CHL CRI MUS MYS SRB TTO TUR URY
+BLR,poverty,food_line,19.2324,USD2021PPP/people/day,similar,median of BGR CHL CRI MUS MYS SRB TTO TUR URY
+BLR,poverty,poverty_line,4.7383,USD2021PPP/people/day,published,"World Bank PIP 2023: line that gives the published share, as tools/make_wb_pip_pack.py"
+CAF,cereals,all_kcal_mean,2121.65,kcal/people/day,similar,median of BFA COD HTI LBR LSO MDG MOZ MWI NER
+CAF,cereals,balance_production_mean,217776,t/year,similar,"median of BFA COD HTI LBR LSO MDG MOZ MWI NER: own harvest, net imports per person and uses as in these countries"
+CAF,cereals,exports_mean,0,t/year,similar,"median of BFA COD HTI LBR LSO MDG MOZ MWI NER: own harvest, net imports per person and uses as in these countries"
+CAF,cereals,feed_mean,32047.1,t/year,similar,"median of BFA COD HTI LBR LSO MDG MOZ MWI NER: own harvest, net imports per person and uses as in these countries"
+CAF,cereals,food_kcal_mean,652.117,kcal/people/day,similar,"median of BFA COD HTI LBR LSO MDG MOZ MWI NER: own harvest, net imports per person and uses as in these countries"
+CAF,cereals,food_kg_mean,86.1078,kg/people/year,similar,"median of BFA COD HTI LBR LSO MDG MOZ MWI NER: own harvest, net imports per person and uses as in these countries"
+CAF,cereals,food_mean,431360,t/year,similar,"median of BFA COD HTI LBR LSO MDG MOZ MWI NER: own harvest, net imports per person and uses as in these countries"
+CAF,cereals,imports_mean,271858,t/year,similar,"median of BFA COD HTI LBR LSO MDG MOZ MWI NER: own harvest, net imports per person and uses as in these countries"
+CAF,cereals,supply_mean,489634,t/year,similar,"median of BFA COD HTI LBR LSO MDG MOZ MWI NER: own harvest, net imports per person and uses as in these countries"
+COG,health,sanitation_gain,0.387941,%/year,published,"pack wdi_health_2026, years 2012-2021"
+COG,health,sanitation_start,20.5548,%,published,"pack wdi_health_2026, years 2021"
+CUB,cereals,all_kcal_mean,3361.98,kcal/people/day,published,"pack fao_food_balances_2026, years 2010-2019"
+CUB,cereals,balance_production_mean,885000,t/year,published,"pack fao_food_balances_2026, years 2010-2019"
+CUB,cereals,exports_mean,800,t/year,published,"pack fao_food_balances_2026, years 2010-2019"
+CUB,cereals,feed_mean,1.0692e+06,t/year,published,"pack fao_food_balances_2026, years 2010-2019"
+CUB,cereals,food_kcal_mean,1115.49,kcal/people/day,published,"pack fao_food_balances_2026, years 2010-2019"
+CUB,cereals,food_kg_mean,238.741,kg/people/year,published,"pack fao_food_balances_2026, years 2010-2019"
+CUB,cereals,food_mean,2.6908e+06,t/year,published,"pack fao_food_balances_2026, years 2010-2019"
+CUB,cereals,imports_mean,3.0876e+06,t/year,published,"pack fao_food_balances_2026, years 2010-2019"
+CUB,cereals,income,10643,USD2021PPP/people/year,published,GDP per person of the Maddison Project 2023 to 2022 x 1.366 (to 2021 international dollars); years 2013-2022
+CUB,cereals,supply_mean,3.9674e+06,t/year,published,"pack fao_food_balances_2026, years 2010-2019"
+CUB,co2,gdp_pp_gain,-0.129649,USD2021PPP/people/year/year,published,GDP per person of the Maddison Project 2023 to 2022 x 1.366 (to 2021 international dollars); years 2013-2022
+CUB,co2,gdp_pp_start,10642.2,USD2021PPP/people/year,published,GDP per person of the Maddison Project 2023 to 2022 x 1.366 (to 2021 international dollars); years 2013-2022
+CUB,co2,intensity_gain,-7.1237e-06,tCO2/USD2021PPP/year,published,GDP per person of the Maddison Project 2023 to 2022 x 1.366 (to 2021 international dollars); years 2013-2022
+CUB,co2,intensity_start,0.000162606,tCO2/USD2021PPP,published,GDP per person of the Maddison Project 2023 to 2022 x 1.366 (to 2021 international dollars); years 2013-2022
+CUB,economy,capital_output_start,3.94397,year,similar,median of BOL GTM IND JAM JOR MAR NAM PHL SWZ
+CUB,economy,capital_share,0.504165,1,similar,median of BOL GTM IND JAM JOR MAR NAM PHL SWZ
+CUB,economy,depreciation,0.0521908,1/year,similar,median of BOL GTM IND JAM JOR MAR NAM PHL SWZ
+CUB,economy,gdp_pp_gain,-0.129649,USD2021PPP/people/year/year,published,GDP per person of the Maddison Project 2023 to 2022 x 1.366 (to 2021 international dollars); years 2013-2022
+CUB,economy,gdp_pp_start,10642.2,USD2021PPP/people/year,published,GDP per person of the Maddison Project 2023 to 2022 x 1.366 (to 2021 international dollars); years 2013-2022
+CUB,economy,gdp_start,1.15332e+11,USD2021PPP/year,published,GDP per person of the Maddison Project 2023 to 2022 x 1.366 (to 2021 international dollars); years 2022
+CUB,economy,investment_rate,0.34989,1,similar,median of BOL GTM IND JAM JOR MAR NAM PHL SWZ
+CUB,economy,skill_growth_mean,0.00981494,1/year,similar,median of BOL GTM IND JAM JOR MAR NAM PHL SWZ
+CUB,economy,tfp_growth_mean,-0.00426155,1/year,similar,median of BOL GTM IND JAM JOR MAR NAM PHL SWZ
+CUB,economy_reference,capital_output_start,3.94397,year,similar,median of BOL GTM IND JAM JOR MAR NAM PHL SWZ
+CUB,economy_reference,capital_share,0.504165,1,similar,median of BOL GTM IND JAM JOR MAR NAM PHL SWZ
+CUB,economy_reference,depreciation,0.0521908,1/year,similar,median of BOL GTM IND JAM JOR MAR NAM PHL SWZ
+CUB,economy_reference,gdp_pp_gain,-0.129649,USD2021PPP/people/year/year,published,GDP per person of the Maddison Project 2023 to 2022 x 1.366 (to 2021 international dollars); years 2013-2022
+CUB,economy_reference,gdp_pp_start,10642.2,USD2021PPP/people/year,published,GDP per person of the Maddison Project 2023 to 2022 x 1.366 (to 2021 international dollars); years 2013-2022
+CUB,economy_reference,gdp_start,1.15332e+11,USD2021PPP/year,published,GDP per person of the Maddison Project 2023 to 2022 x 1.366 (to 2021 international dollars); years 2022
+CUB,economy_reference,investment_rate,0.34989,1,similar,median of BOL GTM IND JAM JOR MAR NAM PHL SWZ
+CUB,economy_reference,skill_growth_mean,0.00981494,1/year,similar,median of BOL GTM IND JAM JOR MAR NAM PHL SWZ
+CUB,economy_reference,tfp_growth_mean,-0.00426155,1/year,similar,median of BOL GTM IND JAM JOR MAR NAM PHL SWZ
+CUB,finance,debt_start,0.669892,1,similar,median of BOL GTM IND JAM JOR MAR NAM PHL SWZ
+CUB,finance,primary_start,-0.0168699,1/year,similar,median of BOL GTM IND JAM JOR MAR NAM PHL SWZ
+CUB,finance,rate_learned,0.0199852,1/year,similar,median of BOL GTM IND JAM JOR MAR NAM PHL SWZ
+CUB,freshwater,gdp_data,1.15332e+11,USD2021PPP/year,published,GDP per person of the Maddison Project 2023 to 2022 x 1.366 (to 2021 international dollars); years 2022
+CUB,health,gdp_pp_start,10447.4,USD2021PPP/people/year,published,GDP per person of the Maddison Project 2023 to 2022 x 1.366 (to 2021 international dollars); years 2022
+CUB,poverty,food_line,5.62295,USD2021PPP/people/day,similar,median of BOL GTM IND JAM JOR MAR NAM PHL SWZ
+CUB,poverty,gdp_pp_start,10447.4,USD2021PPP/people/year,published,GDP per person of the Maddison Project 2023 to 2022 x 1.366 (to 2021 international dollars); years 2022
+CUB,poverty,poverty_line,2.95902,USD2021PPP/people/day,published,"World Bank PIP 2023: line that gives the published share, as tools/make_wb_pip_pack.py"
+DJI,economy,skill_growth_mean,0.0102599,1/year,similar,median of BGD CIV GHA HND KEN KGZ MRT NGA PAK
+DJI,economy,tfp_growth_mean,0.00567796,1/year,similar,median of BGD CIV GHA HND KEN KGZ MRT NGA PAK
+DJI,economy_reference,skill_growth_mean,0.0102599,1/year,similar,median of BGD CIV GHA HND KEN KGZ MRT NGA PAK
+DJI,economy_reference,tfp_growth_mean,0.00567796,1/year,similar,median of BGD CIV GHA HND KEN KGZ MRT NGA PAK
+DJI,health,sanitation_gain,0.913165,%/year,published,"pack wdi_health_2026, years 2014-2023"
+DJI,health,sanitation_start,67.0235,%,published,"pack wdi_health_2026, years 2023"
+DJI,poverty,food_line,5.62069,USD2021PPP/people/day,similar,median of BGD CIV GHA HND KEN KGZ MRT NGA PAK
+DJI,poverty,poverty_line,2.87102,USD2021PPP/people/day,published,"World Bank PIP 2023: line that gives the published share, as tools/make_wb_pip_pack.py"
+ERI,cereals,all_kcal_mean,2438.33,kcal/people/day,similar,median of BFA ETH GMB HTI LSO MLI SLE TGO UGA
+ERI,cereals,balance_production_mean,305283,t/year,similar,"median of BFA ETH GMB HTI LSO MLI SLE TGO UGA: own harvest, net imports per person and uses as in these countries"
+ERI,cereals,exports_mean,0,t/year,similar,"median of BFA ETH GMB HTI LSO MLI SLE TGO UGA: own harvest, net imports per person and uses as in these countries"
+ERI,cereals,feed_mean,23139,t/year,similar,"median of BFA ETH GMB HTI LSO MLI SLE TGO UGA: own harvest, net imports per person and uses as in these countries"
+ERI,cereals,food_kcal_mean,1019.87,kcal/people/day,similar,"median of BFA ETH GMB HTI LSO MLI SLE TGO UGA: own harvest, net imports per person and uses as in these countries"
+ERI,cereals,food_kg_mean,142.277,kg/people/year,similar,"median of BFA ETH GMB HTI LSO MLI SLE TGO UGA: own harvest, net imports per person and uses as in these countries"
+ERI,cereals,food_mean,471045,t/year,similar,"median of BFA ETH GMB HTI LSO MLI SLE TGO UGA: own harvest, net imports per person and uses as in these countries"
+ERI,cereals,imports_mean,296069,t/year,similar,"median of BFA ETH GMB HTI LSO MLI SLE TGO UGA: own harvest, net imports per person and uses as in these countries"
+ERI,cereals,income,2410.45,USD2021PPP/people/year,published,no GDP published for these years: GDP per person of the neighbour Ethiopia; years 2015-2024
+ERI,cereals,supply_mean,601352,t/year,similar,"median of BFA ETH GMB HTI LSO MLI SLE TGO UGA: own harvest, net imports per person and uses as in these countries"
+ERI,co2,gdp_pp_gain,97.0757,USD2021PPP/people/year/year,published,no GDP published for these years: GDP per person of the neighbour Ethiopia; years 2015-2024
+ERI,co2,gdp_pp_start,2847.29,USD2021PPP/people/year,published,no GDP published for these years: GDP per person of the neighbour Ethiopia; years 2015-2024
+ERI,co2,intensity_gain,-1.56731e-06,tCO2/USD2021PPP/year,published,no GDP published for these years: GDP per person of the neighbour Ethiopia; years 2015-2024
+ERI,co2,intensity_start,7.55256e-05,tCO2/USD2021PPP,published,no GDP published for these years: GDP per person of the neighbour Ethiopia; years 2015-2024
+ERI,economy,capital_output_start,2.31419,year,similar,median of BFA ETH GMB HTI LSO MLI SLE TGO UGA
+ERI,economy,capital_share,0.479204,1,similar,median of BFA ETH GMB HTI LSO MLI SLE TGO UGA
+ERI,economy,depreciation,0.0474777,1/year,similar,median of BFA ETH GMB HTI LSO MLI SLE TGO UGA
+ERI,economy,gdp_pp_gain,97.0757,USD2021PPP/people/year/year,published,no GDP published for these years: GDP per person of the neighbour Ethiopia; years 2015-2024
+ERI,economy,gdp_pp_start,2847.29,USD2021PPP/people/year,published,no GDP published for these years: GDP per person of the neighbour Ethiopia; years 2015-2024
+ERI,economy,gdp_start,1.0192e+10,USD2021PPP/year,published,no GDP published for these years: GDP per person of the neighbour Ethiopia; years 2024
+ERI,economy,investment_rate,0.290126,1,similar,median of BFA ETH GMB HTI LSO MLI SLE TGO UGA
+ERI,economy,skill_growth_mean,0.0119456,1/year,similar,median of BFA ETH GMB HTI LSO MLI SLE TGO UGA
+ERI,economy,tfp_growth_mean,-0.00522076,1/year,similar,median of BFA ETH GMB HTI LSO MLI SLE TGO UGA
+ERI,economy_reference,capital_output_start,2.31419,year,similar,median of BFA ETH GMB HTI LSO MLI SLE TGO UGA
+ERI,economy_reference,capital_share,0.479204,1,similar,median of BFA ETH GMB HTI LSO MLI SLE TGO UGA
+ERI,economy_reference,depreciation,0.0474777,1/year,similar,median of BFA ETH GMB HTI LSO MLI SLE TGO UGA
+ERI,economy_reference,gdp_pp_gain,97.0757,USD2021PPP/people/year/year,published,no GDP published for these years: GDP per person of the neighbour Ethiopia; years 2015-2024
+ERI,economy_reference,gdp_pp_start,2847.29,USD2021PPP/people/year,published,no GDP published for these years: GDP per person of the neighbour Ethiopia; years 2015-2024
+ERI,economy_reference,gdp_start,1.0192e+10,USD2021PPP/year,published,no GDP published for these years: GDP per person of the neighbour Ethiopia; years 2024
+ERI,economy_reference,investment_rate,0.290126,1,similar,median of BFA ETH GMB HTI LSO MLI SLE TGO UGA
+ERI,economy_reference,skill_growth_mean,0.0119456,1/year,similar,median of BFA ETH GMB HTI LSO MLI SLE TGO UGA
+ERI,economy_reference,tfp_growth_mean,-0.00522076,1/year,similar,median of BFA ETH GMB HTI LSO MLI SLE TGO UGA
+ERI,finance,debt_start,2.60393,1,published,"pack imf_weo_fiscal_2026, years 2019"
+ERI,finance,primary_start,0.0447883,1/year,published,"pack imf_weo_fiscal_2026, years 2019"
+ERI,finance,rate_learned,0.040148,1/year,published,"pack imf_weo_fiscal_2026, years 2010-2019"
+ERI,freshwater,gdp_data,9.01438e+09,USD2021PPP/year,published,no GDP published for these years: GDP per person of the neighbour Ethiopia; years 2022
+ERI,health,gdp_pp_start,2855.36,USD2021PPP/people/year,published,no GDP published for these years: GDP per person of the neighbour Ethiopia; years 2024
+ERI,health,sanitation_gain,0.119392,%/year,published,"pack wdi_health_2026, years 2010-2016"
+ERI,health,sanitation_start,11.94,%,published,"pack wdi_health_2026, years 2016"
+ERI,poverty,food_line,4.47035,USD2021PPP/people/day,similar,median of BFA ETH GMB HTI LSO MLI SLE TGO UGA
+ERI,poverty,gdp_pp_start,2722.77,USD2021PPP/people/year,published,no GDP published for these years: GDP per person of the neighbour Ethiopia; years 2023
+ERI,poverty,poverty_line,2.81276,USD2021PPP/people/day,published,"World Bank PIP 2023: line that gives the published share, as tools/make_wb_pip_pack.py"
+GEO,economy,skill_growth_mean,0.00711913,1/year,similar,median of ARM BRA CHN CRI DOM MEX MUS SRB TTO
+GEO,economy,tfp_growth_mean,0.00184426,1/year,similar,median of ARM BRA CHN CRI DOM MEX MUS SRB TTO
+GEO,economy_reference,skill_growth_mean,0.00711913,1/year,similar,median of ARM BRA CHN CRI DOM MEX MUS SRB TTO
+GEO,economy_reference,tfp_growth_mean,0.00184426,1/year,similar,median of ARM BRA CHN CRI DOM MEX MUS SRB TTO
+GEO,poverty,food_line,8.07467,USD2021PPP/people/day,similar,median of ARM BRA CHN CRI DOM MEX MUS SRB TTO
+GEO,poverty,poverty_line,3.19581,USD2021PPP/people/day,published,"World Bank PIP 2023: line that gives the published share, as tools/make_wb_pip_pack.py"
+GIN,economy,skill_growth_mean,0.0123669,1/year,similar,median of BEN CMR GMB NPL RWA SEN SLE TZA ZMB
+GIN,economy,tfp_growth_mean,-0.00522076,1/year,similar,median of BEN CMR GMB NPL RWA SEN SLE TZA ZMB
+GIN,economy_reference,skill_growth_mean,0.0123669,1/year,similar,median of BEN CMR GMB NPL RWA SEN SLE TZA ZMB
+GIN,economy_reference,tfp_growth_mean,-0.00522076,1/year,similar,median of BEN CMR GMB NPL RWA SEN SLE TZA ZMB
+GIN,poverty,food_line,5.07525,USD2021PPP/people/day,similar,median of BEN CMR GMB NPL RWA SEN SLE TZA ZMB
+GIN,poverty,poverty_line,2.98976,USD2021PPP/people/day,published,"World Bank PIP 2023: line that gives the published share, as tools/make_wb_pip_pack.py"
+GNB,economy,capital_share,0.479204,1,similar,median of BFA ETH GMB HTI LSO MLI SLE TGO UGA
+GNB,economy,skill_growth_mean,0.0119456,1/year,similar,median of BFA ETH GMB HTI LSO MLI SLE TGO UGA
+GNB,economy,tfp_growth_mean,-0.00522076,1/year,similar,median of BFA ETH GMB HTI LSO MLI SLE TGO UGA
+GNB,economy_reference,capital_share,0.479204,1,similar,median of BFA ETH GMB HTI LSO MLI SLE TGO UGA
+GNB,economy_reference,skill_growth_mean,0.0119456,1/year,similar,median of BFA ETH GMB HTI LSO MLI SLE TGO UGA
+GNB,economy_reference,tfp_growth_mean,-0.00522076,1/year,similar,median of BFA ETH GMB HTI LSO MLI SLE TGO UGA
+GNB,poverty,food_line,4.47035,USD2021PPP/people/day,similar,median of BFA ETH GMB HTI LSO MLI SLE TGO UGA
+GNB,poverty,poverty_line,2.89662,USD2021PPP/people/day,published,"World Bank PIP 2023: line that gives the published share, as tools/make_wb_pip_pack.py"
+GNQ,cereals,all_kcal_mean,2933.99,kcal/people/day,similar,median of DZA ECU EGY IDN MDA PER PRY VNM ZAF
+GNQ,cereals,area,1,ha,set,"FAO publishes no cereal harvest, taken as 1 t"
+GNQ,cereals,balance_production_mean,1,t/year,similar,"median of DZA ECU EGY IDN MDA PER PRY VNM ZAF: own harvest, net imports per person and uses as in these countries"
+GNQ,cereals,exports_mean,0,t/year,similar,"median of DZA ECU EGY IDN MDA PER PRY VNM ZAF: own harvest, net imports per person and uses as in these countries"
+GNQ,cereals,feed_mean,41390.7,t/year,similar,"median of DZA ECU EGY IDN MDA PER PRY VNM ZAF: own harvest, net imports per person and uses as in these countries"
+GNQ,cereals,food_kcal_mean,234.059,kcal/people/day,similar,"median of DZA ECU EGY IDN MDA PER PRY VNM ZAF: own harvest, net imports per person and uses as in these countries"
+GNQ,cereals,food_kg_mean,33.8836,kg/people/year,similar,"median of DZA ECU EGY IDN MDA PER PRY VNM ZAF: own harvest, net imports per person and uses as in these countries"
+GNQ,cereals,food_mean,57853.8,t/year,similar,"median of DZA ECU EGY IDN MDA PER PRY VNM ZAF: own harvest, net imports per person and uses as in these countries"
+GNQ,cereals,harvest_mean,1,t/year,set,"FAO publishes no cereal harvest, taken as 1 t"
+GNQ,cereals,imports_mean,108259,t/year,similar,"median of DZA ECU EGY IDN MDA PER PRY VNM ZAF: own harvest, net imports per person and uses as in these countries"
+GNQ,cereals,maize_share,0,1,set,"FAO publishes no cereal harvest, taken as 1 t"
+GNQ,cereals,rice_share,0,1,set,"FAO publishes no cereal harvest, taken as 1 t"
+GNQ,cereals,supply_mean,108260,t/year,similar,"median of DZA ECU EGY IDN MDA PER PRY VNM ZAF: own harvest, net imports per person and uses as in these countries"
+GNQ,cereals,wheat_share,0,1,set,"FAO publishes no cereal harvest, taken as 1 t"
+GNQ,cereals,yield_gain,0,t/ha/year,set,"FAO publishes no cereal harvest, taken as 1 t"
+GNQ,cereals,yield_start,1,t/ha,set,"FAO publishes no cereal harvest, taken as 1 t"
+GNQ,economy,capital_share,0.479204,1,similar,median of DZA ECU EGY IDN MDA PER PRY VNM ZAF
+GNQ,economy,skill_growth_mean,0.00994287,1/year,similar,median of DZA ECU EGY IDN MDA PER PRY VNM ZAF
+GNQ,economy,tfp_growth_mean,-0.000870322,1/year,similar,median of DZA ECU EGY IDN MDA PER PRY VNM ZAF
+GNQ,economy_reference,capital_share,0.479204,1,similar,median of DZA ECU EGY IDN MDA PER PRY VNM ZAF
+GNQ,economy_reference,skill_growth_mean,0.00994287,1/year,similar,median of DZA ECU EGY IDN MDA PER PRY VNM ZAF
+GNQ,economy_reference,tfp_growth_mean,-0.000870322,1/year,similar,median of DZA ECU EGY IDN MDA PER PRY VNM ZAF
+GNQ,health,sanitation_gain,0.33178,%/year,published,"pack wdi_health_2026, years 2010-2017"
+GNQ,health,sanitation_start,66.3128,%,published,"pack wdi_health_2026, years 2017"
+GNQ,poverty,food_line,7.85263,USD2021PPP/people/day,similar,median of DZA ECU EGY IDN MDA PER PRY VNM ZAF
+GNQ,poverty,poverty_line,2.5736,USD2021PPP/people/day,published,"World Bank PIP 2023: line that gives the published share, as tools/make_wb_pip_pack.py"
+HKG,cereals,area,1,ha,set,"FAO publishes no cereal harvest, taken as 1 t"
+HKG,cereals,harvest_mean,1,t/year,set,"FAO publishes no cereal harvest, taken as 1 t"
+HKG,cereals,maize_share,0,1,set,"FAO publishes no cereal harvest, taken as 1 t"
+HKG,cereals,rice_share,0,1,set,"FAO publishes no cereal harvest, taken as 1 t"
+HKG,cereals,stress_start,25.2664,%,similar,median of ARE AUS AUT BEL DEU DNK NLD SWE USA
+HKG,cereals,wheat_share,0,1,set,"FAO publishes no cereal harvest, taken as 1 t"
+HKG,cereals,yield_gain,0,t/ha/year,set,"FAO publishes no cereal harvest, taken as 1 t"
+HKG,cereals,yield_start,1,t/ha,set,"FAO publishes no cereal harvest, taken as 1 t"
+HKG,freshwater,agriculture_share,5.23569,%,similar,median of ARE AUS AUT BEL DEU DNK NLD SWE USA
+HKG,freshwater,domestic_share,26.5317,%,similar,median of ARE AUS AUT BEL DEU DNK NLD SWE USA
+HKG,freshwater,industry_share,54.2997,%,similar,median of ARE AUS AUT BEL DEU DNK NLD SWE USA
+HKG,freshwater,stress,25.2664,%,similar,median of ARE AUS AUT BEL DEU DNK NLD SWE USA
+HKG,health,mortality_start,3.7,per1000births,similar,median of ARE AUS AUT BEL DEU DNK NLD SWE USA
+HKG,poverty,food_line,22.0762,USD2021PPP/people/day,similar,median of ARE AUS AUT BEL DEU DNK NLD SWE USA
+HKG,poverty,poverty_line,10.1149,USD2021PPP/people/day,published,"World Bank PIP 2023: line that gives the published share, as tools/make_wb_pip_pack.py"
+HRV,health,sanitation_gain,-0.0216325,%/year,published,"pack wdi_health_2026, years 2012-2021"
+HRV,health,sanitation_start,95.7937,%,published,"pack wdi_health_2026, years 2021"
+IRL,cereals,equipped,0,ha,set,FAO publishes no area: no irrigated cropland
+ISR,cereals,stress_start,131.999,%,published,"World Bank WDI, 2021"
+ISR,freshwater,agriculture_share,48.3969,%,published,"World Bank WDI, 2021"
+ISR,freshwater,domestic_share,38.1679,%,published,"World Bank WDI, 2021"
+ISR,freshwater,industry_share,4.00131,%,published,"World Bank WDI, 2021"
+ISR,freshwater,stress,131.999,%,published,"World Bank WDI, 2021"
+KHM,poverty,food_line,5.74916,USD2021PPP/people/day,similar,median of BGD CIV GHA HND KEN KGZ LAO MRT NGA
+KHM,poverty,poverty_line,2.83257,USD2021PPP/people/day,published,"World Bank PIP 2023: line that gives the published share, as tools/make_wb_pip_pack.py"
+KWT,poverty,food_line,17.8765,USD2021PPP/people/day,similar,median of CZE ESP EST JPN LTU POL PRT RUS SVN
+KWT,poverty,poverty_line,5.72098,USD2021PPP/people/day,published,"World Bank PIP 2023: line that gives the published share, as tools/make_wb_pip_pack.py"
+LBN,economy,skill_growth_mean,0.00981494,1/year,similar,median of BOL GTM IND JAM JOR MAR NAM PHL SWZ
+LBN,economy,tfp_growth_mean,-0.00426155,1/year,similar,median of BOL GTM IND JAM JOR MAR NAM PHL SWZ
+LBN,economy_reference,skill_growth_mean,0.00981494,1/year,similar,median of BOL GTM IND JAM JOR MAR NAM PHL SWZ
+LBN,economy_reference,tfp_growth_mean,-0.00426155,1/year,similar,median of BOL GTM IND JAM JOR MAR NAM PHL SWZ
+LBN,poverty,food_line,5.62295,USD2021PPP/people/day,similar,median of BOL GTM IND JAM JOR MAR NAM PHL SWZ
+LBN,poverty,poverty_line,2.98752,USD2021PPP/people/day,published,"World Bank PIP 2023: line that gives the published share, as tools/make_wb_pip_pack.py"
+LBY,economy,capital_output_start,3.737,year,similar,median of BOL ECU GTM IRQ JAM LKA MDA TUN ZAF
+LBY,economy,capital_share,0.473182,1,similar,median of BOL ECU GTM IRQ JAM LKA MDA TUN ZAF
+LBY,economy,depreciation,0.0502323,1/year,similar,median of BOL ECU GTM IRQ JAM LKA MDA TUN ZAF
+LBY,economy,investment_rate,0.251478,1,similar,median of BOL ECU GTM IRQ JAM LKA MDA TUN ZAF
+LBY,economy,skill_growth_mean,0.00787056,1/year,similar,median of BOL ECU GTM IRQ JAM LKA MDA TUN ZAF
+LBY,economy,tfp_growth_mean,-0.00656344,1/year,similar,median of BOL ECU GTM IRQ JAM LKA MDA TUN ZAF
+LBY,economy_reference,capital_output_start,3.737,year,similar,median of BOL ECU GTM IRQ JAM LKA MDA TUN ZAF
+LBY,economy_reference,capital_share,0.473182,1,similar,median of BOL ECU GTM IRQ JAM LKA MDA TUN ZAF
+LBY,economy_reference,depreciation,0.0502323,1/year,similar,median of BOL ECU GTM IRQ JAM LKA MDA TUN ZAF
+LBY,economy_reference,investment_rate,0.251478,1,similar,median of BOL ECU GTM IRQ JAM LKA MDA TUN ZAF
+LBY,economy_reference,skill_growth_mean,0.00787056,1/year,similar,median of BOL ECU GTM IRQ JAM LKA MDA TUN ZAF
+LBY,economy_reference,tfp_growth_mean,-0.00656344,1/year,similar,median of BOL ECU GTM IRQ JAM LKA MDA TUN ZAF
+LBY,poverty,food_line,7.19206,USD2021PPP/people/day,similar,median of BOL ECU GTM IRQ JAM LKA MDA TUN ZAF
+LBY,poverty,poverty_line,2.951,USD2021PPP/people/day,published,"World Bank PIP 2023: line that gives the published share, as tools/make_wb_pip_pack.py"
+MKD,economy,skill_growth_mean,0.00711913,1/year,similar,median of ARM BRA CHN CRI DOM MEX MUS SRB TTO
+MKD,economy,tfp_growth_mean,0.00184426,1/year,similar,median of ARM BRA CHN CRI DOM MEX MUS SRB TTO
+MKD,economy_reference,skill_growth_mean,0.00711913,1/year,similar,median of ARM BRA CHN CRI DOM MEX MUS SRB TTO
+MKD,economy_reference,tfp_growth_mean,0.00184426,1/year,similar,median of ARM BRA CHN CRI DOM MEX MUS SRB TTO
+MKD,poverty,food_line,8.07467,USD2021PPP/people/day,similar,median of ARM BRA CHN CRI DOM MEX MUS SRB TTO
+MKD,poverty,poverty_line,7.64562,USD2021PPP/people/day,published,"World Bank PIP 2023: line that gives the published share, as tools/make_wb_pip_pack.py"
+MMR,poverty,food_line,5.41559,USD2021PPP/people/day,similar,median of CIV CMR GHA HND KEN MRT NPL PAK SEN
+MMR,poverty,poverty_line,2.57716,USD2021PPP/people/day,published,"World Bank PIP 2023: line that gives the published share, as tools/make_wb_pip_pack.py"
+NIC,cereals,all_kcal_mean,2656.47,kcal/people/day,published,"pack fao_food_balances_2026, years 2013-2022"
+NIC,cereals,area,408565,ha,published,"pack fao_cereals_2025, years 2014-2023"
+NIC,cereals,balance_production_mean,895100,t/year,published,"pack fao_food_balances_2026, years 2013-2022"
+NIC,cereals,cropland,1.799e+06,ha,published,"pack fao_land_use_2026, years 2022"
+NIC,cereals,equipped,91580,ha,published,"pack fao_land_use_2026, years 2022"
+NIC,cereals,exports_mean,63100,t/year,published,"pack fao_food_balances_2026, years 2013-2022"
+NIC,cereals,feed_mean,193500,t/year,published,"pack fao_food_balances_2026, years 2013-2022"
+NIC,cereals,food_kcal_mean,1294,kcal/people/day,published,"pack fao_food_balances_2026, years 2013-2022"
+NIC,cereals,food_kg_mean,179.956,kg/people/year,published,"pack fao_food_balances_2026, years 2013-2022"
+NIC,cereals,food_mean,1.1462e+06,t/year,published,"pack fao_food_balances_2026, years 2013-2022"
+NIC,cereals,harvest_mean,890756,t/year,published,"pack fao_cereals_2025, years 2014-2023"
+NIC,cereals,imports_mean,736100,t/year,published,"pack fao_food_balances_2026, years 2013-2022"
+NIC,cereals,maize_share,0.420523,1,published,"pack fao_cereal_crops_2025, years 2014-2023"
+NIC,cereals,rice_share,0.499437,1,published,"pack fao_cereal_crops_2025, years 2014-2023"
+NIC,cereals,supply_mean,1.6231e+06,t/year,published,"pack fao_food_balances_2026, years 2013-2022"
+NIC,cereals,wheat_share,0,1,published,"pack fao_cereal_crops_2025, years 2014-2023"
+NIC,cereals,yield_gain,0.0667352,t/ha/year,published,"pack fao_cereals_2025, years 2014-2023"
+NIC,cereals,yield_start,2.55945,t/ha,published,"pack fao_cereals_2025, years 2014-2023"
+NIC,health,sanitation_gain,1.02042,%/year,similar,median of BGD CIV GHA HND KGZ LAO MAR MRT NGA
+NIC,health,sanitation_start,67.6172,%,similar,median of BGD CIV GHA HND KGZ LAO MAR MRT NGA
+NZL,poverty,food_line,19.8074,USD2021PPP/people/day,similar,median of CZE ESP GBR ITA JPN KOR LTU PRT SVN
+NZL,poverty,poverty_line,6.20324,USD2021PPP/people/day,published,"World Bank PIP 2023: line that gives the published share, as tools/make_wb_pip_pack.py"
+OMN,economy,skill_growth_mean,0.00633237,1/year,similar,median of BGR CYP GRC KAZ LVA MYS PAN SVK TUR
+OMN,economy,tfp_growth_mean,0.0045707,1/year,similar,median of BGR CYP GRC KAZ LVA MYS PAN SVK TUR
+OMN,economy_reference,skill_growth_mean,0.00633237,1/year,similar,median of BGR CYP GRC KAZ LVA MYS PAN SVK TUR
+OMN,economy_reference,tfp_growth_mean,0.0045707,1/year,similar,median of BGR CYP GRC KAZ LVA MYS PAN SVK TUR
+OMN,poverty,food_line,19.052,USD2021PPP/people/day,similar,median of BGR CYP GRC KAZ LVA MYS PAN SVK TUR
+OMN,poverty,poverty_line,4.41955,USD2021PPP/people/day,published,"World Bank PIP 2023: line that gives the published share, as tools/make_wb_pip_pack.py"
+PNG,cereals,equipped,0,ha,set,FAO publishes no area: no irrigated cropland
+PNG,economy,capital_output_start,3.06693,year,similar,median of BEN CMR KEN NPL PAK RWA SEN TZA ZMB
+PNG,economy,capital_share,0.462986,1,similar,median of BEN CMR KEN NPL PAK RWA SEN TZA ZMB
+PNG,economy,depreciation,0.046585,1/year,similar,median of BEN CMR KEN NPL PAK RWA SEN TZA ZMB
+PNG,economy,investment_rate,0.352824,1,similar,median of BEN CMR KEN NPL PAK RWA SEN TZA ZMB
+PNG,economy,skill_growth_mean,0.0131945,1/year,similar,median of BEN CMR KEN NPL PAK RWA SEN TZA ZMB
+PNG,economy,tfp_growth_mean,-0.0038181,1/year,similar,median of BEN CMR KEN NPL PAK RWA SEN TZA ZMB
+PNG,economy_reference,capital_output_start,3.06693,year,similar,median of BEN CMR KEN NPL PAK RWA SEN TZA ZMB
+PNG,economy_reference,capital_share,0.462986,1,similar,median of BEN CMR KEN NPL PAK RWA SEN TZA ZMB
+PNG,economy_reference,depreciation,0.046585,1/year,similar,median of BEN CMR KEN NPL PAK RWA SEN TZA ZMB
+PNG,economy_reference,investment_rate,0.352824,1,similar,median of BEN CMR KEN NPL PAK RWA SEN TZA ZMB
+PNG,economy_reference,skill_growth_mean,0.0131945,1/year,similar,median of BEN CMR KEN NPL PAK RWA SEN TZA ZMB
+PNG,economy_reference,tfp_growth_mean,-0.0038181,1/year,similar,median of BEN CMR KEN NPL PAK RWA SEN TZA ZMB
+PNG,poverty,food_line,5.19111,USD2021PPP/people/day,similar,median of BEN CMR KEN NPL PAK RWA SEN TZA ZMB
+PNG,poverty,poverty_line,3.0329,USD2021PPP/people/day,published,"World Bank PIP 2023: line that gives the published share, as tools/make_wb_pip_pack.py"
+PRK,cereals,all_kcal_mean,2044.87,kcal/people/day,published,"pack fao_food_balances_2026, years 2010-2018"
+PRK,cereals,balance_production_mean,4.813e+06,t/year,published,"pack fao_food_balances_2026, years 2010-2018"
+PRK,cereals,exports_mean,222.222,t/year,published,"pack fao_food_balances_2026, years 2010-2018"
+PRK,cereals,feed_mean,471444,t/year,published,"pack fao_food_balances_2026, years 2010-2018"
+PRK,cereals,food_kcal_mean,1281.12,kcal/people/day,published,"pack fao_food_balances_2026, years 2010-2018"
+PRK,cereals,food_kg_mean,182.366,kg/people/year,published,"pack fao_food_balances_2026, years 2010-2018"
+PRK,cereals,food_mean,4.64178e+06,t/year,published,"pack fao_food_balances_2026, years 2010-2018"
+PRK,cereals,imports_mean,837778,t/year,published,"pack fao_food_balances_2026, years 2010-2018"
+PRK,cereals,income,2318.1,USD2021PPP/people/year,published,GDP per person of the Maddison Project 2023 to 2022 x 1.366 (to 2021 international dollars); years 2013-2022
+PRK,cereals,supply_mean,6.19589e+06,t/year,published,"pack fao_food_balances_2026, years 2010-2018"
+PRK,co2,gdp_pp_gain,-40.116,USD2021PPP/people/year/year,published,GDP per person of the Maddison Project 2023 to 2022 x 1.366 (to 2021 international dollars); years 2013-2022
+PRK,co2,gdp_pp_start,2057.35,USD2021PPP/people/year,published,GDP per person of the Maddison Project 2023 to 2022 x 1.366 (to 2021 international dollars); years 2013-2022
+PRK,co2,intensity_gain,6.66852e-05,tCO2/USD2021PPP/year,published,GDP per person of the Maddison Project 2023 to 2022 x 1.366 (to 2021 international dollars); years 2013-2022
+PRK,co2,intensity_start,0.00130604,tCO2/USD2021PPP,published,GDP per person of the Maddison Project 2023 to 2022 x 1.366 (to 2021 international dollars); years 2013-2022
+PRK,economy,capital_output_start,2.92683,year,similar,median of BFA ETH HTI LBR LSO MDG MWI NER UGA
+PRK,economy,capital_share,0.479204,1,similar,median of BFA ETH HTI LBR LSO MDG MWI NER UGA
+PRK,economy,depreciation,0.0450174,1/year,similar,median of BFA ETH HTI LBR LSO MDG MWI NER UGA
+PRK,economy,gdp_pp_gain,-40.116,USD2021PPP/people/year/year,published,GDP per person of the Maddison Project 2023 to 2022 x 1.366 (to 2021 international dollars); years 2013-2022
+PRK,economy,gdp_pp_start,2057.35,USD2021PPP/people/year,published,GDP per person of the Maddison Project 2023 to 2022 x 1.366 (to 2021 international dollars); years 2013-2022
+PRK,economy,gdp_start,5.65213e+10,USD2021PPP/year,published,GDP per person of the Maddison Project 2023 to 2022 x 1.366 (to 2021 international dollars); years 2022
+PRK,economy,investment_rate,0.300992,1,similar,median of BFA ETH HTI LBR LSO MDG MWI NER UGA
+PRK,economy,skill_growth_mean,0.0136451,1/year,similar,median of BFA ETH HTI LBR LSO MDG MWI NER UGA
+PRK,economy,tfp_growth_mean,-0.00972927,1/year,similar,median of BFA ETH HTI LBR LSO MDG MWI NER UGA
+PRK,economy_reference,capital_output_start,2.92683,year,similar,median of BFA ETH HTI LBR LSO MDG MWI NER UGA
+PRK,economy_reference,capital_share,0.479204,1,similar,median of BFA ETH HTI LBR LSO MDG MWI NER UGA
+PRK,economy_reference,depreciation,0.0450174,1/year,similar,median of BFA ETH HTI LBR LSO MDG MWI NER UGA
+PRK,economy_reference,gdp_pp_gain,-40.116,USD2021PPP/people/year/year,published,GDP per person of the Maddison Project 2023 to 2022 x 1.366 (to 2021 international dollars); years 2013-2022
+PRK,economy_reference,gdp_pp_start,2057.35,USD2021PPP/people/year,published,GDP per person of the Maddison Project 2023 to 2022 x 1.366 (to 2021 international dollars); years 2013-2022
+PRK,economy_reference,gdp_start,5.65213e+10,USD2021PPP/year,published,GDP per person of the Maddison Project 2023 to 2022 x 1.366 (to 2021 international dollars); years 2022
+PRK,economy_reference,investment_rate,0.300992,1,similar,median of BFA ETH HTI LBR LSO MDG MWI NER UGA
+PRK,economy_reference,skill_growth_mean,0.0136451,1/year,similar,median of BFA ETH HTI LBR LSO MDG MWI NER UGA
+PRK,economy_reference,tfp_growth_mean,-0.00972927,1/year,similar,median of BFA ETH HTI LBR LSO MDG MWI NER UGA
+PRK,finance,debt_start,0.517532,1,similar,median of BFA ETH HTI LBR LSO MDG MWI NER UGA
+PRK,finance,primary_start,-0.0142796,1/year,similar,median of BFA ETH HTI LBR LSO MDG MWI NER UGA
+PRK,finance,rate_learned,0.0229672,1/year,similar,median of BFA ETH HTI LBR LSO MDG MWI NER UGA
+PRK,freshwater,gdp_data,5.65213e+10,USD2021PPP/year,published,GDP per person of the Maddison Project 2023 to 2022 x 1.366 (to 2021 international dollars); years 2022
+PRK,health,gdp_pp_start,2142.9,USD2021PPP/people/year,published,GDP per person of the Maddison Project 2023 to 2022 x 1.366 (to 2021 international dollars); years 2022
+PRK,health,sanitation_gain,0.445099,%/year,published,"pack wdi_health_2026, years 2014-2023"
+PRK,health,sanitation_start,84.8185,%,published,"pack wdi_health_2026, years 2023"
+PRK,poverty,food_line,4.96315,USD2021PPP/people/day,similar,median of BFA ETH HTI LBR LSO MDG MWI NER UGA
+PRK,poverty,gdp_pp_start,2142.9,USD2021PPP/people/year,published,GDP per person of the Maddison Project 2023 to 2022 x 1.366 (to 2021 international dollars); years 2022
+PRK,poverty,poverty_line,2.86738,USD2021PPP/people/day,published,"World Bank PIP 2023: line that gives the published share, as tools/make_wb_pip_pack.py"
+PSE,cereals,all_kcal_mean,2438.33,kcal/people/day,similar,median of BEN CMR GMB NPL RWA SEN SLE TZA ZMB
+PSE,cereals,area,24216.7,ha,published,"pack fao_cereals_2025, years 2013-2022"
+PSE,cereals,balance_production_mean,55293.2,t/year,similar,"median of BEN CMR GMB NPL RWA SEN SLE TZA ZMB: own harvest, net imports per person and uses as in these countries"
+PSE,cereals,exports_mean,0,t/year,similar,"median of BEN CMR GMB NPL RWA SEN SLE TZA ZMB: own harvest, net imports per person and uses as in these countries"
+PSE,cereals,feed_mean,42271.7,t/year,similar,"median of BEN CMR GMB NPL RWA SEN SLE TZA ZMB: own harvest, net imports per person and uses as in these countries"
+PSE,cereals,food_kcal_mean,442.184,kcal/people/day,similar,"median of BEN CMR GMB NPL RWA SEN SLE TZA ZMB: own harvest, net imports per person and uses as in these countries"
+PSE,cereals,food_kg_mean,63.6808,kg/people/year,similar,"median of BEN CMR GMB NPL RWA SEN SLE TZA ZMB: own harvest, net imports per person and uses as in these countries"
+PSE,cereals,food_mean,322909,t/year,similar,"median of BEN CMR GMB NPL RWA SEN SLE TZA ZMB: own harvest, net imports per person and uses as in these countries"
+PSE,cereals,harvest_mean,55293.2,t/year,published,"pack fao_cereals_2025, years 2013-2022"
+PSE,cereals,imports_mean,383530,t/year,similar,"median of BEN CMR GMB NPL RWA SEN SLE TZA ZMB: own harvest, net imports per person and uses as in these countries"
+PSE,cereals,maize_share,0,1,published,"pack fao_cereal_crops_2025, years 2013-2022"
+PSE,cereals,rice_share,0,1,published,"pack fao_cereal_crops_2025, years 2013-2022"
+PSE,cereals,stress_start,47.7535,%,published,"World Bank WDI, 2021"
+PSE,cereals,supply_mean,438823,t/year,similar,"median of BEN CMR GMB NPL RWA SEN SLE TZA ZMB: own harvest, net imports per person and uses as in these countries"
+PSE,cereals,wheat_share,0.677693,1,published,"pack fao_cereal_crops_2025, years 2013-2022"
+PSE,cereals,yield_gain,0.0487673,t/ha/year,published,"pack fao_cereals_2025, years 2013-2022"
+PSE,cereals,yield_start,2.63997,t/ha,published,"pack fao_cereals_2025, years 2013-2022"
+PSE,co2,ch4_end,169025,tCH4/year,similar,"median of BEN CMR GMB NPL RWA SEN SLE TZA ZMB, per person"
+PSE,co2,ch4_slope,2612.5,tCH4/year/year,similar,"median of BEN CMR GMB NPL RWA SEN SLE TZA ZMB, per person"
+PSE,co2,fgases_end,0,tCO2/year,similar,"median of BEN CMR GMB NPL RWA SEN SLE TZA ZMB, per person"
+PSE,co2,fgases_slope,0,tCO2/year/year,similar,"median of BEN CMR GMB NPL RWA SEN SLE TZA ZMB, per person"
+PSE,co2,n2o_end,4403.8,tN2O/year,similar,"median of BEN CMR GMB NPL RWA SEN SLE TZA ZMB, per person"
+PSE,co2,n2o_slope,61.6102,tN2O/year/year,similar,"median of BEN CMR GMB NPL RWA SEN SLE TZA ZMB, per person"
+PSE,co2,so2_last,5594.54,tSO2/year,similar,"median of BEN CMR GMB NPL RWA SEN SLE TZA ZMB, per person"
+PSE,co2,so2_mean,5456.92,tSO2/year,similar,"median of BEN CMR GMB NPL RWA SEN SLE TZA ZMB, per person"
+PSE,co2,so2_slope,142.397,tSO2/year/year,similar,"median of BEN CMR GMB NPL RWA SEN SLE TZA ZMB, per person"
+PSE,economy,capital_share,0.441708,1,similar,median of BEN CMR GMB NPL RWA SEN SLE TZA ZMB
+PSE,economy,skill_growth_mean,0.0123669,1/year,similar,median of BEN CMR GMB NPL RWA SEN SLE TZA ZMB
+PSE,economy,tfp_growth_mean,-0.00522076,1/year,similar,median of BEN CMR GMB NPL RWA SEN SLE TZA ZMB
+PSE,economy_reference,capital_share,0.441708,1,similar,median of BEN CMR GMB NPL RWA SEN SLE TZA ZMB
+PSE,economy_reference,skill_growth_mean,0.0123669,1/year,similar,median of BEN CMR GMB NPL RWA SEN SLE TZA ZMB
+PSE,economy_reference,tfp_growth_mean,-0.00522076,1/year,similar,median of BEN CMR GMB NPL RWA SEN SLE TZA ZMB
+PSE,finance,debt_start,0.605268,1,similar,median of BEN CMR GMB NPL RWA SEN SLE TZA ZMB
+PSE,finance,primary_start,-0.0104723,1/year,similar,median of BEN CMR GMB NPL RWA SEN SLE TZA ZMB
+PSE,finance,rate_learned,0.0638374,1/year,similar,median of BEN CMR GMB NPL RWA SEN SLE TZA ZMB
+PSE,freshwater,agriculture_share,49.2245,%,published,"World Bank WDI, 2021"
+PSE,freshwater,domestic_share,56.4325,%,published,"World Bank WDI, 2021"
+PSE,freshwater,industry_share,8.89599,%,published,"World Bank WDI, 2021"
+PSE,freshwater,stress,47.7535,%,published,"World Bank WDI, 2021"
+PSE,poverty,food_line,5.07525,USD2021PPP/people/day,similar,median of BEN CMR GMB NPL RWA SEN SLE TZA ZMB
+PSE,poverty,poverty_line,3.11345,USD2021PPP/people/day,published,"World Bank PIP 2023: line that gives the published share, as tools/make_wb_pip_pack.py"
+QAT,cereals,all_kcal_mean,3317.2,kcal/people/day,published,"pack fao_food_balances_2026, years 2019-2024"
+QAT,cereals,balance_production_mean,1833.33,t/year,published,"pack fao_food_balances_2026, years 2019-2024"
+QAT,cereals,exports_mean,500,t/year,published,"pack fao_food_balances_2026, years 2019-2024"
+QAT,cereals,feed_mean,981167,t/year,published,"pack fao_food_balances_2026, years 2019-2024"
+QAT,cereals,food_kcal_mean,1314.06,kcal/people/day,published,"pack fao_food_balances_2026, years 2019-2024"
+QAT,cereals,food_kg_mean,199.648,kg/people/year,published,"pack fao_food_balances_2026, years 2019-2024"
+QAT,cereals,food_mean,576667,t/year,published,"pack fao_food_balances_2026, years 2019-2024"
+QAT,cereals,imports_mean,1.57767e+06,t/year,published,"pack fao_food_balances_2026, years 2019-2024"
+QAT,cereals,supply_mean,1.57717e+06,t/year,published,"pack fao_food_balances_2026, years 2019-2024"
+SAU,poverty,food_line,22.0762,USD2021PPP/people/day,similar,median of ARE AUS AUT BEL CAN DEU DNK NLD SWE
+SAU,poverty,poverty_line,7.28668,USD2021PPP/people/day,published,"World Bank PIP 2023: line that gives the published share, as tools/make_wb_pip_pack.py"
+SDN,poverty,food_line,5.03344,USD2021PPP/people/day,similar,median of BFA COD HTI LBR LSO MDG MOZ MWI NER
+SDN,poverty,poverty_line,2.87735,USD2021PPP/people/day,published,"World Bank PIP 2023: line that gives the published share, as tools/make_wb_pip_pack.py"
+SGP,cereals,all_kcal_mean,3478.37,kcal/people/day,similar,median of ARE AUT BEL CHE DNK NLD NOR SWE USA
+SGP,cereals,area,1,ha,set,"FAO publishes no cereal harvest, taken as 1 t"
+SGP,cereals,balance_production_mean,1,t/year,similar,"median of ARE AUT BEL CHE DNK NLD NOR SWE USA: own harvest, net imports per person and uses as in these countries"
+SGP,cereals,equipped,0,ha,set,FAO publishes no area: no irrigated cropland
+SGP,cereals,exports_mean,0,t/year,similar,"median of ARE AUT BEL CHE DNK NLD NOR SWE USA: own harvest, net imports per person and uses as in these countries"
+SGP,cereals,feed_mean,480604,t/year,similar,"median of ARE AUT BEL CHE DNK NLD NOR SWE USA: own harvest, net imports per person and uses as in these countries"
+SGP,cereals,food_kcal_mean,196.208,kcal/people/day,similar,"median of ARE AUT BEL CHE DNK NLD NOR SWE USA: own harvest, net imports per person and uses as in these countries"
+SGP,cereals,food_kg_mean,29.5697,kg/people/year,similar,"median of ARE AUT BEL CHE DNK NLD NOR SWE USA: own harvest, net imports per person and uses as in these countries"
+SGP,cereals,food_mean,167452,t/year,similar,"median of ARE AUT BEL CHE DNK NLD NOR SWE USA: own harvest, net imports per person and uses as in these countries"
+SGP,cereals,harvest_mean,1,t/year,set,"FAO publishes no cereal harvest, taken as 1 t"
+SGP,cereals,imports_mean,990092,t/year,similar,"median of ARE AUT BEL CHE DNK NLD NOR SWE USA: own harvest, net imports per person and uses as in these countries"
+SGP,cereals,maize_share,0,1,set,"FAO publishes no cereal harvest, taken as 1 t"
+SGP,cereals,rice_share,0,1,set,"FAO publishes no cereal harvest, taken as 1 t"
+SGP,cereals,supply_mean,990093,t/year,similar,"median of ARE AUT BEL CHE DNK NLD NOR SWE USA: own harvest, net imports per person and uses as in these countries"
+SGP,cereals,wheat_share,0,1,set,"FAO publishes no cereal harvest, taken as 1 t"
+SGP,cereals,yield_gain,0,t/ha/year,set,"FAO publishes no cereal harvest, taken as 1 t"
+SGP,cereals,yield_start,1,t/ha,set,"FAO publishes no cereal harvest, taken as 1 t"
+SGP,finance,primary_start,-0.00340282,1/year,similar,median of ARE AUT BEL CHE DNK NLD NOR SWE USA
+SGP,finance,rate_learned,0.00620276,1/year,similar,median of ARE AUT BEL CHE DNK NLD NOR SWE USA
+SGP,poverty,food_line,22.6453,USD2021PPP/people/day,similar,median of ARE AUT BEL CHE DNK NLD NOR SWE USA
+SGP,poverty,poverty_line,17.4575,USD2021PPP/people/day,published,"World Bank PIP 2023: line that gives the published share, as tools/make_wb_pip_pack.py"
+SLV,poverty,food_line,6.25325,USD2021PPP/people/day,similar,median of BOL GTM IRQ JAM JOR LKA MDA PHL TUN
+SLV,poverty,poverty_line,3.50797,USD2021PPP/people/day,published,"World Bank PIP 2023: line that gives the published share, as tools/make_wb_pip_pack.py"
+SOM,cereals,all_kcal_mean,2121.65,kcal/people/day,similar,median of BFA COD HTI LBR LSO MDG MOZ MWI NER
+SOM,cereals,balance_production_mean,172867,t/year,similar,"median of BFA COD HTI LBR LSO MDG MOZ MWI NER: own harvest, net imports per person and uses as in these countries"
+SOM,cereals,exports_mean,0,t/year,similar,"median of BFA COD HTI LBR LSO MDG MOZ MWI NER: own harvest, net imports per person and uses as in these countries"
+SOM,cereals,feed_mean,70463.2,t/year,similar,"median of BFA COD HTI LBR LSO MDG MOZ MWI NER: own harvest, net imports per person and uses as in these countries"
+SOM,cereals,food_kcal_mean,431.333,kcal/people/day,similar,"median of BFA COD HTI LBR LSO MDG MOZ MWI NER: own harvest, net imports per person and uses as in these countries"
+SOM,cereals,food_kg_mean,56.9547,kg/people/year,similar,"median of BFA COD HTI LBR LSO MDG MOZ MWI NER: own harvest, net imports per person and uses as in these countries"
+SOM,cereals,food_mean,948449,t/year,similar,"median of BFA COD HTI LBR LSO MDG MOZ MWI NER: own harvest, net imports per person and uses as in these countries"
+SOM,cereals,imports_mean,903711,t/year,similar,"median of BFA COD HTI LBR LSO MDG MOZ MWI NER: own harvest, net imports per person and uses as in these countries"
+SOM,cereals,supply_mean,1.07658e+06,t/year,similar,"median of BFA COD HTI LBR LSO MDG MOZ MWI NER: own harvest, net imports per person and uses as in these countries"
+SOM,economy,capital_output_start,2.99523,year,similar,median of BFA COD HTI LBR LSO MDG MOZ MWI NER
+SOM,economy,capital_share,0.479204,1,similar,median of BFA COD HTI LBR LSO MDG MOZ MWI NER
+SOM,economy,depreciation,0.0450174,1/year,similar,median of BFA COD HTI LBR LSO MDG MOZ MWI NER
+SOM,economy,investment_rate,0.273596,1,similar,median of BFA COD HTI LBR LSO MDG MOZ MWI NER
+SOM,economy,skill_growth_mean,0.00787133,1/year,similar,median of BFA COD HTI LBR LSO MDG MOZ MWI NER
+SOM,economy,tfp_growth_mean,-0.00827693,1/year,similar,median of BFA COD HTI LBR LSO MDG MOZ MWI NER
+SOM,economy_reference,capital_output_start,2.99523,year,similar,median of BFA COD HTI LBR LSO MDG MOZ MWI NER
+SOM,economy_reference,capital_share,0.479204,1,similar,median of BFA COD HTI LBR LSO MDG MOZ MWI NER
+SOM,economy_reference,depreciation,0.0450174,1/year,similar,median of BFA COD HTI LBR LSO MDG MOZ MWI NER
+SOM,economy_reference,investment_rate,0.273596,1,similar,median of BFA COD HTI LBR LSO MDG MOZ MWI NER
+SOM,economy_reference,skill_growth_mean,0.00787133,1/year,similar,median of BFA COD HTI LBR LSO MDG MOZ MWI NER
+SOM,economy_reference,tfp_growth_mean,-0.00827693,1/year,similar,median of BFA COD HTI LBR LSO MDG MOZ MWI NER
+SOM,finance,debt_start,0.525302,1,similar,median of BFA COD HTI LBR LSO MDG MOZ MWI NER
+SOM,finance,rate_learned,0.00138668,1/year,similar,median of BFA COD HTI LBR LSO MDG MOZ MWI NER
+SOM,poverty,food_line,5.03344,USD2021PPP/people/day,similar,median of BFA COD HTI LBR LSO MDG MOZ MWI NER
+SOM,poverty,poverty_line,3.1149,USD2021PPP/people/day,published,"World Bank PIP 2023: line that gives the published share, as tools/make_wb_pip_pack.py"
+SSD,cereals,all_kcal_mean,2121.65,kcal/people/day,similar,median of BFA COD HTI LBR LSO MDG MOZ MWI NER
+SSD,cereals,balance_production_mean,913845,t/year,similar,"median of BFA COD HTI LBR LSO MDG MOZ MWI NER: own harvest, net imports per person and uses as in these countries"
+SSD,cereals,exports_mean,0,t/year,similar,"median of BFA COD HTI LBR LSO MDG MOZ MWI NER: own harvest, net imports per person and uses as in these countries"
+SSD,cereals,feed_mean,98610.5,t/year,similar,"median of BFA COD HTI LBR LSO MDG MOZ MWI NER: own harvest, net imports per person and uses as in these countries"
+SSD,cereals,food_kcal_mean,920.252,kcal/people/day,similar,"median of BFA COD HTI LBR LSO MDG MOZ MWI NER: own harvest, net imports per person and uses as in these countries"
+SSD,cereals,food_kg_mean,121.513,kg/people/year,similar,"median of BFA COD HTI LBR LSO MDG MOZ MWI NER: own harvest, net imports per person and uses as in these countries"
+SSD,cereals,food_mean,1.32732e+06,t/year,similar,"median of BFA COD HTI LBR LSO MDG MOZ MWI NER: own harvest, net imports per person and uses as in these countries"
+SSD,cereals,imports_mean,592784,t/year,similar,"median of BFA COD HTI LBR LSO MDG MOZ MWI NER: own harvest, net imports per person and uses as in these countries"
+SSD,cereals,supply_mean,1.50663e+06,t/year,similar,"median of BFA COD HTI LBR LSO MDG MOZ MWI NER: own harvest, net imports per person and uses as in these countries"
+SSD,co2,gdp_pp_gain,-3.44474,USD2021PPP/people/year/year,published,GDP of the Penn World Table 11.0 to 2023; years 2014-2023
+SSD,co2,gdp_pp_start,948.903,USD2021PPP/people/year,published,GDP of the Penn World Table 11.0 to 2023; years 2014-2023
+SSD,co2,intensity_gain,1.24057e-05,tCO2/USD2021PPP/year,published,GDP of the Penn World Table 11.0 to 2023; years 2014-2023
+SSD,co2,intensity_start,0.000283871,tCO2/USD2021PPP,published,GDP of the Penn World Table 11.0 to 2023; years 2014-2023
+SSD,economy,capital_output_start,2.99523,year,similar,median of BFA COD HTI LBR LSO MDG MOZ MWI NER
+SSD,economy,capital_share,0.479204,1,similar,median of BFA COD HTI LBR LSO MDG MOZ MWI NER
+SSD,economy,depreciation,0.0450174,1/year,similar,median of BFA COD HTI LBR LSO MDG MOZ MWI NER
+SSD,economy,gdp_pp_gain,-3.44474,USD2021PPP/people/year/year,published,GDP of the Penn World Table 11.0 to 2023; years 2014-2023
+SSD,economy,gdp_pp_start,948.903,USD2021PPP/people/year,published,GDP of the Penn World Table 11.0 to 2023; years 2014-2023
+SSD,economy,gdp_start,1.03833e+10,USD2021PPP/year,published,GDP of the Penn World Table 11.0 to 2023; years 2023
+SSD,economy,investment_rate,0.273596,1,similar,median of BFA COD HTI LBR LSO MDG MOZ MWI NER
+SSD,economy,skill_growth_mean,0.00787133,1/year,similar,median of BFA COD HTI LBR LSO MDG MOZ MWI NER
+SSD,economy,tfp_growth_mean,-0.00827693,1/year,similar,median of BFA COD HTI LBR LSO MDG MOZ MWI NER
+SSD,economy_reference,capital_output_start,2.99523,year,similar,median of BFA COD HTI LBR LSO MDG MOZ MWI NER
+SSD,economy_reference,capital_share,0.479204,1,similar,median of BFA COD HTI LBR LSO MDG MOZ MWI NER
+SSD,economy_reference,depreciation,0.0450174,1/year,similar,median of BFA COD HTI LBR LSO MDG MOZ MWI NER
+SSD,economy_reference,gdp_pp_gain,-3.44474,USD2021PPP/people/year/year,published,GDP of the Penn World Table 11.0 to 2023; years 2014-2023
+SSD,economy_reference,gdp_pp_start,948.903,USD2021PPP/people/year,published,GDP of the Penn World Table 11.0 to 2023; years 2014-2023
+SSD,economy_reference,gdp_start,1.03833e+10,USD2021PPP/year,published,GDP of the Penn World Table 11.0 to 2023; years 2023
+SSD,economy_reference,investment_rate,0.273596,1,similar,median of BFA COD HTI LBR LSO MDG MOZ MWI NER
+SSD,economy_reference,skill_growth_mean,0.00787133,1/year,similar,median of BFA COD HTI LBR LSO MDG MOZ MWI NER
+SSD,economy_reference,tfp_growth_mean,-0.00827693,1/year,similar,median of BFA COD HTI LBR LSO MDG MOZ MWI NER
+SSD,freshwater,gdp_data,1.01266e+10,USD2021PPP/year,published,GDP of the Penn World Table 11.0 to 2023; years 2022
+SSD,health,gdp_pp_start,878.461,USD2021PPP/people/year,published,GDP of the Penn World Table 11.0 to 2023; years 2023
+SSD,poverty,food_line,5.03344,USD2021PPP/people/day,similar,median of BFA COD HTI LBR LSO MDG MOZ MWI NER
+SSD,poverty,gdp_pp_start,878.461,USD2021PPP/people/year,published,GDP of the Penn World Table 11.0 to 2023; years 2023
+SSD,poverty,poverty_line,3.05762,USD2021PPP/people/day,published,"World Bank PIP 2023: line that gives the published share, as tools/make_wb_pip_pack.py"
+SYR,co2,gdp_pp_gain,-141.933,USD2021PPP/people/year/year,published,"pack wdi_gdp_2026, years 2013-2022"
+SYR,co2,gdp_pp_start,4163.38,USD2021PPP/people/year,published,"pack wdi_gdp_2026, years 2013-2022"
+SYR,co2,intensity_gain,8.65765e-07,tCO2/USD2021PPP/year,published,"pack gcb_co2_2026, years 2013-2022"
+SYR,co2,intensity_start,0.000288666,tCO2/USD2021PPP,published,"pack gcb_co2_2026, years 2013-2022"
+SYR,economy,capital_share,0.462986,1,similar,median of BEN CMR KEN NPL PAK RWA SEN TZA ZMB
+SYR,economy,gdp_pp_gain,-141.933,USD2021PPP/people/year/year,published,"pack wdi_gdp_2026, years 2013-2022"
+SYR,economy,gdp_pp_start,4163.38,USD2021PPP/people/year,published,"pack wdi_gdp_2026, years 2013-2022"
+SYR,economy,gdp_start,1.02864e+11,USD2021PPP/year,published,"pack wdi_gdp_2026, years 2022"
+SYR,economy,tfp_growth_mean,-0.0038181,1/year,similar,median of BEN CMR KEN NPL PAK RWA SEN TZA ZMB
+SYR,economy_reference,capital_share,0.462986,1,similar,median of BEN CMR KEN NPL PAK RWA SEN TZA ZMB
+SYR,economy_reference,gdp_pp_gain,-141.933,USD2021PPP/people/year/year,published,"pack wdi_gdp_2026, years 2013-2022"
+SYR,economy_reference,gdp_pp_start,4163.38,USD2021PPP/people/year,published,"pack wdi_gdp_2026, years 2013-2022"
+SYR,economy_reference,gdp_start,1.02864e+11,USD2021PPP/year,published,"pack wdi_gdp_2026, years 2022"
+SYR,economy_reference,tfp_growth_mean,-0.0038181,1/year,similar,median of BEN CMR KEN NPL PAK RWA SEN TZA ZMB
+SYR,finance,debt_start,0.300244,1,published,"pack imf_weo_fiscal_2026, years 2010"
+SYR,finance,primary_start,-0.0725536,1/year,published,"pack imf_weo_fiscal_2026, years 2010"
+SYR,finance,rate_learned,0.0638374,1/year,similar,median of BEN CMR KEN NPL PAK RWA SEN TZA ZMB
+SYR,health,gdp_pp_start,4469.51,USD2021PPP/people/year,published,"pack wdi_gdp_2026, years 2022"
+SYR,poverty,food_line,5.19111,USD2021PPP/people/day,similar,median of BEN CMR KEN NPL PAK RWA SEN TZA ZMB
+SYR,poverty,gdp_pp_start,4469.51,USD2021PPP/people/year,published,"pack wdi_gdp_2026, years 2022"
+SYR,poverty,poverty_line,3.00382,USD2021PPP/people/day,published,"World Bank PIP 2023: line that gives the published share, as tools/make_wb_pip_pack.py"
+TCD,economy,skill_growth_mean,0.0119456,1/year,similar,median of BFA ETH GMB HTI LSO MLI SLE TGO UGA
+TCD,economy,tfp_growth_mean,-0.00522076,1/year,similar,median of BFA ETH GMB HTI LSO MLI SLE TGO UGA
+TCD,economy_reference,skill_growth_mean,0.0119456,1/year,similar,median of BFA ETH GMB HTI LSO MLI SLE TGO UGA
+TCD,economy_reference,tfp_growth_mean,-0.00522076,1/year,similar,median of BFA ETH GMB HTI LSO MLI SLE TGO UGA
+TCD,poverty,food_line,4.47035,USD2021PPP/people/day,similar,median of BFA ETH GMB HTI LSO MLI SLE TGO UGA
+TCD,poverty,poverty_line,3.06294,USD2021PPP/people/day,published,"World Bank PIP 2023: line that gives the published share, as tools/make_wb_pip_pack.py"
+THA,poverty,food_line,8.00301,USD2021PPP/people/day,similar,median of ALB ARM BRA CHN COL DOM GAB MEX SRB
+THA,poverty,poverty_line,2.10381,USD2021PPP/people/day,published,"World Bank PIP 2023: line that gives the published share, as tools/make_wb_pip_pack.py"
+TJK,health,sanitation_gain,0.124126,%/year,published,"pack wdi_health_2026, years 2014-2023"
+TJK,health,sanitation_start,95.9857,%,published,"pack wdi_health_2026, years 2023"
+TJK,poverty,food_line,5.20409,USD2021PPP/people/day,similar,median of BEN CMR KEN MRT NPL PAK SEN TZA ZMB
+TJK,poverty,poverty_line,2.7112,USD2021PPP/people/day,published,"World Bank PIP 2023: line that gives the published share, as tools/make_wb_pip_pack.py"
+TKM,economy,capital_share,0.584169,1,similar,median of ALB ARM BRA BWA COL EGY GAB IRN MNG
+TKM,economy,skill_growth_mean,0.00923838,1/year,similar,median of ALB ARM BRA BWA COL EGY GAB IRN MNG
+TKM,economy,tfp_growth_mean,0.00311504,1/year,similar,median of ALB ARM BRA BWA COL EGY GAB IRN MNG
+TKM,economy_reference,capital_share,0.584169,1,similar,median of ALB ARM BRA BWA COL EGY GAB IRN MNG
+TKM,economy_reference,skill_growth_mean,0.00923838,1/year,similar,median of ALB ARM BRA BWA COL EGY GAB IRN MNG
+TKM,economy_reference,tfp_growth_mean,0.00311504,1/year,similar,median of ALB ARM BRA BWA COL EGY GAB IRN MNG
+TKM,finance,primary_start,-0.00335875,1/year,similar,median of ALB ARM BRA BWA COL EGY GAB IRN MNG
+TKM,finance,rate_learned,0.0245501,1/year,similar,median of ALB ARM BRA BWA COL EGY GAB IRN MNG
+TKM,poverty,food_line,8.00672,USD2021PPP/people/day,similar,median of ALB ARM BRA BWA COL EGY GAB IRN MNG
+TKM,poverty,poverty_line,2.22791,USD2021PPP/people/day,published,"World Bank PIP 2023: line that gives the published share, as tools/make_wb_pip_pack.py"
+TLS,economy,capital_output_start,3.06693,year,similar,median of BEN CMR GMB NPL RWA SEN SLE TZA ZMB
+TLS,economy,capital_share,0.441708,1,similar,median of BEN CMR GMB NPL RWA SEN SLE TZA ZMB
+TLS,economy,depreciation,0.046585,1/year,similar,median of BEN CMR GMB NPL RWA SEN SLE TZA ZMB
+TLS,economy,investment_rate,0.352824,1,similar,median of BEN CMR GMB NPL RWA SEN SLE TZA ZMB
+TLS,economy,skill_growth_mean,0.0123669,1/year,similar,median of BEN CMR GMB NPL RWA SEN SLE TZA ZMB
+TLS,economy,tfp_growth_mean,-0.00522076,1/year,similar,median of BEN CMR GMB NPL RWA SEN SLE TZA ZMB
+TLS,economy_reference,capital_output_start,3.06693,year,similar,median of BEN CMR GMB NPL RWA SEN SLE TZA ZMB
+TLS,economy_reference,capital_share,0.441708,1,similar,median of BEN CMR GMB NPL RWA SEN SLE TZA ZMB
+TLS,economy_reference,depreciation,0.046585,1/year,similar,median of BEN CMR GMB NPL RWA SEN SLE TZA ZMB
+TLS,economy_reference,investment_rate,0.352824,1,similar,median of BEN CMR GMB NPL RWA SEN SLE TZA ZMB
+TLS,economy_reference,skill_growth_mean,0.0123669,1/year,similar,median of BEN CMR GMB NPL RWA SEN SLE TZA ZMB
+TLS,economy_reference,tfp_growth_mean,-0.00522076,1/year,similar,median of BEN CMR GMB NPL RWA SEN SLE TZA ZMB
+TLS,poverty,food_line,5.07525,USD2021PPP/people/day,similar,median of BEN CMR GMB NPL RWA SEN SLE TZA ZMB
+TLS,poverty,poverty_line,2.9396,USD2021PPP/people/day,published,"World Bank PIP 2023: line that gives the published share, as tools/make_wb_pip_pack.py"
+TWN,cereals,stress_start,8.67643,%,similar,median of ARE AUS AUT BEL CAN DEU FIN FRA SWE
+TWN,co2,gdp_pp_gain,1772.91,USD2021PPP/people/year/year,published,GDP of the Penn World Table 11.0 to 2023; years 2014-2023
+TWN,co2,gdp_pp_start,63293.9,USD2021PPP/people/year,published,GDP of the Penn World Table 11.0 to 2023; years 2014-2023
+TWN,co2,intensity_gain,-7.59562e-06,tCO2/USD2021PPP/year,published,GDP of the Penn World Table 11.0 to 2023; years 2014-2023
+TWN,co2,intensity_start,0.00018052,tCO2/USD2021PPP,published,GDP of the Penn World Table 11.0 to 2023; years 2014-2023
+TWN,co2,luc_blue,0,tCO2/year,set,"no land-use emissions published, taken as 0"
+TWN,co2,luc_luce,0,tCO2/year,set,"no land-use emissions published, taken as 0"
+TWN,co2,luc_oscar,0,tCO2/year,set,"no land-use emissions published, taken as 0"
+TWN,economy,gdp_pp_gain,1772.91,USD2021PPP/people/year/year,published,GDP of the Penn World Table 11.0 to 2023; years 2014-2023
+TWN,economy,gdp_pp_start,63293.9,USD2021PPP/people/year,published,GDP of the Penn World Table 11.0 to 2023; years 2014-2023
+TWN,economy,gdp_start,1.44085e+12,USD2021PPP/year,published,GDP of the Penn World Table 11.0 to 2023; years 2023
+TWN,economy_reference,gdp_pp_gain,1772.91,USD2021PPP/people/year/year,published,GDP of the Penn World Table 11.0 to 2023; years 2014-2023
+TWN,economy_reference,gdp_pp_start,63293.9,USD2021PPP/people/year,published,GDP of the Penn World Table 11.0 to 2023; years 2014-2023
+TWN,economy_reference,gdp_start,1.44085e+12,USD2021PPP/year,published,GDP of the Penn World Table 11.0 to 2023; years 2023
+TWN,finance,primary_start,-0.0211468,1/year,similar,median of ARE AUS AUT BEL CAN DEU FIN FRA SWE
+TWN,finance,rate_learned,0.00240452,1/year,similar,median of ARE AUS AUT BEL CAN DEU FIN FRA SWE
+TWN,freshwater,agriculture_share,10.2964,%,similar,median of ARE AUS AUT BEL CAN DEU FIN FRA SWE
+TWN,freshwater,domestic_share,17.863,%,similar,median of ARE AUS AUT BEL CAN DEU FIN FRA SWE
+TWN,freshwater,gdp_data,1.42265e+12,USD2021PPP/year,published,GDP of the Penn World Table 11.0 to 2023; years 2022
+TWN,freshwater,industry_share,61.2669,%,similar,median of ARE AUS AUT BEL CAN DEU FIN FRA SWE
+TWN,freshwater,stress,8.67643,%,similar,median of ARE AUS AUT BEL CAN DEU FIN FRA SWE
+TWN,health,gdp_pp_start,61933.9,USD2021PPP/people/year,published,GDP of the Penn World Table 11.0 to 2023; years 2023
+TWN,health,life_start,82.3366,year,similar,median of ARE AUS AUT BEL CAN DEU FIN FRA SWE
+TWN,health,mortality_start,3.7,per1000births,similar,median of ARE AUS AUT BEL CAN DEU FIN FRA SWE
+TWN,health,sanitation_gain,-0.000383559,%/year,similar,median of ARE AUS AUT BEL CAN DEU FIN FRA SWE
+TWN,health,sanitation_start,99.227,%,similar,median of ARE AUS AUT BEL CAN DEU FIN FRA SWE
+TWN,poverty,food_line,21.6456,USD2021PPP/people/day,similar,median of ARE AUS AUT BEL CAN DEU FIN FRA SWE
+TWN,poverty,gdp_pp_start,61933.9,USD2021PPP/people/year,published,GDP of the Penn World Table 11.0 to 2023; years 2023
+TWN,poverty,poverty_line,7.26215,USD2021PPP/people/day,published,"World Bank PIP 2023: line that gives the published share, as tools/make_wb_pip_pack.py"
+UKR,cereals,stress_start,6.29813,%,published,"World Bank WDI, 2022"
+UKR,freshwater,agriculture_share,21.1318,%,published,"World Bank WDI, 2022"
+UKR,freshwater,domestic_share,34.0241,%,published,"World Bank WDI, 2022"
+UKR,freshwater,industry_share,44.8441,%,published,"World Bank WDI, 2022"
+UKR,freshwater,stress,6.29813,%,published,"World Bank WDI, 2022"
+UKR,poverty,food_line,7.89981,USD2021PPP/people/day,similar,median of DZA ECU EGY IDN MNG PER PRY VNM ZAF
+UKR,poverty,poverty_line,2.73733,USD2021PPP/people/day,published,"World Bank PIP 2023: line that gives the published share, as tools/make_wb_pip_pack.py"
+UZB,economy,skill_growth_mean,0.0088626,1/year,similar,median of BOL GTM IND IRQ JAM JOR NAM PHL SWZ
+UZB,economy,tfp_growth_mean,-0.00656344,1/year,similar,median of BOL GTM IND IRQ JAM JOR NAM PHL SWZ
+UZB,economy_reference,skill_growth_mean,0.0088626,1/year,similar,median of BOL GTM IND IRQ JAM JOR NAM PHL SWZ
+UZB,economy_reference,tfp_growth_mean,-0.00656344,1/year,similar,median of BOL GTM IND IRQ JAM JOR NAM PHL SWZ
+UZB,poverty,food_line,5.93206,USD2021PPP/people/day,similar,median of BOL GTM IND IRQ JAM JOR NAM PHL SWZ
+UZB,poverty,poverty_line,4.45604,USD2021PPP/people/day,published,"World Bank PIP 2023: line that gives the published share, as tools/make_wb_pip_pack.py"
+VEN,cereals,income,14862.9,USD2021PPP/people/year,published,GDP per person of the Maddison Project 2023 to 2022 x 1.366 (to 2021 international dollars); years 2013-2022
+VEN,co2,gdp_pp_gain,-2364.69,USD2021PPP/people/year/year,published,GDP per person of the Maddison Project 2023 to 2022 x 1.366 (to 2021 international dollars); years 2013-2022
+VEN,co2,gdp_pp_start,0,USD2021PPP/people/year,published,GDP per person of the Maddison Project 2023 to 2022 x 1.366 (to 2021 international dollars); years 2013-2022
+VEN,co2,intensity_gain,3.55038e-05,tCO2/USD2021PPP/year,published,GDP per person of the Maddison Project 2023 to 2022 x 1.366 (to 2021 international dollars); years 2013-2022
+VEN,co2,intensity_start,0.000605321,tCO2/USD2021PPP,published,GDP per person of the Maddison Project 2023 to 2022 x 1.366 (to 2021 international dollars); years 2013-2022
+VEN,economy,gdp_pp_gain,-2364.69,USD2021PPP/people/year/year,published,GDP per person of the Maddison Project 2023 to 2022 x 1.366 (to 2021 international dollars); years 2013-2022
+VEN,economy,gdp_pp_start,0,USD2021PPP/people/year,published,GDP per person of the Maddison Project 2023 to 2022 x 1.366 (to 2021 international dollars); years 2013-2022
+VEN,economy,gdp_start,2.03249e+11,USD2021PPP/year,published,GDP per person of the Maddison Project 2023 to 2022 x 1.366 (to 2021 international dollars); years 2022
+VEN,economy_reference,gdp_pp_gain,-2364.69,USD2021PPP/people/year/year,published,GDP per person of the Maddison Project 2023 to 2022 x 1.366 (to 2021 international dollars); years 2013-2022
+VEN,economy_reference,gdp_pp_start,0,USD2021PPP/people/year,published,GDP per person of the Maddison Project 2023 to 2022 x 1.366 (to 2021 international dollars); years 2013-2022
+VEN,economy_reference,gdp_start,2.03249e+11,USD2021PPP/year,published,GDP per person of the Maddison Project 2023 to 2022 x 1.366 (to 2021 international dollars); years 2022
+VEN,finance,debt_start,0.452305,1,similar,median of BGD CIV GHA HND KEN KGZ LAO MRT NGA
+VEN,finance,rate_learned,0.0358102,1/year,similar,median of BGD CIV GHA HND KEN KGZ LAO MRT NGA
+VEN,freshwater,gdp_data,2.03249e+11,USD2021PPP/year,published,GDP per person of the Maddison Project 2023 to 2022 x 1.366 (to 2021 international dollars); years 2022
+VEN,health,gdp_pp_start,7194.47,USD2021PPP/people/year,published,GDP per person of the Maddison Project 2023 to 2022 x 1.366 (to 2021 international dollars); years 2022
+VEN,poverty,food_line,5.74916,USD2021PPP/people/day,similar,median of BGD CIV GHA HND KEN KGZ LAO MRT NGA
+VEN,poverty,gdp_pp_start,7194.47,USD2021PPP/people/year,published,GDP per person of the Maddison Project 2023 to 2022 x 1.366 (to 2021 international dollars); years 2022
+VEN,poverty,poverty_line,2.789,USD2021PPP/people/day,published,"World Bank PIP 2023: line that gives the published share, as tools/make_wb_pip_pack.py"
+YEM,co2,gdp_pp_gain,-112.195,USD2021PPP/people/year/year,published,GDP of the Penn World Table 11.0 to 2023; years 2014-2023
+YEM,co2,gdp_pp_start,558.526,USD2021PPP/people/year,published,GDP of the Penn World Table 11.0 to 2023; years 2014-2023
+YEM,co2,intensity_gain,3.59191e-05,tCO2/USD2021PPP/year,published,GDP of the Penn World Table 11.0 to 2023; years 2014-2023
+YEM,co2,intensity_start,0.000681162,tCO2/USD2021PPP,published,GDP of the Penn World Table 11.0 to 2023; years 2014-2023
+YEM,economy,capital_share,0.479204,1,similar,median of BFA COD HTI LBR LSO MDG MOZ MWI NER
+YEM,economy,gdp_pp_gain,-112.195,USD2021PPP/people/year/year,published,GDP of the Penn World Table 11.0 to 2023; years 2014-2023
+YEM,economy,gdp_pp_start,558.526,USD2021PPP/people/year,published,GDP of the Penn World Table 11.0 to 2023; years 2014-2023
+YEM,economy,gdp_start,3.51149e+10,USD2021PPP/year,published,GDP of the Penn World Table 11.0 to 2023; years 2023
+YEM,economy,tfp_growth_mean,-0.00827693,1/year,similar,median of BFA COD HTI LBR LSO MDG MOZ MWI NER
+YEM,economy_reference,capital_share,0.479204,1,similar,median of BFA COD HTI LBR LSO MDG MOZ MWI NER
+YEM,economy_reference,gdp_pp_gain,-112.195,USD2021PPP/people/year/year,published,GDP of the Penn World Table 11.0 to 2023; years 2014-2023
+YEM,economy_reference,gdp_pp_start,558.526,USD2021PPP/people/year,published,GDP of the Penn World Table 11.0 to 2023; years 2014-2023
+YEM,economy_reference,gdp_start,3.51149e+10,USD2021PPP/year,published,GDP of the Penn World Table 11.0 to 2023; years 2023
+YEM,economy_reference,tfp_growth_mean,-0.00827693,1/year,similar,median of BFA COD HTI LBR LSO MDG MOZ MWI NER
+YEM,finance,debt_start,0.525302,1,similar,median of BFA COD HTI LBR LSO MDG MOZ MWI NER
+YEM,finance,rate_learned,0.00138668,1/year,similar,median of BFA COD HTI LBR LSO MDG MOZ MWI NER
+YEM,freshwater,gdp_data,3.58315e+10,USD2021PPP/year,published,GDP of the Penn World Table 11.0 to 2023; years 2022
+YEM,health,gdp_pp_start,878.152,USD2021PPP/people/year,published,GDP of the Penn World Table 11.0 to 2023; years 2023
+YEM,poverty,food_line,5.03344,USD2021PPP/people/day,similar,median of BFA COD HTI LBR LSO MDG MOZ MWI NER
+YEM,poverty,gdp_pp_start,878.152,USD2021PPP/people/year,published,GDP of the Penn World Table 11.0 to 2023; years 2023
+YEM,poverty,poverty_line,3.21448,USD2021PPP/people/day,published,"World Bank PIP 2023: line that gives the published share, as tools/make_wb_pip_pack.py"
+ZWE,poverty,food_line,5.23888,USD2021PPP/people/day,similar,median of BEN CIV CMR HND KEN MRT NPL PAK SEN
+ZWE,poverty,poverty_line,2.98144,USD2021PPP/people/day,published,"World Bank PIP 2023: line that gives the published share, as tools/make_wb_pip_pack.py"

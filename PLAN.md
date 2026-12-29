@@ -211,13 +211,16 @@ mitschreiben).
 Nicht das spätere Spiel (Meilenstein 8): Es bleibt die Lernseite, die Zahlen kommen aus der Engine.
 - [x] Gemeinsame Regler über alle Themen, Rechnen im Hintergrund (`web/levers.js`, `web/background.js`)
 - [x] 3D-Globus mit den vorhandenen Ergebnissen (Thema *World*, three.js, docs/globe.md)
-- [x] Weltmodell: neun Modelle in einem Lauf, 87 Länder (`scenarios/world_model.toml`, docs/world_model.md)
+- [x] Weltmodell: neun Modelle in einem Lauf, 159 Länder (`scenarios/world_model.toml`, docs/world_model.md)
 - [x] Drei Missionen mit 15 Punkten (docs/missions.md)
 - [x] Kleine Blender-Modelle auf dem Globus (`tools/make_globe_models.py`, docs/globe.md)
 
 Offene Fragen für später:
-- Weltmodell: 90 Länder fehlen (Russland, Äthiopien, Ukraine ...). So lassen oder dokumentierte Ersatzwerte?
+- Entschieden (30. Dez. 2026): Fehlende Daten zuerst aus freien Quellen, sonst plausible Werte, immer kenntlich gemacht
+  (`data/world_estimates`, docs/assumptions/world_estimates.md).
 - Weltmodell: Quellen für fehlende Verbindungen suchen (Hunger → Sterblichkeit, Getreidepreis → Armut).
+  Ansatz für Hunger: Nahrungsenergie → Untergewicht von Kindern (Smith und Haddad 2000/2015) → Sterberisiko (Olofin u. a.
+  2013); die Zahlen der Studien sind noch zu prüfen, ebenso die Doppelzählung mit dem Einkommen.
 - Globus und Regler in Firefox, Safari, auf einem echten Handy und mit Screenreader prüfen.
 
 ## Veröffentlichung

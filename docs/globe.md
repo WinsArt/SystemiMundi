@@ -28,7 +28,9 @@ One button per view, each one variable of one scenario (`WORLD_LAYERS` in `web/w
 - The build with profile `commercial` shows only the views whose packs it has (people).
 
 ## The world model and its sliders
-The topic opens with the **world model** ([world_model.md](world_model.md)): nine models in one run for 87 countries.
+The topic opens with the **world model** ([world_model.md](world_model.md)): nine models in one run for 159 countries.
+Hatched countries and “≈” mark values that rest on estimates; the panel lists the replaced start values
+([assumptions/world_estimates.md](assumptions/world_estimates.md)).
 Below the globe are eight sliders (education, sanitation, births, productivity, inequality, CO₂ per dollar, heat losses, view of
 the damage). They are the shared settings of the other topics (`web/levers.js`) and run in the background. The cards
 above the globe show the world numbers of the year and the change against the file values.

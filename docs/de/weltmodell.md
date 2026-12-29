@@ -5,7 +5,7 @@
 Neun Modelle des Projekts in einem Lauf: Menschen, Bildung, Wirtschaft, Klima, Wasser, Getreide, Armut, Gesundheit
 und Staatsschulden. Eine Einstellung in einem erreicht alle anderen. Zu sehen auf dem Globus ([globus.md](globus.md)).
 
-- Szenario: `scenarios/world_model.toml` (87 Länder, 2025–2050). Es enthält kein neues Modell: Jeder Teil ist die
+- Szenario: `scenarios/world_model.toml` (159 Länder, 2025–2050). Es enthält kein neues Modell: Jeder Teil ist die
   Modelldatei seines eigenen Szenarios, dieses verbindet sie nur.
 - Daten: die Pakete der Teile (Weltbank, FAO und IWF: nur Profil `open`).
 - Formeln: [formeln/weltmodell.md](formeln/weltmodell.md). Annahmen: [annahmen/weltmodell.md](annahmen/weltmodell.md).
@@ -36,37 +36,41 @@ Konflikt; Schulden mit Wachstum; Getreidepreise mit Armut. Konflikte, Wälder, F
 Naturkatastrophen gehören nicht dazu.
 
 ## Länder
-In den 87 Ländern mit Daten für jeden Teil leben 83 % der Menschen der Welt. Von den 177 Ländern mit CO₂-Daten fehlen
-90, die größten sind Russland, Äthiopien, Thailand, Myanmar, Sudan, Südkorea, Irak, Argentinien und die Ukraine. Ihre
-Emissionen bleiben gleich, ihr Getreidehandel ist der von 2015–2024 (`rest_of_world`).
+In den 159 Ländern mit mindestens 1 Million Menschen leben 99,7 % der Menschen der Welt. Es fehlen Kosovo (keine
+Bildungsprojektion) und Puerto Rico (seine Emissionen zählen zu den USA). 107 Länder haben Daten für jeden Teil. Den
+anderen 52 fehlen einzelne Startwerte, die ergänzt sind: zusammen 641 von 13.515, davon 249 aus einem anderen Jahr oder
+einer anderen freien Quelle und 392 geschätzt, meist als Median ähnlicher Länder. Jeder steht mit Herkunft in einer Liste
+([annahmen/weltschaetzungen.md](annahmen/weltschaetzungen.md)); auf dem Globus sind diese Länder schraffiert, ihre Werte
+tragen ein „≈“.
 
-## Ergebnisse (29. Dez. 2026)
-Werte von 2050 für die 87 Länder zusammen (Dateiwerte 2025: 6,89 Milliarden Menschen, 1,39 °C, 629 Millionen Arme):
+## Ergebnisse (30. Dez. 2026)
+Werte von 2050 für die 159 Länder zusammen (Dateiwerte 2025: 8,24 Milliarden Menschen, 1,39 °C, 855 Millionen Arme):
 
 | Einstellung | Erwärmung | Menschen | BIP (Billionen USD) | extreme Armut | Kindersterblichkeit | Schulden (% des BIP) |
 |---|---|---|---|---|---|---|
-| **Dateiwerte** | **2,03 °C** | **7,92 Mrd.** | **253,6** | **729 Mio.** | **21,5 ‰** | **197** |
-| kein Klimaschaden | 2,03 °C | 7,92 Mrd. | 256,2 | 723 Mio. | 21,4 ‰ | 195 |
-| Schaden nach Howard und Sterner | 2,03 °C | 7,91 Mrd. | 250,7 | 737 Mio. | 21,6 ‰ | 198 |
-| CO₂ je Dollar −3 % im Jahr zusätzlich | 1,91 °C | 7,92 Mrd. | 254,1 | 728 Mio. | 21,5 ‰ | 196 |
-| CO₂ je Dollar −6 % im Jahr zusätzlich | 1,84 °C | 7,92 Mrd. | 254,4 | 727 Mio. | 21,4 ‰ | 196 |
-| schnelle Bildung (`education_path = 1`) | 2,03 °C | 7,87 Mrd. | 257,7 | 662 Mio. | 18,8 ‰ | 194 |
-| stockende Bildung (`−1`) | 2,02 °C | 7,95 Mrd. | 247,0 | 768 Mio. | 23,2 ‰ | 200 |
-| Einkommen 20 % weniger gestreut | 2,03 °C | 7,92 Mrd. | 253,7 | 575 Mio. | 20,3 ‰ | 196 |
-| Produktivität +0,5 % im Jahr | 2,06 °C | 7,92 Mrd. | 300,7 | 623 Mio. | 19,3 ‰ | 174 |
-| Geburten ×0,8 | 2,02 °C | 7,33 Mrd. | 246,3 | 603 Mio. | 20,3 ‰ | 201 |
+| **Dateiwerte** | **2,05 °C** | **9,66 Mrd.** | **291,5** | **1.063 Mio.** | **22,7 ‰** | **182** |
+| kein Klimaschaden | 2,06 °C | 9,66 Mrd. | 294,6 | 1.054 Mio. | 22,6 ‰ | 181 |
+| Schaden nach Howard und Sterner | 2,05 °C | 9,66 Mrd. | 288,0 | 1.075 Mio. | 22,9 ‰ | 184 |
+| CO₂ je Dollar −3 % im Jahr zusätzlich | 1,91 °C | 9,66 Mrd. | 292,2 | 1.061 Mio. | 22,7 ‰ | 182 |
+| CO₂ je Dollar −6 % im Jahr zusätzlich | 1,83 °C | 9,66 Mrd. | 292,6 | 1.060 Mio. | 22,7 ‰ | 182 |
+| schnelle Bildung (`education_path = 1`) | 2,06 °C | 9,59 Mrd. | 296,3 | 957 Mio. | 19,7 ‰ | 180 |
+| stockende Bildung (`−1`) | 2,05 °C | 9,70 Mrd. | 284,4 | 1.125 Mio. | 24,7 ‰ | 186 |
+| Einkommen 20 % weniger gestreut | 2,05 °C | 9,67 Mrd. | 291,6 | 855 Mio. | 21,4 ‰ | 182 |
+| Produktivität +0,5 % im Jahr | 2,09 °C | 9,67 Mrd. | 345,8 | 912 Mio. | 20,4 ‰ | 161 |
+| Geburten ×0,8 | 2,05 °C | 8,91 Mrd. | 283,2 | 879 Mio. | 21,4 ‰ | 187 |
 
 - **Wachstum und Klima ziehen in verschiedene Richtungen:** Mehr Produktivität bringt weniger Armut und Schulden, aber
-  0,03 °C mehr Erwärmung. Zusammen mit weniger CO₂ je Dollar kann beides besser werden.
+  0,04 °C mehr Erwärmung. Zusammen mit weniger CO₂ je Dollar kann beides besser werden.
 - **Bildung wirkt breit:** weniger tote Kinder, weniger Armut, mehr BIP; das CO₂ steigt mit dem BIP leicht.
-- **Die Erwärmung bewegt sich bis 2050 wenig,** was man auch tut: Das CO₂ der Vergangenheit bleibt, und die fehlenden
-  Länder bleiben unverändert.
-- **Der Weltpreis für Getreide bleibt bei 1** in allen diesen Läufen: Die 87 Länder bieten zusammen mehr an, als sie
+- **Die Erwärmung bewegt sich bis 2050 wenig,** was man auch tut: Das CO₂ der Vergangenheit bleibt.
+- **Der Weltpreis für Getreide bleibt bei 1** in allen diesen Läufen: Die 159 Länder bieten zusammen mehr an, als sie
   nachfragen.
 
 ## Grenzen
 - Verbindungen, die oben fehlen, fehlen auch in den Ergebnissen: Hunger, Wassermangel und Hitze schaden Menschen
   stärker als gezeigt. Das Modell sagt, wie seine Teile aufeinander wirken, nicht wie die Welt 2050 sein wird.
+- Einige Länder haben trotz veröffentlichter Daten unplausible Ergebnisse: Das Einkommen Irlands verdreifacht sich bis
+  2050 (Gewinne ausländischer Firmen im BIP), die Schulden Libyens und des Sudan wachsen ohne Grenze.
 - Mit Klimaschaden weicht die Zahl der Menschen leicht von der UN-Projektion ab, weil der Vergleichspfad des
   Gesundheitsmodells keinen Schaden hat. Die UN-Projektion enthält davon vielleicht schon einen Teil.
 - Es gelten die Grenzen jedes Einzelmodells ([armut.md](armut.md), [klimaschaeden.md](klimaschaeden.md) ...).

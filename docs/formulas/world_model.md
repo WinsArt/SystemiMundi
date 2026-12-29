@@ -31,5 +31,5 @@ Parts: [education.md](education.md), [economy.md](economy.md), [climate_damage.m
 debt. Two links would be loops and therefore use the year before: warming → GDP and child mortality → people (also
 births, as in [education_health.md](education_health.md)).
 
-**World numbers on the page** (`worldNumbers` in `web/world.js`): sums over the 87 countries; child mortality is
+**World numbers on the page** (`worldNumbers` in `web/world.js`): sums over the 159 countries; child mortality is
 weighted by births, income per person by people, debt by GDP.

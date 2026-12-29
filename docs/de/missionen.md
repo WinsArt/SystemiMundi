@@ -24,11 +24,11 @@ Mission.
 
 | Mission | Ziele für 2050 (ohne Maßnahmen) | Pläne, die sie erreichen | Günstigster |
 |---|---|---|---|
-| A cooler planet | Erwärmung ≤ 1,90 °C (2,03), Arme ≤ 600 Mio. (729 Mio.) | 34 von 958 | 11 Punkte |
-| Every child counts | Kindersterblichkeit ≤ 16 ‰ (21,5), Erwärmung ≤ 2,00 °C (2,03) | 40 von 958 | 11 Punkte |
-| Prosperity within limits | Einkommen ≥ 39.000 $ (32.047), Erwärmung ≤ 1,90 °C, Kindersterblichkeit ≤ 17,5 ‰ | 5 von 958 | 13 Punkte |
+| A cooler planet | Erwärmung ≤ 1,90 °C (2,05), Arme ≤ 880 Mio. (1.063 Mio.) | 34 von 958 | 11 Punkte |
+| Every child counts | Kindersterblichkeit ≤ 17 ‰ (22,7), Erwärmung ≤ 2,00 °C (2,05) | 39 von 958 | 10 Punkte |
+| Prosperity within limits | Einkommen ≥ 37.000 $ (30.178), Erwärmung ≤ 1,90 °C, Kindersterblichkeit ≤ 18,5 ‰ | 5 von 958 | 13 Punkte |
 
-Alle 958 Pläne mit höchstens 15 Punkten wurden mit der Engine gerechnet (29. Dez. 2026). `crates/wasm/check.mjs` prüft
+Alle 958 Pläne mit höchstens 15 Punkten wurden mit der Engine gerechnet (30. Dez. 2026). `crates/wasm/check.mjs` prüft
 in der CI, dass keine Mission ohne Maßnahmen gelöst ist und dass das Beispiel jeder Mission sie löst. Nach einer
 Änderung am Weltmodell oder an seinen Daten müssen die Anzahlen und die günstigsten Pläne neu berechnet werden.
 

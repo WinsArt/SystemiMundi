@@ -29,7 +29,9 @@ Ein Knopf je Ansicht, jede ist eine Variable eines Szenarios (`WORLD_LAYERS` in
 - Der Bau mit Profil `commercial` zeigt nur die Ansichten, deren Pakete er hat (Menschen).
 
 ## Das Weltmodell und seine Regler
-Das Thema öffnet mit dem **Weltmodell** ([weltmodell.md](weltmodell.md)): neun Modelle in einem Lauf für 87 Länder.
+Das Thema öffnet mit dem **Weltmodell** ([weltmodell.md](weltmodell.md)): neun Modelle in einem Lauf für 159 Länder.
+Schraffierte Länder und „≈“ zeigen Werte, die auf Schätzungen beruhen; das Feld daneben nennt die ersetzten Startwerte
+([annahmen/weltschaetzungen.md](annahmen/weltschaetzungen.md)).
 Unter dem Globus stehen acht Regler (Bildung, Sanitärversorgung, Geburten, Produktivität, Ungleichheit, CO₂ je Dollar, Hitzeverluste,
 Sicht auf den Schaden). Es sind die gemeinsamen Einstellungen der anderen Themen (`web/levers.js`), gerechnet wird im
 Hintergrund. Die Karten über dem Globus zeigen die Weltzahlen des Jahres und die Änderung gegenüber den Dateiwerten.
