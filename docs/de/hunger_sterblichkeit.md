@@ -37,7 +37,7 @@ gleichem Einkommen und gleicher Sanitärversorgung. Mit 100 kcal mehr ändert si
 
 | Vergleich | Änderung | 95-%-Bereich |
 |---|---|---|
-| diese Verbindung | −0,6 % | −1,6 % bis −0,1 % (nur Nahrungswirkung) |
+| diese Verbindung | −0,6 % | −1,1 % bis −0,1 % (nur Nahrungswirkung) |
 | innerhalb der Länder | −1,2 % | −3,0 % bis +0,5 % |
 | innerhalb der Länder, ohne den gemeinsamen Trend der Jahre | −0,3 % | −1,7 % bis +1,1 % |
 

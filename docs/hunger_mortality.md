@@ -37,7 +37,7 @@ sanitation held fixed. 100 kcal more go with this change of child mortality:
 
 | Comparison | Change | 95 % range |
 |---|---|---|
-| this link | −0.6 % | −1.6 % to −0.1 % (food effect only) |
+| this link | −0.6 % | −1.1 % to −0.1 % (food effect only) |
 | within countries | −1.2 % | −3.0 % to +0.5 % |
 | within countries, without the common trend of the years | −0.3 % | −1.7 % to +1.1 % |
 
