@@ -254,6 +254,7 @@ const globeScript = (
     format: "iife",
     globalName: "SystemiGlobe",
     target: "es2020",
+    loader: { ".glb": "binary" },
     banner: { js: `/* Contains three.js.\n${threeLicense}*/` },
   })
 ).outputFiles[0].text;

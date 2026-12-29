@@ -6,14 +6,17 @@
 import {
   AdditiveBlending, AmbientLight, BackSide, BufferGeometry, Color, DirectionalLight, DoubleSide, Float32BufferAttribute,
   Group, HemisphereLight, LineBasicMaterial, LineSegments, Mesh, MeshLambertMaterial, MeshPhongMaterial, PerspectiveCamera,
-  Points, PointsMaterial, Raycaster, Scene, ShaderMaterial, ShapeUtils, SphereGeometry, Vector2, Vector3, WebGLRenderer,
+  Points, PointsMaterial, Quaternion, Raycaster, Scene, ShaderMaterial, ShapeUtils, SphereGeometry, Vector2, Vector3, WebGLRenderer,
 } from "three";
 import { OrbitControls } from "three/examples/jsm/controls/OrbitControls.js";
+import { GLTFLoader } from "three/examples/jsm/loaders/GLTFLoader.js";
+import modelBytes from "./models.glb"; // small models made with Blender (tools/make_globe_models.py), built in as bytes
 
 const RAD = Math.PI / 180;
 const MAX_EDGE = 5; // degrees; longer edges are split, so land follows the curve of the globe
 const LAND = 1.004; // land without height lies just above the sea (radius 1)
 const WALL = 0.86; // foot of the side walls, always inside the sea
+const MODEL_SIZE = 0.13; // a model (1 high in the file) at height 1, in radii of the globe
 const RAISE = 0.08; // height of a country at height 1
 
 /** Point on the sphere of radius `r` at longitude and latitude in degrees. */
@@ -132,11 +135,26 @@ function countryGeometry(path) {
   return { geometry, border };
 }
 
-/** Middle of the largest ring, where the camera looks when the country is chosen. */
+/**
+ * A point well inside the largest ring: the point of a grid farthest from the coast. The camera looks there when the
+ * country is chosen, and its model stands there. The middle of the box would be in the sea for e.g. Viet Nam.
+ */
 function centreOf(path) {
   const ring = ringsOf(path).sort((a, b) => Math.abs(ShapeUtils.area(b)) - Math.abs(ShapeUtils.area(a)))[0];
   const box = ring.reduce((m, p) => [Math.min(m[0], p.x), Math.max(m[1], p.x), Math.min(m[2], p.y), Math.max(m[3], p.y)], [180, -180, 90, -90]);
-  return { lon: (box[0] + box[1]) / 2, lat: (box[2] + box[3]) / 2 };
+  const best = { lon: (box[0] + box[1]) / 2, lat: (box[2] + box[3]) / 2, room: 0 };
+  const N = 14;
+  for (let i = 1; i < N; i++) {
+    for (let j = 1; j < N; j++) {
+      const p = new Vector2(box[0] + ((box[1] - box[0]) * i) / N, box[2] + ((box[3] - box[2]) * j) / N);
+      if (!inside(p, ring)) continue;
+      const narrow = Math.cos(p.y * RAD); // a degree of longitude is shorter away from the equator
+      let room = Infinity;
+      for (const q of ring) room = Math.min(room, ((p.x - q.x) * narrow) ** 2 + (p.y - q.y) ** 2);
+      if (room > best.room) Object.assign(best, { lon: p.x, lat: p.y, room });
+    }
+  }
+  return best;
 }
 
 function atmosphere() {
@@ -215,6 +233,43 @@ export function createGlobe(box, shapes, options) {
   }
   scene.add(land);
 
+  // The models stand on the countries. They are placed when they are read; until then there are only the colours.
+  const standing = new Group();
+  scene.add(standing);
+  /** @type {Record<string, any>} */
+  let kinds = {};
+  let kindShown = "";
+  let kindWanted = "";
+  /** @type {string[]} */
+  let kindPlaces = [];
+  const UP = new Vector3(0, 1, 0);
+  function placeModels() {
+    if (kindShown === kindWanted || (kindWanted && !kinds[kindWanted])) return;
+    kindShown = kindWanted;
+    standing.clear();
+    for (const c of countries.values()) c.model = null;
+    if (!kindShown) return;
+    for (const id of kindPlaces) {
+      const c = countries.get(id);
+      if (!c) continue;
+      c.model = kinds[kindShown].clone(); // shares shapes and colours
+      c.up = new Vector3(...onSphere(c.centre.lon, c.centre.lat, 1));
+      c.model.quaternion.copy(new Quaternion().setFromUnitVectors(UP, c.up));
+      standing.add(c.model);
+      place(c);
+    }
+    wanted = true;
+  }
+  new GLTFLoader().parse(
+    modelBytes.buffer.slice(modelBytes.byteOffset, modelBytes.byteOffset + modelBytes.byteLength),
+    "",
+    (file) => {
+      kinds = Object.fromEntries(file.scene.children.map((o) => [o.name, o]));
+      placeModels();
+    },
+    (e) => console.warn("globe models:", e),
+  );
+
   let wanted = true; // something changed, draw the next frame
   let active = false;
   let moving = 0; // frames of colour and height still to go
@@ -234,7 +289,15 @@ export function createGlobe(box, shapes, options) {
   }
   new ResizeObserver(resize).observe(box);
 
-  const place = (c) => c.mesh.scale.setScalar(1 + RAISE * c.height);
+  /** A country at its height, with its model on top; the model grows with the height too. */
+  function place(c) {
+    const k = 1 + RAISE * c.height;
+    c.mesh.scale.setScalar(k);
+    if (!c.model) return;
+    c.model.position.copy(c.up).multiplyScalar(LAND * k);
+    c.model.scale.setScalar(MODEL_SIZE * Math.max(0.01, c.height));
+    c.model.visible = c.toHeight > 0;
+  }
   const step = (/** @type {number} */ now) => {
     if (!active) return;
     requestAnimationFrame(step);
@@ -312,6 +375,12 @@ export function createGlobe(box, shapes, options) {
         c.toHeight = v ? v.height : 0;
       }
       moving = 0.9;
+    },
+    /** Puts model `kind` ("" for none) on the countries `ids`. */
+    setModels(/** @type {string} */ kind, /** @type {string[]} */ ids) {
+      kindWanted = kind;
+      kindPlaces = ids;
+      placeModels();
     },
     /** Marks country `id` and, with `fly`, turns the globe to it. */
     select(/** @type {string} */ id, /** @type {boolean} */ fly) {

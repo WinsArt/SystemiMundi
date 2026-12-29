@@ -35,6 +35,19 @@ above the globe show the world numbers of the year and the change against the fi
 *Single models* shows the scenarios of the table instead, with more countries and without sliders; forest and refugees
 always come from there.
 
+## Small models
+Six views carry small models on the 45 most populous countries (those of them that have data): towns for people,
+factories for CO₂, wheat for food, water towers for water stress, trees for forest, tents for refugees. They grow with
+the height of the country, so they show the same value once more; a checkbox takes them away. They stand at the point of
+the country farthest from its coast and borders and mark no real place.
+
+`tools/make_globe_models.py` builds them in Blender from simple shapes with plain colours (own work, no textures) and
+writes `web/globe/models.glb` (75 KB). The file is in the repository: only who changes a model needs Blender 5.3:
+
+```
+blender --background --factory-startup --python tools/make_globe_models.py -- target/models.png
+```
+
 ## Using it
 
 Drag to turn, scroll or two fingers to zoom, click a country to choose it (the country of the whole page).
@@ -46,7 +59,7 @@ system nothing moves by itself. The globe draws only while something changes and
 ## Technique
 
 - `web/globe/globe.mjs` with **three.js** (MIT). `web/build.mjs` bundles both with esbuild into one plain script
-  of about 580 KB (150 KB compressed) with the licence text of three.js. The site loads it as a file of its own
+  of about 760 KB (185 KB compressed; with the small models) and the licence text of three.js. The site loads it as a file of its own
   when the topic is opened; the offline file has it built in. No other site is contacted.
 - Outlines: pack `natural_earth_map`, as on the map. Each country is cut into triangles; edges longer than 5
   degrees are split in the middle so the land follows the curve. A country rises by being scaled from the centre

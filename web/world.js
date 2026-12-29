@@ -10,20 +10,21 @@
 /**
  * What the globe can show: one variable of one scenario. `limits`: the class limits of the colours in the unit
  * shown (value x `scale`), the same for all years, so years can be compared. `good`: 1 more is better, -1 less is better.
- * @typedef {{ id: string, topic: string, scenario: string, variable: string, scale?: number, digits?: number, unit?: string, people?: boolean, good: number, limits: number[] }} WorldLayer
+ * `model`: the small model on the most populous countries (web/globe/models.glb), where one fits the view.
+ * @typedef {{ id: string, model?: string, topic: string, scenario: string, variable: string, scale?: number, digits?: number, unit?: string, people?: boolean, good: number, limits: number[] }} WorldLayer
  */
 /** @type {WorldLayer[]} */
 const WORLD_LAYERS = [
-  { id: "co2", topic: "climate", scenario: "climate_economy", variable: "co2.co2_per_person", digits: 2, unit: " t", good: -1, limits: [0.5, 1.5, 3, 6, 12] },
+  { id: "co2", model: "factory", topic: "climate", scenario: "climate_economy", variable: "co2.co2_per_person", digits: 2, unit: " t", good: -1, limits: [0.5, 1.5, 3, 6, 12] },
   { id: "gdp", topic: "economy", scenario: "climate_economy", variable: "co2.gdp_per_person", digits: 0, unit: " $", good: 1, limits: [3000, 7500, 15000, 30000, 60000] },
-  { id: "people", topic: "population", scenario: "population_ages", variable: "population_ages.total", people: true, good: 0, limits: [1e6, 5e6, 2e7, 6e7, 2e8] },
-  { id: "food", topic: "food", scenario: "food_market", variable: "cereals.need_covered", scale: 100, digits: 0, unit: " %", good: 1, limits: [100, 115, 130, 145, 160] },
-  { id: "water", topic: "water", scenario: "water_climate", variable: "freshwater.water_stress", digits: 0, unit: " %", good: -1, limits: [5, 10, 25, 50, 100] },
+  { id: "people", model: "town", topic: "population", scenario: "population_ages", variable: "population_ages.total", people: true, good: 0, limits: [1e6, 5e6, 2e7, 6e7, 2e8] },
+  { id: "food", model: "wheat", topic: "food", scenario: "food_market", variable: "cereals.need_covered", scale: 100, digits: 0, unit: " %", good: 1, limits: [100, 115, 130, 145, 160] },
+  { id: "water", model: "water_tower", topic: "water", scenario: "water_climate", variable: "freshwater.water_stress", digits: 0, unit: " %", good: -1, limits: [5, 10, 25, 50, 100] },
   { id: "children", topic: "economy", scenario: "health_economy", variable: "health.child_mortality", digits: 1, unit: " ‰", good: -1, limits: [5, 10, 20, 40, 70] },
   { id: "poverty", topic: "economy", scenario: "poverty_economy", variable: "poverty.poverty_share", scale: 100, digits: 1, unit: " %", good: -1, limits: [1, 3, 10, 25, 50] },
   { id: "debt", topic: "economy", scenario: "finance_debt", variable: "finance.debt_percent", digits: 0, unit: " %", good: -1, limits: [30, 60, 90, 120, 180] },
-  { id: "forest", topic: "climate", scenario: "forest_species", variable: "forest.forest_share", digits: 0, unit: " %", good: 1, limits: [5, 15, 30, 45, 60] },
-  { id: "refugees", topic: "conflict", scenario: "conflict_population", variable: "conflict.displaced_share", scale: 100, digits: 2, unit: " %", good: -1, limits: [0.05, 0.2, 1, 3, 10] },
+  { id: "forest", model: "trees", topic: "climate", scenario: "forest_species", variable: "forest.forest_share", digits: 0, unit: " %", good: 1, limits: [5, 15, 30, 45, 60] },
+  { id: "refugees", model: "tent", topic: "conflict", scenario: "conflict_population", variable: "conflict.displaced_share", scale: 100, digits: 2, unit: " %", good: -1, limits: [0.05, 0.2, 1, 3, 10] },
 ];
 // Six classes from dark to bright in the colour of the topic, on the dark sea. Grey: no data.
 const WORLD_NONE = "#4a5358";
@@ -53,8 +54,8 @@ const worldSettings = Object.fromEntries(WORLD_KEYS.map((k) => [k.id, k.value]))
 // The views the world model has; forest and refugees have only their own model.
 const WORLD_COUPLED = ["co2", "gdp", "people", "food", "water", "children", "poverty", "debt"];
 
-/** @type {{ coupled: boolean, base: RunReport | null, run: RunReport | null, layer: WorldLayer, year: number, runs: Record<string, RunReport>, globe: any, playing: number, failed: string }} */
-const world = { coupled: true, base: null, run: null, layer: WORLD_LAYERS[0], year: 2025, runs: {}, globe: null, playing: 0, failed: "" };
+/** @type {{ places: string[], coupled: boolean, base: RunReport | null, run: RunReport | null, layer: WorldLayer, year: number, runs: Record<string, RunReport>, globe: any, playing: number, failed: string }} */
+const world = { places: [], coupled: true, base: null, run: null, layer: WORLD_LAYERS[0], year: 2025, runs: {}, globe: null, playing: 0, failed: "" };
 
 /** The colours of the classes of a layer. @param {WorldLayer} layer */
 function worldRamp(layer) {
@@ -114,6 +115,19 @@ function runWorldModel() {
   });
 }
 
+/** The countries that carry a model: the 45 most populous ones, so the models do not cover the globe. */
+function worldModelPlaces() {
+  if (world.places.length) return world.places;
+  const v = population.report.record.variables.find((x) => x.id === "population.total");
+  const frame = population.report.record.frames.find((f) => f.year === 2025) || population.report.record.frames.at(-1);
+  world.places = frame.values[v.id]
+    .map((x, i) => /** @type {[string, number]} */ ([v.labels[i], x]))
+    .sort((a, b) => b[1] - a[1])
+    .slice(0, 45)
+    .map((x) => x[0]);
+  return world.places;
+}
+
 /** The values of the layer in `year` as shown: country id -> value. @param {WorldLayer} layer @param {number} year */
 function worldValues(layer, year, run = worldRun(layer)) {
   /** @type {Map<string, number>} */
@@ -164,6 +178,11 @@ function loadWorld() {
   $("world-year").addEventListener("input", (e) => {
     stopWorld();
     setWorldYear(Number(e.target.value));
+  });
+  $("world-symbols").checked = recall("world-symbols") !== "0";
+  $("world-symbols").addEventListener("change", () => {
+    remember("world-symbols", $("world-symbols").checked ? "1" : "0");
+    drawWorld();
   });
   $("world-play").addEventListener("click", () => (world.playing ? stopWorld() : playWorld()));
   $("pop-country").addEventListener("change", () => {
@@ -389,6 +408,7 @@ function drawWorld() {
       new Map([...values].map(([id, x]) => [id, { colour: ramp[worldClass(layer, x)], height: worldHeight(layer, x) }])),
       WORLD_NONE,
     );
+    world.globe.setModels($("world-symbols").checked ? layer.model || "" : "", worldModelPlaces());
   }
   // Legend
   const limit = (/** @type {number} */ k) => worldNumber({ ...layer, digits: Number.isInteger(layer.limits[k]) ? 0 : layer.digits }, layer.limits[k]);

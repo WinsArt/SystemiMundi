@@ -111,6 +111,7 @@ const I18N = {
     world_what_debt: "Public debt as a share of GDP.",
     world_what_forest: "Forest as a share of the land.",
     world_what_refugees: "Refugees and asylum-seekers from the country, as a share of its people.",
+    world_symbols: "Small models on the 45 most populous countries: they grow with the value, like the height",
     world_none: "no data",
     world_no_country: "no data for this country",
     world_top: "Highest",

@@ -213,7 +213,7 @@ Nicht das spätere Spiel (Meilenstein 8): Es bleibt die Lernseite, die Zahlen ko
 - [x] 3D-Globus mit den vorhandenen Ergebnissen (Thema *World*, three.js, docs/globe.md)
 - [x] Weltmodell: neun Modelle in einem Lauf, 87 Länder (`scenarios/world_model.toml`, docs/world_model.md)
 - [x] Drei Missionen mit 15 Punkten (docs/missions.md)
-- [ ] Kleine Blender-Modelle auf dem Globus
+- [x] Kleine Blender-Modelle auf dem Globus (`tools/make_globe_models.py`, docs/globe.md)
 
 Offene Fragen für später:
 - Weltmodell: 90 Länder fehlen (Russland, Äthiopien, Ukraine ...). So lassen oder dokumentierte Ersatzwerte?
