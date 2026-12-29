@@ -7,7 +7,7 @@ der Wert des gewählten Jahres. Der Globus zeichnet nur; jede Zahl kommt aus der
 
 ## Was er zeigt
 
-Ein Knopf je Ansicht, jede ist eine Variable eines Szenarios mit den Werten der Datei (`WORLD_LAYERS` in
+Ein Knopf je Ansicht, jede ist eine Variable eines Szenarios (`WORLD_LAYERS` in
 `web/world.js`):
 
 | Ansicht | Szenario | Variable |
@@ -27,6 +27,14 @@ Ein Knopf je Ansicht, jede ist eine Variable eines Szenarios mit den Werten der 
   also vergleichbar. Die Höhe folgt der Lage zwischen den Grenzen und ist **nicht** proportional zum Wert.
 - Grau und flach: Das Szenario hat keine Daten für das Land.
 - Der Bau mit Profil `commercial` zeigt nur die Ansichten, deren Pakete er hat (Menschen).
+
+## Das Weltmodell und seine Regler
+Das Thema öffnet mit dem **Weltmodell** ([weltmodell.md](weltmodell.md)): neun Modelle in einem Lauf für 87 Länder.
+Unter dem Globus stehen acht Regler (Bildung, Sanitärversorgung, Geburten, Produktivität, Ungleichheit, CO₂ je Dollar, Hitzeverluste,
+Sicht auf den Schaden). Es sind die gemeinsamen Einstellungen der anderen Themen (`web/levers.js`), gerechnet wird im
+Hintergrund. Die Karten über dem Globus zeigen die Weltzahlen des Jahres und die Änderung gegenüber den Dateiwerten.
+*Single models* zeigt stattdessen die Szenarien der Tabelle, mit mehr Ländern und ohne Regler; Wald und Geflüchtete
+kommen immer von dort.
 
 ## Bedienung
 

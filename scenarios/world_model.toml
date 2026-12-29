@@ -1,0 +1,232 @@
+# The world model (docs/world_model.md): the models of people, education, economy, climate, water, food, poverty, health
+# and public debt in one run, joined in both directions where the project has a source for the link:
+#   education -> births, skills, child mortality      people -> workers, GDP, water, food, CO2
+#   GDP -> CO2 -> warming -> GDP (year after)         warming -> water, droughts, cereal yields
+#   GDP -> poverty -> child mortality -> people (year after)      GDP growth -> public debt
+# Every part is the model file of its own scenario; this file only joins them. No link from hunger, water or
+# conflict to health or GDP: the project has no source for its size.
+#   systemimundi --data data run --scenario scenarios/world_model.toml
+#   systemimundi --data data run --scenario scenarios/world_model.toml --set modules.stock_flow.co2.constants.intensity_extra.value=-0.03
+# Packs of the World Bank, FAO and IMF: profile `open` only.
+format_version = 1
+name = "The world model: people, education, economy, climate, water, food, poverty, health and debt in one run"
+description = "87 countries 2025-2050 (83 % of the people of the world): nine models joined; every setting reaches the others."
+seed = 1
+years = 26
+start_year = 2025
+
+# The 87 countries with data for every part. Left out of the 177 countries of gcb_co2_2026: 90, the largest Russia,
+# Ethiopia, Thailand, Myanmar, Sudan, Korea, Iraq, Argentina and Ukraine; their emissions are held constant in the
+# rests below and their grain in `rest_of_world`. Checked by modules/stock_flow/tests/world_model.rs.
+[regions]
+ids = [
+  "ALB", "AUS", "AUT", "BEN", "BFA", "BGD", "BGR", "BLZ", "BOL", "BRA", "BWA", "CAN", "CHE", "CHL",
+  "CHN", "CIV", "CMR", "COD", "COL", "CRI", "DEU", "DNK", "DOM", "DZA", "ECU", "EGY", "ESP", "FIN",
+  "FJI", "FRA", "GAB", "GBR", "GHA", "GMB", "GRC", "GTM", "HND", "HTI", "HUN", "IDN", "IND", "IRN",
+  "ITA", "JAM", "JOR", "JPN", "KEN", "LAO", "LBR", "LKA", "LSO", "MAR", "MDG", "MEX", "MLI", "MOZ",
+  "MUS", "MWI", "MYS", "NER", "NGA", "NLD", "NOR", "NPL", "PAK", "PAN", "PER", "PHL", "POL", "PRT",
+  "PRY", "ROU", "RWA", "SEN", "SLE", "SWE", "SWZ", "TTO", "TUN", "TUR", "TZA", "UGA", "URY", "USA",
+  "VNM", "ZAF", "ZMB",
+]
+
+# Births x (1 + education.birth_change) and deaths aged 0-14 x (1 + health.child_death_change), both of the year before.
+[modules.population_ages]
+age_pack = "un_wpp_2024_ages"
+pack = "un_wpp_2024_population"
+birth_rate_factor = 1.0
+death_rate_factor = 1.0
+migration_factor = 1.0
+child_death_change = "health.child_death_change"
+birth_change = "education.birth_change"
+birth_change_year = "previous"
+
+[modules.stock_flow.education]
+description = "Education path: the births, the human capital per worker and the child mortality it changes."
+include = ["education_births", "education_skills", "education_mortality"]
+
+[modules.stock_flow.economy]
+description = "GDP per country from capital, workers aged 15-64, their skills and productivity, lowered by the damage of the warming."
+include = ["economy_growth", "climate_damage"]
+
+# The Penn World Table ends in 2023: its means are those of 2014-2023 (as scenarios/climate_economy.toml).
+[modules.stock_flow.economy.learned]
+capital_share = { pack = "pwt_11_0", series = "capital_share", unit = "1", method = "mean", years = 10, until = 2023, description = "Share of capital in GDP (1 - labour share): mean of 2014-2023" }
+depreciation = { pack = "pwt_11_0", series = "depreciation", unit = "1/year", method = "mean", years = 10, until = 2023, description = "Share of the capital stock used up per year: mean of 2014-2023" }
+investment_rate = { pack = "pwt_11_0", series = "investment_rate", unit = "1", method = "mean", years = 10, until = 2023, description = "Investment relative to the GDP of the year before: mean of 2014-2023" }
+capital_output_start = { pack = "pwt_11_0", series = "capital_output", unit = "year", method = "last", years = 1, until = 2023, description = "Capital stock per GDP in 2023, standing for 2024" }
+tfp_growth_mean = { pack = "pwt_11_0", series = "tfp_growth", unit = "1/year", method = "mean", years = 10, until = 2023, description = "Growth of total factor productivity per year: mean of 2014-2023" }
+skill_growth_mean = { pack = "pwt_11_0", series = "human_capital_growth", unit = "1/year", method = "mean", years = 10, until = 2023, description = "Growth of the human capital index per year: mean of 2014-2023" }
+
+[modules.stock_flow.economy.reads]
+people = { variable = "population_ages.total", unit = "people" }
+young = { variable = "population_ages.age_15_49", unit = "people" }
+older = { variable = "population_ages.age_50_64", unit = "people" }
+education_skills = { variable = "education.skill_change", unit = "1" }  # same year (the education model runs first)
+warming_before = { variable = "co2.warming", unit = "K", year = "previous" }  # the CO2 model runs after this one
+
+[modules.stock_flow.economy.auxiliaries]
+skills = { unit = "1", formula = "(skill_level + skill_change * dt) * (1 + education_skills)", write = true, description = "Human capital per worker of the year relative to the year before the first, changed by the education path" }
+output = { unit = "1", formula = "tfp * exp(capital_share * ln(capital)) * exp((1 - capital_share) * ln(labour * skills)) * damage_factor", write = true, description = "GDP of the year relative to the year before the first: productivity x capital^a x (workers x skills)^(1-a), times the damage factor of the warming" }
+
+# The reference path of the health model: the growth model with the people of the UN projection, the file values and
+# no further damage. Do not change its constants; change those of `economy` above.
+[modules.stock_flow.economy_reference]
+description = "Reference path: GDP per country of the growth model with the UN population and the file values."
+include = ["economy_growth"]
+
+[modules.stock_flow.economy_reference.learned]
+capital_share = { pack = "pwt_11_0", series = "capital_share", unit = "1", method = "mean", years = 10, until = 2023, description = "Share of capital in GDP (1 - labour share): mean of 2014-2023" }
+depreciation = { pack = "pwt_11_0", series = "depreciation", unit = "1/year", method = "mean", years = 10, until = 2023, description = "Share of the capital stock used up per year: mean of 2014-2023" }
+investment_rate = { pack = "pwt_11_0", series = "investment_rate", unit = "1", method = "mean", years = 10, until = 2023, description = "Investment relative to the GDP of the year before: mean of 2014-2023" }
+capital_output_start = { pack = "pwt_11_0", series = "capital_output", unit = "year", method = "last", years = 1, until = 2023, description = "Capital stock per GDP in 2023, standing for 2024" }
+tfp_growth_mean = { pack = "pwt_11_0", series = "tfp_growth", unit = "1/year", method = "mean", years = 10, until = 2023, description = "Growth of total factor productivity per year: mean of 2014-2023" }
+skill_growth_mean = { pack = "pwt_11_0", series = "human_capital_growth", unit = "1/year", method = "mean", years = 10, until = 2023, description = "Growth of the human capital index per year: mean of 2014-2023" }
+
+[modules.stock_flow.economy_reference.data]
+people = { pack = "un_wpp_2024_population", series = "population", unit = "people" }
+young = { pack = "un_wpp_2024_ages", series = "population_15_49", unit = "people" }
+older = { pack = "un_wpp_2024_ages", series = "population_50_64", unit = "people" }
+
+[modules.stock_flow.co2]
+description = "CO2 per country: GDP of the growth model x CO2 per dollar of GDP; the warming and the CO2 in the air from it."
+include = ["co2_kaya", "co2_land_use", "co2_gases", "co2_aerosols", "co2_warming", "co2_air"]
+
+[modules.stock_flow.co2.reads]
+people = { variable = "population_ages.total", unit = "people" }
+model_gdp = { variable = "economy.gdp", unit = "USD2021PPP/year" }  # GDP of the same year (the growth model runs first)
+
+# GDP and GDP per person of the growth model replace the straight line of co2_kaya; `growth_factor` has no effect here.
+[modules.stock_flow.co2.auxiliaries]
+gdp = { unit = "USD2021PPP/year", formula = "model_gdp", write = true, description = "GDP of the year from the growth model" }
+gdp_per_person = { unit = "USD2021PPP/people/year", formula = "model_gdp / people", write = true, description = "GDP per person of the year from the growth model" }
+
+# Emissions outside these 87 countries: outside the 177 countries plus the 90 left out here.
+[modules.stock_flow.co2.constants.other_fossil]
+value = 7520000000.0
+range = [6770000000.0, 8270000000.0]
+source = "Global Carbon Budget 2026 v0.1: world minus the 177 countries of gcb_co2_2026 (1.725 Gt) plus the 90 of them not in this scenario (5.80 Gt, pack gcb_co2_2026), means 2015-2024 (docs/assumptions/world_model.md)"
+
+[modules.stock_flow.co2.constants.land_use_rest]
+value = 841000000.0
+range = [420000000.0, 1260000000.0]
+source = "Global Carbon Budget 2026 v0.1, national land-use file: Global minus the 177 countries of gcb_co2_2026 (0.033 Gt) plus the 90 of them not in this scenario (0.808 Gt, pack gcb_land_use_2026), mean of the three models 2020-2024 (docs/assumptions/world_model.md)"
+
+[modules.stock_flow.co2.constants.ch4_rest]
+value = 74200000.0
+range = [55600000.0, 92800000.0]
+source = "PRIMAP-hist v2.6: EARTH minus the 177 countries of gcb_co2_2026 (7.55 Mt) plus the 90 of them not in this scenario (66.7 Mt, pack primap_gases_2024), mean 2019-2023 (docs/assumptions/world_model.md)"
+
+[modules.stock_flow.co2.constants.n2o_rest]
+value = 2010000.0
+range = [1510000.0, 2510000.0]
+source = "PRIMAP-hist v2.6: EARTH minus the 177 countries of gcb_co2_2026 (0.269 Mt) plus the 90 of them not in this scenario (1.74 Mt, pack primap_gases_2024), mean 2019-2023 (docs/assumptions/world_model.md)"
+
+[modules.stock_flow.co2.constants.fgases_rest]
+value = 281000000.0
+range = [211000000.0, 351000000.0]
+source = "PRIMAP-hist v2.6: EARTH minus the 177 countries of gcb_co2_2026 (32.6 Mt) plus the 90 of them not in this scenario (249 Mt CO2 equivalent, pack primap_gases_2024), mean 2019-2023 (docs/assumptions/world_model.md)"
+
+[modules.stock_flow.co2.constants.so2_rest]
+value = 21600000.0
+range = [15100000.0, 28100000.0]
+source = "CEDS v_2025_03_18: world minus the 177 countries of gcb_co2_2026 (5.55 Mt) plus the 90 of them not in this scenario (16.1 Mt, pack ceds_so2_2025) in 2023 (docs/assumptions/world_model.md)"
+
+[modules.stock_flow.freshwater]
+description = "Renewable water, water stress and chance of drought years of every country, changed by the warming of the year."
+include = ["water_climate"]
+
+[modules.stock_flow.freshwater.reads]
+warming = { variable = "co2.warming", unit = "K" }  # warming of the same year (the CO2 model runs first)
+gdp = { variable = "economy.gdp", unit = "USD2021PPP/year" }  # GDP of the same year (the growth model runs first)
+people = { variable = "population_ages.total", unit = "people" }
+
+# Cereals: the yield of scenarios/food_water_climate.toml (heat, irrigation water, droughts) in the world market with a price
+# of scenarios/food_prices.toml.
+[modules.stock_flow.cereals]
+description = "Cereal harvest with heat, missing irrigation water and more drought years; a world market with a price; food energy per person."
+include = ["cereal_harvest", "cereal_balance", "cereal_world_market", "cereal_prices", "cereal_no_stocks"]
+
+[modules.stock_flow.cereals.learned]
+wheat_share = { pack = "fao_cereal_crops_2025", series = "wheat_production", per = { pack = "fao_cereals_2025", series = "cereal_production" }, unit = "1", method = "mean", years = 10, description = "Share of wheat in the cereal production, 2015-2024" }
+rice_share = { pack = "fao_cereal_crops_2025", series = "rice_production", per = { pack = "fao_cereals_2025", series = "cereal_production" }, unit = "1", method = "mean", years = 10, description = "Share of rice (paddy) in the cereal production, 2015-2024" }
+maize_share = { pack = "fao_cereal_crops_2025", series = "maize_production", per = { pack = "fao_cereals_2025", series = "cereal_production" }, unit = "1", method = "mean", years = 10, description = "Share of maize in the cereal production, 2015-2024" }
+cropland = { pack = "fao_land_use_2026", series = "cropland", unit = "ha", method = "last", description = "Cropland in 2024" }
+equipped = { pack = "fao_land_use_2026", series = "irrigation_equipped", unit = "ha", method = "last", description = "Land equipped for irrigation in 2024" }
+stress_start = { pack = "wdi_water_sectors_2026", series = "water_stress", unit = "%", method = "last", until = 2022, description = "Water stress of the country in 2022, with which the yield trend was reached" }
+# As models/cereal_prices.toml, but the Penn World Table ends in 2023.
+income_pwt = { pack = "pwt_11_0", series = "gdp_national", per = { pack = "un_wpp_2024_population", series = "population" }, unit = "USD2021/people/year", method = "mean", years = 10, until = 2023, missing = "median", description = "GDP per person (Penn World Table 11.0): mean of the calibration years; for a country in neither source (New Caledonia) the median of the others" }
+
+[modules.stock_flow.cereals.constants]
+wheat_loss = { value = 0.06, unit = "1/K", range = [0.0, 0.1], source = "Zhao et al. 2017, PNAS 114: each degree of global warming lowers global wheat yields by 6.0 %, without CO2 fertilization, effective adaptation and genetic improvement (docs/assumptions/climate_harvest.md)", description = "Share of the wheat yield lost per degree of warming" }
+rice_loss = { value = 0.032, unit = "1/K", range = [0.0, 0.1], source = "Zhao et al. 2017, PNAS 114: rice 3.2 % per degree of global warming, as wheat_loss (docs/assumptions/climate_harvest.md)", description = "Share of the rice yield lost per degree of warming" }
+maize_loss = { value = 0.074, unit = "1/K", range = [0.0, 0.1], source = "Zhao et al. 2017, PNAS 114: maize 7.4 % per degree of global warming, as wheat_loss (docs/assumptions/climate_harvest.md)", description = "Share of the maize yield lost per degree of warming" }
+other_loss = { value = 0.06, unit = "1/K", range = [0.031, 0.074], source = "assumption: Zhao et al. 2017 give no value for barley, sorghum, millet and oats; the 6 % of wheat, the middle of the crops they give (soybean 3.1 to maize 7.4 %) (docs/assumptions/climate_harvest.md)", description = "Share of the yield of other cereals lost per degree of warming" }
+heat_scale = { value = 1.0, unit = "1", range = [0.0, 1.5], source = "scenario choice: 1 = the losses of Zhao et al. 2017 without adaptation; 0 = all of it made up by adaptation, CO2 fertilization and breeding (docs/assumptions/climate_harvest.md)", description = "Share of the losses per degree that is not made up" }
+warming_reference = { value = 1.36, unit = "K", range = [1.1, 1.7], source = "Forster et al. 2025: human-induced warming in 2024, the end of the calibration years (docs/assumptions/climate_harvest.md)", description = "Warming already contained in the yield trend of 2015-2024" }
+ky = { value = 1.0, unit = "1", range = [0.9, 1.25], source = "Doorenbos and Kassam (1979), FAO Irrigation and Drainage Paper 33: yield response factor of cereals over the season (wheat 1.0-1.15, maize 1.25, sorghum 0.9); docs/assumptions/water_harvest.md", description = "Yield response factor: relative yield loss per relative water deficit" }
+full_use = { value = 100.0, unit = "%", range = [100.0, 100.0], source = "definition of SDG 6.4.2: at a water stress of 100 % the withdrawal equals the renewable water after environmental flows (docs/assumptions/climate_water_harvest.md)", description = "Water stress at which the renewable water just covers the withdrawal" }
+drought_loss = { value = 0.10, unit = "1", range = [0.05, 0.15], source = "Lesk et al. 2016, Nature 529, 84-87: droughts of 1964-2007 lowered the national cereal production of the countries hit by 10.1 % on average (yield 5.1 %, area 4.1 %); docs/assumptions/climate_water_harvest.md", description = "Share of the cereal harvest lost in a drought year" }
+
+[modules.stock_flow.cereals.reads]
+people = { variable = "population_ages.total", unit = "people" }
+warming = { variable = "co2.warming", unit = "K" }  # warming of the same year (the CO2 model runs first)
+water_stress = { variable = "freshwater.water_stress", unit = "%" }  # of the same year (the water model runs before)
+drought_change = { variable = "freshwater.drought_change", unit = "1" }
+
+[modules.stock_flow.cereals.auxiliaries]
+yield_trend = { unit = "t/ha", formula = "max(0, yield_level + yield_change * dt)", write = true, description = "Cereal yield of the year on the trend of 2015-2024" }
+heat_loss = { unit = "1/K", formula = "wheat_share * wheat_loss + rice_share * rice_loss + maize_share * maize_loss + (1 - wheat_share - rice_share - maize_share) * other_loss", write = false, description = "Share of the cereal yield of the country lost per degree: the losses of its crops, weighted by their shares" }
+heat_factor = { unit = "1", formula = "max(0, 1 - heat_scale * heat_loss * max(0, warming - warming_reference))", write = true, description = "Yield relative to the trend from the heat: 1 - loss per degree x warming above 2024" }
+irrigated = { unit = "1", formula = "min(1, equipped / cropland)", write = true, description = "Share of cropland equipped for irrigation (at most 1), standing for the share of cereals that depends on irrigation water" }
+irrigation_supply = { unit = "1", formula = "min(1, min(1, full_use / water_stress) / min(1, full_use / stress_start))", write = true, description = "Share of the irrigation water of 2022 that the renewable water of the year still covers" }
+irrigation_factor = { unit = "1", formula = "max(0, 1 - ky * irrigated * (1 - irrigation_supply))", write = true, description = "Yield relative to the trend from the irrigation water: 1 - ky x irrigated share x water deficit" }
+drought_factor = { unit = "1", formula = "max(0, 1 - drought_loss * drought_change)", write = true, description = "Harvest relative to the trend from the drought years: 1 - loss in a drought year x change of the chance of a drought year since 2024" }
+yield = { unit = "t/ha", formula = "yield_trend * heat_factor * irrigation_factor * drought_factor", write = true, description = "Cereal yield of the year with heat, water and droughts" }
+production_trend = { unit = "t/year", formula = "area * yield_trend / dt", write = true, description = "Cereal production of the year on the trend (without extra warming)" }
+
+[modules.stock_flow.poverty]
+description = "Income distribution of every country, extreme poverty and the affordability of a healthy diet."
+include = ["poverty_income"]
+
+# As models/poverty_income.toml, but from 2023: the poverty and food lines of the pack are those of 2023. The income
+# of 2025 follows the growth of the GDP per person since 2023.
+[modules.stock_flow.poverty.learned]
+mean_start = { pack = "wb_pip_2026", series = "mean_income", unit = "USD2021PPP/people/day", method = "last", years = 1, until = 2023, description = "Mean income or consumption per person per day in the year before the first (PIP)" }
+spread_start = { pack = "wb_pip_2026", series = "income_spread", unit = "1", method = "last", years = 1, until = 2023, description = "Spread of the log-normal income distribution in the year before the first" }
+consumption = { pack = "wb_pip_2026", series = "consumption", unit = "1", method = "last", years = 1, until = 2023, description = "1 if the survey measures consumption, 0 if income (year before the first)" }
+poverty_line = { pack = "wb_pip_2026", series = "poverty_line_fit", unit = "USD2021PPP/people/day", method = "last", years = 1, until = 2023, description = "Line in the log-normal distribution that gives the published share below $3.00 a day (World Bank international poverty line, 2021 PPP) in the year before the first" }
+food_line = { pack = "wb_pip_2026", series = "food_line", unit = "USD2021PPP/people/day", method = "last", years = 1, until = 2023, description = "Income per person per day below which a healthy diet is not affordable (derived from 2021)" }
+gdp_pp_start = { pack = "wdi_gdp_2026", series = "gdp", per = { pack = "un_wpp_2024_population", series = "population" }, unit = "USD2021PPP/people/year", method = "last", years = 1, until = 2023, description = "GDP per person in the year before the first" }
+
+[modules.stock_flow.poverty.reads]
+gdp_per_person = { variable = "economy.gdp_per_person", unit = "USD2021PPP/people/year" }
+people = { variable = "population_ages.total", unit = "people" }
+
+[modules.stock_flow.health]
+description = "Under-five mortality and life expectancy with income, sanitation, education and the median income, and the change of the child deaths against the reference path."
+include = ["health_mortality", "health_deaths", "poverty_health"]
+
+# The spread of 2023, as in the poverty model.
+[modules.stock_flow.health.learned]
+spread_reference = { pack = "wb_pip_2026", series = "income_spread", unit = "1", method = "last", years = 1, until = 2023, description = "Spread of the log-normal income distribution in the year before the first (as spread_start of poverty_income)" }
+
+[modules.stock_flow.health.reads]
+gdp_per_person = { variable = "economy.gdp_per_person", unit = "USD2021PPP/people/year" }
+gdp_reference = { variable = "economy_reference.gdp_per_person", unit = "USD2021PPP/people/year" }
+births = { variable = "population_ages.births", unit = "people/year" }
+education_mortality = { variable = "education.mortality_change", unit = "1" }  # same year (the education model runs first)
+poverty_mean = { variable = "poverty.mean_income", unit = "USD2021PPP/people/day" }  # same year (the poverty model runs first)
+poverty_median = { variable = "poverty.median_income", unit = "USD2021PPP/people/day" }
+
+# Child mortality with both the education path (education_health.toml) and the median income (poverty_health.toml).
+# The reference path has neither, nor the damage of the warming.
+[modules.stock_flow.health.auxiliaries]
+child_mortality = { unit = "per1000births", formula = "mortality_start * exp(mortality_income * income_change + mortality_sanitation * (sanitation - sanitation_start) + mortality_shift_level + mortality_drift * dt + mortality_income * income_gap) * (1 + education_mortality)", write = true, description = "Under-five deaths per 1000 live births: with income, sanitation, the yearly shift, the median income and the education path" }
+life_expectancy = { unit = "year", formula = "life_start + life_income * income_change + life_sanitation * (sanitation - sanitation_start) + life_shift_level + life_drift * dt + life_income * income_gap", write = true, description = "Life expectancy at birth: with income, sanitation, the yearly shift and the median income against the starting spread" }
+
+[modules.stock_flow.finance]
+description = "Public debt as a share of GDP with the effective rate of the ten years before the first, the primary balance of the year before and the GDP growth of the growth model with climate damage."
+include = ["finance_debt"]
+
+[modules.stock_flow.finance.reads]
+gdp_growth = { variable = "economy.gdp_growth", unit = "1" }

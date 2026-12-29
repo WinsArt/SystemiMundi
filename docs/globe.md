@@ -7,7 +7,7 @@ value of the chosen year. The globe only draws; every number comes from the engi
 
 ## What it shows
 
-One button per view, each one variable of one scenario with its file values (`WORLD_LAYERS` in `web/world.js`):
+One button per view, each one variable of one scenario (`WORLD_LAYERS` in `web/world.js`):
 
 | View | Scenario | Variable |
 |---|---|---|
@@ -26,6 +26,14 @@ One button per view, each one variable of one scenario with its file values (`WO
   compared. The height follows the place between the limits, so it is **not** proportional to the value.
 - Grey and flat: the scenario has no data for the country.
 - The build with profile `commercial` shows only the views whose packs it has (people).
+
+## The world model and its sliders
+The topic opens with the **world model** ([world_model.md](world_model.md)): nine models in one run for 87 countries.
+Below the globe are eight sliders (education, sanitation, births, productivity, inequality, CO₂ per dollar, heat losses, view of
+the damage). They are the shared settings of the other topics (`web/levers.js`) and run in the background. The cards
+above the globe show the world numbers of the year and the change against the file values.
+*Single models* shows the scenarios of the table instead, with more countries and without sliders; forest and refugees
+always come from there.
 
 ## Using it
 

@@ -17,13 +17,17 @@
 const LEVERS = {
   births: {
     name: "pop_factor_birth", unit: "pop_factor_unit", value: 1,
-    sliders: { pop_birth_rate_factor: "population", food_birth_rate_factor: "food", balance_births: "food", climate_births: "climate" },
+    sliders: { world_births: "world", pop_birth_rate_factor: "population", food_birth_rate_factor: "food", balance_births: "food", climate_births: "climate" },
   },
   deaths: { name: "pop_factor_death", unit: "pop_factor_unit", value: 1, sliders: { pop_death_rate_factor: "population", food_death_rate_factor: "food" } },
   migration: { name: "pop_factor_migration", unit: "pop_factor_unit", value: 1, sliders: { pop_migration_factor: "population", food_migration_factor: "food" } },
   schooling: {
     name: "cp_edu_path", unit: "cp_edu_path_unit", value: 0,
-    sliders: { edu_education_path: "population", cp_eduhealth_education_constants_education_path: "population" },
+    sliders: { world_schooling: "world", edu_education_path: "population", cp_eduhealth_education_constants_education_path: "population" },
+  },
+  sanitation: {
+    name: "health_sanitation", unit: "eco_skills_unit", value: 1,
+    sliders: { world_sanitation: "world", health_health_constants_sanitation_factor: "economy" },
   },
   towns: {
     name: "cp_urban_speed", unit: "cp_times_then", value: 1,
@@ -31,7 +35,7 @@ const LEVERS = {
   },
   productivity: {
     name: "eco_tfp", unit: "eco_tfp_unit", value: 0,
-    sliders: {
+    sliders: { world_productivity: "world",
       eco_tfp_extra: "economy", health_economy_constants_tfp_extra: "economy",
       poverty_economy_constants_tfp_extra: "economy", finance_economy_constants_tfp_extra: "economy",
     },
@@ -46,11 +50,11 @@ const LEVERS = {
   },
   intensity: {
     name: "climate_intensity", unit: "climate_intensity_unit", value: 0,
-    sliders: { climate_intensity: "climate", sea_co2_constants_intensity_extra: "climate", cp_damage_co2_constants_intensity_extra: "economy" },
+    sliders: { world_intensity: "world", climate_intensity: "climate", sea_co2_constants_intensity_extra: "climate", cp_damage_co2_constants_intensity_extra: "economy" },
   },
   damage: {
     name: "cp_damage_view", unit: "cp_damage_views", value: 1,
-    sliders: { cp_damage_economy_constants_damage_coefficient: "economy", cp_finance_economy_constants_damage_coefficient: "economy" },
+    sliders: { world_damage: "world", cp_damage_economy_constants_damage_coefficient: "economy", cp_finance_economy_constants_damage_coefficient: "economy" },
   },
   diet: { name: "meat_diet", unit: "meat_diet_unit", value: 0, sliders: { meat_diet_change: "food", cp_meat_livestock_constants_diet_change: "climate" } },
   forest: {
@@ -63,9 +67,9 @@ const LEVERS = {
   },
   inequality: {
     name: "cp_spread", unit: "cp_times_2023", value: 1,
-    sliders: { poverty_poverty_constants_spread_factor: "economy", cp_povhealth_poverty_constants_spread_factor: "economy" },
+    sliders: { world_inequality: "world", poverty_poverty_constants_spread_factor: "economy", cp_povhealth_poverty_constants_spread_factor: "economy" },
   },
-  heat: { name: "climate_heat", unit: "climate_heat_unit", value: 100, sliders: { climate_heat: "climate", balance_heat: "food" }, factors: { balance_heat: 100 } },
+  heat: { name: "climate_heat", unit: "climate_heat_unit", value: 100, sliders: { world_heat: "world", climate_heat: "climate", balance_heat: "food" }, factors: { balance_heat: 100 } },
 };
 
 /** The value of every shared setting now. @type {Record<string, number>} */

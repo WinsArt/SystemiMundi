@@ -125,8 +125,13 @@
   <div class="topic" id="topic-world" hidden>
   <section aria-labelledby="h-world" id="world">
     <h2 id="h-world" data-i18n="h_world"></h2>
+    <div class="layers" id="world-models" role="group" data-i18n-label="world_models" hidden>
+      <button type="button" data-model="world" data-i18n="world_model_one"></button>
+      <button type="button" data-model="single" data-i18n="world_model_single"></button>
+    </div>
     <div class="layers" id="world-layers" role="group" data-i18n-label="world_layers"></div>
     <p class="hint" id="world-what"></p>
+    <div class="kpis" id="world-kpis" hidden></div>
     <div class="world-grid">
       <div>
         <div class="globe" id="globe"><div class="chart-tip" id="globe-tip" aria-hidden="true" hidden></div></div>
@@ -137,6 +142,11 @@
           <output id="world-year-value" for="world-year"></output>
         </div>
         <div class="legend world-legend" id="world-legend"></div>
+        <div id="world-settings" hidden>
+          <h3 data-i18n="world_settings"></h3>
+          <p class="hint" id="world-coupled" aria-live="polite"></p>
+          <div class="controls world-controls" id="world-controls"></div>
+        </div>
       </div>
       <div class="world-side">
         <h3 id="world-country"></h3>

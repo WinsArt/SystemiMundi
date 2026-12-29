@@ -207,6 +207,19 @@ mitschreiben).
 - Erst als kleiner Versuch hinter dem Chrome-Flag (lokal), kein Origin-Trial-Token auf der öffentlichen Seite.
   Angehen, sobald die API stabil ist; nach den Kopplungen.
 
+## Erlebbare Welt im Browser (seit 29. Dez. 2026)
+Nicht das spätere Spiel (Meilenstein 8): Es bleibt die Lernseite, die Zahlen kommen aus der Engine.
+- [x] Gemeinsame Regler über alle Themen, Rechnen im Hintergrund (`web/levers.js`, `web/background.js`)
+- [x] 3D-Globus mit den vorhandenen Ergebnissen (Thema *World*, three.js, docs/globe.md)
+- [x] Weltmodell: neun Modelle in einem Lauf, 87 Länder (`scenarios/world_model.toml`, docs/world_model.md)
+- [ ] Drei Missionen
+- [ ] Kleine Blender-Modelle auf dem Globus
+
+Offene Fragen für später:
+- Weltmodell: 90 Länder fehlen (Russland, Äthiopien, Ukraine ...). So lassen oder dokumentierte Ersatzwerte?
+- Weltmodell: Quellen für fehlende Verbindungen suchen (Hunger → Sterblichkeit, Getreidepreis → Armut).
+- Globus und Regler in Firefox, Safari, auf einem echten Handy und mit Screenreader prüfen.
+
 ## Veröffentlichung
 - Entschieden: nur unveränderte Standardlizenzen, keine eigenen Vertragstexte (keine juristische Prüfung nötig).
   Engine Apache-2.0; Doku, Lernmaterial und Szenarien CC BY 4.0; Daten je Paket eigene Lizenz.

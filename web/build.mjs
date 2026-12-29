@@ -121,7 +121,7 @@ const COUPLED_FILES = {
   economy: ["climate_damage", "finance_climate", "poverty_health"],
 };
 // The scenarios the globe shows (WORLD_LAYERS in web/world.js, docs/globe.md).
-const WORLD_FILES = ["climate_economy", "population_ages", "conflict_population", "food_market", "water_climate", "health_economy", "poverty_economy", "finance_debt", "forest_species"];
+const WORLD_FILES = ["world_model", "climate_economy", "population_ages", "conflict_population", "food_market", "water_climate", "health_economy", "poverty_economy", "finance_debt", "forest_species"];
 const coupledScenarios = Object.fromEntries(
   [...Object.values(COUPLED_FILES).flat(), ...WORLD_FILES].map((name) => [name, read(root, "scenarios", `${name}.toml`)]),
 );

@@ -32,8 +32,29 @@ const WORLD_BRIGHT = { water: "#7cc0ff", population: "#cdb4ff", food: "#ffd76a",
 /** @type {Record<string, string>} */
 const WORLD_DARK = { water: "#17405f", population: "#3b2a63", food: "#574012", climate: "#5c2713", economy: "#12492f", conflict: "#5d1a2b" };
 
-/** @type {{ layer: WorldLayer, year: number, runs: Record<string, RunReport>, globe: any, playing: number, failed: string }} */
-const world = { layer: WORLD_LAYERS[0], year: 2025, runs: {}, globe: null, playing: 0, failed: "" };
+/**
+ * The settings of the world model (scenarios/world_model.toml). `key`: what the slider sets in the scenario; the model
+ * gets the slider's value divided by `scale`, or `values[slider]` for a choice. Shared with the other topics (levers.js).
+ * @typedef {{ id: string, key: string, name: string, unit: string, min: number, max: number, step: number, value: number, scale?: number, values?: number[] }} WorldKey
+ */
+/** @type {WorldKey[]} */
+const WORLD_KEYS = [
+  { id: "schooling", key: "stock_flow.education.constants.education_path", name: "cp_edu_path", unit: "cp_edu_path_unit", min: -1, max: 1, step: 0.1, value: 0 },
+  { id: "sanitation", key: "stock_flow.health.constants.sanitation_factor", name: "health_sanitation", unit: "eco_skills_unit", min: 0, max: 5, step: 0.1, value: 1 },
+  { id: "births", key: "population_ages.birth_rate_factor", name: "pop_factor_birth", unit: "pop_factor_unit", min: 0.5, max: 1.5, step: 0.05, value: 1 },
+  { id: "productivity", key: "stock_flow.economy.constants.tfp_extra", name: "eco_tfp", unit: "eco_tfp_unit", min: -2, max: 2, step: 0.1, value: 0, scale: 100 },
+  { id: "inequality", key: "stock_flow.poverty.constants.spread_factor", name: "cp_spread", unit: "cp_times_2023", min: 0.7, max: 1.3, step: 0.05, value: 1 },
+  { id: "intensity", key: "stock_flow.co2.constants.intensity_extra", name: "climate_intensity", unit: "climate_intensity_unit", min: -10, max: 5, step: 0.5, value: 0, scale: 100 },
+  { id: "heat", key: "stock_flow.cereals.constants.heat_scale", name: "climate_heat", unit: "climate_heat_unit", min: 0, max: 150, step: 10, value: 100, scale: 100 },
+  { id: "damage", key: "stock_flow.economy.constants.damage_coefficient", name: "cp_damage_view", unit: "cp_damage_views", min: 0, max: 2, step: 1, value: 1, values: DAMAGE_VIEWS },
+];
+/** @type {Record<string, number>} */
+const worldSettings = Object.fromEntries(WORLD_KEYS.map((k) => [k.id, k.value]));
+// The views the world model has; forest and refugees have only their own model.
+const WORLD_COUPLED = ["co2", "gdp", "people", "food", "water", "children", "poverty", "debt"];
+
+/** @type {{ coupled: boolean, base: RunReport | null, run: RunReport | null, layer: WorldLayer, year: number, runs: Record<string, RunReport>, globe: any, playing: number, failed: string }} */
+const world = { coupled: true, base: null, run: null, layer: WORLD_LAYERS[0], year: 2025, runs: {}, globe: null, playing: 0, failed: "" };
 
 /** The colours of the classes of a layer. @param {WorldLayer} layer */
 function worldRamp(layer) {
@@ -57,9 +78,43 @@ function worldHeight(/** @type {WorldLayer} */ layer, /** @type {number} */ x) {
   return Math.min(1, (k + Math.max(0, Math.min(1, (x - from) / (to - from)))) / (n + 1));
 }
 
+/** The world model is chosen and has this view. @param {WorldLayer} layer */
+const worldIsCoupled = (layer) => world.coupled && WORLD_COUPLED.includes(layer.id);
+/** The run a view shows: the world model with the settings, or the scenario of its topic. @param {WorldLayer} layer */
+const worldRun = (layer) => (worldIsCoupled(layer) ? world.run : world.runs[layer.scenario]);
+
+/** What the scenario gets for the settings as [key, value] (only those that differ from the file, or `all`). */
+function worldSets(all = false) {
+  return WORLD_KEYS.filter((k) => all || worldSettings[k.id] !== k.value).map((k) => {
+    const v = worldSettings[k.id];
+    return /** @type {[string, number]} */ ([k.key, k.values ? k.values[Math.round(v)] : v / (k.scale || 1)]);
+  });
+}
+
+/** Overrides of the world model as TOML; a constant is a table with a `value`, births is a plain number. */
+function worldOverrides() {
+  return worldSets()
+    .map(([key, v]) => {
+      if (key.startsWith("stock_flow.")) return `[modules.${key}]\nvalue = ${tomlNumber(v)}\n`;
+      const [module, field] = key.split(".");
+      return `[modules.${module}]\n${field} = ${tomlNumber(v)}\n`;
+    })
+    .join("");
+}
+
+/** Runs the world model in the background: once with the file values, and with the settings. */
+function runWorldModel() {
+  const scenario = COUPLED_SCENARIOS.world_model;
+  const overrides = worldOverrides();
+  backgroundRuns("world-model", [world.base ? null : { scenario, overrides: "" }, overrides ? { scenario, overrides } : null], ([base, run]) => {
+    world.base ||= base;
+    world.run = overrides ? run : world.base;
+    if (worldIsCoupled(world.layer)) showWorldRun();
+  });
+}
+
 /** The values of the layer in `year` as shown: country id -> value. @param {WorldLayer} layer @param {number} year */
-function worldValues(layer, year) {
-  const run = world.runs[layer.scenario];
+function worldValues(layer, year, run = worldRun(layer)) {
   /** @type {Map<string, number>} */
   const out = new Map();
   const frame = run && run.record.frames.find((f) => f.year === year);
@@ -100,6 +155,8 @@ function loadWorld() {
     });
     box.append(button);
   }
+  world.coupled = Boolean(COUPLED_SCENARIOS.world_model);
+  if (world.coupled) loadWorldSettings();
   $("world-year").addEventListener("input", (e) => {
     stopWorld();
     setWorldYear(Number(e.target.value));
@@ -112,6 +169,40 @@ function loadWorld() {
   startGlobe();
   const layers = WORLD_LAYERS.filter((l) => COUPLED_SCENARIOS[l.scenario]);
   setWorldLayer(layers.find((l) => l.id === recall("world-layer")) || layers[0]);
+}
+
+/** The choice of the model and the sliders of the world model. */
+function loadWorldSettings() {
+  $("world-models").hidden = false;
+  for (const b of /** @type {NodeListOf<HTMLElement>} */ ($("world-models").querySelectorAll("button"))) {
+    b.addEventListener("click", () => {
+      world.coupled = b.dataset.model === "world";
+      setWorldLayer(world.layer);
+    });
+  }
+  let pending = false;
+  for (const k of WORLD_KEYS) {
+    const control = sliderControl($("world-controls"), {
+      id: "world_" + k.id,
+      name: t(k.name),
+      unit: t(k.unit),
+      min: k.min,
+      max: k.max,
+      step: k.step,
+      value: k.value,
+      meta: null,
+      onChange: (v) => {
+        if (!Number.isFinite(v) || v < k.min || v > k.max) return control.set(worldSettings[k.id]);
+        worldSettings[k.id] = v;
+        if (pending) return;
+        pending = true;
+        requestAnimationFrame(() => {
+          pending = false;
+          runWorldModel();
+        });
+      },
+    });
+  }
 }
 
 async function startGlobe() {
@@ -168,7 +259,11 @@ function setWorldLayer(layer) {
   for (const b of /** @type {NodeListOf<HTMLElement>} */ ($("world-layers").querySelectorAll("button"))) {
     b.setAttribute("aria-pressed", String(b.dataset.layer === layer.id));
   }
-  if (world.runs[layer.scenario]) return showWorldRun();
+  for (const b of /** @type {NodeListOf<HTMLElement>} */ ($("world-models").querySelectorAll("button"))) {
+    b.setAttribute("aria-pressed", String((b.dataset.model === "world") === world.coupled));
+  }
+  if (worldRun(layer)) return showWorldRun();
+  if (worldIsCoupled(layer)) return runWorldModel();
   const scenario = COUPLED_SCENARIOS[layer.scenario];
   backgroundRuns("world", [{ scenario, overrides: "" }], ([report]) => {
     if (report) world.runs[layer.scenario] = report;
@@ -178,7 +273,7 @@ function setWorldLayer(layer) {
 
 /** The years of the run of the layer; the shown year stays if the run has it. */
 function showWorldRun() {
-  const run = world.runs[world.layer.scenario];
+  const run = worldRun(world.layer);
   if (!run) return drawWorld();
   const years = run.record.frames.map((f) => f.year);
   const slider = $("world-year");
@@ -213,9 +308,53 @@ function stopWorld() {
   $("world-play").setAttribute("aria-label", t("world_play"));
 }
 
+/** World numbers of a run of the world model in `year`. @param {RunReport} run @param {number} year */
+function worldNumbers(run, year) {
+  const v = run.record.frames.find((f) => f.year === year).values;
+  const add = (/** @type {number[]} */ xs) => xs.reduce((a, b) => a + b, 0);
+  const mean = (/** @type {string} */ x, /** @type {string} */ weight) => add(v[x].map((y, i) => y * v[weight][i])) / add(v[weight]);
+  return {
+    warming: v["co2.warming"][0],
+    people: add(v["population_ages.total"]),
+    poor: add(v["poverty.poor_people"]),
+    children: mean("health.child_mortality", "population_ages.births"),
+    gdp: mean("co2.gdp_per_person", "population_ages.total"),
+    debt: mean("finance.debt_percent", "economy.gdp"),
+  };
+}
+
+/** The cards above the globe: the world model in the shown year, and the change against its file values. */
+function drawWorldCards() {
+  const coupled = worldIsCoupled(world.layer);
+  $("world-kpis").hidden = !coupled;
+  $("world-settings").hidden = !world.coupled;
+  $("world-coupled").textContent = coupled ? t("world_settings_text") : t("world_settings_none");
+  if (!coupled || !world.base) return;
+  const now = worldNumbers(world.run, world.year), base = worldNumbers(world.base, world.year);
+  const card = (/** @type {keyof typeof now} */ id, /** @type {(x: number) => string} */ show, /** @type {number} */ good, /** @type {number} */ smallest) => {
+    const diff = now[id] - base[id];
+    const same = Math.abs(diff) < smallest;
+    return {
+      label: t("world_kpi_" + id),
+      value: show(now[id]),
+      note: same ? t("world_kpi_same") : t("world_kpi_diff", { diff: (diff > 0 ? "+" : "−") + show(Math.abs(diff)) }),
+      good: same ? 0 : Math.sign(diff) * good,
+    };
+  };
+  kpiCards("world-kpis", [
+    card("warming", (x) => fmt(x, 2) + " °C", -1, 0.005),
+    card("people", (x) => partNumber(x, { people: true }), 0, 5e5),
+    card("gdp", (x) => fmt(x, 0) + " $", 1, 0.5),
+    card("poor", (x) => partNumber(x, { people: true }), -1, 5e4),
+    card("children", (x) => fmt(x, 1) + " ‰", -1, 0.05),
+    card("debt", (x) => fmt(x, 0) + " %", -1, 0.5),
+  ]);
+}
+
 function drawWorld() {
   const layer = world.layer;
-  const run = world.runs[layer.scenario];
+  const run = worldRun(layer);
+  drawWorldCards();
   if (!run) return;
   const values = worldValues(layer, world.year);
   const ramp = worldRamp(layer);
@@ -242,10 +381,13 @@ function drawWorld() {
   const own = values.get(id);
   const years = run.record.frames.map((f) => f.year);
   const series = own === undefined ? [] : years.map((y) => worldValues(layer, y).get(id));
+  // With settings: the dashed line is the run with the file values.
+  const changed = worldIsCoupled(layer) && world.run !== world.base;
+  const before = changed && own !== undefined ? years.map((y) => worldValues(layer, y, world.base).get(id)) : null;
   $("world-country").textContent = name;
   $("world-country-value").textContent = own === undefined ? t("world_no_country") : `${worldNumber(layer, own)} · ${world.year}`;
   if (own === undefined) $("world-chart").innerHTML = "";
-  else lineChart($("world-chart"), years, series, null, (x) => worldNumber(layer, x), t("world_layer_" + layer.id));
+  else lineChart($("world-chart"), years, before || series, before ? series : null, (x) => worldNumber(layer, x), t("world_layer_" + layer.id));
 
   // The highest and the lowest countries, as buttons: the globe without a mouse.
   const sorted = [...values].sort((a, b) => b[1] - a[1]);
@@ -261,5 +403,9 @@ function drawWorld() {
     });
   }
   $("world-source").textContent = t("food_source", { sources: [...new Set(run.data.map((d) => `${d.attribution} (${d.license})`))].join(" ") });
-  $("world-command").textContent = `systemimundi --data data run --scenario scenarios/${layer.scenario}.toml --format csv`;
+  const sets = worldIsCoupled(layer)
+    ? worldSets().map(([key, v]) => ` --set modules.${key}${key.startsWith("stock_flow.") ? ".value" : ""}=${tomlNumber(v)}`)
+    : [];
+  const file = worldIsCoupled(layer) ? "world_model" : layer.scenario;
+  $("world-command").textContent = `systemimundi --data data run --scenario scenarios/${file}.toml${sets.join("")} --format csv`;
 }

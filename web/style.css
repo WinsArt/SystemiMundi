@@ -278,6 +278,9 @@ details.how summary { cursor: pointer; font-weight: 600; }
 .layers button[aria-pressed="true"] { border-color: var(--tc); box-shadow: inset 0 0 0 1px var(--tc); font-weight: 600; }
 .world-grid { display: grid; grid-template-columns: minmax(0, 1fr) 300px; gap: 20px; align-items: start; }
 @media (max-width: 900px) { .world-grid { grid-template-columns: minmax(0, 1fr); } }
+#world-kpis { grid-template-columns: repeat(auto-fit, minmax(150px, 1fr)); }
+#world-models { margin-bottom: 8px; }
+.world-controls { display: grid; grid-template-columns: repeat(auto-fit, minmax(250px, 1fr)); gap: 4px 24px; }
 /* Always dark: the colours of the classes are made for the dark sea. */
 .globe { position: relative; height: min(68vh, 620px); min-height: 320px; background: #070d12; border-radius: var(--r); overflow: hidden; }
 @media (max-width: 640px) { .globe { height: 100vw; } }

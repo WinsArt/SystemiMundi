@@ -805,6 +805,8 @@ for (const [label, file, sets] of [
   ["climate damage", "scenarios/climate_damage.toml", []],
   ["meat and climate", "scenarios/livestock_climate.toml", []],
   ["debt and climate damage", "scenarios/finance_climate.toml", []],
+  ["world model", "scenarios/world_model.toml", []],
+  ["world model", "scenarios/world_model.toml", ["modules.stock_flow.education.constants.education_path.value=0.5", "modules.stock_flow.co2.constants.intensity_extra.value=-0.03", "modules.stock_flow.poverty.constants.spread_factor.value=0.9", "modules.population_ages.birth_rate_factor=0.9"]],
   ["refugees and population", "scenarios/conflict_population.toml", []],
   ["towns and household water", "scenarios/urban_water.toml", []],
   ["inequality and health", "scenarios/poverty_health.toml", []],
