@@ -761,12 +761,12 @@ impl Model {
                 None => start - 1,
             };
             let series = ctx.data(&spec.pack)?.series(&spec.series)?;
-            let mut series_dim = Dim::parse(&series.unit).map_err(&at)?;
+            let mut series_dim = Dim::parse(&series.unit).map_err(at)?;
             // `per`: the values are divided by a second series of the same region and year.
             let per = match &spec.per {
                 Some(p) => {
                     let per = ctx.data(&p.pack)?.series(&p.series)?;
-                    series_dim = series_dim.divided_by(&Dim::parse(&per.unit).map_err(&at)?);
+                    series_dim = series_dim.divided_by(&Dim::parse(&per.unit).map_err(at)?);
                     Some(per)
                 }
                 None => None,
