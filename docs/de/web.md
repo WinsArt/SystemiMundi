@@ -149,6 +149,17 @@ des Browsers abgelegt.
   den die Adresse nicht nennt, geht auf seinen Standard zurück. Die Regler von *Sharing water* gehören nicht
   dazu (sie hängen vom Ort und der Regel ab). Die Fragen der Startseite sind solche Links; „Copy a link“ macht
   einen aus dem, was gerade zu sehen ist. Nichts davon wird irgendwohin gesendet.
+- **Gemeinsame Einstellungen** (29. Dez. 2026, `web/levers.js`): Dieselbe Annahme hatte in mehreren Teilen
+  einen Regler, ohne dass diese voneinander wussten (Geburten viermal, Produktivität viermal). Jetzt sind 15
+  Einstellungen gemeinsam: Ein Regler bewegt die anderen mit, in anderen Themen beim Öffnen. Ein Zeichen am
+  Regler sagt das, und eine Zeile über den Themen nennt die geänderten Einstellungen mit einem Knopf zum
+  Zurücksetzen. Ein Regler mit kleinerem Bereich bleibt an seinem Ende stehen und ändert die Einstellung nicht.
+  Jeder Teil rechnet weiter sein eigenes Szenario; Ergebnisse fließen nicht von einem Teil in den anderen. Eine
+  Adresse mit Einstellungen setzt zurück, was sie nicht nennt; ein Themen-Link ohne Einstellungen behält alles.
+- **Rechnen im Hintergrund** (29. Dez. 2026, `web/background.js`): Die Läufe der Regler rechnen in einem Web
+  Worker mit derselben Engine, denselben Modelldateien und Paketen; die Seite bleibt bedienbar. Während ein Lauf
+  rechnet, wird je Teil nur die neueste weitere Anfrage behalten. Ohne Worker rechnet die Engine der Seite. Der
+  erste Lauf eines Themas, der Rückwärtstest der Ernte und das Wasser-Thema nutzen weiter die Engine der Seite.
 - **Bevölkerung als Vorlage:** Kennzahlen (1950, 2023, UN 2100, das Modell mit deinen Faktoren), die Regler
   „Was wäre wenn“ neben dem Diagramm, die Differenz zur UN-Projektion als farbige Fläche und der Wert eines
   Jahres am Zeiger; die Rechnung erklärt unter „How is this calculated?“.
@@ -168,6 +179,8 @@ Diskussionen. Es sind einfache Links: Die Seite lädt nichts von GitHub, erst ei
 | `web/i18n.js` | alle Texte (derzeit nur Englisch) |
 | `web/style.css` | Gestaltung, heller und dunkler Modus, Handy-Ansicht |
 | `web/core.js` | gemeinsame Helfer: Engine-Aufrufe, Texte, Zahlenformate, Speicher des Browsers |
+| `web/background.js` | Läufe der Regler in einer zweiten Kopie der Engine in einem Web Worker |
+| `web/levers.js` | Einstellungen, die mehrere Teile und Themen teilen |
 | `web/water.js` | Wassermodell: Regeln, Regler, ein Lauf, Vergleich, Empfindlichkeit, Terminalbefehl |
 | `web/place.js` | „Whose water?“: Wassersektoren eines echten Landes |
 | `web/harvest.js` | Wasser und Ernte: das Getreidemodell zusammen mit dem Wassermodell |
@@ -184,7 +197,7 @@ Diskussionen. Es sind einfache Links: Die Seite lädt nichts von GitHub, erst ei
 Die Skripte der Seite rechnen selbst nichts. Es sind schlichte Skripte mit einem gemeinsamen globalen
 Bereich, keine ES-Module mit `import`: Eine Seite, die über `file://` geöffnet wird, kann keine Module
 aus anderen Dateien laden. Der Build setzt jedes als eigenes `<script>` in die Seite, in der
-Reihenfolge von `index.html` (core, water, place, harvest, population, map, food, balance, climate, topics, main); ein neues Skript braucht an
+Reihenfolge von `index.html` (core, background, levers, water, place, harvest, population, map, food, balance, climate, topics, main); ein neues Skript braucht an
 beiden Stellen eine Zeile und eine in `web/tsconfig.json`.
 
 **Typprüfung:** Die Skripte tragen JSDoc-Kommentare (`@param`, `@type`, ...), die TypeScript prüft,

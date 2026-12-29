@@ -23,6 +23,7 @@ function start() {
     });
   }
   setView(view);
+  $("lever-reset").addEventListener("click", resetLevers);
 
   // The commercial build says what its data may be used for (docs/data.md, licence profiles).
   $("data-notice").hidden = PROFILE !== "commercial";

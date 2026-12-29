@@ -6,7 +6,7 @@
 <!-- No network at all: no tracking, no external fonts, no CDNs (school / GDPR requirement).
      'wasm-unsafe-eval' only allows compiling the embedded WebAssembly engine. -->
 <meta http-equiv="Content-Security-Policy"
-      content="default-src 'none'; script-src 'unsafe-inline' 'wasm-unsafe-eval'; style-src 'unsafe-inline'; img-src data:; base-uri 'none'; form-action 'none'">
+      content="default-src 'none'; script-src 'unsafe-inline' 'wasm-unsafe-eval'; style-src 'unsafe-inline'; img-src data:; worker-src blob:; base-uri 'none'; form-action 'none'">
 <!-- Title, description and the tags for search engines and shared links: put in by web/build.mjs. -->
 <title>SystemiMundi</title>
 <link rel="stylesheet" href="style.css">
@@ -57,6 +57,13 @@
 
 <main class="wrap" id="content" tabindex="-1">
   <p id="error" class="error" role="alert" hidden></p>
+
+  <!-- Settings that several topics share and that differ from their default (levers.js). -->
+  <div class="lever-bar" id="lever-bar" hidden>
+    <b data-i18n="lever_bar"></b>
+    <ul id="lever-list"></ul>
+    <button type="button" id="lever-reset" data-i18n="lever_reset"></button>
+  </div>
 
   <!-- One country for every part that has no choice of its own; the other country choices follow it.
        topics.js moves it into the head of the open topic and adds a search field (the list stays for the scripts). -->
@@ -756,6 +763,8 @@
 <script src="data.js"></script>
 <script src="i18n.js"></script>
 <script src="core.js"></script>
+<script src="background.js"></script>
+<script src="levers.js"></script>
 <script src="water.js"></script>
 <script src="place.js"></script>
 <script src="harvest.js"></script>
