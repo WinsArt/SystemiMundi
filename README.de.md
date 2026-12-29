@@ -5,8 +5,8 @@
 Offene, nachvollziehbare Simulations-Engine für Teile der Welt – Grundlage für eine Lernsimulation
 (Schule, Forschung) und später ein rundenbasiertes Spiel.
 
-**Stand:** Version 0.1.0 (10. Dez. 2026). Enthalten sind die Engine, ein Wasser-Lernmodell und rund 25
-gekoppelte Modelle mit echten Daten (33 Datenpakete): Bevölkerung, Nahrung und ein Weltmarkt für Getreide,
+**Stand:** Version 0.2.0 (30. Dez. 2026). Enthalten sind die Engine, ein Wasser-Lernmodell und rund 25
+gekoppelte Modelle mit echten Daten (34 Datenpakete) und ein Weltmodell auf einem 3D-Globus: Bevölkerung, Nahrung und ein Weltmarkt für Getreide,
 Klima und Umwelt, Wirtschaft und Gesellschaft, Konflikte. Die Webseite rechnet bitgenau wie das Terminal
 und läuft auch offline als eine Datei. Jedes Thema ist ein erster Schritt: Was-wäre-wenn-Rechnungen, keine
 Vorhersagen. Noch offen: Akteure, die reagieren, und ein Spiel ([PLAN.md](PLAN.md)).

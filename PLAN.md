@@ -189,6 +189,10 @@ eigenem Titel, Beschreibung und kanonischer Adresse), Texte beim Bauen ins HTML,
 `sitemap.xml`, `robots.txt` (docs/web.md). Offen (Inhaber): Domain in Google Search Console und Bing Webmaster
 Tools anmelden, Sitemap einreichen; Hinweise in passenden Foren. Danach WebMCP (unten).
 
+## Version 0.2.0 (vorbereitet 30. Dez. 2026)
+Umfang: PR #76–#88 (Weltmodell mit 159 Ländern, 3D-Globus, Missionen, gemeinsame Regler, WebMCP, SEO). Tag `v0.2.0` und
+GitHub-Release erst auf dem Stand von `main` nach PR #88, wenn die CI dort grün ist.
+
 ## Werkzeuge für KI-Agenten im Browser (WebMCP; Wunsch des Inhabers, 10. Dez. 2026)
 Erster Schritt erledigt (10. Dez. 2026, docs/webmcp.md): `web/webmcp.js` mit `list_scenarios`, `get_assumptions`,
 `run_scenario` (Annahmen-Namen → `--set`-Schlüssel, nennt den Terminal-Befehl) und `open_topic`; neue Engine-Funktion
