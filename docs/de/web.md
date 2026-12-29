@@ -193,6 +193,7 @@ Diskussionen. Es sind einfache Links: Die Seite lädt nichts von GitHub, erst ei
 | `web/balance.js` | Ernährungsbilanz: Ist genug zu essen da? |
 | `web/climate.js` | Klima: CO₂ je Land mit der Kaya-Identität |
 | `web/world.js` | Thema *World*: was der Globus zeigt, Jahre, Zahlen eines Landes ([globus.md](globus.md)) |
+| `web/missions.js` | drei Missionen mit dem Weltmodell ([missionen.md](missionen.md)) |
 | `web/globe/globe.mjs` | der 3D-Globus (three.js), als eigenes Skript gebündelt |
 | `web/topics.js` | Themen: Startseite, Navigation, Engine und Pakete je Thema laden, Rückmelde-Links |
 | `web/main.js` | `start()`: zeigt das Thema der Adresse, startet die Engine und verbindet die Knöpfe (läuft zuletzt) |
@@ -202,7 +203,7 @@ Diskussionen. Es sind einfache Links: Die Seite lädt nichts von GitHub, erst ei
 Die Skripte der Seite rechnen selbst nichts. Es sind schlichte Skripte mit einem gemeinsamen globalen
 Bereich, keine ES-Module mit `import`: Eine Seite, die über `file://` geöffnet wird, kann keine Module
 aus anderen Dateien laden. Der Build setzt jedes als eigenes `<script>` in die Seite, in der
-Reihenfolge von `index.html` (core, background, levers, water, place, harvest, population, map, food, balance, climate, coupled, world, webmcp, topics, main); ein neues Skript braucht an
+Reihenfolge von `index.html` (core, background, levers, water, place, harvest, population, map, food, balance, climate, coupled, world, missions, webmcp, topics, main); ein neues Skript braucht an
 beiden Stellen eine Zeile und eine in `web/tsconfig.json`.
 
 **Typprüfung:** Die Skripte tragen JSDoc-Kommentare (`@param`, `@type`, ...), die TypeScript prüft,

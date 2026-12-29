@@ -182,6 +182,7 @@ links: the page loads nothing from GitHub, and only a click leaves it.
 | `web/balance.js` | food balance: is there enough to eat? |
 | `web/climate.js` | climate: CO₂ by country with the Kaya identity |
 | `web/world.js` | topic *World*: what the globe shows, years, numbers of a country ([globe.md](globe.md)) |
+| `web/missions.js` | three missions with the world model ([missions.md](missions.md)) |
 | `web/globe/globe.mjs` | the 3D globe (three.js), bundled into a script of its own |
 | `web/topics.js` | topics: start page, navigation, loading engine and packs per topic, feedback links |
 | `web/main.js` | `start()`: shows the topic of the address, starts the engine and wires the buttons (runs last) |
@@ -191,7 +192,7 @@ links: the page loads nothing from GitHub, and only a click leaves it.
 The page scripts compute nothing themselves. They are plain scripts that share one global scope, not
 ES modules with `import`: a page opened from `file://` cannot load modules from other files. The
 build puts each one into the page as its own inline `<script>`, in the order of `index.html`
-(core, background, levers, water, place, harvest, population, map, food, balance, climate, coupled, world, webmcp, topics, main); a new script needs a line in both places
+(core, background, levers, water, place, harvest, population, map, food, balance, climate, coupled, world, missions, webmcp, topics, main); a new script needs a line in both places
 and in `web/tsconfig.json`.
 
 **Type check:** the scripts carry JSDoc comments (`@param`, `@type`, ...) that TypeScript checks

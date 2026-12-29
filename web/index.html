@@ -125,6 +125,25 @@
   <div class="topic" id="topic-world" hidden>
   <section aria-labelledby="h-world" id="world">
     <h2 id="h-world" data-i18n="h_world"></h2>
+    <div id="missions" hidden>
+      <h3 data-i18n="h_missions"></h3>
+      <p class="hint" data-i18n="missions_text"></p>
+      <div class="mission-cards" id="mission-cards"></div>
+      <div class="mission-play" id="mission-play" hidden>
+        <div>
+          <h4 id="mission-title"></h4>
+          <p id="mission-text"></p>
+          <ul class="goals" id="mission-goals" aria-live="polite"></ul>
+          <p class="say" id="mission-result" role="status" hidden></p>
+        </div>
+        <div>
+          <p class="points"><b id="mission-points"></b><span class="points-bar"><i id="mission-bar"></i></span></p>
+          <div id="mission-measures"></div>
+          <p class="mission-buttons"><button type="button" id="mission-example" data-i18n="mission_example"></button>
+            <button type="button" id="mission-end" data-i18n="mission_end"></button></p>
+        </div>
+      </div>
+    </div>
     <div class="layers" id="world-models" role="group" data-i18n-label="world_models" hidden>
       <button type="button" data-model="world" data-i18n="world_model_one"></button>
       <button type="button" data-model="single" data-i18n="world_model_single"></button>
@@ -821,6 +840,7 @@
 <script src="climate.js"></script>
 <script src="coupled.js"></script>
 <script src="world.js"></script>
+<script src="missions.js"></script>
 <script src="webmcp.js"></script>
 <script src="topics.js"></script>
 <script src="main.js"></script>

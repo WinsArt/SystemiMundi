@@ -110,6 +110,7 @@ function runWorldModel() {
     world.base ||= base;
     world.run = overrides ? run : world.base;
     if (worldIsCoupled(world.layer)) showWorldRun();
+    drawMission();
   });
 }
 
@@ -156,7 +157,10 @@ function loadWorld() {
     box.append(button);
   }
   world.coupled = Boolean(COUPLED_SCENARIOS.world_model);
-  if (world.coupled) loadWorldSettings();
+  if (world.coupled) {
+    loadWorldSettings();
+    loadMissions();
+  }
   $("world-year").addEventListener("input", (e) => {
     stopWorld();
     setWorldYear(Number(e.target.value));
@@ -171,6 +175,14 @@ function loadWorld() {
   setWorldLayer(layers.find((l) => l.id === recall("world-layer")) || layers[0]);
 }
 
+/** The sliders of the world model. @type {Record<string, { set: (v: number) => void }>} */
+const worldControls = {};
+/** Sets a setting without running the model (the shared sliders of the other topics follow). */
+function setWorldSetting(/** @type {string} */ id, /** @type {number} */ v) {
+  worldSettings[id] = v;
+  worldControls[id].set(v);
+}
+
 /** The choice of the model and the sliders of the world model. */
 function loadWorldSettings() {
   $("world-models").hidden = false;
@@ -182,7 +194,7 @@ function loadWorldSettings() {
   }
   let pending = false;
   for (const k of WORLD_KEYS) {
-    const control = sliderControl($("world-controls"), {
+    const control = (worldControls[k.id] = sliderControl($("world-controls"), {
       id: "world_" + k.id,
       name: t(k.name),
       unit: t(k.unit),
@@ -194,6 +206,7 @@ function loadWorldSettings() {
       onChange: (v) => {
         if (!Number.isFinite(v) || v < k.min || v > k.max) return control.set(worldSettings[k.id]);
         worldSettings[k.id] = v;
+        missionDisturbed();
         if (pending) return;
         pending = true;
         requestAnimationFrame(() => {
@@ -201,7 +214,7 @@ function loadWorldSettings() {
           runWorldModel();
         });
       },
-    });
+    }));
   }
 }
 
@@ -308,6 +321,27 @@ function stopWorld() {
   $("world-play").setAttribute("aria-label", t("world_play"));
 }
 
+/** How a world number is written. @type {Record<string, (x: number) => string>} */
+const WORLD_NUMBER_TEXT = {
+  warming: (x) => fmt(x, 2) + " °C",
+  people: (x) => partNumber(x, { people: true }),
+  gdp: (x) => fmt(x, 0) + " $",
+  poor: (x) => partNumber(x, { people: true }),
+  children: (x) => fmt(x, 1) + " ‰",
+  debt: (x) => fmt(x, 0) + " %",
+};
+/** Is more of it better (1), worse (-1) or neither; and the smallest change that is shown. @type {Record<string, [number, number]>} */
+const WORLD_NUMBER_GOOD = { warming: [-1, 0.005], people: [0, 5e5], gdp: [1, 0.5], poor: [-1, 5e4], children: [-1, 0.05], debt: [-1, 0.5] };
+
+/** The change of every world number: `diff` as text ("" for none), `good` 1 better, -1 worse. */
+function worldChanges(/** @type {Record<string, number>} */ now, /** @type {Record<string, number>} */ base) {
+  return Object.entries(WORLD_NUMBER_GOOD).map(([id, [good, smallest]]) => {
+    const x = now[id] - base[id];
+    const diff = Math.abs(x) < smallest ? "" : (x > 0 ? "+" : "−") + WORLD_NUMBER_TEXT[id](Math.abs(x));
+    return { id, diff, good: diff ? Math.sign(x) * good : 0, text: `${t("world_kpi_" + id)} ${diff || "±0"}` };
+  });
+}
+
 /** World numbers of a run of the world model in `year`. @param {RunReport} run @param {number} year */
 function worldNumbers(run, year) {
   const v = run.record.frames.find((f) => f.year === year).values;
@@ -327,28 +361,20 @@ function worldNumbers(run, year) {
 function drawWorldCards() {
   const coupled = worldIsCoupled(world.layer);
   $("world-kpis").hidden = !coupled;
-  $("world-settings").hidden = !world.coupled;
+  $("world-settings").hidden = !world.coupled || mission.open !== null; // a mission has its own controls
   $("world-coupled").textContent = coupled ? t("world_settings_text") : t("world_settings_none");
   if (!coupled || !world.base) return;
   const now = worldNumbers(world.run, world.year), base = worldNumbers(world.base, world.year);
-  const card = (/** @type {keyof typeof now} */ id, /** @type {(x: number) => string} */ show, /** @type {number} */ good, /** @type {number} */ smallest) => {
-    const diff = now[id] - base[id];
-    const same = Math.abs(diff) < smallest;
-    return {
-      label: t("world_kpi_" + id),
-      value: show(now[id]),
-      note: same ? t("world_kpi_same") : t("world_kpi_diff", { diff: (diff > 0 ? "+" : "−") + show(Math.abs(diff)) }),
-      good: same ? 0 : Math.sign(diff) * good,
-    };
-  };
-  kpiCards("world-kpis", [
-    card("warming", (x) => fmt(x, 2) + " °C", -1, 0.005),
-    card("people", (x) => partNumber(x, { people: true }), 0, 5e5),
-    card("gdp", (x) => fmt(x, 0) + " $", 1, 0.5),
-    card("poor", (x) => partNumber(x, { people: true }), -1, 5e4),
-    card("children", (x) => fmt(x, 1) + " ‰", -1, 0.05),
-    card("debt", (x) => fmt(x, 0) + " %", -1, 0.5),
-  ]);
+  const changes = worldChanges(now, base);
+  kpiCards(
+    "world-kpis",
+    changes.map((c) => ({
+      label: t("world_kpi_" + c.id),
+      value: WORLD_NUMBER_TEXT[c.id](now[c.id]),
+      note: c.diff ? t("world_kpi_diff", { diff: c.diff }) : t("world_kpi_same"),
+      good: c.good,
+    })),
+  );
 }
 
 function drawWorld() {
