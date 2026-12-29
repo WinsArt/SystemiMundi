@@ -41,12 +41,19 @@ factories for CO₂, wheat for food, water towers for water stress, trees for fo
 the height of the country, so they show the same value once more; a checkbox takes them away. They stand at the point of
 the country farthest from its coast and borders and mark no real place.
 
-`tools/make_globe_models.py` builds them in Blender from simple shapes with plain colours (own work, no textures) and
-writes `web/globe/models.glb` (75 KB). The file is in the repository: only who changes a model needs Blender 5.3:
+`tools/make_globe_models.py` builds them in Blender from simple shapes with plain colours and baked shade (own work, no
+pictures) and writes `web/globe/models.glb` (510 KB). The file is in the repository: only who changes a model needs Blender 5.3:
 
 ```
 blender --background --factory-startup --python tools/make_globe_models.py -- target/models.png
 ```
+
+## Light and surfaces
+The sun moves with the camera and throws shadows; a soft light comes from all sides. Land, sea, bricks, roof tiles,
+steel and cloth get their fine relief from normal maps, the towers lit windows. `web/globe/surfaces.mjs` calculates
+these pictures when the globe starts: no picture files, nothing to download. This is decoration: the relief is a
+pattern, not mountains, and the sea is lighter near every larger coast, not a depth chart. The light is set so that
+the countries keep the colours of the legend. The graphics driver prepares the materials in the background.
 
 ## Using it
 
@@ -59,7 +66,7 @@ system nothing moves by itself. The globe draws only while something changes and
 ## Technique
 
 - `web/globe/globe.mjs` with **three.js** (MIT). `web/build.mjs` bundles both with esbuild into one plain script
-  of about 760 KB (185 KB compressed; with the small models) and the licence text of three.js. The site loads it as a file of its own
+  of about 1350 KB (350 KB compressed; with the small models) and the licence text of three.js. The site loads it as a file of its own
   when the topic is opened; the offline file has it built in. No other site is contacted.
 - Outlines: pack `natural_earth_map`, as on the map. Each country is cut into triangles; edges longer than 5
   degrees are split in the middle so the land follows the curve. A country rises by being scaled from the centre

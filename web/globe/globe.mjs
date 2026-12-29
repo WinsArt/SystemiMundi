@@ -4,19 +4,22 @@
 // (web/world.js, from the engine's results). web/build.mjs bundles this file with three.js into one plain
 // script that sets `SystemiGlobe`; the page loads it only when the topic "World" is opened (docs/globe.md).
 import {
-  AdditiveBlending, AmbientLight, BackSide, BufferGeometry, Color, DirectionalLight, DoubleSide, Float32BufferAttribute,
-  Group, HemisphereLight, LineBasicMaterial, LineSegments, Mesh, MeshLambertMaterial, MeshPhongMaterial, PerspectiveCamera,
-  Points, PointsMaterial, Quaternion, Raycaster, Scene, ShaderMaterial, ShapeUtils, SphereGeometry, Vector2, Vector3, WebGLRenderer,
+  AdditiveBlending, BackSide, BufferGeometry, Color, DirectionalLight, Float32BufferAttribute, FrontSide, Group, HemisphereLight,
+  LineBasicMaterial, LineSegments, Mesh, MeshStandardMaterial, NeutralToneMapping, PCFShadowMap, PerspectiveCamera,
+  PMREMGenerator, Points, Quaternion, Raycaster, Scene, ShaderMaterial, ShapeUtils, SphereGeometry, Vector2, Vector3,
+  WebGLRenderer,
 } from "three";
 import { OrbitControls } from "three/examples/jsm/controls/OrbitControls.js";
 import { GLTFLoader } from "three/examples/jsm/loaders/GLTFLoader.js";
+import { RoomEnvironment } from "three/examples/jsm/environments/RoomEnvironment.js";
+import { landNormals, modelSurfaces, seaColours, seaNormals } from "./surfaces.mjs";
 import modelBytes from "./models.glb"; // small models made with Blender (tools/make_globe_models.py), built in as bytes
 
 const RAD = Math.PI / 180;
 const MAX_EDGE = 5; // degrees; longer edges are split, so land follows the curve of the globe
 const LAND = 1.004; // land without height lies just above the sea (radius 1)
 const WALL = 0.86; // foot of the side walls, always inside the sea
-const MODEL_SIZE = 0.13; // a model (1 high in the file) at height 1, in radii of the globe
+const MODEL_SIZE = 0.15; // a model (1 high in the file) at height 1, in radii of the globe
 const RAISE = 0.08; // height of a country at height 1
 
 /** Point on the sphere of radius `r` at longitude and latitude in degrees. */
@@ -97,39 +100,51 @@ function splitEdge(a, b, out) {
   splitEdge(m, b, out);
 }
 
-/** Land surface, side walls and coast of one country. */
+/** Land surface, side walls and coast of one country. `uv` lays the relief of surfaces.mjs over the land. */
 function countryGeometry(path) {
-  const top = [], topNormals = [], coast = [];
-  for (const { ring, holes } of polygonsOf(ringsOf(path))) {
+  const position = [], normal = [], shade = [], uv = [], line = [];
+  const rings = ringsOf(path);
+  // One width for the whole country, so the relief is not squeezed towards the poles.
+  const narrow = Math.cos((rings.flat().reduce((sum, p) => sum + p.y, 0) / rings.flat().length) * RAD);
+  const relief = 0.16;
+  const add = (xyz, n, light, u, v) => {
+    position.push(...xyz);
+    normal.push(...n);
+    shade.push(light, light, light);
+    uv.push(u, v);
+  };
+  for (const { ring, holes } of polygonsOf(rings)) {
     const all = [ring, ...holes].flat();
-    for (const [i, j, k] of ShapeUtils.triangulateShape(ring, holes)) {
+    for (const t of ShapeUtils.triangulateShape(ring, holes)) {
+      const [a, b, c] = t.map((k) => all[k]);
+      const left = (b.x - a.x) * (c.y - a.y) - (b.y - a.y) * (c.x - a.x) > 0; // seen from outside: anticlockwise
       const flat = [];
-      splitTriangle(all[i], all[j], all[k], flat);
-      for (const p of flat) {
-        top.push(...onSphere(p.x, p.y, LAND));
-        topNormals.push(...onSphere(p.x, p.y, 1));
+      splitTriangle(a, left ? b : c, left ? c : b, flat);
+      for (const p of flat) add(onSphere(p.x, p.y, LAND), onSphere(p.x, p.y, 1), 1, p.x * narrow * relief, p.y * relief);
+    }
+    for (const r of [ring, ...holes]) {
+      // Which side of the line from point to point is the sea: right of an anticlockwise outer ring.
+      const right = ShapeUtils.area(r) > 0 === (r === ring);
+      const coast = [];
+      r.forEach((p, i) => splitEdge(p, r[(i + 1) % r.length], coast));
+      let way = 0;
+      for (let i = 0; i < coast.length; i += 2) {
+        const a = right ? coast[i] : coast[i + 1], b = right ? coast[i + 1] : coast[i];
+        const [a1, b1, a0, b0] = [onSphere(a.x, a.y, LAND), onSphere(b.x, b.y, LAND), onSphere(a.x, a.y, WALL), onSphere(b.x, b.y, WALL)];
+        const n = new Vector3(...b1).sub(new Vector3(...a1)).cross(new Vector3(...a1)).normalize().toArray();
+        const next = way + a.distanceTo(b) * relief, deep = (LAND - WALL) * 57 * relief;
+        for (const [q, u, v, light] of [[a1, way, 0, 0.8], [b0, next, deep, 0.35], [b1, next, 0, 0.8], [a1, way, 0, 0.8], [a0, way, deep, 0.35], [b0, next, deep, 0.35]]) add(q, n, light, u, v);
+        way = next;
+        const high = LAND * 1.0008;
+        line.push(...onSphere(a.x, a.y, high), ...onSphere(b.x, b.y, high));
       }
     }
-    for (const r of [ring, ...holes]) r.forEach((p, i) => splitEdge(p, r[(i + 1) % r.length], coast));
   }
-  const line = [];
-  for (let i = 0; i < coast.length; i += 2) {
-    const a = coast[i], b = coast[i + 1];
-    const a1 = onSphere(a.x, a.y, LAND), b1 = onSphere(b.x, b.y, LAND);
-    const a0 = onSphere(a.x, a.y, WALL), b0 = onSphere(b.x, b.y, WALL);
-    // The wall gets the normal of the land above it, only darker (vertex colours): calmer than hard sides.
-    top.push(...a1, ...b1, ...b0, ...a1, ...b0, ...a0);
-    const na = onSphere(a.x, a.y, 1), nb = onSphere(b.x, b.y, 1);
-    topNormals.push(...na, ...nb, ...nb, ...na, ...nb, ...na);
-    const high = LAND * 1.0008;
-    line.push(...onSphere(a.x, a.y, high), ...onSphere(b.x, b.y, high));
-  }
-  const land = top.length / 3 - coast.length * 3;
-  const shade = new Float32Array(top.length).fill(1).fill(0.5, land * 3);
   const geometry = new BufferGeometry();
-  geometry.setAttribute("position", new Float32BufferAttribute(top, 3));
-  geometry.setAttribute("normal", new Float32BufferAttribute(topNormals, 3));
+  geometry.setAttribute("position", new Float32BufferAttribute(position, 3));
+  geometry.setAttribute("normal", new Float32BufferAttribute(normal, 3));
   geometry.setAttribute("color", new Float32BufferAttribute(shade, 3));
+  geometry.setAttribute("uv", new Float32BufferAttribute(uv, 2));
   const border = new BufferGeometry();
   border.setAttribute("position", new Float32BufferAttribute(line, 3));
   return { geometry, border };
@@ -157,13 +172,19 @@ function centreOf(path) {
   return best;
 }
 
-function atmosphere() {
+/** Light in the air: a halo around the globe (`inner` false) and a thin haze over its edge (`inner` true), which fades
+ * out before the edge of its own sphere. */
+function atmosphere(inner) {
   return new Mesh(
-    new SphereGeometry(1.16, 64, 48),
+    new SphereGeometry(inner ? 1.1 : 1.22, 96, 64),
     new ShaderMaterial({
       vertexShader: "varying vec3 n; varying vec3 v; void main() { n = normalize(normalMatrix * normal); vec4 p = modelViewMatrix * vec4(position, 1.0); v = normalize(-p.xyz); gl_Position = projectionMatrix * p; }",
-      fragmentShader: "varying vec3 n; varying vec3 v; void main() { float glow = pow(clamp(dot(-n, v), 0.0, 1.0), 3.0); gl_FragColor = vec4(0.35, 0.65, 1.0, 1.0) * glow * 2.4; }",
-      side: BackSide,
+      // The side towards the sun (upper left) is brighter.
+      fragmentShader: `varying vec3 n; varying vec3 v; void main() {
+        float sun = 0.55 + 0.45 * dot(n, normalize(vec3(-0.6, 0.6, 0.5)));
+        ${inner ? "float d = clamp(dot(n, v), 0.0, 1.0); float glow = smoothstep(0.0, 0.45, d) * pow(1.0 - d, 3.0) * 0.9;" : "float glow = pow(clamp(dot(-n, v), 0.0, 1.0), 3.2) * 3.4;"}
+        gl_FragColor = vec4(vec3(0.28, 0.62, 1.0) * glow * sun, 1.0); }`,
+      side: inner ? FrontSide : BackSide,
       blending: AdditiveBlending,
       transparent: true,
       depthWrite: false,
@@ -171,18 +192,34 @@ function atmosphere() {
   );
 }
 
+/** Stars of different size and colour at fixed pseudo-random places (decoration only). */
 function stars() {
-  // Fixed pseudo-random places (decoration only).
   let s = 7;
-  const next = () => ((s = (s * 16807) % 2147483647) / 2147483647) * 2 - 1;
-  const points = [];
-  while (points.length < 2400) {
-    const v = new Vector3(next(), next(), next());
-    if (v.length() > 0.1 && v.length() < 1) points.push(...v.normalize().multiplyScalar(30).toArray());
+  const next = () => (s = (s * 16807) % 2147483647) / 2147483647;
+  const points = [], sizes = [], colours = [];
+  while (sizes.length < 1500) {
+    const v = new Vector3(next() * 2 - 1, next() * 2 - 1, next() * 2 - 1);
+    if (v.length() < 0.1 || v.length() > 1) continue;
+    points.push(...v.normalize().multiplyScalar(30).toArray());
+    const bright = next() ** 5;
+    sizes.push(1.1 + bright * 3.2);
+    const warm = next(), light = 0.35 + bright * 0.65;
+    colours.push((0.75 + 0.25 * warm) * light, 0.86 * light, (1 - 0.25 * warm) * light);
   }
   const geometry = new BufferGeometry();
   geometry.setAttribute("position", new Float32BufferAttribute(points, 3));
-  return new Points(geometry, new PointsMaterial({ color: 0x9fb7c9, size: 0.09, transparent: true, opacity: 0.7 }));
+  geometry.setAttribute("size", new Float32BufferAttribute(sizes, 1));
+  geometry.setAttribute("tint", new Float32BufferAttribute(colours, 3));
+  return new Points(
+    geometry,
+    new ShaderMaterial({
+      uniforms: { ratio: { value: Math.min(2, window.devicePixelRatio || 1) } },
+      vertexShader: "attribute float size; attribute vec3 tint; uniform float ratio; varying vec3 c; void main() { c = tint; gl_Position = projectionMatrix * modelViewMatrix * vec4(position, 1.0); gl_PointSize = size * ratio; }",
+      fragmentShader: "varying vec3 c; void main() { float d = length(gl_PointCoord - 0.5) * 2.0; gl_FragColor = vec4(c * smoothstep(1.0, 0.0, d), 1.0); }",
+      blending: AdditiveBlending,
+      depthWrite: false,
+    }),
+  );
 }
 
 /**
@@ -193,7 +230,7 @@ function stars() {
  */
 export function createGlobe(box, shapes, options) {
   box.querySelector("canvas")?.remove();
-  const renderer = new WebGLRenderer({ antialias: true, powerPreference: "low-power" });
+  const renderer = new WebGLRenderer({ antialias: true, powerPreference: "high-performance" });
   renderer.setPixelRatio(Math.min(2, window.devicePixelRatio || 1));
   const canvas = renderer.domElement;
   box.append(canvas);
@@ -208,24 +245,47 @@ export function createGlobe(box, shapes, options) {
   controls.autoRotate = !options.calm;
   controls.autoRotateSpeed = 0.45;
 
-  // The sun moves with the camera, so the side looked at is always lit.
-  const sun = new DirectionalLight(0xffffff, 2.1);
-  sun.position.set(-2, 2.2, 2.5);
+  // Neutral tone mapping keeps the colours of the countries close to those of the legend.
+  renderer.toneMapping = NeutralToneMapping;
+  renderer.shadowMap.enabled = true;
+  renderer.shadowMap.type = PCFShadowMap;
+  // Soft light from all sides, with something to mirror in the water and in metal.
+  const light = new PMREMGenerator(renderer);
+  scene.environment = light.fromScene(new RoomEnvironment(), 0.04).texture;
+  scene.environmentIntensity = 0.3;
+  light.dispose();
+  // The sun moves with the camera, so the side looked at is always lit. It throws the shadows.
+  const sun = new DirectionalLight(0xfff6ea, 1.9);
+  sun.position.set(-2.6, 2.6, 1.2);
+  sun.castShadow = true;
+  sun.shadow.mapSize.set(2048, 2048);
+  Object.assign(sun.shadow.camera, { left: -1.3, right: 1.3, top: 1.3, bottom: -1.3, near: 1, far: 9 });
+  sun.shadow.normalBias = 0.006;
+  sun.shadow.radius = 3;
   camera.add(sun);
-  const sea = new Mesh(new SphereGeometry(1, 128, 96), new MeshPhongMaterial({ color: 0x12324a, specular: 0x1c3a50, shininess: 45 }));
-  scene.add(camera, new AmbientLight(0xffffff, 0.75), new HemisphereLight(0xbfe0ff, 0x1a2a38, 0.6), sea, atmosphere(), stars());
+  const waves = seaNormals();
+  waves.repeat.set(36, 18);
+  const sea = new Mesh(
+    new SphereGeometry(1, 128, 96),
+    new MeshStandardMaterial({ map: seaColours(shapes), normalMap: waves, normalScale: new Vector2(0.35, 0.35), roughness: 0.42, metalness: 0.1 }),
+  );
+  sea.rotation.y = -Math.PI / 2; // the picture starts at 180 degrees west
+  sea.receiveShadow = true;
+  scene.add(camera, sun.target, new HemisphereLight(0xe4eeff, 0x39434c, 0.7), sea, atmosphere(false), atmosphere(true), stars());
 
   /** @type {Map<string, any>} */
   const countries = new Map();
   const land = new Group();
+  const reliefMap = landNormals();
   const borderMaterial = new LineBasicMaterial({ color: 0x0a141b, transparent: true, opacity: 0.55 });
   const chosenMaterial = new LineBasicMaterial({ color: 0xffffff });
   for (const [id, path] of shapes) {
     if (!ringsOf(path).length) continue; // a dot at this scale (tiny islands); the lists still have it
     const { geometry, border } = countryGeometry(path);
-    const material = new MeshLambertMaterial({ color: 0x3b464d, vertexColors: true, side: DoubleSide });
+    const material = new MeshStandardMaterial({ color: 0x3b464d, vertexColors: true, normalMap: reliefMap, normalScale: new Vector2(0.5, 0.5), roughness: 0.82 });
     const mesh = new Mesh(geometry, material);
     mesh.userData.id = id;
+    mesh.castShadow = mesh.receiveShadow = true;
     const line = new LineSegments(border, borderMaterial);
     mesh.add(line);
     land.add(mesh);
@@ -264,13 +324,27 @@ export function createGlobe(box, shapes, options) {
     modelBytes.buffer.slice(modelBytes.byteOffset, modelBytes.byteOffset + modelBytes.byteLength),
     "",
     (file) => {
-      kinds = Object.fromEntries(file.scene.children.map((o) => [o.name, o]));
-      placeModels();
+      const surfaces = modelSurfaces();
+      file.scene.traverse((o) => {
+        if (!o.isMesh) return;
+        o.castShadow = o.receiveShadow = true;
+        Object.assign(o.material, surfaces[o.material.name] || {});
+        if (o.material.emissiveMap) o.material.emissive.set(0xffffff).multiplyScalar(0.5);
+      });
+      const show = () => {
+        kinds = Object.fromEntries(file.scene.children.map((o) => [o.name, o]));
+        placeModels();
+      };
+      renderer.compileAsync(file.scene, camera, scene).then(show, show);
     },
     (e) => console.warn("globe models:", e),
   );
 
   let wanted = true; // something changed, draw the next frame
+  // The graphics driver prepares the materials in the background (seconds on some computers); the page stays usable.
+  let ready = false;
+  const start = () => (ready = true);
+  renderer.compileAsync(scene, camera).then(start, start);
   let active = false;
   let moving = 0; // frames of colour and height still to go
   /** @type {{ from: Vector3, to: Vector3, k: number } | null} */
@@ -301,6 +375,7 @@ export function createGlobe(box, shapes, options) {
   const step = (/** @type {number} */ now) => {
     if (!active) return;
     requestAnimationFrame(step);
+    if (!ready) return void (last = now);
     const dt = Math.min(0.1, (now - last) / 1000);
     last = now;
     if (moving > 0) {
@@ -328,6 +403,7 @@ export function createGlobe(box, shapes, options) {
     if (controls.update(dt)) wanted = true;
     if (!wanted) return;
     wanted = false;
+    if (!options.calm) waves.offset.set(now * 4e-6, now * 2.5e-6); // the water moves only while something else does
     renderer.render(scene, camera);
   };
   controls.addEventListener("change", () => (wanted = true));

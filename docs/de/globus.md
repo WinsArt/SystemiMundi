@@ -42,13 +42,21 @@ Menschen, Fabriken für CO₂, Weizen für Nahrung, Wassertürme für Wasserstre
 Sie wachsen mit der Höhe des Landes, zeigen also denselben Wert noch einmal; ein Kästchen blendet sie aus. Sie stehen
 an der Stelle des Landes, die am weitesten von Küste und Grenze entfernt ist, und bezeichnen keinen echten Ort.
 
-`tools/make_globe_models.py` baut sie in Blender aus einfachen Formen mit einfarbigen Flächen (eigene Arbeit, keine
-Texturen) und schreibt `web/globe/models.glb` (75 KB). Die Datei liegt im Repository: Nur wer ein Modell ändert,
+`tools/make_globe_models.py` baut sie in Blender aus einfachen Formen mit einfarbigen Flächen und eingerechneter
+Schattierung (eigene Arbeit, keine Bilder) und schreibt `web/globe/models.glb` (510 KB). Die Datei liegt im Repository: Nur wer ein Modell ändert,
 braucht Blender 5.3:
 
 ```
 blender --background --factory-startup --python tools/make_globe_models.py -- target/models.png
 ```
+
+## Licht und Oberflächen
+Die Sonne wandert mit der Kamera und wirft Schatten; dazu kommt weiches Licht von allen Seiten. Land, Meer, Ziegel,
+Dachpfannen, Stahl und Stoff bekommen ihr feines Relief durch Normal-Maps, die Hochhäuser beleuchtete Fenster.
+`web/globe/surfaces.mjs` berechnet diese Bilder beim Start des Globus: keine Bilddateien, nichts herunterzuladen. Das
+ist Schmuck: Das Relief ist ein Muster, keine Gebirge, und das Meer ist vor jeder größeren Küste heller, das ist keine
+Tiefenkarte. Das Licht ist so eingestellt, dass die Länder die Farben der Legende behalten. Der Grafiktreiber bereitet
+die Materialien im Hintergrund vor.
 
 ## Bedienung
 
@@ -61,7 +69,7 @@ bewegt sich nichts von selbst. Der Globus zeichnet nur, wenn sich etwas ändert 
 ## Technik
 
 - `web/globe/globe.mjs` mit **three.js** (MIT). `web/build.mjs` bündelt beides mit esbuild zu einem Skript von
-  etwa 760 KB (185 KB gepackt; mit den kleinen Modellen) samt dem Lizenztext von three.js. Die Website lädt es als eigene Datei, wenn das
+  etwa 1350 KB (350 KB gepackt; mit den kleinen Modellen) samt dem Lizenztext von three.js. Die Website lädt es als eigene Datei, wenn das
   Thema geöffnet wird; in der Offline-Datei ist es eingebaut. Keine andere Seite wird angesprochen.
 - Umrisse: Paket `natural_earth_map` wie auf der Karte. Jedes Land wird in Dreiecke zerlegt; Kanten über 5 Grad
   werden in der Mitte geteilt, damit das Land der Krümmung folgt. Ein Land steigt, indem es vom Erdmittelpunkt
