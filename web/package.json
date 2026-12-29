@@ -1,12 +1,14 @@
 {
   "name": "systemimundi-web-check",
   "private": true,
-  "description": "Dev-only: type check of the web page scripts (npm ci, then npm run typecheck). Nothing of this goes into the page.",
+  "description": "Tools of the web page: type check (typescript) and bundling of the 3D globe (esbuild). Only three.js goes into the page (docs/globe.md).",
   "license": "Apache-2.0",
   "scripts": {
     "typecheck": "tsc -p ."
   },
   "devDependencies": {
+    "esbuild": "0.28.2",
+    "three": "0.188.0",
     "typescript": "5.9.3"
   }
 }

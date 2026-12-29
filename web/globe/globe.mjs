@@ -1,0 +1,349 @@
+// SystemiMundi web page: the 3D globe (three.js).
+//
+// Display only: it gets the outlines of the countries and, for the shown year, a colour and a height per country
+// (web/world.js, from the engine's results). web/build.mjs bundles this file with three.js into one plain
+// script that sets `SystemiGlobe`; the page loads it only when the topic "World" is opened (docs/globe.md).
+import {
+  AdditiveBlending, AmbientLight, BackSide, BufferGeometry, Color, DirectionalLight, DoubleSide, Float32BufferAttribute,
+  Group, HemisphereLight, LineBasicMaterial, LineSegments, Mesh, MeshLambertMaterial, MeshPhongMaterial, PerspectiveCamera,
+  Points, PointsMaterial, Raycaster, Scene, ShaderMaterial, ShapeUtils, SphereGeometry, Vector2, Vector3, WebGLRenderer,
+} from "three";
+import { OrbitControls } from "three/examples/jsm/controls/OrbitControls.js";
+
+const RAD = Math.PI / 180;
+const MAX_EDGE = 5; // degrees; longer edges are split, so land follows the curve of the globe
+const LAND = 1.004; // land without height lies just above the sea (radius 1)
+const WALL = 0.86; // foot of the side walls, always inside the sea
+const RAISE = 0.08; // height of a country at height 1
+
+/** Point on the sphere of radius `r` at longitude and latitude in degrees. */
+function onSphere(lon, lat, r) {
+  const c = Math.cos(lat * RAD);
+  return [r * c * Math.sin(lon * RAD), r * Math.sin(lat * RAD), r * c * Math.cos(lon * RAD)];
+}
+
+/** The rings of an outline of the pack natural_earth_map: "M x yL x y...Z", tenths of a degree, y down. */
+function ringsOf(path) {
+  return path
+    .split("Z")
+    .filter(Boolean)
+    .map((ring) => {
+      const n = ring.match(/-?\d+(\.\d+)?/g).map(Number);
+      const points = [];
+      for (let i = 0; i < n.length; i += 2) {
+        const p = new Vector2(n[i] / 10, -n[i + 1] / 10);
+        if (!points.length || !p.equals(points[points.length - 1])) points.push(p);
+      }
+      if (points.length > 1 && points[0].equals(points[points.length - 1])) points.pop();
+      return points;
+    })
+    .filter((points) => points.length > 2);
+}
+
+function inside(p, ring) {
+  let yes = false;
+  for (let i = 0, j = ring.length - 1; i < ring.length; j = i++) {
+    const a = ring[i], b = ring[j];
+    if (a.y > p.y !== b.y > p.y && p.x < ((b.x - a.x) * (p.y - a.y)) / (b.y - a.y) + a.x) yes = !yes;
+  }
+  return yes;
+}
+
+/** Outer rings with their holes (a ring inside an odd number of others is a hole, e.g. Lesotho in South Africa). */
+function polygonsOf(rings) {
+  const around = rings.map((r, i) => rings.filter((o, k) => k !== i && inside(r[0], o)));
+  const outer = [];
+  rings.forEach((ring, i) => {
+    if (around[i].length % 2 === 0) outer.push({ ring, holes: [] });
+  });
+  rings.forEach((ring, i) => {
+    if (around[i].length % 2 === 0) return;
+    const home = outer.filter((o) => around[i].includes(o.ring)).sort((a, b) => Math.abs(ShapeUtils.area(a.ring)) - Math.abs(ShapeUtils.area(b.ring)))[0];
+    if (home) home.holes.push(ring);
+  });
+  return outer;
+}
+
+const middle = (a, b) => new Vector2((a.x + b.x) / 2, (a.y + b.y) / 2);
+
+// Splits the longest edge until none is longer than MAX_EDGE. An edge is always split in its middle, so two
+// neighbouring triangles get the same points and no gap opens between them.
+function splitTriangle(a, b, c, out) {
+  const ab = a.distanceTo(b), bc = b.distanceTo(c), ca = c.distanceTo(a);
+  const longest = Math.max(ab, bc, ca);
+  if (longest <= MAX_EDGE) return out.push(a, b, c);
+  if (longest === ab) {
+    const m = middle(a, b);
+    splitTriangle(a, m, c, out);
+    splitTriangle(m, b, c, out);
+  } else if (longest === bc) {
+    const m = middle(b, c);
+    splitTriangle(a, b, m, out);
+    splitTriangle(a, m, c, out);
+  } else {
+    const m = middle(c, a);
+    splitTriangle(a, b, m, out);
+    splitTriangle(m, b, c, out);
+  }
+}
+
+function splitEdge(a, b, out) {
+  if (a.distanceTo(b) <= MAX_EDGE) return out.push(a, b);
+  const m = middle(a, b);
+  splitEdge(a, m, out);
+  splitEdge(m, b, out);
+}
+
+/** Land surface, side walls and coast of one country. */
+function countryGeometry(path) {
+  const top = [], topNormals = [], coast = [];
+  for (const { ring, holes } of polygonsOf(ringsOf(path))) {
+    const all = [ring, ...holes].flat();
+    for (const [i, j, k] of ShapeUtils.triangulateShape(ring, holes)) {
+      const flat = [];
+      splitTriangle(all[i], all[j], all[k], flat);
+      for (const p of flat) {
+        top.push(...onSphere(p.x, p.y, LAND));
+        topNormals.push(...onSphere(p.x, p.y, 1));
+      }
+    }
+    for (const r of [ring, ...holes]) r.forEach((p, i) => splitEdge(p, r[(i + 1) % r.length], coast));
+  }
+  const line = [];
+  for (let i = 0; i < coast.length; i += 2) {
+    const a = coast[i], b = coast[i + 1];
+    const a1 = onSphere(a.x, a.y, LAND), b1 = onSphere(b.x, b.y, LAND);
+    const a0 = onSphere(a.x, a.y, WALL), b0 = onSphere(b.x, b.y, WALL);
+    // The wall gets the normal of the land above it, only darker (vertex colours): calmer than hard sides.
+    top.push(...a1, ...b1, ...b0, ...a1, ...b0, ...a0);
+    const na = onSphere(a.x, a.y, 1), nb = onSphere(b.x, b.y, 1);
+    topNormals.push(...na, ...nb, ...nb, ...na, ...nb, ...na);
+    const high = LAND * 1.0008;
+    line.push(...onSphere(a.x, a.y, high), ...onSphere(b.x, b.y, high));
+  }
+  const land = top.length / 3 - coast.length * 3;
+  const shade = new Float32Array(top.length).fill(1).fill(0.5, land * 3);
+  const geometry = new BufferGeometry();
+  geometry.setAttribute("position", new Float32BufferAttribute(top, 3));
+  geometry.setAttribute("normal", new Float32BufferAttribute(topNormals, 3));
+  geometry.setAttribute("color", new Float32BufferAttribute(shade, 3));
+  const border = new BufferGeometry();
+  border.setAttribute("position", new Float32BufferAttribute(line, 3));
+  return { geometry, border };
+}
+
+/** Middle of the largest ring, where the camera looks when the country is chosen. */
+function centreOf(path) {
+  const ring = ringsOf(path).sort((a, b) => Math.abs(ShapeUtils.area(b)) - Math.abs(ShapeUtils.area(a)))[0];
+  const box = ring.reduce((m, p) => [Math.min(m[0], p.x), Math.max(m[1], p.x), Math.min(m[2], p.y), Math.max(m[3], p.y)], [180, -180, 90, -90]);
+  return { lon: (box[0] + box[1]) / 2, lat: (box[2] + box[3]) / 2 };
+}
+
+function atmosphere() {
+  return new Mesh(
+    new SphereGeometry(1.16, 64, 48),
+    new ShaderMaterial({
+      vertexShader: "varying vec3 n; varying vec3 v; void main() { n = normalize(normalMatrix * normal); vec4 p = modelViewMatrix * vec4(position, 1.0); v = normalize(-p.xyz); gl_Position = projectionMatrix * p; }",
+      fragmentShader: "varying vec3 n; varying vec3 v; void main() { float glow = pow(clamp(dot(-n, v), 0.0, 1.0), 3.0); gl_FragColor = vec4(0.35, 0.65, 1.0, 1.0) * glow * 2.4; }",
+      side: BackSide,
+      blending: AdditiveBlending,
+      transparent: true,
+      depthWrite: false,
+    }),
+  );
+}
+
+function stars() {
+  // Fixed pseudo-random places (decoration only).
+  let s = 7;
+  const next = () => ((s = (s * 16807) % 2147483647) / 2147483647) * 2 - 1;
+  const points = [];
+  while (points.length < 2400) {
+    const v = new Vector3(next(), next(), next());
+    if (v.length() > 0.1 && v.length() < 1) points.push(...v.normalize().multiplyScalar(30).toArray());
+  }
+  const geometry = new BufferGeometry();
+  geometry.setAttribute("position", new Float32BufferAttribute(points, 3));
+  return new Points(geometry, new PointsMaterial({ color: 0x9fb7c9, size: 0.09, transparent: true, opacity: 0.7 }));
+}
+
+/**
+ * Builds the globe in `box`. Throws when the browser has no WebGL.
+ * @param {HTMLElement} box
+ * @param {[string, string][]} shapes country id and outline
+ * @param {{ onPick: (id: string) => void, onHover: (id: string | null, x: number, y: number) => void, calm: boolean }} options
+ */
+export function createGlobe(box, shapes, options) {
+  box.querySelector("canvas")?.remove();
+  const renderer = new WebGLRenderer({ antialias: true, powerPreference: "low-power" });
+  renderer.setPixelRatio(Math.min(2, window.devicePixelRatio || 1));
+  const canvas = renderer.domElement;
+  box.append(canvas);
+  const scene = new Scene();
+  scene.background = new Color(0x070d12);
+  const camera = new PerspectiveCamera(38, 1, 0.1, 100);
+  camera.position.set(0.9, 1.0, 3.05);
+  const controls = new OrbitControls(camera, canvas);
+  Object.assign(controls, { enablePan: false, enableDamping: !options.calm, dampingFactor: 0.08, minDistance: 1.6, maxDistance: 5, rotateSpeed: 0.55 });
+  // One finger up or down still scrolls the page; sideways turns the globe, two fingers zoom.
+  canvas.style.touchAction = "pan-y";
+  controls.autoRotate = !options.calm;
+  controls.autoRotateSpeed = 0.45;
+
+  // The sun moves with the camera, so the side looked at is always lit.
+  const sun = new DirectionalLight(0xffffff, 2.1);
+  sun.position.set(-2, 2.2, 2.5);
+  camera.add(sun);
+  const sea = new Mesh(new SphereGeometry(1, 128, 96), new MeshPhongMaterial({ color: 0x12324a, specular: 0x1c3a50, shininess: 45 }));
+  scene.add(camera, new AmbientLight(0xffffff, 0.75), new HemisphereLight(0xbfe0ff, 0x1a2a38, 0.6), sea, atmosphere(), stars());
+
+  /** @type {Map<string, any>} */
+  const countries = new Map();
+  const land = new Group();
+  const borderMaterial = new LineBasicMaterial({ color: 0x0a141b, transparent: true, opacity: 0.55 });
+  const chosenMaterial = new LineBasicMaterial({ color: 0xffffff });
+  for (const [id, path] of shapes) {
+    if (!ringsOf(path).length) continue; // a dot at this scale (tiny islands); the lists still have it
+    const { geometry, border } = countryGeometry(path);
+    const material = new MeshLambertMaterial({ color: 0x3b464d, vertexColors: true, side: DoubleSide });
+    const mesh = new Mesh(geometry, material);
+    mesh.userData.id = id;
+    const line = new LineSegments(border, borderMaterial);
+    mesh.add(line);
+    land.add(mesh);
+    countries.set(id, { mesh, material, line, centre: centreOf(path), height: 0, toHeight: 0, colour: new Color(0x3b464d), toColour: new Color(0x3b464d) });
+  }
+  scene.add(land);
+
+  let wanted = true; // something changed, draw the next frame
+  let active = false;
+  let moving = 0; // frames of colour and height still to go
+  /** @type {{ from: Vector3, to: Vector3, k: number } | null} */
+  let flight = null;
+  let last = 0;
+
+  function resize() {
+    const w = box.clientWidth, h = box.clientHeight;
+    if (!w || !h) return;
+    renderer.setSize(w, h, false);
+    camera.aspect = w / h;
+    // Narrow screens: a wider view, so the whole globe stays visible.
+    camera.fov = w < h ? 38 * Math.min(1.5, h / w) : 38;
+    camera.updateProjectionMatrix();
+    wanted = true;
+  }
+  new ResizeObserver(resize).observe(box);
+
+  const place = (c) => c.mesh.scale.setScalar(1 + RAISE * c.height);
+  const step = (/** @type {number} */ now) => {
+    if (!active) return;
+    requestAnimationFrame(step);
+    const dt = Math.min(0.1, (now - last) / 1000);
+    last = now;
+    if (moving > 0) {
+      moving = Math.max(0, moving - dt);
+      const k = moving === 0 || options.calm ? 1 : 1 - Math.exp(-dt * 7);
+      for (const c of countries.values()) {
+        c.height += (c.toHeight - c.height) * k;
+        c.colour.lerp(c.toColour, k);
+        c.material.color.copy(c.colour);
+        place(c);
+      }
+      wanted = true;
+    }
+    if (flight) {
+      flight.k = options.calm ? 1 : Math.min(1, flight.k + dt / 0.9);
+      const e = flight.k * flight.k * (3 - 2 * flight.k);
+      const distance = camera.position.length();
+      // Along the great circle; opposite points have no single one, a small nudge picks one.
+      const angle = flight.from.angleTo(flight.to);
+      const p = angle < 1e-4 ? flight.to.clone() : flight.from.clone().multiplyScalar(Math.sin((1 - e) * angle)).addScaledVector(flight.to, Math.sin(e * angle)).normalize();
+      camera.position.copy(p.multiplyScalar(distance));
+      if (flight.k === 1) flight = null;
+      wanted = true;
+    }
+    if (controls.update(dt)) wanted = true;
+    if (!wanted) return;
+    wanted = false;
+    renderer.render(scene, camera);
+  };
+  controls.addEventListener("change", () => (wanted = true));
+  controls.addEventListener("start", () => {
+    controls.autoRotate = false;
+    flight = null;
+  });
+
+  const ray = new Raycaster();
+  function at(/** @type {PointerEvent} */ e) {
+    const b = canvas.getBoundingClientRect();
+    ray.setFromCamera(new Vector2(((e.clientX - b.left) / b.width) * 2 - 1, 1 - ((e.clientY - b.top) / b.height) * 2), camera);
+    const hit = ray.intersectObjects([sea, ...land.children], false)[0];
+    return hit && hit.object !== sea ? hit.object.userData.id : null;
+  }
+  let down = [0, 0];
+  let hoverFrame = 0;
+  canvas.addEventListener("pointerdown", (e) => (down = [e.clientX, e.clientY]));
+  canvas.addEventListener("pointerup", (e) => {
+    if (Math.hypot(e.clientX - down[0], e.clientY - down[1]) > 6) return; // turned, not clicked
+    const id = at(e);
+    if (id) options.onPick(id);
+  });
+  canvas.addEventListener("pointermove", (e) => {
+    if (hoverFrame || e.buttons) return;
+    hoverFrame = requestAnimationFrame(() => {
+      hoverFrame = 0;
+      const id = at(e);
+      canvas.style.cursor = id ? "pointer" : "grab";
+      options.onHover(id, e.offsetX, e.offsetY);
+    });
+  });
+  canvas.addEventListener("pointerleave", () => options.onHover(null, 0, 0));
+
+  /** @type {string | null} */
+  let chosen = null;
+  resize();
+  return {
+    canvas,
+    /** Colour ("#rrggbb") and height (0-1) of every country; one that is missing gets `none` and height 0. */
+    setValues(/** @type {Map<string, { colour: string, height: number }>} */ values, /** @type {string} */ none) {
+      for (const [id, c] of countries) {
+        const v = values.get(id);
+        c.toColour.set(v ? v.colour : none);
+        c.toHeight = v ? v.height : 0;
+      }
+      moving = 0.9;
+    },
+    /** Marks country `id` and, with `fly`, turns the globe to it. */
+    select(/** @type {string} */ id, /** @type {boolean} */ fly) {
+      if (chosen && countries.has(chosen)) countries.get(chosen).line.material = borderMaterial;
+      chosen = id;
+      const c = countries.get(id);
+      wanted = true;
+      if (!c) return;
+      c.line.material = chosenMaterial;
+      if (!fly) return;
+      controls.autoRotate = false;
+      flight = { from: camera.position.clone().normalize(), to: new Vector3(...onSphere(c.centre.lon, Math.max(-60, Math.min(60, c.centre.lat)), 1)), k: 0 };
+    },
+    /** Turns the globe by degrees (arrow keys) or moves closer (`zoom` < 1). */
+    turn(/** @type {number} */ lon, /** @type {number} */ lat, zoom = 1) {
+      controls.autoRotate = false;
+      flight = null;
+      const p = camera.position, r = Math.min(controls.maxDistance, Math.max(controls.minDistance, p.length() * zoom));
+      const a = Math.atan2(p.x, p.z) / RAD + lon;
+      const b = Math.max(-85, Math.min(85, Math.asin(p.y / p.length()) / RAD + lat));
+      p.set(...onSphere(a, b, r));
+      wanted = true;
+    },
+    /** Draws only while the topic is open and the page is visible. */
+    setActive(/** @type {boolean} */ on) {
+      if (on === active) return;
+      active = on;
+      if (!on) return;
+      last = performance.now();
+      wanted = true;
+      resize();
+      requestAnimationFrame(step);
+    },
+  };
+}

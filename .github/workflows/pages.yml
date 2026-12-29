@@ -45,6 +45,7 @@ jobs:
       # when a topic is opened), and the offline file systemimundi.html for download (docs/web.md).
       - name: Build web page
         run: |
+          npm ci --prefix web
           node web/build.mjs
           cp -r target/web/site _site
       - uses: actions/upload-pages-artifact@v3

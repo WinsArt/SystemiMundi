@@ -67,6 +67,9 @@ wasm-bindgen --target web --out-dir web/pkg target/wasm32-unknown-unknown/releas
 
 `web/pkg/` wird erzeugt und nicht eingecheckt.
 
+Der 3D-Globus braucht three.js und esbuild aus `web/package-lock.json`: einmal `npm ci` in `web/`, bevor
+`node web/build.mjs` läuft ([globus.md](globus.md)).
+
 ## Prüfung: Terminal und Browser rechnen gleich
 
 `crates/wasm/check.mjs` führt die WebAssembly-Fassung in Node.js aus (gleiche WebAssembly-Maschine
@@ -189,6 +192,8 @@ Diskussionen. Es sind einfache Links: Die Seite lädt nichts von GitHub, erst ei
 | `web/food.js` | Nahrung: Getreide und der Modell-Editor |
 | `web/balance.js` | Ernährungsbilanz: Ist genug zu essen da? |
 | `web/climate.js` | Klima: CO₂ je Land mit der Kaya-Identität |
+| `web/world.js` | Thema *World*: was der Globus zeigt, Jahre, Zahlen eines Landes ([globus.md](globus.md)) |
+| `web/globe/globe.mjs` | der 3D-Globus (three.js), als eigenes Skript gebündelt |
 | `web/topics.js` | Themen: Startseite, Navigation, Engine und Pakete je Thema laden, Rückmelde-Links |
 | `web/main.js` | `start()`: zeigt das Thema der Adresse, startet die Engine und verbindet die Knöpfe (läuft zuletzt) |
 | `web/types.d.ts` | Typen des Engine-JSON und der Werte aus dem Build (nur für die Typprüfung) |
@@ -197,7 +202,7 @@ Diskussionen. Es sind einfache Links: Die Seite lädt nichts von GitHub, erst ei
 Die Skripte der Seite rechnen selbst nichts. Es sind schlichte Skripte mit einem gemeinsamen globalen
 Bereich, keine ES-Module mit `import`: Eine Seite, die über `file://` geöffnet wird, kann keine Module
 aus anderen Dateien laden. Der Build setzt jedes als eigenes `<script>` in die Seite, in der
-Reihenfolge von `index.html` (core, background, levers, water, place, harvest, population, map, food, balance, climate, topics, main); ein neues Skript braucht an
+Reihenfolge von `index.html` (core, background, levers, water, place, harvest, population, map, food, balance, climate, coupled, world, webmcp, topics, main); ein neues Skript braucht an
 beiden Stellen eine Zeile und eine in `web/tsconfig.json`.
 
 **Typprüfung:** Die Skripte tragen JSDoc-Kommentare (`@param`, `@type`, ...), die TypeScript prüft,
@@ -210,9 +215,10 @@ npm run typecheck
 ```
 
 `npm run typecheck` ruft `tsc -p .` mit `web/tsconfig.json` auf (`checkJs`, `strict` außer
-`strictNullChecks`, `noEmit`) und muss ohne Fehler durchlaufen; die CI prüft es ebenfalls. Einzige
-Abhängigkeit ist `typescript` (feste Version in `web/package.json` und `web/package-lock.json`, Lizenz
-Apache-2.0); es ist ein Entwicklungswerkzeug, nichts davon kommt in die Seite. `deny.toml` deckt nur
+`strictNullChecks`, `noEmit`) und muss ohne Fehler durchlaufen; die CI prüft es ebenfalls. Die
+Abhängigkeiten stehen mit fester Version in `web/package.json` und `web/package-lock.json`: `typescript`
+(Apache-2.0) und `esbuild` (MIT) sind Werkzeuge, nichts davon kommt in die Seite; `three` (MIT) kommt mit seinem
+Lizenztext in das Skript des Globus. `deny.toml` deckt nur
 Rust-Crates ab, npm-Abhängigkeiten werden daher von Hand geprüft: nur solche mit Lizenzen aus
 `deny.toml`. Ändert sich das Engine-JSON, auch `web/types.d.ts` anpassen.
 

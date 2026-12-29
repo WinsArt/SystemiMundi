@@ -7,7 +7,7 @@
   /* Group colours, distinguishable for common colour blindness. */
   --g1: #2a78d6; --g2: #1baf7a; --g3: #d08c00; --g4: #8a4fd0;
   /* Topic colours */
-  --c-water: #1f6fc6; --c-population: #7a4fd0; --c-food: #a86b00; --c-climate: #c2410c; --c-economy: #15803d; --c-conflict: #be123c;
+  --c-world: #0e7490; --c-water: #1f6fc6; --c-population: #7a4fd0; --c-food: #a86b00; --c-climate: #c2410c; --c-economy: #15803d; --c-conflict: #be123c;
   --tc: var(--accent);
   color-scheme: light;
 }
@@ -16,7 +16,7 @@
     --bg: #0d1418; --card: #151f25; --fg: #e9f0f2; --mut: #a3b4bc; --line: #2a3b44; --soft: #1b2a33; --accent: #5aa9f5;
     --bad: #f08b84; --ok: #6fd3a0; --shadow: 0 6px 24px rgba(0, 0, 0, .25);
     --g1: #5c9ef0; --g2: #2cc58c; --g3: #e3a321; --g4: #b48af0;
-    --c-water: #4ea3f7; --c-population: #b08cf5; --c-food: #f2b636; --c-climate: #ff7a45; --c-economy: #3fd08a; --c-conflict: #ff6b8b;
+    --c-world: #45d0e6; --c-water: #4ea3f7; --c-population: #b08cf5; --c-food: #f2b636; --c-climate: #ff7a45; --c-economy: #3fd08a; --c-conflict: #ff6b8b;
     color-scheme: dark;
   }
 }
@@ -24,7 +24,7 @@
   --bg: #0d1418; --card: #151f25; --fg: #e9f0f2; --mut: #a3b4bc; --line: #2a3b44; --soft: #1b2a33; --accent: #5aa9f5;
   --bad: #f08b84; --ok: #6fd3a0; --shadow: 0 6px 24px rgba(0, 0, 0, .25);
   --g1: #5c9ef0; --g2: #2cc58c; --g3: #e3a321; --g4: #b48af0;
-  --c-water: #4ea3f7; --c-population: #b08cf5; --c-food: #f2b636; --c-climate: #ff7a45; --c-economy: #3fd08a; --c-conflict: #ff6b8b;
+  --c-world: #45d0e6; --c-water: #4ea3f7; --c-population: #b08cf5; --c-food: #f2b636; --c-climate: #ff7a45; --c-economy: #3fd08a; --c-conflict: #ff6b8b;
   color-scheme: dark;
 }
 * { box-sizing: border-box; }
@@ -151,7 +151,7 @@ header { background: var(--card); border-bottom: 1px solid var(--line); position
 .topic-nav a:hover { background: var(--soft); color: var(--fg); }
 .topic-nav a[aria-current="page"] { background: var(--soft); color: var(--fg); font-weight: 600; box-shadow: inset 0 -2px 0 var(--tc); }
 /* Narrower: icons only; the name stays for screen readers and as a tooltip (topics.js). */
-@media (max-width: 1260px) { .topic-nav a > span:last-child { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; } .topic-nav a { padding: 8px; } .topic-nav a .ic { width: 20px; height: 20px; } }
+@media (max-width: 1420px) { .topic-nav a > span:last-child { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; } .topic-nav a { padding: 8px; } .topic-nav a .ic { width: 20px; height: 20px; } }
 @media (max-width: 640px) {
   .topic-nav { position: fixed; left: 0; right: 0; bottom: 0; z-index: 30; margin: 0; flex-wrap: nowrap; justify-content: space-around;
     background: var(--card); border-top: 1px solid var(--line); padding: 6px 4px calc(6px + env(safe-area-inset-bottom)); }
@@ -270,3 +270,30 @@ details.how summary { cursor: pointer; font-weight: 600; }
 .chart-tip { position: absolute; pointer-events: none; background: var(--card); border: 1px solid var(--line); border-radius: 8px; padding: 6px 10px;
   font-size: 13px; box-shadow: 0 6px 18px rgba(0, 0, 0, .2); white-space: nowrap; transform: translate(-50%, -115%); }
 #content:focus { outline: none; }
+
+/* ---- World: the 3D globe (world.js) ---- */
+.tile.wide { grid-column: 1 / -1; }
+.layers { display: flex; flex-wrap: wrap; gap: 6px; }
+.layers button { border-radius: 999px; padding: 5px 13px; font-size: 14px; }
+.layers button[aria-pressed="true"] { border-color: var(--tc); box-shadow: inset 0 0 0 1px var(--tc); font-weight: 600; }
+.world-grid { display: grid; grid-template-columns: minmax(0, 1fr) 300px; gap: 20px; align-items: start; }
+@media (max-width: 900px) { .world-grid { grid-template-columns: minmax(0, 1fr); } }
+/* Always dark: the colours of the classes are made for the dark sea. */
+.globe { position: relative; height: min(68vh, 620px); min-height: 320px; background: #070d12; border-radius: var(--r); overflow: hidden; }
+@media (max-width: 640px) { .globe { height: 100vw; } }
+.globe canvas { display: block; width: 100%; height: 100%; cursor: grab; }
+.world-time { display: flex; align-items: center; gap: 12px; margin: 12px 0 4px; }
+.world-time input { flex: 1; min-width: 0; accent-color: var(--tc); }
+.world-time output { font-size: 20px; font-weight: 700; font-variant-numeric: tabular-nums; }
+.world-time button { width: 44px; height: 40px; padding: 0; }
+.legend.world-legend i { height: 12px; border-radius: 3px; border: 1px solid var(--line); }
+.world-side .chart svg { overflow: visible; }
+.world-side .chart svg text { font-size: 20px; } /* the chart is 640 units wide on about 300 px */
+.world-side h3 { margin: 14px 0 4px; }
+.world-side h3:first-child { margin-top: 0; font-size: 20px; }
+.world-value { margin: 0; font-size: 20px; font-weight: 700; color: var(--tc); }
+.ranks { list-style: none; margin: 0; padding: 0; }
+.ranks button { display: flex; align-items: center; gap: 8px; width: 100%; text-align: left; border: 0; background: none; padding: 4px 6px; font-size: 14px; }
+.ranks button:hover { background: var(--soft); }
+.ranks i { width: 12px; height: 12px; border-radius: 3px; flex: none; }
+.ranks b { margin-left: auto; font-variant-numeric: tabular-nums; }

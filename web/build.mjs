@@ -120,8 +120,10 @@ const COUPLED_FILES = {
   climate: ["forest_climate", "livestock_climate", "climate_research"],
   economy: ["climate_damage", "finance_climate", "poverty_health"],
 };
+// The scenarios the globe shows (WORLD_LAYERS in web/world.js, docs/globe.md).
+const WORLD_FILES = ["climate_economy", "population_ages", "conflict_population", "food_market", "water_climate", "health_economy", "poverty_economy", "finance_debt", "forest_species"];
 const coupledScenarios = Object.fromEntries(
-  Object.values(COUPLED_FILES).flat().map((name) => [name, read(root, "scenarios", `${name}.toml`)]),
+  [...Object.values(COUPLED_FILES).flat(), ...WORLD_FILES].map((name) => [name, read(root, "scenarios", `${name}.toml`)]),
 );
 const coupledOf = (topic) => (COUPLED_FILES[topic] || []).map((name) => coupledScenarios[name]);
 // All packs of data/, read like the command line reads them. Only packs whose licence allows
@@ -146,8 +148,12 @@ const wasmBytes = readFileSync(path.join(pkg, "systemimundi_wasm_bg.wasm"));
 // The packs of every topic (web/topics.js): the packs its scenarios name (also through the model files
 // they include) and the packs its scripts read directly. Found from the texts, so a new scenario needs
 // no list here, only its place in TOPIC_SCENARIOS. Packs left out of this build are left out here too.
+// The globe shows only scenarios all of whose packs are in this build (world.js leaves out the others).
+const worldFiles = WORLD_FILES.filter((name) => packsIn(coupledScenarios[name]).every((id) => id in packFolders));
+for (const name of WORLD_FILES) if (!worldFiles.includes(name)) delete coupledScenarios[name];
 const TOPIC_SCENARIOS = {
   home: [],
+  world: worldFiles.map((name) => coupledScenarios[name]),
   water: [harvestScenario],
   population: [populationModel, populationAges, populationBacktest, educationScenario, urbanScenario, ...coupledOf("population")],
   food: [foodBacktest, foodForecast, balanceScenario, marketScenario, stocksScenario, pricesScenario, climateMarketScenario, livestockScenario],
@@ -160,6 +166,7 @@ const TOPIC_SCENARIOS = {
 };
 // Packs the scripts read themselves (data_table_loaded, water_sectors_loaded, historical_*_loaded).
 const TOPIC_SCRIPT_PACKS = {
+  world: ["natural_earth_map"],
   water: ["wdi_water_sectors_2026", "fao_land_use_2026"],
   population: ["natural_earth_map", "cshapes_2_0"],
   food: ["fao_cereals_2025"],
@@ -232,6 +239,25 @@ if (displaced) {
 }
 console.log("world numbers:", JSON.stringify(world));
 
+// The 3D globe: web/globe/globe.mjs and the parts of three.js it uses, as one plain script (needs `npm ci` in web/).
+// It is not one of the page scripts: the page loads it when the topic "World" is opened.
+const esbuild = await import("esbuild").catch(() => {
+  throw new Error("web/node_modules is missing: run `npm ci` in web/ first (docs/web.md)");
+});
+const threeLicense = read(web, "node_modules", "three", "LICENSE").replace(/\*\//g, "");
+const globeScript = (
+  await esbuild.build({
+    entryPoints: [path.join(web, "globe", "globe.mjs")],
+    bundle: true,
+    minify: true,
+    write: false,
+    format: "iife",
+    globalName: "SystemiGlobe",
+    target: "es2020",
+    banner: { js: `/* Contains three.js.\n${threeLicense}*/` },
+  })
+).outputFiles[0].text;
+
 // Texts shared by both builds; `extra` says where the engine and the packs come from.
 const data = (extra) =>
   `const SCENARIO = ${JSON.stringify(scenario)};\n` +
@@ -277,7 +303,7 @@ const data = (extra) =>
 const script = (code) => `<script>\n${code.replace(/<\/script/gi, "<\\/script")}\n</script>`;
 // The page scripts (web/*.js), each as its own inline <script>, in this fixed order. They are plain
 // scripts sharing one global scope (no import/export: a page opened from file:// cannot load modules).
-const PAGE_SCRIPTS = ["core", "background", "levers", "water", "place", "harvest", "population", "map", "food", "balance", "climate", "coupled", "webmcp", "topics", "main"];
+const PAGE_SCRIPTS = ["core", "background", "levers", "water", "place", "harvest", "population", "map", "food", "balance", "climate", "coupled", "world", "webmcp", "topics", "main"];
 
 // The English texts (web/i18n.js), read here to put them into the HTML.
 const TEXTS = vm.runInNewContext(read(web, "i18n.js") + "\n;I18N", {}).en;
@@ -336,6 +362,7 @@ const offline = page(
   data(
     `const BUILD = "offline";\n` +
       `const PACK_SOURCES = ${JSON.stringify(packTexts)};\n` +
+      `const GLOBE_SOURCE = ${JSON.stringify(globeScript)};\n` +
       `const WASM_SOURCE = "${wasmBytes.toString("base64")}";\n`,
   ),
   "default-src 'none';",
@@ -356,9 +383,12 @@ for (const [id, text] of Object.entries(packTexts)) {
 }
 const wasmUrl = `engine.${hash(wasmBytes)}.wasm`;
 writeFileSync(path.join(siteDir, wasmUrl), wasmBytes);
+const globeUrl = `globe.${hash(globeScript)}.js`;
+writeFileSync(path.join(siteDir, globeUrl), globeScript);
 const siteData = data(
   `const BUILD = "site";\n` +
     `const PACK_SOURCES = ${JSON.stringify(packUrls)};\n` +
+    `const GLOBE_SOURCE = ${JSON.stringify(globeUrl)};\n` +
     `const WASM_SOURCE = ${JSON.stringify(wasmUrl)};\n` +
     `const OFFLINE_FILE = ${JSON.stringify(path.basename(outFile))};\n` +
     `const OFFLINE_MB = ${Math.round(offline.length / 1e6)};\n`,
@@ -372,7 +402,7 @@ const siteCsp = "default-src 'none'; connect-src 'self';";
 // the packs come from the same place, links and the back button work as on the start page, and the page is
 // the same for everyone who opens it from a search. sitemap.xml lists all pages, robots.txt points to it.
 const SITE_URL = "https://systemimundi.wins.software/";
-const SITE_TOPICS = ["water", "population", "food", "climate", "economy", "conflict"];
+const SITE_TOPICS = ["world", "water", "population", "food", "climate", "economy", "conflict"];
 
 /** The title and meta tags of the page of `topic` ("home" = the start page). */
 function siteHead(topic) {
@@ -436,6 +466,6 @@ writeFileSync(path.join(siteDir, "sitemap.xml"), sitemap);
 writeFileSync(path.join(siteDir, "robots.txt"), `User-agent: *\nAllow: /\n\nSitemap: ${SITE_URL}sitemap.xml\n`);
 writeFileSync(path.join(siteDir, path.basename(outFile)), offline);
 console.log(
-  `written: ${path.relative(root, siteDir)}/ (index.html ${kb(site.length)}, ${wasmUrl} ${kb(wasmBytes.length)}, ` +
+  `written: ${path.relative(root, siteDir)}/ (index.html ${kb(site.length)}, ${wasmUrl} ${kb(wasmBytes.length)}, ${globeUrl} ${kb(globeScript.length)}, ` +
     `${Object.keys(packUrls).length} packs, ${path.basename(outFile)})`,
 );

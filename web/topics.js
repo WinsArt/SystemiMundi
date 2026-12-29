@@ -15,11 +15,11 @@
 // page in the order of index.html. Types: web/types.d.ts, checked by `npm run typecheck` in web/ (docs/web.md).
 "use strict";
 
-const TOPICS = ["home", "water", "population", "food", "climate", "economy", "conflict"];
+const TOPICS = ["home", "world", "water", "population", "food", "climate", "economy", "conflict"];
 // Topics whose parts follow the country choice at the top (the others have a choice of their own).
 // The country list the search in the head of a topic drives (the other lists follow, shareCountry).
 /** @type {Record<string, string>} */
-const COUNTRY_TOPICS = { population: "pop-country", economy: "pop-country", conflict: "pop-country", food: "food-country", climate: "climate-country" };
+const COUNTRY_TOPICS = { world: "pop-country", population: "pop-country", economy: "pop-country", conflict: "pop-country", food: "food-country", climate: "climate-country" };
 let searchSelect = "pop-country";
 const DISCUSSIONS = "https://github.com/WinsArt/SystemiMundi/discussions";
 
@@ -84,6 +84,7 @@ function addPacks(ids) {
 /** @type {Record<string, () => void>} */
 const TOPIC_OPEN = {
   home: () => {},
+  world: () => loadWorld(),
   water: () => openWater(), // main.js comes after this script
   population: () => {
     loadPopulation();
@@ -328,6 +329,7 @@ function watchHeaderHeight() {
 // Icons of the topics (drawn for this page; stroke only, in the topic's colour).
 /** @type {Record<string, string>} */
 const ICONS = {
+  world: '<circle cx="12" cy="12" r="9"/><path d="M3 12h18M12 3c3.5 3 3.5 15 0 18M12 3c-3.5 3-3.5 15 0 18"/>',
   water: '<path d="M12 3s6 7 6 11a6 6 0 0 1-12 0c0-4 6-11 6-11z"/>',
   population:
     '<circle cx="9" cy="8" r="3"/><circle cx="17" cy="9" r="2.5"/><path d="M3 20c0-3.5 2.7-6 6-6s6 2.5 6 6M14 20c0-2.6 1.5-4.6 3.5-4.6S21 17.4 21 20"/>',
@@ -415,7 +417,7 @@ function buildParts(topic) {
   const box = $("topic-" + topic);
   const nav = box.querySelector(".parts");
   const heads = [...box.querySelectorAll("section h2, section h3")].filter(
-    (h) => /** @type {HTMLElement} */ (h).offsetParent !== null && !h.closest(".controls"),
+    (h) => /** @type {HTMLElement} */ (h).offsetParent !== null && !h.closest(".controls, .world-side"),
   );
   nav.innerHTML = "";
   heads.forEach((h, k) => {

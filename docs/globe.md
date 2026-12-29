@@ -1,0 +1,45 @@
+# The 3D globe
+
+*German translation: [de/globus.md](de/globus.md)*
+
+The topic *World* (`#/world`) shows results of the engine on a globe: colour and height of a country are the
+value of the chosen year. The globe only draws; every number comes from the engine.
+
+## What it shows
+
+One button per view, each one variable of one scenario with its file values (`WORLD_LAYERS` in `web/world.js`):
+
+| View | Scenario | Variable |
+|---|---|---|
+| CO₂ per person | `climate_economy` | `co2.co2_per_person` |
+| Income per person | `climate_economy` | `co2.gdp_per_person` |
+| People (1950–2100) | `population_ages` | `population_ages.total` |
+| Food | `food_market` | `cereals.need_covered` |
+| Water stress | `water_climate` | `freshwater.water_stress` |
+| Child mortality | `health_economy` | `health.child_mortality` |
+| Extreme poverty | `poverty_economy` | `poverty.poverty_share` |
+| Public debt | `finance_debt` | `finance.debt_percent` |
+| Forest | `forest_species` | `forest.forest_share` |
+| Refugees | `conflict_population` | `conflict.displaced_share` |
+
+- Six classes from dark to bright; the limits are chosen by hand and the same in every year, so years can be
+  compared. The height follows the place between the limits, so it is **not** proportional to the value.
+- Grey and flat: the scenario has no data for the country.
+- The build with profile `commercial` shows only the views whose packs it has (people).
+
+## Using it
+
+Drag to turn, scroll or two fingers to zoom, click a country to choose it (the country of the whole page).
+The play button runs through the years. With the keyboard: arrow keys turn, plus and minus zoom. The five
+highest and lowest countries are buttons, the country search reaches every country, and a chart shows its
+years, so nothing depends on the globe. Without WebGL a note takes its place. With "reduce motion" in the
+system nothing moves by itself. The globe draws only while something changes and the topic is open.
+
+## Technique
+
+- `web/globe/globe.mjs` with **three.js** (MIT). `web/build.mjs` bundles both with esbuild into one plain script
+  of about 580 KB (150 KB compressed) with the licence text of three.js. The site loads it as a file of its own
+  when the topic is opened; the offline file has it built in. No other site is contacted.
+- Outlines: pack `natural_earth_map`, as on the map. Each country is cut into triangles; edges longer than 5
+  degrees are split in the middle so the land follows the curve. A country rises by being scaled from the centre
+  of the Earth. Outlines with fewer than three points (tiny islands) are not on the globe, only in the lists.
