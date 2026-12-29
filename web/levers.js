@@ -69,6 +69,7 @@ const LEVERS = {
     name: "cp_spread", unit: "cp_times_2023", value: 1,
     sliders: { world_inequality: "world", poverty_poverty_constants_spread_factor: "economy", cp_povhealth_poverty_constants_spread_factor: "economy" },
   },
+  harvest: { name: "balance_harvest", unit: "balance_harvest_unit", value: 1, sliders: { world_harvest: "world", balance_harvest: "food" } },
   heat: { name: "climate_heat", unit: "climate_heat_unit", value: 100, sliders: { world_heat: "world", climate_heat: "climate", balance_heat: "food" }, factors: { balance_heat: 100 } },
 };
 

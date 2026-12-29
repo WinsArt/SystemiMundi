@@ -13,13 +13,14 @@ gdp(r, Y)            = gdp_start · output;   co2(r, Y) = gdp · intensity
 yield(r, Y)          = yield_trend · heat_factor · irrigation_factor · drought_factor
 child_mortality(r, Y) = mortality_start · exp(mortality_income · income_change
                         + mortality_sanitation · (sanitation − sanitation_start) + shift
-                        + mortality_income · income_gap) · (1 + education_mortality)
+                        + mortality_income · income_gap) · (1 + education_mortality) · (1 + food_mortality)
 child_death_change   = child_mortality / mortality_reference − 1
 debt_change(r, Y)    = debt_level · (rate − gdp_growth / dt) / (1 + gdp_growth) − primary_balance
 ```
 
 `child_mortality` verbindet die Faktoren aus [bildung_gesundheit.md](bildung_gesundheit.md) und
-[armut_gesundheit.md](armut_gesundheit.md). `mortality_reference` nutzt ein zweites Wachstumsmodell mit den Menschen
+[armut_gesundheit.md](armut_gesundheit.md). `food_mortality` ist 0, solange die Verbindung aus ist
+([hunger_sterblichkeit.md](hunger_sterblichkeit.md)). `mortality_reference` nutzt ein zweites Wachstumsmodell mit den Menschen
 der UN-Projektion, den Dateiwerten und ohne Schaden.
 
 Teile: [bildung.md](bildung.md), [wirtschaft.md](wirtschaft.md), [klimaschaeden.md](klimaschaeden.md),

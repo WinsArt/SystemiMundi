@@ -218,9 +218,8 @@ Nicht das spätere Spiel (Meilenstein 8): Es bleibt die Lernseite, die Zahlen ko
 Offene Fragen für später:
 - Entschieden (30. Dez. 2026): Fehlende Daten zuerst aus freien Quellen, sonst plausible Werte, immer kenntlich gemacht
   (`data/world_estimates`, docs/assumptions/world_estimates.md).
-- Weltmodell: Quellen für fehlende Verbindungen suchen (Hunger → Sterblichkeit, Getreidepreis → Armut).
-  Ansatz für Hunger: Nahrungsenergie → Untergewicht von Kindern (Smith und Haddad 2000/2015) → Sterberisiko (Olofin u. a.
-  2013); die Zahlen der Studien sind noch zu prüfen, ebenso die Doppelzählung mit dem Einkommen.
+- Weltmodell: Quelle für Getreidepreis → Armut suchen. Hunger → Kindersterblichkeit ist eingebaut, aber zunächst aus
+  (30. Dez. 2026, `models/food_mortality.toml`, docs/hunger_mortality.md); offen: Hungersnöte und die Ärmsten im Land.
 - Globus und Regler in Firefox, Safari, auf einem echten Handy und mit Screenreader prüfen.
 
 ## Veröffentlichung

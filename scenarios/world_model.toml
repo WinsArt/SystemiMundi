@@ -156,7 +156,7 @@ people = { variable = "population_ages.total", unit = "people" }
 # of scenarios/food_prices.toml.
 [modules.stock_flow.cereals]
 description = "Cereal harvest with heat, missing irrigation water and more drought years; a world market with a price; food energy per person."
-include = ["cereal_harvest", "cereal_balance", "cereal_world_market", "cereal_prices", "cereal_no_stocks"]
+include = ["cereal_harvest", "cereal_balance", "cereal_world_market", "cereal_prices", "cereal_no_stocks", "food_mortality"]
 estimates = "world_estimates"
 
 [modules.stock_flow.cereals.learned]
@@ -230,13 +230,14 @@ gdp_per_person = { variable = "economy.gdp_per_person", unit = "USD2021PPP/peopl
 gdp_reference = { variable = "economy_reference.gdp_per_person", unit = "USD2021PPP/people/year" }
 births = { variable = "population_ages.births", unit = "people/year" }
 education_mortality = { variable = "education.mortality_change", unit = "1" }  # same year (the education model runs first)
+food_mortality = { variable = "cereals.food_mortality", unit = "1" }  # same year; 0 while food_link is 0
 poverty_mean = { variable = "poverty.mean_income", unit = "USD2021PPP/people/day" }  # same year (the poverty model runs first)
 poverty_median = { variable = "poverty.median_income", unit = "USD2021PPP/people/day" }
 
-# Child mortality with both the education path (education_health.toml) and the median income (poverty_health.toml).
-# The reference path has neither, nor the damage of the warming.
+# Child mortality with the education path (education_health.toml), the median income (poverty_health.toml) and the food
+# per person (models/food_mortality.toml; off in this file). The reference path has none of them, nor the damage of the warming.
 [modules.stock_flow.health.auxiliaries]
-child_mortality = { unit = "per1000births", formula = "mortality_start * exp(mortality_income * income_change + mortality_sanitation * (sanitation - sanitation_start) + mortality_shift_level + mortality_drift * dt + mortality_income * income_gap) * (1 + education_mortality)", write = true, description = "Under-five deaths per 1000 live births: with income, sanitation, the yearly shift, the median income and the education path" }
+child_mortality = { unit = "per1000births", formula = "mortality_start * exp(mortality_income * income_change + mortality_sanitation * (sanitation - sanitation_start) + mortality_shift_level + mortality_drift * dt + mortality_income * income_gap) * (1 + education_mortality) * (1 + food_mortality)", write = true, description = "Under-five deaths per 1000 live births: with income, sanitation, the yearly shift, the median income, the education path and, if switched on, the food per person" }
 life_expectancy = { unit = "year", formula = "life_start + life_income * income_change + life_sanitation * (sanitation - sanitation_start) + life_shift_level + life_drift * dt + life_income * income_gap", write = true, description = "Life expectancy at birth: with income, sanitation, the yearly shift and the median income against the starting spread" }
 
 [modules.stock_flow.finance]

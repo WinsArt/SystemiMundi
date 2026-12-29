@@ -191,6 +191,7 @@ Die Modelldateien in `models/`:
 | `conflict_steady` | setzt `risk_factor` auf 1, für das Konfliktmodell allein ([konflikt.md](konflikt.md)); braucht nichts | `conflict_displacement`, `conflict_population` |
 | `poverty_income` | log-normale Einkommen, extreme Armut und ob gesunde Ernährung bezahlbar ist ([armut.md](armut.md)); braucht `gdp_per_person` und `people` | `poverty_economy`, `poverty_health`, `world_model` |
 | `poverty_health` | Medianeinkommen des Armutsmodells gegenüber dem bei der Anfangsstreuung, für Kindersterblichkeit und Lebenserwartung ([armut_gesundheit.md](armut_gesundheit.md)); braucht `health_mortality`, `poverty_mean` und `poverty_median` | `poverty_health`, `world_model` |
+| `food_mortality` | Kindersterblichkeit mit der Nahrung je Person, zunächst aus ([hunger_sterblichkeit.md](hunger_sterblichkeit.md)); braucht `cereal_balance` im selben Modell | `world_model` |
 | `research_productivity` | zusätzliches Produktivitätswachstum aus zusätzlicher FuE, im Land und über Spillover ([forschung.md](forschung.md)); braucht `economy_growth` im selben Modell und das `tfp_growth` des Szenarios | `economy_research`, `climate_research` |
 | `research_efficiency` | der Produktivitätsgewinn aus Forschung senkt auch das CO₂ je Dollar, zum Anteil `efficiency_share` ([forschung_effizienz.md](forschung_effizienz.md)); braucht `co2_kaya` und `research_gain` | `climate_research` |
 

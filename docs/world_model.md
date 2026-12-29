@@ -32,7 +32,9 @@ systemimundi --data data run --scenario scenarios/world_model.toml --set modules
 | child mortality | people, **a year later** | deaths aged 0–14 | [health_population.md](health_population.md) |
 | economy | public debt | GDP growth | [finance.md](finance.md) |
 
-**Not linked**, because the project has no source for the size: food or water to health, GDP or conflict; debt to
+**Off by default:** food → child mortality, because its size is uncertain ([hunger_mortality.md](hunger_mortality.md)).
+
+**Not linked**, because the project has no source for the size: water to health; food or water to GDP or conflict; debt to
 growth; prices of grain to poverty. Conflict, forests, fish, meat, towns and disasters are not part of it.
 
 ## Countries
@@ -66,7 +68,7 @@ Values of 2050 for the 159 countries together (file values in 2025: 8.24 billion
 - **The world grain price stays at 1** in all these runs: the 159 countries together offer more than they ask for.
 
 ## Limits
-- Links that are missing above are missing in the results: hunger, water shortage and heat harm people more than
+- Links that are missing above are missing in the results, as is hunger while its link is off: hunger, water shortage and heat harm people more than
   shown. The model says how the parts it has act on each other, not how the world will be in 2050.
 - Some countries give implausible results although their data are published: the income of Ireland triples by 2050
   (profits of foreign companies in the GDP), the debt of Libya and Sudan grows without limit.

@@ -48,6 +48,8 @@ const WORLD_KEYS = [
   { id: "inequality", key: "stock_flow.poverty.constants.spread_factor", name: "cp_spread", unit: "cp_times_2023", min: 0.7, max: 1.3, step: 0.05, value: 1 },
   { id: "intensity", key: "stock_flow.co2.constants.intensity_extra", name: "climate_intensity", unit: "climate_intensity_unit", min: -10, max: 5, step: 0.5, value: 0, scale: 100 },
   { id: "heat", key: "stock_flow.cereals.constants.heat_scale", name: "climate_heat", unit: "climate_heat_unit", min: 0, max: 150, step: 10, value: 100, scale: 100 },
+  { id: "harvest", key: "stock_flow.cereals.constants.harvest_factor", name: "balance_harvest", unit: "balance_harvest_unit", min: 0.5, max: 1.5, step: 0.05, value: 1 },
+  { id: "hunger", key: "stock_flow.cereals.constants.food_link", name: "world_hunger", unit: "world_hunger_unit", min: 0, max: 2, step: 0.25, value: 0 },
   { id: "damage", key: "stock_flow.economy.constants.damage_coefficient", name: "cp_damage_view", unit: "cp_damage_views", min: 0, max: 2, step: 1, value: 1, values: DAMAGE_VIEWS },
 ];
 /** @type {Record<string, number>} */

@@ -31,8 +31,11 @@ systemimundi --data data run --scenario scenarios/world_model.toml --set modules
 | Kindersterblichkeit | Menschen, **ein Jahr später** | Sterbefälle von 0 bis 14 Jahren | [gesundheit_bevoelkerung.md](gesundheit_bevoelkerung.md) |
 | Wirtschaft | Staatsschulden | Wachstum des BIP | [staatsfinanzen.md](staatsfinanzen.md) |
 
-**Nicht verbunden**, weil dem Projekt eine Quelle für die Stärke fehlt: Nahrung oder Wasser mit Gesundheit, BIP oder
-Konflikt; Schulden mit Wachstum; Getreidepreise mit Armut. Konflikte, Wälder, Fisch, Fleisch, Städte und
+**Zunächst aus:** Nahrung → Kindersterblichkeit, weil die Stärke unsicher ist
+([hunger_sterblichkeit.md](hunger_sterblichkeit.md)).
+
+**Nicht verbunden**, weil dem Projekt eine Quelle für die Stärke fehlt: Wasser mit Gesundheit; Nahrung oder Wasser mit
+BIP oder Konflikt; Schulden mit Wachstum; Getreidepreise mit Armut. Konflikte, Wälder, Fisch, Fleisch, Städte und
 Naturkatastrophen gehören nicht dazu.
 
 ## Länder
@@ -67,7 +70,7 @@ Werte von 2050 für die 159 Länder zusammen (Dateiwerte 2025: 8,24 Milliarden M
   nachfragen.
 
 ## Grenzen
-- Verbindungen, die oben fehlen, fehlen auch in den Ergebnissen: Hunger, Wassermangel und Hitze schaden Menschen
+- Verbindungen, die oben fehlen, fehlen auch in den Ergebnissen, ebenso Hunger, solange seine Verbindung aus ist: Hunger, Wassermangel und Hitze schaden Menschen
   stärker als gezeigt. Das Modell sagt, wie seine Teile aufeinander wirken, nicht wie die Welt 2050 sein wird.
 - Einige Länder haben trotz veröffentlichter Daten unplausible Ergebnisse: Das Einkommen Irlands verdreifacht sich bis
   2050 (Gewinne ausländischer Firmen im BIP), die Schulden Libyens und des Sudan wachsen ohne Grenze.

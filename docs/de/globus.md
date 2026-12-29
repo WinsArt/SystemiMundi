@@ -32,7 +32,7 @@ Ein Knopf je Ansicht, jede ist eine Variable eines Szenarios (`WORLD_LAYERS` in
 Das Thema öffnet mit dem **Weltmodell** ([weltmodell.md](weltmodell.md)): neun Modelle in einem Lauf für 159 Länder.
 Schraffierte Länder und „≈“ zeigen Werte, die auf Schätzungen beruhen; das Feld daneben nennt die ersetzten Startwerte
 ([annahmen/weltschaetzungen.md](annahmen/weltschaetzungen.md)).
-Unter dem Globus stehen acht Regler (Bildung, Sanitärversorgung, Geburten, Produktivität, Ungleichheit, CO₂ je Dollar, Hitzeverluste,
+Unter dem Globus stehen zehn Regler (Ernte, Hunger, Bildung, Sanitärversorgung, Geburten, Produktivität, Ungleichheit, CO₂ je Dollar, Hitzeverluste,
 Sicht auf den Schaden). Es sind die gemeinsamen Einstellungen der anderen Themen (`web/levers.js`), gerechnet wird im
 Hintergrund. Die Karten über dem Globus zeigen die Weltzahlen des Jahres und die Änderung gegenüber den Dateiwerten.
 *Single models* zeigt stattdessen die Szenarien der Tabelle, mit mehr Ländern und ohne Regler; Wald und Geflüchtete

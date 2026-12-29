@@ -185,6 +185,40 @@ fn the_loops_act_a_year_later() {
 }
 
 #[test]
+fn hunger_raises_child_mortality_only_when_switched_on() {
+    let bad = set("cereals", "harvest_factor", 0.8);
+    let on = set("cereals", "food_link", 1.0);
+    let (file, short, hungry) = (run(""), run(&bad), run(&format!("{bad}{on}")));
+    // Off: the change is exactly 0, however little food there is.
+    assert!(short.frames.iter().all(|f| f.values["cereals.food_mortality"].iter().all(|x| x.to_bits() == 0)));
+    // On: every country is recalculated bit for bit from its food, up to 2940 kcal.
+    let means = catalog();
+    let pack = means.get("fao_food_balances_2026", Profile::Open).unwrap().series("all_food_kcal").unwrap();
+    let kcal = &hungry.frames[0].values["cereals.kcal"];
+    let change = &hungry.frames[0].values["cereals.food_mortality"];
+    let mut checked = 0;
+    for (i, id) in ids().iter().enumerate() {
+        let years: Option<Vec<f64>> = (2015..=2024).map(|y| pack.get(id, y).ok()).collect();
+        let Some(years) = years else { continue }; // a country with an estimate
+        let mean = sum(&years) / 10.0;
+        let underweight = -0.0044 * (kcal[i].min(2940.0) - mean.min(2940.0));
+        let expected = libm::exp(1.0 * 0.0214 * 0.65 * underweight) - 1.0;
+        assert_eq!(change[i].to_bits(), expected.to_bits(), "{id}");
+        checked += 1;
+    }
+    assert!(checked > 100, "{checked}");
+    // A fifth less grain: 1 to 5 % more child deaths in the world, not more; the people follow a year later.
+    let deaths = |r: &Record| sum(&r.frames[0].values["health.child_deaths"]);
+    let more = deaths(&hungry) / deaths(&short) - 1.0;
+    assert!((0.01..0.05).contains(&more), "{more}");
+    assert_eq!(bits(&hungry, 0, "population_ages.total"), bits(&short, 0, "population_ages.total"));
+    assert!(total(&hungry, "population_ages.total") < total(&short, "population_ages.total"));
+    // With the harvests of the file the grain is enough: switching on changes the deaths by less than 1 %.
+    let calm = deaths(&run(&on)) / deaths(&file) - 1.0;
+    assert!(calm.abs() < 0.01, "{calm}");
+}
+
+#[test]
 fn one_setting_reaches_the_other_parts() {
     let file = run("");
     // Schooling: fewer children die, fewer people are poor, more GDP, but also more CO2.
