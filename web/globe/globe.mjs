@@ -5,21 +5,24 @@
 // script that sets `SystemiGlobe`; the page loads it only when the topic "World" is opened (docs/globe.md).
 import {
   AdditiveBlending, BackSide, BufferGeometry, Color, DirectionalLight, Float32BufferAttribute, FrontSide, Group, HemisphereLight,
-  LineBasicMaterial, LineSegments, Mesh, MeshStandardMaterial, NeutralToneMapping, PCFShadowMap, PerspectiveCamera,
+  InstancedMesh, LineBasicMaterial, LineSegments, Matrix4, Mesh, MeshStandardMaterial, NeutralToneMapping, PCFShadowMap, PerspectiveCamera,
   PMREMGenerator, Points, Quaternion, Raycaster, Scene, ShaderMaterial, ShapeUtils, SphereGeometry, Vector2, Vector3,
   WebGLRenderer,
 } from "three";
 import { OrbitControls } from "three/examples/jsm/controls/OrbitControls.js";
 import { GLTFLoader } from "three/examples/jsm/loaders/GLTFLoader.js";
 import { RoomEnvironment } from "three/examples/jsm/environments/RoomEnvironment.js";
-import { hatching, landNormals, modelSurfaces, seaColours, seaNormals } from "./surfaces.mjs";
+import { hatching, landNormals, seaColours, seaNormals } from "./surfaces.mjs";
 import modelBytes from "./models.glb"; // small models made with Blender (tools/make_globe_models.py), built in as bytes
 
 const RAD = Math.PI / 180;
 const MAX_EDGE = 5; // degrees; longer edges are split, so land follows the curve of the globe
 const LAND = 1.004; // land without height lies just above the sea (radius 1)
 const WALL = 0.86; // foot of the side walls, always inside the sea
-const MODEL_SIZE = 0.15; // a model (1 high in the file) at height 1, in radii of the globe
+const ITEM_SIZE = 0.085; // a model (1 high in the file) at most, in radii of the globe
+const ITEM_ROOM = 1.75; // its height in distances to the next one
+const SLOTS_LEAST = 14, SLOTS_MOST = 150; // places for models that show a share of the land or of the people
+const SLOT_AREA = 7; // square degrees for such a place, where that gives a number between the two
 const RAISE = 0.08; // height of a country at height 1
 
 /** Point on the sphere of radius `r` at longitude and latitude in degrees. */
@@ -172,6 +175,48 @@ function centreOf(path) {
   return best;
 }
 
+const layouts = new Map();
+/**
+ * At least `count` places spread evenly over a country, the nearest to its centre first, as [lon, lat] in degrees, and the
+ * distance between them. The same for every visit: the pattern is fixed. An area of n places covers n / count of the land.
+ */
+function layout(id, path, centre, count) {
+  const key = `${id} ${count}`;
+  if (layouts.has(key)) return layouts.get(key);
+  const areas = polygonsOf(ringsOf(path));
+  const boxes = areas.map(({ ring }) => ring.reduce((m, p) => [Math.min(m[0], p.x), Math.max(m[1], p.x), Math.min(m[2], p.y), Math.max(m[3], p.y)], [180, -180, 90, -90]));
+  const grid = (gap) => {
+    const out = [];
+    areas.forEach(({ ring, holes }, k) => {
+      const [west, east, south, north] = boxes[k];
+      for (let j = Math.ceil(south / gap / 0.866); j * gap * 0.866 <= north; j++) {
+        const y = j * gap * 0.866, wide = gap / Math.max(0.15, Math.cos(y * RAD)); // rows of a honeycomb, equal areas everywhere
+        for (let i = Math.ceil(west / wide - 0.5 * (j & 1)); (i + 0.5 * (j & 1)) * wide <= east; i++) {
+          const p = new Vector2((i + 0.5 * (j & 1)) * wide, y);
+          if (inside(p, ring) && !holes.some((h) => inside(p, h))) out.push(p);
+        }
+      }
+    });
+    return out;
+  };
+  let gap = Math.sqrt(areaOf(path) / count) * 1.05, points = grid(gap);
+  for (let i = 0; i < 40 && points.length < count; i++) points = grid((gap *= 0.94));
+  if (!points.length) points = [new Vector2(centre.lon, centre.lat)];
+  const far = (p) => Math.hypot((p.x - centre.lon) * Math.cos(p.y * RAD), p.y - centre.lat);
+  const places = points.map((p) => [far(p), p.x, p.y]).sort((a, b) => a[0] - b[0]).map((p) => [p[1], p[2]]);
+  const result = { places, gap };
+  layouts.set(key, result);
+  return result;
+}
+
+/** Area of the outline in square degrees of the equator. */
+function areaOf(path) {
+  return polygonsOf(ringsOf(path)).reduce((sum, { ring, holes }) => {
+    const y = ring.reduce((m, p) => m + p.y, 0) / ring.length;
+    return sum + (Math.abs(ShapeUtils.area(ring)) - holes.reduce((m, h) => m + Math.abs(ShapeUtils.area(h)), 0)) * Math.cos(y * RAD);
+  }, 0);
+}
+
 /** Light in the air: a halo around the globe (`inner` false) and a thin haze over its edge (`inner` true), which fades
  * out before the edge of its own sphere. */
 function atmosphere(inner) {
@@ -226,7 +271,7 @@ function stars() {
  * Builds the globe in `box`. Throws when the browser has no WebGL.
  * @param {HTMLElement} box
  * @param {[string, string][]} shapes country id and outline
- * @param {{ onPick: (id: string) => void, onHover: (id: string | null, x: number, y: number) => void, calm: boolean }} options
+ * @param {{ onPick: (id: string) => void, onHover: (id: string | null, x: number, y: number) => void, onTouch: () => void, calm: boolean }} options
  */
 export function createGlobe(box, shapes, options) {
   box.querySelector("canvas")?.remove();
@@ -239,7 +284,7 @@ export function createGlobe(box, shapes, options) {
   const camera = new PerspectiveCamera(38, 1, 0.1, 100);
   camera.position.set(0.9, 1.0, 3.05);
   const controls = new OrbitControls(camera, canvas);
-  Object.assign(controls, { enablePan: false, enableDamping: !options.calm, dampingFactor: 0.08, minDistance: 1.6, maxDistance: 5, rotateSpeed: 0.55 });
+  Object.assign(controls, { enablePan: false, enableDamping: !options.calm, dampingFactor: 0.08, minDistance: 1.35, maxDistance: 5, rotateSpeed: 0.55 });
   // One finger up or down still scrolls the page; sideways turns the globe, two fingers zoom.
   canvas.style.touchAction = "pan-y";
   controls.autoRotate = !options.calm;
@@ -290,53 +335,106 @@ export function createGlobe(box, shapes, options) {
     const line = new LineSegments(border, borderMaterial);
     mesh.add(line);
     land.add(mesh);
-    countries.set(id, { mesh, material, line, centre: centreOf(path), height: 0, toHeight: 0, colour: new Color(0x3b464d), toColour: new Color(0x3b464d) });
+    countries.set(id, { mesh, material, line, path, area: areaOf(path), centre: centreOf(path), items: null, height: 0, toHeight: 0, colour: new Color(0x3b464d), toColour: new Color(0x3b464d) });
   }
   scene.add(land);
 
-  // The models stand on the countries. They are placed when they are read; until then there are only the colours.
+  // Many small models stand on every country: their number shows the value. They are placed when the file is read.
   const standing = new Group();
   scene.add(standing);
-  /** @type {Record<string, any>} */
+  /** @type {Record<string, { geometry: any, material: any }[]>} */
   let kinds = {};
-  let kindShown = "";
-  let kindWanted = "";
-  /** @type {string[]} */
-  let kindPlaces = [];
-  const UP = new Vector3(0, 1, 0);
+  /** The layout that stands on the globe now, as text. @type {string | null} */
+  let shown = null;
+  /** @type {{ show: any, values: Map<string, any>, only: number } | null} */
+  let asked = null;
+  /** @type {{ meshes: any[], fill: (matrix: any, i: number) => void }[]} */
+  let crowds = [];
+  const UP = new Vector3(0, 1, 0), NORTH = new Vector3();
+  const hidden = new Matrix4().makeScale(0, 0, 0);
+  const matrix = new Matrix4(), at3 = new Vector3(), size3 = new Vector3();
+
+  /** Models of one kind, one instanced mesh for each of its materials. */
+  function crowd(kind, colour, count) {
+    const meshes = kinds[kind].map(({ geometry, material }) => {
+      const own = material.clone();
+      if (colour && (material.name === "figure" || material.name === "coin" || material.name === "water")) own.color.set(colour);
+      const mesh = new InstancedMesh(geometry, own, count);
+      mesh.castShadow = mesh.receiveShadow = true;
+      mesh.frustumCulled = false;
+      standing.add(mesh);
+      return mesh;
+    });
+    return { meshes, fill: (m, i) => meshes.forEach((mesh) => mesh.setMatrixAt(i, m)) };
+  }
+
+  /** Lays out the places of all countries for the view `asked`; only when the view or the needed number changes. */
   function placeModels() {
-    if (kindShown === kindWanted || (kindWanted && !kinds[kindWanted])) return;
-    kindShown = kindWanted;
-    standing.clear();
-    for (const c of countries.values()) c.model = null;
-    if (!kindShown) return;
-    for (const id of kindPlaces) {
+    if (!asked || (asked.show && !kinds[asked.show.groups[0].kind])) return;
+    const { show, values, only } = asked;
+    const plan = new Map();
+    for (const [id, v] of show ? values : []) {
       const c = countries.get(id);
       if (!c) continue;
-      c.model = kinds[kindShown].clone(); // shares shapes and colours
-      c.up = new Vector3(...onSphere(c.centre.lon, c.centre.lat, 1));
-      c.model.quaternion.copy(new Quaternion().setFromUnitVectors(UP, c.up));
-      standing.add(c.model);
-      place(c);
+      const starts = [0]; // every group begins behind the most places the one before ever needs
+      for (const g of v.groups || []) starts.push(starts.at(-1) + Math.ceil(g.most));
+      const count = v.share === undefined ? Math.max(4, starts.at(-1)) : Math.round(Math.min(SLOTS_MOST, Math.max(SLOTS_LEAST, c.area / SLOT_AREA)));
+      plan.set(id, [count, ...starts]);
     }
-    wanted = true;
+    const key = JSON.stringify([show, [...plan]]);
+    if (key !== shown) {
+      const first = shown === null || JSON.stringify(JSON.parse(shown)[0]) !== JSON.stringify(show);
+      shown = key;
+      for (const old of crowds) for (const mesh of old.meshes) mesh.material.dispose(), mesh.dispose();
+      standing.clear();
+      crowds = [];
+      let from = 0;
+      for (const [id, c] of countries) {
+        const before = c.items;
+        c.items = null;
+        if (!plan.has(id)) continue;
+        const { places, gap } = layout(id, c.path, c.centre, plan.get(id)[0]);
+        c.items = {
+          from, size: Math.min(ITEM_SIZE, gap * RAD * ITEM_ROOM), starts: plan.get(id).slice(1), now: !first && before ? before.now : show.groups.map(() => 0), to: show.groups.map(() => 0),
+          places: places.map(([lon, lat]) => {
+            // Seen from the front the models would show only their tops. So they lean to the north, as on a picture map.
+            const up = new Vector3(...onSphere(lon, lat, 1));
+            NORTH.copy(UP).addScaledVector(up, -up.y).normalize();
+            const lean = Math.max(30, Math.min(50, 60 - lat)) * RAD;
+            const axis = up.clone().multiplyScalar(Math.cos(lean)).addScaledVector(NORTH, Math.sin(lean)).normalize();
+            const right = new Vector3().crossVectors(UP, up).normalize();
+            const turn = new Quaternion().setFromRotationMatrix(new Matrix4().makeBasis(right, axis, new Vector3().crossVectors(right, axis)));
+            return { up, turn };
+          }),
+        };
+        from += places.length;
+      }
+      if (show && from) {
+        for (const g of show.groups) crowds.push(crowd(g.kind, g.colour, from));
+      }
+    }
+    for (const [id, c] of countries) {
+      const v = values.get(id);
+      if (c.items && v) c.items.to = v.share === undefined ? v.groups.map((g) => g.count) : [Math.max(0, Math.min(1, v.share)) * c.items.places.length, 0];
+    }
+    crowds.forEach((one, n) => one.meshes.forEach((mesh) => (mesh.visible = only < 0 || only === n)));
+    moving = 0.9;
   }
   new GLTFLoader().parse(
     modelBytes.buffer.slice(modelBytes.byteOffset, modelBytes.byteOffset + modelBytes.byteLength),
     "",
     (file) => {
-      const surfaces = modelSurfaces();
-      file.scene.traverse((o) => {
-        if (!o.isMesh) return;
-        o.castShadow = o.receiveShadow = true;
-        Object.assign(o.material, surfaces[o.material.name] || {});
-        if (o.material.emissiveMap) o.material.emissive.set(0xffffff).multiplyScalar(0.5);
-      });
-      const show = () => {
-        kinds = Object.fromEntries(file.scene.children.map((o) => [o.name, o]));
-        placeModels();
-      };
-      renderer.compileAsync(file.scene, camera, scene).then(show, show);
+      const read = {};
+      for (const o of file.scene.children) {
+        read[o.name] = [];
+        o.traverse((part) => {
+          if (!part.isMesh) return;
+          if (part.material.name === "flame") part.material.emissive.set(0xff7a18);
+          read[o.name].push({ geometry: part.geometry, material: part.material });
+        });
+      }
+      kinds = read;
+      placeModels();
     },
     (e) => console.warn("globe models:", e),
   );
@@ -364,14 +462,28 @@ export function createGlobe(box, shapes, options) {
   }
   new ResizeObserver(resize).observe(box);
 
-  /** A country at its height, with its model on top; the model grows with the height too. */
+  /**
+   * A country at its height, with its models on top. Every group has its `now` models from its start on; the last of
+   * them is only partly there, and then its picture has that part of the size (so 0.3 of a model looks like 0.3). With a
+   * share there is one group for it, and the second fills what is left of all places.
+   */
   function place(c) {
     const k = 1 + RAISE * c.height;
     c.mesh.scale.setScalar(k);
-    if (!c.model) return;
-    c.model.position.copy(c.up).multiplyScalar(LAND * k);
-    c.model.scale.setScalar(MODEL_SIZE * Math.max(0.01, c.height));
-    c.model.visible = c.toHeight > 0;
+    if (!c.items || !crowds.length) return;
+    const { from, places, size, now, starts } = c.items;
+    const shares = starts.length === 1;
+    const part = (/** @type {number} */ n, /** @type {number} */ i) => {
+      const k = i - (starts[n] || 0); // before its start a group has nothing
+      return k < 0 ? 0 : Math.max(0, Math.min(1, now[n] - k));
+    };
+    places.forEach(({ up, turn }, i) => {
+      crowds.forEach((one, n) => {
+        const s = size * Math.sqrt(shares && n === 1 ? 1 - part(0, i) : part(n, i));
+        if (s < 1e-4) return one.fill(hidden, from + i);
+        one.fill(matrix.compose(at3.copy(up).multiplyScalar(LAND * k), turn, size3.setScalar(s)), from + i);
+      });
+    });
   }
   const step = (/** @type {number} */ now) => {
     if (!active) return;
@@ -386,8 +498,10 @@ export function createGlobe(box, shapes, options) {
         c.height += (c.toHeight - c.height) * k;
         c.colour.lerp(c.toColour, k);
         c.material.color.copy(c.colour);
+        if (c.items) c.items.now = c.items.now.map((x, n) => x + (c.items.to[n] - x) * k);
         place(c);
       }
+      for (const one of crowds) for (const mesh of one.meshes) mesh.instanceMatrix.needsUpdate = true;
       wanted = true;
     }
     if (flight) {
@@ -409,6 +523,7 @@ export function createGlobe(box, shapes, options) {
   };
   controls.addEventListener("change", () => (wanted = true));
   controls.addEventListener("start", () => {
+    options.onTouch();
     controls.autoRotate = false;
     flight = null;
   });
@@ -454,10 +569,16 @@ export function createGlobe(box, shapes, options) {
       }
       moving = 0.9;
     },
-    /** Puts model `kind` ("" for none) on the countries `ids`. */
-    setModels(/** @type {string} */ kind, /** @type {string[]} */ ids) {
-      kindWanted = kind;
-      kindPlaces = ids;
+    /**
+     * Puts models on the countries, in one or more groups (null for none). A country has `groups` with the number of its
+     * models (`count`, in no year above `most`), or a `share` (0-1) of its places for the first group and the rest for
+     * the second. `only` shows just one group, -1 all.
+     * @param {{ groups: { kind: string, colour?: string }[] } | null} show
+     * @param {Map<string, { groups?: { count: number, most: number }[], share?: number }>} values
+     * @param {number} only
+     */
+    setModels(show, values, only) {
+      asked = { show, values, only };
       placeModels();
     },
     /** Marks country `id` and, with `fly`, turns the globe to it. */
@@ -471,6 +592,14 @@ export function createGlobe(box, shapes, options) {
       if (!fly) return;
       controls.autoRotate = false;
       flight = { from: camera.position.clone().normalize(), to: new Vector3(...onSphere(c.centre.lon, Math.max(-60, Math.min(60, c.centre.lat)), 1)), k: 0 };
+    },
+    /** Lets the globe turn on its own, from the distance that shows all of it; not for people who want less motion. */
+    spin() {
+      flight = null;
+      controls.autoRotate = !options.calm;
+      const p = camera.position;
+      p.set(...onSphere(Math.atan2(p.x, p.z) / RAD, 18, 3.3));
+      wanted = true;
     },
     /** Turns the globe by degrees (arrow keys) or moves closer (`zoom` < 1). */
     turn(/** @type {number} */ lon, /** @type {number} */ lat, zoom = 1) {

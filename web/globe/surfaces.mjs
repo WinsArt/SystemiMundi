@@ -1,4 +1,4 @@
-// SystemiMundi web page: the surfaces of the globe (land, sea, walls, roofs ...) as small pictures.
+// SystemiMundi web page: the surfaces of the globe (land, sea, hatching) as small pictures.
 //
 // Everything is calculated here when the globe starts: no picture files, nothing to download, no licences, and the
 // page's content security policy allows no other images anyway. Decoration only, fixed pseudo-random patterns.
@@ -74,15 +74,6 @@ function heights(n, f) {
   return out;
 }
 
-/** Rows of blocks with joints: bricks (`shift` half a block in every other row) or tiles. */
-function blocks(n, across, rows, joint, shift) {
-  return heights(n, (u, v) => {
-    const row = Math.floor(v * rows);
-    const x = (u * across + (row % 2) * shift) % 1, y = (v * rows) % 1;
-    return Math.min(1, Math.min(x, 1 - x) / joint, Math.min(y, 1 - y) / (joint * 2));
-  });
-}
-
 export const landNormals = () => normalMap(256, layers(256, 6, 11, 5), 9);
 export const seaNormals = () => normalMap(256, layers(256, 9, 5, 4), 6);
 
@@ -100,42 +91,6 @@ export function hatching() {
     return t;
   };
   return { plain: paint(() => 255), hatched: paint((x, y) => ((x + y) % 32 < 11 ? 120 : 255)) };
-}
-
-/** Surface pictures for the materials of the small models, by the material's name in models.glb. */
-export function modelSurfaces() {
-  const rough = normalMap(128, layers(128, 8, 21, 4), 4);
-  const leaves = normalMap(128, layers(128, 14, 31, 3), 14);
-  const bricks = normalMap(128, blocks(128, 4, 8, 0.08, 0.5), 2.2);
-  // Roof tiles: every row rises towards its lower edge.
-  const tiles = normalMap(128, heights(128, (u, v) => ((v * 6) % 1) * 0.8 + Math.abs(Math.sin(u * Math.PI * 8)) * 0.5), 3);
-  const ribs = normalMap(128, heights(128, (u) => Math.abs(Math.sin(u * Math.PI * 8))), 3);
-  const cloth = normalMap(128, layers(128, 4, 41, 3), 7);
-  return {
-    wall: { normalMap: rough }, concrete: { normalMap: rough }, trunk: { normalMap: ribs }, brick: { normalMap: bricks },
-    roof: { normalMap: tiles }, steel: { normalMap: ribs }, leaf: { normalMap: leaves }, leaf_light: { normalMap: leaves },
-    canvas: { normalMap: cloth }, straw: { normalMap: leaves }, smoke: { normalMap: rough }, tower: windows(),
-  };
-}
-
-/** A facade: rows of windows, some of them lit. */
-function windows() {
-  const n = 128, k = 4, next = numbers(77);
-  const lit = Array.from({ length: k * k }, () => next() < 0.2);
-  const colour = new Uint8Array(n * n * 4), light = new Uint8Array(n * n * 4);
-  const flat = heights(n, (u, v) => {
-    const x = (u * k) % 1, y = (v * k) % 1;
-    return x > 0.2 && x < 0.8 && y > 0.22 && y < 0.8 ? 0 : 1;
-  });
-  for (let i = 0; i < n * n; i++) {
-    const cell = Math.floor(((i % n) / n) * k) + k * Math.floor((Math.floor(i / n) / n) * k);
-    const glass = flat[i] === 0, on = glass && lit[cell];
-    colour.set(glass ? (on ? [255, 232, 180, 255] : [112, 136, 162, 255]) : [255, 255, 255, 255], i * 4);
-    light.set(on ? [255, 190, 90, 255] : [0, 0, 0, 255], i * 4);
-  }
-  const map = picture(n, colour), emissiveMap = picture(n, light);
-  map.colorSpace = emissiveMap.colorSpace = SRGBColorSpace;
-  return { map, emissiveMap, normalMap: normalMap(n, flat, 1.5) };
 }
 
 /**

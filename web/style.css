@@ -289,6 +289,11 @@ details.how summary { cursor: pointer; font-weight: 600; }
 .world-time input { flex: 1; min-width: 0; accent-color: var(--tc); }
 .world-time output { font-size: 20px; font-weight: 700; font-variant-numeric: tabular-nums; }
 .world-time button { width: 44px; height: 40px; padding: 0; }
+.world-time button.world-tour { width: auto; padding: 0 14px; font-size: 14px; }
+@media (max-width: 640px) { .world-time { flex-wrap: wrap; } .world-time button.world-tour { flex-basis: 100%; } }
+.globe-caption { position: absolute; left: 14px; top: 12px; margin: 0; padding: 4px 12px; border-radius: 999px; background: rgb(7 13 18 / 0.75); color: #fff; font-weight: 600; pointer-events: none; }
+#world-compare { margin-top: 8px; }
+#world-compare i { display: inline-block; width: 10px; height: 10px; border-radius: 50%; margin-right: 6px; }
 .legend.world-legend i { height: 12px; border-radius: 3px; border: 1px solid var(--line); }
 .legend.world-legend i.hatched { background: repeating-linear-gradient(135deg, var(--mut) 0 3px, transparent 3px 7px); }
 #world-filled ul { margin: 6px 0 0; padding-left: 18px; max-height: 220px; overflow: auto; overflow-wrap: anywhere; }

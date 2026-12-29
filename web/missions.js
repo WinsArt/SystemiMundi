@@ -118,6 +118,7 @@ function openMission(m) {
   // Every other setting back to its file value: the goals are made for these five measures alone.
   for (const k of WORLD_KEYS) setWorldSetting(k.id, k.value);
   world.year = MISSION_YEAR;
+  stopTour();
   setWorldLayer(world.layer);
   setMissionLevels(MISSION_MEASURES.map(() => 0));
 }

@@ -213,7 +213,8 @@ Nicht das spätere Spiel (Meilenstein 8): Es bleibt die Lernseite, die Zahlen ko
 - [x] 3D-Globus mit den vorhandenen Ergebnissen (Thema *World*, three.js, docs/globe.md)
 - [x] Weltmodell: neun Modelle in einem Lauf, 159 Länder (`scenarios/world_model.toml`, docs/world_model.md)
 - [x] Drei Missionen mit 15 Punkten (docs/missions.md)
-- [x] Kleine Blender-Modelle auf dem Globus (`tools/make_globe_models.py`, docs/globe.md)
+- [x] Kleine Blender-Modelle auf dem Globus (`tools/make_globe_models.py`, docs/globe.md); ihre Anzahl zeigt den Wert, mit
+  Vergleichen (Geflüchtete und Bevölkerung, Schulden und Einnahmen ...) und Rundgang
 
 Offene Fragen für später:
 - Entschieden (30. Dez. 2026): Fehlende Daten zuerst aus freien Quellen, sonst plausible Werte, immer kenntlich gemacht

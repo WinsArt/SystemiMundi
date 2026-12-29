@@ -10,22 +10,25 @@
 /**
  * What the globe can show: one variable of one scenario. `limits`: the class limits of the colours in the unit
  * shown (value x `scale`), the same for all years, so years can be compared. `good`: 1 more is better, -1 less is better.
- * `model`: the small model on the most populous countries (web/globe/models.glb), where one fits the view.
+ * `items`: the small models on the countries (web/globe/models.glb) in groups that can be shown alone. With `per` one
+ * model stands for that much of the value; without it the first group covers the share (%) of the land or of the people
+ * that the value gives, and the second the rest.
  * `parts`: the parts of the world model whose start values decide the view; a country with an estimated one is marked.
- * @typedef {{ id: string, parts: string[], model?: string, topic: string, scenario: string, variable: string, scale?: number, digits?: number, unit?: string, people?: boolean, good: number, limits: number[] }} WorldLayer
+ * @typedef {{ id: string, parts: string[], items: { per?: number, groups: { id: string, kind: string, colour?: string }[] }, topic: string, scenario: string, variable: string, scale?: number, digits?: number, unit?: string, people?: boolean, good: number, limits: number[] }} WorldLayer
  */
 /** @type {WorldLayer[]} */
 const WORLD_LAYERS = [
-  { id: "co2", parts: ["economy", "co2"], model: "factory", topic: "climate", scenario: "climate_economy", variable: "co2.co2_per_person", digits: 2, unit: " t", good: -1, limits: [0.5, 1.5, 3, 6, 12] },
-  { id: "gdp", parts: ["economy"], topic: "economy", scenario: "climate_economy", variable: "co2.gdp_per_person", digits: 0, unit: " $", good: 1, limits: [3000, 7500, 15000, 30000, 60000] },
-  { id: "people", parts: [], model: "town", topic: "population", scenario: "population_ages", variable: "population_ages.total", people: true, good: 0, limits: [1e6, 5e6, 2e7, 6e7, 2e8] },
-  { id: "food", parts: ["cereals"], model: "wheat", topic: "food", scenario: "food_market", variable: "cereals.need_covered", scale: 100, digits: 0, unit: " %", good: 1, limits: [100, 115, 130, 145, 160] },
-  { id: "water", parts: ["freshwater"], model: "water_tower", topic: "water", scenario: "water_climate", variable: "freshwater.water_stress", digits: 0, unit: " %", good: -1, limits: [5, 10, 25, 50, 100] },
-  { id: "children", parts: ["health", "economy"], topic: "economy", scenario: "health_economy", variable: "health.child_mortality", digits: 1, unit: " ‰", good: -1, limits: [5, 10, 20, 40, 70] },
-  { id: "poverty", parts: ["poverty", "economy"], topic: "economy", scenario: "poverty_economy", variable: "poverty.poverty_share", scale: 100, digits: 1, unit: " %", good: -1, limits: [1, 3, 10, 25, 50] },
-  { id: "debt", parts: ["finance", "economy"], topic: "economy", scenario: "finance_debt", variable: "finance.debt_percent", digits: 0, unit: " %", good: -1, limits: [30, 60, 90, 120, 180] },
-  { id: "forest", parts: [], model: "trees", topic: "climate", scenario: "forest_species", variable: "forest.forest_share", digits: 0, unit: " %", good: 1, limits: [5, 15, 30, 45, 60] },
-  { id: "refugees", parts: [], model: "tent", topic: "conflict", scenario: "conflict_population", variable: "conflict.displaced_share", scale: 100, digits: 2, unit: " %", good: -1, limits: [0.05, 0.2, 1, 3, 10] },
+  { id: "co2", items: { per: 1, groups: [{ id: "co2", kind: "chimney" }] }, parts: ["economy", "co2"], topic: "climate", scenario: "climate_economy", variable: "co2.co2_per_person", digits: 2, unit: " t", good: -1, limits: [0.5, 1.5, 3, 6, 12] },
+  { id: "gdp", items: { per: 10000, groups: [{ id: "gdp", kind: "coins", colour: "#ffc23a" }] }, parts: ["economy"], topic: "economy", scenario: "climate_economy", variable: "co2.gdp_per_person", digits: 0, unit: " $", good: 1, limits: [3000, 7500, 15000, 30000, 60000] },
+  { id: "people", items: { per: 1e7, groups: [{ id: "people", kind: "person", colour: "#e3d5ff" }] }, parts: [], topic: "population", scenario: "population_ages", variable: "population_ages.total", people: true, good: 0, limits: [1e6, 5e6, 2e7, 6e7, 2e8] },
+  { id: "food", items: { per: 20, groups: [{ id: "food", kind: "sheaf" }] }, parts: ["cereals"], topic: "food", scenario: "food_market", variable: "cereals.need_covered", scale: 100, digits: 0, unit: " %", good: 1, limits: [100, 115, 130, 145, 160] },
+  { id: "water", items: { per: 10, groups: [{ id: "used", kind: "drop", colour: "#ff8a4c" }, { id: "left", kind: "drop", colour: "#2f8cff" }] }, parts: ["freshwater"], topic: "water", scenario: "water_climate", variable: "freshwater.water_stress", digits: 0, unit: " %", good: -1, limits: [5, 10, 25, 50, 100] },
+  { id: "children", items: { per: 5, groups: [{ id: "children", kind: "candle" }] }, parts: ["health", "economy"], topic: "economy", scenario: "health_economy", variable: "health.child_mortality", digits: 1, unit: " ‰", good: -1, limits: [5, 10, 20, 40, 70] },
+  { id: "poverty", items: { groups: [{ id: "poor", kind: "person", colour: "#ff7a3c" }, { id: "others", kind: "person", colour: "#9fb4bd" }] }, parts: ["poverty", "economy"], topic: "economy", scenario: "poverty_economy", variable: "poverty.poverty_share", scale: 100, digits: 1, unit: " %", good: -1, limits: [1, 3, 10, 25, 50] },
+  { id: "debt", items: { per: 20, groups: [{ id: "debt", kind: "coins", colour: "#ff5a4d" }, { id: "revenue", kind: "coins", colour: "#5fe08a" }, { id: "spending", kind: "coins", colour: "#ffc23a" }] }, parts: ["finance", "economy"], topic: "economy", scenario: "finance_debt", variable: "finance.debt_percent", digits: 0, unit: " %", good: -1, limits: [30, 60, 90, 120, 180] },
+  { id: "forest", items: { groups: [{ id: "forest", kind: "tree" }] }, parts: [], topic: "climate", scenario: "forest_species", variable: "forest.forest_share", digits: 0, unit: " %", good: 1, limits: [5, 15, 30, 45, 60] },
+  { id: "hosted", items: { groups: [{ id: "refugees", kind: "tent" }, { id: "others", kind: "person", colour: "#9fb4bd" }] }, parts: [], topic: "conflict", scenario: "conflict_population", variable: "conflict.hosted_share", scale: 100, digits: 2, unit: " %", good: 0, limits: [0.05, 0.2, 1, 3, 10] },
+  { id: "refugees", items: { groups: [{ id: "fled", kind: "tent" }, { id: "others", kind: "person", colour: "#9fb4bd" }] }, parts: [], topic: "conflict", scenario: "conflict_population", variable: "conflict.displaced_share", scale: 100, digits: 2, unit: " %", good: -1, limits: [0.05, 0.2, 1, 3, 10] },
 ];
 // Six classes from dark to bright in the colour of the topic, on the dark sea. Grey: no data.
 const WORLD_NONE = "#4a5358";
@@ -57,8 +60,8 @@ const worldSettings = Object.fromEntries(WORLD_KEYS.map((k) => [k.id, k.value]))
 // The views the world model has; forest and refugees have only their own model.
 const WORLD_COUPLED = ["co2", "gdp", "people", "food", "water", "children", "poverty", "debt"];
 
-/** @type {{ estimates: string[][] | null, places: string[], coupled: boolean, base: RunReport | null, run: RunReport | null, layer: WorldLayer, year: number, runs: Record<string, RunReport>, globe: any, playing: number, failed: string }} */
-const world = { estimates: null, places: [], coupled: true, base: null, run: null, layer: WORLD_LAYERS[0], year: 2025, runs: {}, globe: null, playing: 0, failed: "" };
+/** @type {{ estimates: string[][] | null, budget: Map<string, number[]> | null, only: number, coupled: boolean, base: RunReport | null, run: RunReport | null, layer: WorldLayer, year: number, runs: Record<string, RunReport>, globe: any, playing: number, tour: number, failed: string }} */
+const world = { estimates: null, budget: null, only: -1, coupled: true, base: null, run: null, layer: WORLD_LAYERS[0], year: 2025, runs: {}, globe: null, playing: 0, tour: 0, failed: "" };
 
 /** The colours of the classes of a layer. @param {WorldLayer} layer */
 function worldRamp(layer) {
@@ -73,6 +76,60 @@ function worldRamp(layer) {
 const worldClass = (layer, x) => layer.limits.filter((limit) => x >= limit).length;
 /** @param {WorldLayer} layer @param {number} x the value as shown */
 const worldNumber = (layer, x) => partNumber(x, { people: layer.people, digits: layer.digits, unit: layer.unit });
+
+// More models than that would only be a crowd (Libya's debt, 1390 % of its GDP in 2050).
+const WORLD_ITEMS_MOST = 150;
+/** The year of the published public revenue and spending; the model has only the debt. */
+const WORLD_BUDGET_YEAR = 2024;
+/** Public revenue and spending of a country, % of its GDP (IMF); undefined where the IMF has none. @param {string} id */
+function worldBudget(id) {
+  if (!world.budget) {
+    const table = JSON.parse(wasm_bindgen.data_table_loaded("imf_weo_fiscal_2026", "fiscal.csv"));
+    const [region, year, revenue, spending] = ["region", "year", "revenue", "spending"].map((c) => table.header.indexOf(c));
+    world.budget = new Map();
+    for (const row of table.rows) {
+      if (Number(row[year]) === WORLD_BUDGET_YEAR && row[revenue] && row[spending]) world.budget.set(row[region], [Number(row[revenue]), Number(row[spending])]);
+    }
+  }
+  return world.budget.get(id);
+}
+
+/** What the globe puts on the countries for the shown values. @param {WorldLayer} layer @param {Map<string, number>} values */
+function worldItems(layer, values) {
+  const { per } = layer.items;
+  if (!per) return new Map([...values].map(([id, x]) => [id, { share: x / 100 }]));
+  // The values of all groups of a country.
+  const all = (/** @type {string} */ id, /** @type {number} */ x) =>
+    layer.id === "water" ? [x, Math.max(0, 100 - x)] : layer.id === "debt" ? [x, ...(worldBudget(id) || [0, 0])] : [x];
+  // The number of places follows the highest value of all years, so nothing moves while the years run.
+  /** @type {Map<string, number[]>} */
+  const most = new Map();
+  for (const f of worldRun(layer).record.frames) {
+    for (const [id, x] of worldValues(layer, f.year)) most.set(id, all(id, x).map((v, n) => Math.max(v, (most.get(id) || [])[n] || 0)));
+  }
+  const count = (/** @type {number} */ x) => Math.min(WORLD_ITEMS_MOST, Math.max(0, x / per));
+  return new Map([...values].map(([id, x]) => [id, { groups: all(id, x).map((v, n) => ({ count: count(v), most: count((most.get(id) || [])[n] || v) })) }]));
+}
+
+/** The buttons that show all groups of the small models or only one, where a view compares some. */
+function drawWorldCompare() {
+  const groups = world.layer.items.groups;
+  const box = $("world-compare");
+  box.hidden = groups.length < 2 || !$("world-symbols").checked;
+  const button = (/** @type {number} */ n, /** @type {string} */ id) => {
+    const colour = n < 0 ? "" : `<i style="background:${groups[n].colour || "#e8742c"}"></i>`;
+    return `<button type="button" data-only="${n}" aria-pressed="${world.only === n}">${colour}${escapeHtml(t("world_group_" + id))}</button>`;
+  };
+  box.innerHTML = button(-1, "all") + groups.map((g, n) => button(n, g.id)).join("");
+  for (const b of box.querySelectorAll("button")) {
+    b.addEventListener("click", () => {
+      stopTour();
+      world.only = Number(b.dataset.only);
+      drawWorld();
+      /** @type {HTMLElement} */ (box.querySelector(`[data-only="${world.only}"]`)).focus({ preventScroll: true });
+    });
+  }
+}
 
 /** Height 0-1 of a value: its place between the class limits, so it rises with the colour, without steps. */
 function worldHeight(/** @type {WorldLayer} */ layer, /** @type {number} */ x) {
@@ -137,19 +194,6 @@ function worldEstimates(layer) {
   return out;
 }
 
-/** The countries that carry a model: the 45 most populous ones, so the models do not cover the globe. */
-function worldModelPlaces() {
-  if (world.places.length) return world.places;
-  const v = population.report.record.variables.find((x) => x.id === "population.total");
-  const frame = population.report.record.frames.find((f) => f.year === 2025) || population.report.record.frames.at(-1);
-  world.places = frame.values[v.id]
-    .map((x, i) => /** @type {[string, number]} */ ([v.labels[i], x]))
-    .sort((a, b) => b[1] - a[1])
-    .slice(0, 45)
-    .map((x) => x[0]);
-  return world.places;
-}
-
 /** The values of the layer in `year` as shown: country id -> value. @param {WorldLayer} layer @param {number} year */
 function worldValues(layer, year, run = worldRun(layer)) {
   /** @type {Map<string, number>} */
@@ -188,6 +232,7 @@ function loadWorld() {
     button.textContent = t("world_layer_" + layer.id);
     button.addEventListener("click", () => {
       remember("world-layer", layer.id);
+      stopTour();
       setWorldLayer(layer);
     });
     box.append(button);
@@ -207,7 +252,9 @@ function loadWorld() {
     drawWorld();
   });
   $("world-play").addEventListener("click", () => (world.playing ? stopWorld() : playWorld()));
+  $("world-tour").addEventListener("click", () => (world.tour ? stopTour() : startTour()));
   $("pop-country").addEventListener("change", () => {
+    stopTour();
     if (world.globe) world.globe.select($("pop-country").value, shownTopic === "world");
     drawWorld();
   });
@@ -229,6 +276,7 @@ function loadWorldSettings() {
   $("world-models").hidden = false;
   for (const b of /** @type {NodeListOf<HTMLElement>} */ ($("world-models").querySelectorAll("button"))) {
     b.addEventListener("click", () => {
+      stopTour();
       world.coupled = b.dataset.model === "world";
       setWorldLayer(world.layer);
     });
@@ -271,6 +319,7 @@ async function startGlobe() {
         $("pop-country").value = id;
         $("pop-country").dispatchEvent(new Event("change"));
       },
+      onTouch: stopTour,
       onHover: (id, x, y) => {
         const tip = $("globe-tip");
         tip.hidden = !id;
@@ -290,6 +339,7 @@ async function startGlobe() {
     return;
   }
   const canvas = world.globe.canvas;
+  $("world-tour").hidden = false;
   canvas.tabIndex = 0;
   canvas.setAttribute("role", "img");
   canvas.setAttribute("aria-label", t("world_globe_label"));
@@ -298,6 +348,7 @@ async function startGlobe() {
     const moves = { ArrowLeft: [-10, 0, 1], ArrowRight: [10, 0, 1], ArrowUp: [0, 10, 1], ArrowDown: [0, -10, 1], "+": [0, 0, 0.88], "-": [0, 0, 1.14] };
     if (!moves[e.key]) return;
     e.preventDefault();
+    stopTour();
     world.globe.turn(...moves[e.key]);
   });
   world.globe.select($("pop-country").value, false);
@@ -310,6 +361,7 @@ async function startGlobe() {
 
 /** @param {WorldLayer} layer */
 function setWorldLayer(layer) {
+  if (world.layer !== layer) world.only = -1;
   world.layer = layer;
   for (const b of /** @type {NodeListOf<HTMLElement>} */ ($("world-layers").querySelectorAll("button"))) {
     b.setAttribute("aria-pressed", String(b.dataset.layer === layer.id));
@@ -361,6 +413,45 @@ function stopWorld() {
   world.playing = 0;
   $("world-play").textContent = "▶";
   $("world-play").setAttribute("aria-label", t("world_play"));
+}
+
+const TOUR_SECONDS = 6; // for a view, and for each of its comparisons
+
+/** All views one after the other, each with all its models and then with every group alone, while the globe turns. */
+function startTour() {
+  const layers = WORLD_LAYERS.filter((l) => COUPLED_SCENARIOS[l.scenario]);
+  // From the view that is open, once round and on.
+  let k = layers.indexOf(world.layer), only = -2;
+  const show = () => {
+    if (shownTopic !== "world") return stopTour();
+    if (!worldRun(world.layer) && only !== -2) return; // still being calculated: wait for the next turn
+    const groups = $("world-symbols").checked ? layers[k].items.groups.length : 1;
+    only++;
+    if (only >= groups || (only >= 0 && groups < 2)) {
+      k = (k + 1) % layers.length;
+      only = -1;
+    }
+    if (world.layer !== layers[k]) setWorldLayer(layers[k]);
+    world.only = only;
+    drawWorld();
+    $("globe-caption").textContent = t("world_layer_" + layers[k].id) + (only < 0 ? "" : ": " + t("world_group_" + layers[k].items.groups[only].id));
+  };
+  stopTour();
+  $("globe-caption").hidden = false;
+  $("world-tour").setAttribute("aria-pressed", "true");
+  $("world-tour").textContent = t("world_tour_stop");
+  world.globe.spin();
+  world.tour = window.setInterval(show, TOUR_SECONDS * 1000);
+  show();
+}
+
+function stopTour() {
+  if (!world.tour) return;
+  window.clearInterval(world.tour);
+  world.tour = 0;
+  $("globe-caption").hidden = true;
+  $("world-tour").setAttribute("aria-pressed", "false");
+  $("world-tour").textContent = t("world_tour");
 }
 
 /** How a world number is written. @type {Record<string, (x: number) => string>} */
@@ -433,7 +524,7 @@ function drawWorld() {
       new Map([...values].map(([id, x]) => [id, { colour: ramp[worldClass(layer, x)], height: worldHeight(layer, x), hatched: guessed(id) }])),
       WORLD_NONE,
     );
-    world.globe.setModels($("world-symbols").checked ? layer.model || "" : "", worldModelPlaces());
+    world.globe.setModels($("world-symbols").checked ? layer.items : null, worldItems(layer, values), world.only);
   }
   // Legend
   const limit = (/** @type {number} */ k) => worldNumber({ ...layer, digits: Number.isInteger(layer.limits[k]) ? 0 : layer.digits }, layer.limits[k]);
@@ -446,6 +537,8 @@ function drawWorld() {
       .join("") + `<span><i style="background:${WORLD_NONE}"></i>${escapeHtml(t("world_none"))}</span>` +
     ([...values.keys()].some(guessed) ? `<span><i class="hatched"></i>${escapeHtml(t("world_estimated"))}</span>` : "");
   $("world-what").textContent = t("world_what_" + layer.id);
+  drawWorldCompare();
+  $("world-symbols-text").textContent = t("world_items_" + layer.id);
 
   // The chosen country
   const id = $("pop-country").value;
@@ -458,6 +551,11 @@ function drawWorld() {
   const before = changed && own !== undefined ? years.map((y) => worldValues(layer, y, world.base).get(id)) : null;
   $("world-country").textContent = name;
   $("world-country-value").textContent = own === undefined ? t("world_no_country") : `${guessed(id) ? "≈ " : ""}${worldNumber(layer, own)} · ${world.year}`;
+  // For a share of the people also in the words "1 in 30 people".
+  const oneIn = !layer.items.per && layer.items.groups.length > 1 && own ? 100 / own : 0;
+  $("world-one-in").textContent = oneIn >= 2 ? t("world_one_in", { n: Number(oneIn.toPrecision(2)).toLocaleString(t("locale")) }) : "";
+  const budget = layer.id === "debt" && own !== undefined ? worldBudget(id) : undefined;
+  if (budget) $("world-one-in").textContent = t("world_budget", { revenue: fmt(budget[0]), spending: fmt(budget[1]), year: WORLD_BUDGET_YEAR });
   const filled = own === undefined ? [] : estimates.get(id) || [];
   $("world-filled").hidden = !filled.length;
   $("world-filled-title").textContent = t(guessed(id) ? "world_filled_guessed" : "world_filled_published", { n: filled.length });

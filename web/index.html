@@ -153,15 +153,17 @@
     <div class="kpis" id="world-kpis" hidden></div>
     <div class="world-grid">
       <div>
-        <div class="globe" id="globe"><div class="chart-tip" id="globe-tip" aria-hidden="true" hidden></div></div>
+        <div class="globe" id="globe"><div class="chart-tip" id="globe-tip" aria-hidden="true" hidden></div><p class="globe-caption" id="globe-caption" hidden></p></div>
         <p class="note" id="globe-failed" data-i18n="world_failed" hidden></p>
         <div class="world-time">
           <button type="button" id="world-play" data-i18n-label="world_play">▶</button>
           <input type="range" id="world-year" min="2024" max="2050" step="1" data-i18n-label="world_year">
           <output id="world-year-value" for="world-year"></output>
+          <button type="button" id="world-tour" class="world-tour" data-i18n="world_tour" aria-pressed="false" hidden></button>
         </div>
         <div class="legend world-legend" id="world-legend"></div>
-        <label class="hint"><input type="checkbox" id="world-symbols"> <span data-i18n="world_symbols"></span></label>
+        <label class="hint"><input type="checkbox" id="world-symbols"> <span id="world-symbols-text"></span></label>
+        <div class="layers" id="world-compare" role="group" data-i18n-label="world_compare" hidden></div>
         <div id="world-settings" hidden>
           <h3 data-i18n="world_settings"></h3>
           <p class="hint" id="world-coupled" aria-live="polite"></p>
@@ -172,6 +174,7 @@
       <div class="world-side">
         <h3 id="world-country"></h3>
         <p class="world-value" id="world-country-value" aria-live="polite"></p>
+        <p class="hint" id="world-one-in"></p>
         <div class="chart" id="world-chart"></div>
         <details id="world-filled" class="hint" hidden>
           <summary id="world-filled-title"></summary>
