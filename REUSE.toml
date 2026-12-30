@@ -29,6 +29,13 @@ precedence = "aggregate"
 SPDX-FileCopyrightText = "2026 WinsArt and SystemiMundi contributors"
 SPDX-License-Identifier = "CC-BY-4.0"
 
+# Own estimates from the packs named in data/world_estimates/pack.toml; open profile only.
+[[annotations]]
+path = ["data/world_estimates/**"]
+precedence = "aggregate"
+SPDX-FileCopyrightText = "2026 WinsArt and SystemiMundi contributors"
+SPDX-License-Identifier = "CC-BY-4.0"
+
 # Adapted from UN World Population Prospects 2024 (data/<pack>/README.md, tools/make_wpp_packs.py).
 [[annotations]]
 path = ["data/countries/**", "data/un_wpp_2024_population/**", "data/un_wpp_2024_ages/**"]

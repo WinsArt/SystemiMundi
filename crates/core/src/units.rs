@@ -79,6 +79,13 @@ pub const UNITS: &[Unit] = &[
         id: "USD2021/year",
         meaning: "constant 2021 US dollars at national prices per year (e.g. GDP for growth rates; Penn World Table)",
     },
+    Unit { id: "%/year", meaning: "change of a share in percent of a total per year (a trend)" },
+    Unit { id: "USD2021PPP/people/year/year", meaning: "change per year of GDP per person (a trend)" },
+    Unit { id: "t/ha/year", meaning: "change of a yield per year (a trend)" },
+    Unit { id: "tCO2/USD2021PPP/year", meaning: "change per year of the CO2 per dollar of GDP (a trend)" },
+    Unit { id: "tCO2/year/year", meaning: "change per year of yearly CO2 emissions (a trend)" },
+    Unit { id: "tN2O/year/year", meaning: "change per year of yearly nitrous oxide emissions (a trend)" },
+    Unit { id: "tSO2/year/year", meaning: "change per year of yearly sulphur dioxide emissions (a trend)" },
 ];
 
 /// Ok if `unit` is in the list, otherwise an error that names `what` (e.g. the variable).

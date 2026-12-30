@@ -175,15 +175,13 @@ function scheduleBalance() {
 
 function runBalance() {
   if (!balance) return;
-  try {
-    const scenario = BALANCE_MODES[balanceMode].scenario();
-    balance.whatif = balanceDefault() ? null : JSON.parse(wasm_bindgen.run_loaded(scenario, balanceOverrides()));
-  } catch (e) {
-    lastError = e && e.message ? e.message : String(e);
-    showError();
-    balance.whatif = null;
-  }
-  drawBalance();
+  const mode = balanceMode;
+  const scenario = BALANCE_MODES[mode].scenario();
+  backgroundRuns("balance", [balanceDefault() ? null : { scenario, overrides: balanceOverrides() }], ([report]) => {
+    if (balanceMode !== mode) return; // another mode was chosen meanwhile; its run follows
+    balance.whatif = report;
+    drawBalance();
+  });
 }
 
 // Countries below the need in `year` and the people living there.
@@ -423,13 +421,9 @@ function meatOverrides() {
 }
 
 function runMeat() {
-  try {
-    meat.run = JSON.parse(wasm_bindgen.run_loaded(LIVESTOCK_SCENARIO, meatOverrides()));
-  } catch (e) {
-    lastError = e && e.message ? e.message : String(e);
-    showError();
-    meat.run = null;
-  }
+  backgroundRun("meat", meat, LIVESTOCK_SCENARIO, meatOverrides(), () => {
+    if (balance) drawMeat($("balance-country").value);
+  });
 }
 
 function loadMeat() {
@@ -460,7 +454,6 @@ function loadMeat() {
         requestAnimationFrame(() => {
           meatPending = false;
           runMeat();
-          drawMeat($("balance-country").value);
         });
       },
     });

@@ -191,6 +191,7 @@ umgerechnet.**
   | `tCO2/year`, `tCO2/people/year` | CO₂-Ausstoß eines Landes, je Person |
   | `tCH4/year`, `tN2O/year` | Methan- und Lachgas-Ausstoß eines Landes |
   | `tCH4/year/year` | Änderung des Methan-Ausstoßes von einem Jahr zum nächsten (für GWP*) |
+  | `%/year`, `t/ha/year`, `tCO2/year/year` und andere Einheiten pro Jahr | Trends: Änderung pro Jahr (Ersatzwerte von `world_estimates`) |
   | `USD2021PPP/year`, `USD2021PPP/people/year` | BIP in konstanten internationalen Dollar von 2021 (Kaufkraftparität), je Person |
   | `tCO2/USD2021PPP` | CO₂ je Dollar BIP (Kohlenstoffintensität) |
   | `MJ/USD2021PPP` | Energie je Dollar BIP (Energieintensität) |

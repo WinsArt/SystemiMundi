@@ -1,0 +1,23 @@
+# Food and child mortality (docs/hunger_mortality.md, docs/formulas/hunger_mortality.md): with less food in a country more
+# children are underweight, and underweight children die more often. Included after `cereal_balance` in the same model;
+# it uses that file's `kcal` and `all_kcal_mean`.
+#
+#   underweight_change = underweight_kcal x (min(kcal, enough_kcal) - min(all_kcal_mean, enough_kcal))      % of the children
+#   food_mortality     = exp(food_link x mortality_underweight x later_deaths x underweight_change) - 1
+#
+# `food_link` is 0 in the file: the link is off and the change exactly 0; 1 counts the full effect of the two studies.
+# The health model multiplies its child mortality by 1 + food_mortality:
+#   [modules.stock_flow.health.reads]
+#   food_mortality = { variable = "cereals.food_mortality", unit = "1" }
+per_region = true
+
+[constants]
+food_link = { value = 0.0, unit = "1", range = [0.0, 2.0], source = "scenario choice; 0 = food does not change child mortality, 1 = the effect of the two studies, 2 = about the upper end of their range (docs/assumptions/hunger_mortality.md)", description = "How much of the effect of food on child mortality is counted" }
+underweight_kcal = { value = -0.0044, unit = "%*people*day/kcal", range = [-0.0082, -0.0006], source = "Smith and Haddad 2014, IDS Working Paper 441, Table 8: underweight, country fixed effects, 117 developing countries, t = -2.27, with water, sanitation, girls' schooling, women's position and the share of non-staples held fixed (docs/assumptions/hunger_mortality.md)", description = "Change of the share of underweight children (percentage points) per kcal per person and day" }
+mortality_underweight = { value = 0.0214, unit = "1/%", range = [0.018, 0.029], source = "calculated from Olofin et al. 2013, PLoS ONE 8(5): e64636: hazard ratios 1.52, 2.63 and 9.40 for mild, moderate and severe underweight, with a normal distribution of the weights and 17.6 % underweight, the mean of Smith and Haddad (docs/assumptions/hunger_mortality.md)", description = "Change of ln(mortality) of children from one week to five years per percentage point of underweight children" }
+later_deaths = { value = 0.65, unit = "1", range = [0.5, 0.8], source = "WHO: 47 % of the deaths under five are in the first month, three quarters of those in the first week, which Olofin et al. do not cover: 1 - 0.47 x 0.75 (docs/assumptions/hunger_mortality.md)", description = "Share of the deaths under five that happen after the first week of life" }
+enough_kcal = { value = 2940.0, unit = "kcal/people/day", range = [2500.0, 3400.0], source = "Smith and Haddad 2014, Table 4: target level of the dietary energy supply; more food than that is taken to have no effect (docs/assumptions/hunger_mortality.md)", description = "Food energy above which more food does not lower child mortality" }
+
+[auxiliaries]
+underweight_change = { unit = "%", formula = "underweight_kcal * (min(kcal, enough_kcal) - min(all_kcal_mean, enough_kcal))", write = false, description = "Change of the share of underweight children against the food of the calibration years, in percentage points" }
+food_mortality = { unit = "1", formula = "exp(food_link * mortality_underweight * later_deaths * underweight_change) - 1", write = true, description = "Change of under-five mortality from the food per person against the calibration years (0 = none, 0.02 = 2 % higher)" }

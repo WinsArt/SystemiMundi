@@ -253,33 +253,26 @@ function scheduleClimate() {
 
 function runClimate() {
   if (!climate) return;
-  try {
-    const m = climate.model;
-    climate.whatif = climateDefault(m) ? null : JSON.parse(wasm_bindgen.run_loaded(CLIMATE_MODELS[m].scenario(), climateOverrides(m)));
-    // The harvest scenario has the three-factor model; it runs only when that model is shown.
-    climate.harvestWhatif =
-      m !== "kaya" || climateDefault("harvest")
-        ? null
-        : JSON.parse(wasm_bindgen.run_loaded(CLIMATE_HARVEST_SCENARIO, climateOverrides("harvest")));
-    // The water scenario has the three-factor model too.
-    climate.waterWhatif =
-      m !== "kaya" || climateDefault("water")
-        ? null
-        : JSON.parse(wasm_bindgen.run_loaded(CLIMATE_WATER_SCENARIO, climateOverrides("water")));
-    // Harvest with water and droughts: three-factor model too.
-    climate.fullWhatif =
-      m !== "kaya" || climateDefault("full")
-        ? null
-        : JSON.parse(wasm_bindgen.run_loaded(CLIMATE_FULL_SCENARIO, climateOverrides("full")));
-  } catch (e) {
-    lastError = e && e.message ? e.message : String(e);
-    showError();
-    climate.whatif = null;
-    climate.harvestWhatif = null;
-    climate.waterWhatif = null;
-    climate.fullWhatif = null;
-  }
-  drawClimate();
+  const m = climate.model;
+  /** The run of `target` with the sliders, or none when they are all at the file's values. */
+  const run = (/** @type {string} */ target, /** @type {string} */ scenario) =>
+    climateDefault(target) ? null : { scenario, overrides: climateOverrides(target) };
+  // The harvest and water scenarios have the three-factor model; they run only when that model is shown.
+  const more = (/** @type {string} */ target, /** @type {string} */ scenario) => (m === "kaya" ? run(target, scenario) : null);
+  backgroundRuns(
+    "climate",
+    [
+      run(m, CLIMATE_MODELS[m].scenario()),
+      more("harvest", CLIMATE_HARVEST_SCENARIO),
+      more("water", CLIMATE_WATER_SCENARIO),
+      more("full", CLIMATE_FULL_SCENARIO), // harvest with water and droughts
+    ],
+    (reports) => {
+      if (climate.model !== m) return; // another model was chosen meanwhile; its run follows
+      [climate.whatif, climate.harvestWhatif, climate.waterWhatif, climate.fullWhatif] = reports;
+      drawClimate();
+    },
+  );
 }
 
 /**

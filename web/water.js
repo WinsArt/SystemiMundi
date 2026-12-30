@@ -160,20 +160,36 @@ function sliderControl(container, { id, name, unit, min, max, step, value, meta,
   const range = /** @type {HTMLInputElement} */ (div.querySelector("input[type=range]"));
   const number = /** @type {HTMLInputElement} */ (div.querySelector("input[type=number]"));
   /** @param {number | string} v */
-  const set = (v) => {
+  const show = (v) => {
     range.value = String(v);
     number.value = String(v);
   };
-  set(value);
+  /** @param {number | string} v */
+  const set = (v) => {
+    show(v);
+    leverMoved(id, Number(v)); // a setting shared with other parts follows (levers.js)
+  };
+  show(value);
+  addLeverSlider(id, div, {
+    min,
+    max,
+    get: () => Number(range.value),
+    apply: (v) => {
+      show(v);
+      onChange(v);
+    },
+  });
   range.dataset.default = String(value); // for links with settings (topics.js, sliderParams)
   range.addEventListener("input", () => {
     number.value = range.value;
+    leverMoved(id, Number(range.value));
     onChange(Number(range.value));
   });
   number.addEventListener("change", () => {
     const v = Number(number.value);
     if (number.value === "" || !Number.isFinite(v)) return set(range.value);
     range.value = String(v);
+    leverMoved(id, v);
     onChange(v);
   });
   return { div, set };

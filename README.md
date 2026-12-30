@@ -5,8 +5,8 @@
 Open, transparent simulation engine for parts of the world – the basis for a learning simulation
 (schools, research) and later a turn-based game.
 
-**Status:** version 0.1.0 (10 Dec 2026). The engine, a water teaching model and about 25 coupled
-models with real data (33 data packs): population, food and a world market for cereals, climate and
+**Status:** version 0.2.0 (30 Dec 2026). The engine, a water teaching model and about 25 coupled
+models with real data (34 data packs) and a world model on a 3D globe: population, food and a world market for cereals, climate and
 environment, economy and society, conflicts. The web page computes bit for bit like the terminal and
 also works offline as one file. Each topic is a first step: what-if calculations, not forecasts. Still to
 come: actors that react, and a game ([PLAN.md](PLAN.md), German).
@@ -19,6 +19,7 @@ cargo run -p systemimundi-cli -- run --rule veto --format csv
 cargo run -p systemimundi-cli -- assumptions
 cargo run -p systemimundi-cli -- sweep --param all   # which assumptions change the ranking, see docs/sensitivity.md
 cargo run -p systemimundi-cli -- backtest            # population model from 1990 vs what happened, see docs/backtest.md
+(cd web && npm ci)       # once: tools for the page
 node web/build.mjs        # web site and one offline HTML file, see docs/web.md
 ```
 

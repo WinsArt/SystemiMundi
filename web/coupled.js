@@ -211,6 +211,8 @@ const COUPLED_PARTS = [
 const coupledValues = {};
 /** Runs per part: with the file values and with the sliders. @type {Record<string, { base: RunReport | null, run: RunReport | null }>} */
 const coupledRuns = {};
+/** The parts that have come into view (and so have run). @type {Set<string>} */
+const coupledSeen = new Set();
 
 /** The value the model gets for slider `k` at position `v`. */
 function coupledModelValue(/** @type {CoupledKey} */ k, /** @type {number} */ v) {
@@ -254,18 +256,20 @@ function coupledMarkup(/** @type {CoupledPart} */ p) {
   return div;
 }
 
-/** Runs part `p` with its sliders (with the file values when none differs). */
+/** Runs part `p` in the background with its sliders (with the file values when none differs), then draws it. */
 function coupledRun(/** @type {CoupledPart} */ p) {
   const runs = coupledRuns[p.id];
-  try {
-    if (!runs.base) runs.base = JSON.parse(wasm_bindgen.run_loaded(COUPLED_SCENARIOS[p.file], ""));
-    const overrides = coupledOverrides(p);
-    runs.run = overrides ? JSON.parse(wasm_bindgen.run_loaded(COUPLED_SCENARIOS[p.file], overrides)) : runs.base;
-  } catch (e) {
-    lastError = e && e.message ? e.message : String(e);
-    showError();
-    runs.run = null;
-  }
+  const scenario = COUPLED_SCENARIOS[p.file];
+  const overrides = coupledOverrides(p);
+  backgroundRuns(
+    "coupled-" + p.id,
+    [runs.base ? null : { scenario, overrides: "" }, overrides ? { scenario, overrides } : null],
+    ([base, run]) => {
+      runs.base ||= base;
+      runs.run = overrides ? run : runs.base;
+      coupledDrawAll();
+    },
+  );
 }
 
 /** The chosen country, as the other parts read it. */
@@ -287,13 +291,8 @@ function loadCoupled(topic) {
       if (!e.isIntersecting) continue;
       observer.unobserve(e.target);
       const p = COUPLED_PARTS.find((x) => "cp-" + x.id === e.target.id);
-      // A pause for the browser to draw before the calculation.
-      requestAnimationFrame(() =>
-        setTimeout(() => {
-          coupledRun(p);
-          coupledDrawAll();
-        }, 0),
-      );
+      coupledSeen.add(p.id);
+      coupledRun(p);
     }
   });
   for (const p of COUPLED_PARTS.filter((x) => x.topic === topic)) {
@@ -316,12 +315,11 @@ function loadCoupled(topic) {
         onChange: (v) => {
           if (!Number.isFinite(v) || v < k.min || v > k.max) return control.set(coupledValues[p.id][k.key]);
           coupledValues[p.id][k.key] = v;
-          if (pending) return;
+          if (pending || !coupledSeen.has(p.id)) return; // not in view yet: it runs with this value then
           pending = true;
           requestAnimationFrame(() => {
             pending = false;
             coupledRun(p);
-            coupledDrawAll();
           });
         },
       });

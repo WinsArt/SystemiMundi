@@ -15,11 +15,11 @@
 // page in the order of index.html. Types: web/types.d.ts, checked by `npm run typecheck` in web/ (docs/web.md).
 "use strict";
 
-const TOPICS = ["home", "water", "population", "food", "climate", "economy", "conflict"];
+const TOPICS = ["home", "world", "water", "population", "food", "climate", "economy", "conflict"];
 // Topics whose parts follow the country choice at the top (the others have a choice of their own).
 // The country list the search in the head of a topic drives (the other lists follow, shareCountry).
 /** @type {Record<string, string>} */
-const COUNTRY_TOPICS = { population: "pop-country", economy: "pop-country", conflict: "pop-country", food: "food-country", climate: "climate-country" };
+const COUNTRY_TOPICS = { world: "pop-country", population: "pop-country", economy: "pop-country", conflict: "pop-country", food: "food-country", climate: "climate-country" };
 let searchSelect = "pop-country";
 const DISCUSSIONS = "https://github.com/WinsArt/SystemiMundi/discussions";
 
@@ -45,6 +45,7 @@ async function startEngine() {
   wasm_bindgen.initSync({ module: bytes });
   // The model files scenarios include (models/, docs/model_files.md).
   wasm_bindgen.load_models(MODELS);
+  startBackground(bytes);
   $("version").textContent = t("engine", { version: wasm_bindgen.version() });
 }
 
@@ -71,7 +72,9 @@ function addPacks(ids) {
     if (!missing.length) return;
     const texts = await Promise.all(missing.map(packText));
     // {"id": {files}, ...}: each text already is the JSON of one pack's files.
-    wasm_bindgen.add_packs("{" + missing.map((id, k) => JSON.stringify(id) + ":" + texts[k]).join(",") + "}");
+    const packs = "{" + missing.map((id, k) => JSON.stringify(id) + ":" + texts[k]).join(",") + "}";
+    wasm_bindgen.add_packs(packs);
+    backgroundPacks(packs);
     missing.forEach((id) => packsLoaded.add(id));
   });
   return packQueue;
@@ -81,6 +84,7 @@ function addPacks(ids) {
 /** @type {Record<string, () => void>} */
 const TOPIC_OPEN = {
   home: () => {},
+  world: () => loadWorld(),
   water: () => openWater(), // main.js comes after this script
   population: () => {
     loadPopulation();
@@ -193,9 +197,12 @@ function sliderParams(topic) {
  * @param {string} topic
  */
 function applySliders(params, topic) {
-  for (const range of sliderParams(topic)) {
-    const key = range.id.slice(2);
-    const v = params.has(key) ? Number(params.get(key)) : Number(range.dataset.default);
+  const ranges = sliderParams(topic);
+  const named = (/** @type {HTMLInputElement} */ r) => params.has(r.id.slice(2));
+  // First the defaults, then the values of the address: a shared setting (levers.js) named for one slider must
+  // not be taken back by another slider of the same setting that the address does not name.
+  for (const range of [...ranges.filter((r) => !named(r)), ...ranges.filter(named)]) {
+    const v = named(range) ? Number(params.get(range.id.slice(2))) : Number(range.dataset.default);
     if (!Number.isFinite(v) || v < Number(range.min) || v > Number(range.max) || Number(range.value) === v) continue;
     range.value = String(v);
     range.dispatchEvent(new Event("input"));
@@ -223,6 +230,9 @@ function addressOf(topic) {
 
 /** @param {URLSearchParams} params @param {string} topic */
 function applyParams(params, topic) {
+  settleLevers(topic);
+  // An address without settings (the topic links of the header) keeps what was set.
+  if (![...params.keys()].length) return;
   const id = params.get("country");
   const select = /** @type {HTMLSelectElement} */ ($(COUNTRY_TOPICS[topic] || "pop-country"));
   if (id && [...select.options].some((o) => o.value === id) && select.value !== id) {
@@ -319,6 +329,7 @@ function watchHeaderHeight() {
 // Icons of the topics (drawn for this page; stroke only, in the topic's colour).
 /** @type {Record<string, string>} */
 const ICONS = {
+  world: '<circle cx="12" cy="12" r="9"/><path d="M3 12h18M12 3c3.5 3 3.5 15 0 18M12 3c-3.5 3-3.5 15 0 18"/>',
   water: '<path d="M12 3s6 7 6 11a6 6 0 0 1-12 0c0-4 6-11 6-11z"/>',
   population:
     '<circle cx="9" cy="8" r="3"/><circle cx="17" cy="9" r="2.5"/><path d="M3 20c0-3.5 2.7-6 6-6s6 2.5 6 6M14 20c0-2.6 1.5-4.6 3.5-4.6S21 17.4 21 20"/>',
@@ -406,7 +417,7 @@ function buildParts(topic) {
   const box = $("topic-" + topic);
   const nav = box.querySelector(".parts");
   const heads = [...box.querySelectorAll("section h2, section h3")].filter(
-    (h) => /** @type {HTMLElement} */ (h).offsetParent !== null && !h.closest(".controls"),
+    (h) => /** @type {HTMLElement} */ (h).offsetParent !== null && !h.closest(".controls, .world-side"),
   );
   nav.innerHTML = "";
   heads.forEach((h, k) => {

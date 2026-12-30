@@ -189,6 +189,10 @@ eigenem Titel, Beschreibung und kanonischer Adresse), Texte beim Bauen ins HTML,
 `sitemap.xml`, `robots.txt` (docs/web.md). Offen (Inhaber): Domain in Google Search Console und Bing Webmaster
 Tools anmelden, Sitemap einreichen; Hinweise in passenden Foren. Danach WebMCP (unten).
 
+## Version 0.2.0 (vorbereitet 30. Dez. 2026)
+Umfang: PR #76–#88 (Weltmodell mit 159 Ländern, 3D-Globus, Missionen, gemeinsame Regler, WebMCP, SEO). Tag `v0.2.0` und
+GitHub-Release erst auf dem Stand von `main` nach PR #88, wenn die CI dort grün ist.
+
 ## Werkzeuge für KI-Agenten im Browser (WebMCP; Wunsch des Inhabers, 10. Dez. 2026)
 Erster Schritt erledigt (10. Dez. 2026, docs/webmcp.md): `web/webmcp.js` mit `list_scenarios`, `get_assumptions`,
 `run_scenario` (Annahmen-Namen → `--set`-Schlüssel, nennt den Terminal-Befehl) und `open_topic`; neue Engine-Funktion
@@ -206,6 +210,22 @@ mitschreiben).
 - Typprüfung: eigene Typdeklaration für `navigator.modelContext` nötig.
 - Erst als kleiner Versuch hinter dem Chrome-Flag (lokal), kein Origin-Trial-Token auf der öffentlichen Seite.
   Angehen, sobald die API stabil ist; nach den Kopplungen.
+
+## Erlebbare Welt im Browser (seit 29. Dez. 2026)
+Nicht das spätere Spiel (Meilenstein 8): Es bleibt die Lernseite, die Zahlen kommen aus der Engine.
+- [x] Gemeinsame Regler über alle Themen, Rechnen im Hintergrund (`web/levers.js`, `web/background.js`)
+- [x] 3D-Globus mit den vorhandenen Ergebnissen (Thema *World*, three.js, docs/globe.md)
+- [x] Weltmodell: neun Modelle in einem Lauf, 159 Länder (`scenarios/world_model.toml`, docs/world_model.md)
+- [x] Drei Missionen mit 15 Punkten (docs/missions.md)
+- [x] Kleine Blender-Modelle auf dem Globus (`tools/make_globe_models.py`, docs/globe.md); ihre Anzahl zeigt den Wert, mit
+  Vergleichen (Geflüchtete und Bevölkerung, Schulden und Einnahmen ...) und Rundgang
+
+Offene Fragen für später:
+- Entschieden (30. Dez. 2026): Fehlende Daten zuerst aus freien Quellen, sonst plausible Werte, immer kenntlich gemacht
+  (`data/world_estimates`, docs/assumptions/world_estimates.md).
+- Weltmodell: Quelle für Getreidepreis → Armut suchen. Hunger → Kindersterblichkeit ist eingebaut, aber zunächst aus
+  (30. Dez. 2026, `models/food_mortality.toml`, docs/hunger_mortality.md); offen: Hungersnöte und die Ärmsten im Land.
+- Globus und Regler in Firefox, Safari, auf einem echten Handy und mit Screenreader prüfen.
 
 ## Veröffentlichung
 - Entschieden: nur unveränderte Standardlizenzen, keine eigenen Vertragstexte (keine juristische Prüfung nötig).

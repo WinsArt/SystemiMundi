@@ -1,0 +1,445 @@
+# Replacement values of the world model, <model>.<learned value> (docs/assumptions/world_estimates.md).
+
+["cereals.all_kcal_mean"]
+file = "estimates.csv"
+column = "cereals.all_kcal_mean"
+unit = "kcal/people/day"
+description = "Replacement for `all_kcal_mean` of the model `cereals` where the source has a gap (values.csv)"
+
+["cereals.area"]
+file = "estimates.csv"
+column = "cereals.area"
+unit = "ha"
+description = "Replacement for `area` of the model `cereals` where the source has a gap (values.csv)"
+
+["cereals.balance_production_mean"]
+file = "estimates.csv"
+column = "cereals.balance_production_mean"
+unit = "t/year"
+description = "Replacement for `balance_production_mean` of the model `cereals` where the source has a gap (values.csv)"
+
+["cereals.cropland"]
+file = "estimates.csv"
+column = "cereals.cropland"
+unit = "ha"
+description = "Replacement for `cropland` of the model `cereals` where the source has a gap (values.csv)"
+
+["cereals.equipped"]
+file = "estimates.csv"
+column = "cereals.equipped"
+unit = "ha"
+description = "Replacement for `equipped` of the model `cereals` where the source has a gap (values.csv)"
+
+["cereals.exports_mean"]
+file = "estimates.csv"
+column = "cereals.exports_mean"
+unit = "t/year"
+description = "Replacement for `exports_mean` of the model `cereals` where the source has a gap (values.csv)"
+
+["cereals.feed_mean"]
+file = "estimates.csv"
+column = "cereals.feed_mean"
+unit = "t/year"
+description = "Replacement for `feed_mean` of the model `cereals` where the source has a gap (values.csv)"
+
+["cereals.food_kcal_mean"]
+file = "estimates.csv"
+column = "cereals.food_kcal_mean"
+unit = "kcal/people/day"
+description = "Replacement for `food_kcal_mean` of the model `cereals` where the source has a gap (values.csv)"
+
+["cereals.food_kg_mean"]
+file = "estimates.csv"
+column = "cereals.food_kg_mean"
+unit = "kg/people/year"
+description = "Replacement for `food_kg_mean` of the model `cereals` where the source has a gap (values.csv)"
+
+["cereals.food_mean"]
+file = "estimates.csv"
+column = "cereals.food_mean"
+unit = "t/year"
+description = "Replacement for `food_mean` of the model `cereals` where the source has a gap (values.csv)"
+
+["cereals.harvest_mean"]
+file = "estimates.csv"
+column = "cereals.harvest_mean"
+unit = "t/year"
+description = "Replacement for `harvest_mean` of the model `cereals` where the source has a gap (values.csv)"
+
+["cereals.imports_mean"]
+file = "estimates.csv"
+column = "cereals.imports_mean"
+unit = "t/year"
+description = "Replacement for `imports_mean` of the model `cereals` where the source has a gap (values.csv)"
+
+["cereals.income"]
+file = "estimates.csv"
+column = "cereals.income"
+unit = "USD2021PPP/people/year"
+description = "Replacement for `income` of the model `cereals` where the source has a gap (values.csv)"
+
+["cereals.maize_share"]
+file = "estimates.csv"
+column = "cereals.maize_share"
+unit = "1"
+description = "Replacement for `maize_share` of the model `cereals` where the source has a gap (values.csv)"
+
+["cereals.rice_share"]
+file = "estimates.csv"
+column = "cereals.rice_share"
+unit = "1"
+description = "Replacement for `rice_share` of the model `cereals` where the source has a gap (values.csv)"
+
+["cereals.stress_start"]
+file = "estimates.csv"
+column = "cereals.stress_start"
+unit = "%"
+description = "Replacement for `stress_start` of the model `cereals` where the source has a gap (values.csv)"
+
+["cereals.supply_mean"]
+file = "estimates.csv"
+column = "cereals.supply_mean"
+unit = "t/year"
+description = "Replacement for `supply_mean` of the model `cereals` where the source has a gap (values.csv)"
+
+["cereals.wheat_share"]
+file = "estimates.csv"
+column = "cereals.wheat_share"
+unit = "1"
+description = "Replacement for `wheat_share` of the model `cereals` where the source has a gap (values.csv)"
+
+["cereals.yield_gain"]
+file = "estimates.csv"
+column = "cereals.yield_gain"
+unit = "t/ha/year"
+description = "Replacement for `yield_gain` of the model `cereals` where the source has a gap (values.csv)"
+
+["cereals.yield_start"]
+file = "estimates.csv"
+column = "cereals.yield_start"
+unit = "t/ha"
+description = "Replacement for `yield_start` of the model `cereals` where the source has a gap (values.csv)"
+
+["co2.ch4_end"]
+file = "estimates.csv"
+column = "co2.ch4_end"
+unit = "tCH4/year"
+description = "Replacement for `ch4_end` of the model `co2` where the source has a gap (values.csv)"
+
+["co2.ch4_slope"]
+file = "estimates.csv"
+column = "co2.ch4_slope"
+unit = "tCH4/year/year"
+description = "Replacement for `ch4_slope` of the model `co2` where the source has a gap (values.csv)"
+
+["co2.fgases_end"]
+file = "estimates.csv"
+column = "co2.fgases_end"
+unit = "tCO2/year"
+description = "Replacement for `fgases_end` of the model `co2` where the source has a gap (values.csv)"
+
+["co2.fgases_slope"]
+file = "estimates.csv"
+column = "co2.fgases_slope"
+unit = "tCO2/year/year"
+description = "Replacement for `fgases_slope` of the model `co2` where the source has a gap (values.csv)"
+
+["co2.gdp_pp_gain"]
+file = "estimates.csv"
+column = "co2.gdp_pp_gain"
+unit = "USD2021PPP/people/year/year"
+description = "Replacement for `gdp_pp_gain` of the model `co2` where the source has a gap (values.csv)"
+
+["co2.gdp_pp_start"]
+file = "estimates.csv"
+column = "co2.gdp_pp_start"
+unit = "USD2021PPP/people/year"
+description = "Replacement for `gdp_pp_start` of the model `co2` where the source has a gap (values.csv)"
+
+["co2.intensity_gain"]
+file = "estimates.csv"
+column = "co2.intensity_gain"
+unit = "tCO2/USD2021PPP/year"
+description = "Replacement for `intensity_gain` of the model `co2` where the source has a gap (values.csv)"
+
+["co2.intensity_start"]
+file = "estimates.csv"
+column = "co2.intensity_start"
+unit = "tCO2/USD2021PPP"
+description = "Replacement for `intensity_start` of the model `co2` where the source has a gap (values.csv)"
+
+["co2.luc_blue"]
+file = "estimates.csv"
+column = "co2.luc_blue"
+unit = "tCO2/year"
+description = "Replacement for `luc_blue` of the model `co2` where the source has a gap (values.csv)"
+
+["co2.luc_luce"]
+file = "estimates.csv"
+column = "co2.luc_luce"
+unit = "tCO2/year"
+description = "Replacement for `luc_luce` of the model `co2` where the source has a gap (values.csv)"
+
+["co2.luc_oscar"]
+file = "estimates.csv"
+column = "co2.luc_oscar"
+unit = "tCO2/year"
+description = "Replacement for `luc_oscar` of the model `co2` where the source has a gap (values.csv)"
+
+["co2.n2o_end"]
+file = "estimates.csv"
+column = "co2.n2o_end"
+unit = "tN2O/year"
+description = "Replacement for `n2o_end` of the model `co2` where the source has a gap (values.csv)"
+
+["co2.n2o_slope"]
+file = "estimates.csv"
+column = "co2.n2o_slope"
+unit = "tN2O/year/year"
+description = "Replacement for `n2o_slope` of the model `co2` where the source has a gap (values.csv)"
+
+["co2.so2_last"]
+file = "estimates.csv"
+column = "co2.so2_last"
+unit = "tSO2/year"
+description = "Replacement for `so2_last` of the model `co2` where the source has a gap (values.csv)"
+
+["co2.so2_mean"]
+file = "estimates.csv"
+column = "co2.so2_mean"
+unit = "tSO2/year"
+description = "Replacement for `so2_mean` of the model `co2` where the source has a gap (values.csv)"
+
+["co2.so2_slope"]
+file = "estimates.csv"
+column = "co2.so2_slope"
+unit = "tSO2/year/year"
+description = "Replacement for `so2_slope` of the model `co2` where the source has a gap (values.csv)"
+
+["economy.capital_output_start"]
+file = "estimates.csv"
+column = "economy.capital_output_start"
+unit = "year"
+description = "Replacement for `capital_output_start` of the model `economy` where the source has a gap (values.csv)"
+
+["economy.capital_share"]
+file = "estimates.csv"
+column = "economy.capital_share"
+unit = "1"
+description = "Replacement for `capital_share` of the model `economy` where the source has a gap (values.csv)"
+
+["economy.depreciation"]
+file = "estimates.csv"
+column = "economy.depreciation"
+unit = "1/year"
+description = "Replacement for `depreciation` of the model `economy` where the source has a gap (values.csv)"
+
+["economy.gdp_pp_gain"]
+file = "estimates.csv"
+column = "economy.gdp_pp_gain"
+unit = "USD2021PPP/people/year/year"
+description = "Replacement for `gdp_pp_gain` of the model `economy` where the source has a gap (values.csv)"
+
+["economy.gdp_pp_start"]
+file = "estimates.csv"
+column = "economy.gdp_pp_start"
+unit = "USD2021PPP/people/year"
+description = "Replacement for `gdp_pp_start` of the model `economy` where the source has a gap (values.csv)"
+
+["economy.gdp_start"]
+file = "estimates.csv"
+column = "economy.gdp_start"
+unit = "USD2021PPP/year"
+description = "Replacement for `gdp_start` of the model `economy` where the source has a gap (values.csv)"
+
+["economy.investment_rate"]
+file = "estimates.csv"
+column = "economy.investment_rate"
+unit = "1"
+description = "Replacement for `investment_rate` of the model `economy` where the source has a gap (values.csv)"
+
+["economy.skill_growth_mean"]
+file = "estimates.csv"
+column = "economy.skill_growth_mean"
+unit = "1/year"
+description = "Replacement for `skill_growth_mean` of the model `economy` where the source has a gap (values.csv)"
+
+["economy.tfp_growth_mean"]
+file = "estimates.csv"
+column = "economy.tfp_growth_mean"
+unit = "1/year"
+description = "Replacement for `tfp_growth_mean` of the model `economy` where the source has a gap (values.csv)"
+
+["economy_reference.capital_output_start"]
+file = "estimates.csv"
+column = "economy_reference.capital_output_start"
+unit = "year"
+description = "Replacement for `capital_output_start` of the model `economy_reference` where the source has a gap (values.csv)"
+
+["economy_reference.capital_share"]
+file = "estimates.csv"
+column = "economy_reference.capital_share"
+unit = "1"
+description = "Replacement for `capital_share` of the model `economy_reference` where the source has a gap (values.csv)"
+
+["economy_reference.depreciation"]
+file = "estimates.csv"
+column = "economy_reference.depreciation"
+unit = "1/year"
+description = "Replacement for `depreciation` of the model `economy_reference` where the source has a gap (values.csv)"
+
+["economy_reference.gdp_pp_gain"]
+file = "estimates.csv"
+column = "economy_reference.gdp_pp_gain"
+unit = "USD2021PPP/people/year/year"
+description = "Replacement for `gdp_pp_gain` of the model `economy_reference` where the source has a gap (values.csv)"
+
+["economy_reference.gdp_pp_start"]
+file = "estimates.csv"
+column = "economy_reference.gdp_pp_start"
+unit = "USD2021PPP/people/year"
+description = "Replacement for `gdp_pp_start` of the model `economy_reference` where the source has a gap (values.csv)"
+
+["economy_reference.gdp_start"]
+file = "estimates.csv"
+column = "economy_reference.gdp_start"
+unit = "USD2021PPP/year"
+description = "Replacement for `gdp_start` of the model `economy_reference` where the source has a gap (values.csv)"
+
+["economy_reference.investment_rate"]
+file = "estimates.csv"
+column = "economy_reference.investment_rate"
+unit = "1"
+description = "Replacement for `investment_rate` of the model `economy_reference` where the source has a gap (values.csv)"
+
+["economy_reference.skill_growth_mean"]
+file = "estimates.csv"
+column = "economy_reference.skill_growth_mean"
+unit = "1/year"
+description = "Replacement for `skill_growth_mean` of the model `economy_reference` where the source has a gap (values.csv)"
+
+["economy_reference.tfp_growth_mean"]
+file = "estimates.csv"
+column = "economy_reference.tfp_growth_mean"
+unit = "1/year"
+description = "Replacement for `tfp_growth_mean` of the model `economy_reference` where the source has a gap (values.csv)"
+
+["finance.debt_start"]
+file = "estimates.csv"
+column = "finance.debt_start"
+unit = "1"
+description = "Replacement for `debt_start` of the model `finance` where the source has a gap (values.csv)"
+
+["finance.primary_start"]
+file = "estimates.csv"
+column = "finance.primary_start"
+unit = "1/year"
+description = "Replacement for `primary_start` of the model `finance` where the source has a gap (values.csv)"
+
+["finance.rate_learned"]
+file = "estimates.csv"
+column = "finance.rate_learned"
+unit = "1/year"
+description = "Replacement for `rate_learned` of the model `finance` where the source has a gap (values.csv)"
+
+["freshwater.agriculture_share"]
+file = "estimates.csv"
+column = "freshwater.agriculture_share"
+unit = "%"
+description = "Replacement for `agriculture_share` of the model `freshwater` where the source has a gap (values.csv)"
+
+["freshwater.domestic_share"]
+file = "estimates.csv"
+column = "freshwater.domestic_share"
+unit = "%"
+description = "Replacement for `domestic_share` of the model `freshwater` where the source has a gap (values.csv)"
+
+["freshwater.gdp_data"]
+file = "estimates.csv"
+column = "freshwater.gdp_data"
+unit = "USD2021PPP/year"
+description = "Replacement for `gdp_data` of the model `freshwater` where the source has a gap (values.csv)"
+
+["freshwater.industry_share"]
+file = "estimates.csv"
+column = "freshwater.industry_share"
+unit = "%"
+description = "Replacement for `industry_share` of the model `freshwater` where the source has a gap (values.csv)"
+
+["freshwater.stress"]
+file = "estimates.csv"
+column = "freshwater.stress"
+unit = "%"
+description = "Replacement for `stress` of the model `freshwater` where the source has a gap (values.csv)"
+
+["health.gdp_pp_start"]
+file = "estimates.csv"
+column = "health.gdp_pp_start"
+unit = "USD2021PPP/people/year"
+description = "Replacement for `gdp_pp_start` of the model `health` where the source has a gap (values.csv)"
+
+["health.life_start"]
+file = "estimates.csv"
+column = "health.life_start"
+unit = "year"
+description = "Replacement for `life_start` of the model `health` where the source has a gap (values.csv)"
+
+["health.mortality_start"]
+file = "estimates.csv"
+column = "health.mortality_start"
+unit = "per1000births"
+description = "Replacement for `mortality_start` of the model `health` where the source has a gap (values.csv)"
+
+["health.sanitation_gain"]
+file = "estimates.csv"
+column = "health.sanitation_gain"
+unit = "%/year"
+description = "Replacement for `sanitation_gain` of the model `health` where the source has a gap (values.csv)"
+
+["health.sanitation_start"]
+file = "estimates.csv"
+column = "health.sanitation_start"
+unit = "%"
+description = "Replacement for `sanitation_start` of the model `health` where the source has a gap (values.csv)"
+
+["health.spread_reference"]
+file = "estimates.csv"
+column = "health.spread_reference"
+unit = "1"
+description = "Replacement for `spread_reference` of the model `health` where the source has a gap (values.csv)"
+
+["poverty.consumption"]
+file = "estimates.csv"
+column = "poverty.consumption"
+unit = "1"
+description = "Replacement for `consumption` of the model `poverty` where the source has a gap (values.csv)"
+
+["poverty.food_line"]
+file = "estimates.csv"
+column = "poverty.food_line"
+unit = "USD2021PPP/people/day"
+description = "Replacement for `food_line` of the model `poverty` where the source has a gap (values.csv)"
+
+["poverty.gdp_pp_start"]
+file = "estimates.csv"
+column = "poverty.gdp_pp_start"
+unit = "USD2021PPP/people/year"
+description = "Replacement for `gdp_pp_start` of the model `poverty` where the source has a gap (values.csv)"
+
+["poverty.mean_start"]
+file = "estimates.csv"
+column = "poverty.mean_start"
+unit = "USD2021PPP/people/day"
+description = "Replacement for `mean_start` of the model `poverty` where the source has a gap (values.csv)"
+
+["poverty.poverty_line"]
+file = "estimates.csv"
+column = "poverty.poverty_line"
+unit = "USD2021PPP/people/day"
+description = "Replacement for `poverty_line` of the model `poverty` where the source has a gap (values.csv)"
+
+["poverty.spread_start"]
+file = "estimates.csv"
+column = "poverty.spread_start"
+unit = "1"
+description = "Replacement for `spread_start` of the model `poverty` where the source has a gap (values.csv)"

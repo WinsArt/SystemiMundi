@@ -61,16 +61,10 @@ function schedulePopModel() {
 }
 
 function runPopModel() {
-  try {
-    popModel = JSON.parse(wasm_bindgen.run_loaded(POPULATION_AGES, popModelOverrides()));
-    lastError = null;
-    $("error").hidden = true;
-  } catch (e) {
-    lastError = e && e.message ? e.message : String(e);
-    showError();
-    popModel = null;
-  }
-  drawPopulation();
+  backgroundRuns("population", [{ scenario: POPULATION_AGES, overrides: popModelOverrides() }], ([report]) => {
+    popModel = report;
+    drawPopulation();
+  });
 }
 
 function buildPopControls() {
@@ -208,19 +202,20 @@ function scheduleEducation() {
   requestAnimationFrame(() => {
     eduPending = false;
     runEducation();
-    if (population) drawEducation($("pop-country").value, population.names[$("pop-country").value]);
   });
 }
 
 function runEducation() {
   try {
     if (!education.base) education.base = JSON.parse(wasm_bindgen.run_loaded(EDUCATION_SCENARIO, ""));
-    education.run = JSON.parse(wasm_bindgen.run_loaded(EDUCATION_SCENARIO, educationOverrides()));
   } catch (e) {
     lastError = e && e.message ? e.message : String(e);
     showError();
-    education.run = null;
+    return;
   }
+  backgroundRun("education", education, EDUCATION_SCENARIO, educationOverrides(), () => {
+    if (population) drawEducation($("pop-country").value, population.names[$("pop-country").value]);
+  });
 }
 
 /**
@@ -317,7 +312,6 @@ function loadEconomy() {
         requestAnimationFrame(() => {
           pending = false;
           runEconomy();
-          if (population) drawEconomy($("pop-country").value, population.names[$("pop-country").value]);
         });
       },
     });
@@ -325,13 +319,9 @@ function loadEconomy() {
 }
 
 function runEconomy() {
-  try {
-    economy.run = JSON.parse(wasm_bindgen.run_loaded(ECONOMY_SCENARIO, economyOverrides()));
-  } catch (e) {
-    lastError = e && e.message ? e.message : String(e);
-    showError();
-    economy.run = null;
-  }
+  backgroundRun("economy", economy, ECONOMY_SCENARIO, economyOverrides(), () => {
+    if (population) drawEconomy($("pop-country").value, population.names[$("pop-country").value]);
+  });
 }
 
 /**
@@ -440,14 +430,9 @@ function loadHealth() {
         pending = true;
         requestAnimationFrame(() => {
           pending = false;
-          try {
-            health.run = JSON.parse(wasm_bindgen.run_loaded(HEALTH_SCENARIO, healthOverrides()));
-          } catch (e) {
-            lastError = e && e.message ? e.message : String(e);
-            showError();
-            health.run = null;
-          }
-          if (population) drawHealth($("pop-country").value, population.names[$("pop-country").value]);
+          backgroundRun("health", health, HEALTH_SCENARIO, healthOverrides(), () => {
+            if (population) drawHealth($("pop-country").value, population.names[$("pop-country").value]);
+          });
         });
       },
     });
@@ -560,14 +545,9 @@ function loadPoverty() {
         pending = true;
         requestAnimationFrame(() => {
           pending = false;
-          try {
-            poverty.run = JSON.parse(wasm_bindgen.run_loaded(POVERTY_SCENARIO, povertyOverrides()));
-          } catch (e) {
-            lastError = e && e.message ? e.message : String(e);
-            showError();
-            poverty.run = null;
-          }
-          if (population) drawPoverty($("pop-country").value, population.names[$("pop-country").value]);
+          backgroundRun("poverty", poverty, POVERTY_SCENARIO, povertyOverrides(), () => {
+            if (population) drawPoverty($("pop-country").value, population.names[$("pop-country").value]);
+          });
         });
       },
     });
@@ -689,14 +669,9 @@ function loadFinance() {
         pending = true;
         requestAnimationFrame(() => {
           pending = false;
-          try {
-            finance.run = JSON.parse(wasm_bindgen.run_loaded(FINANCE_SCENARIO, financeOverrides()));
-          } catch (e) {
-            lastError = e && e.message ? e.message : String(e);
-            showError();
-            finance.run = null;
-          }
-          if (population) drawFinance($("pop-country").value, population.names[$("pop-country").value]);
+          backgroundRun("finance", finance, FINANCE_SCENARIO, financeOverrides(), () => {
+            if (population) drawFinance($("pop-country").value, population.names[$("pop-country").value]);
+          });
         });
       },
     });
@@ -816,14 +791,9 @@ function loadSea() {
         pending = true;
         requestAnimationFrame(() => {
           pending = false;
-          try {
-            sea.run = JSON.parse(wasm_bindgen.run_loaded(SEA_SCENARIO, seaOverrides()));
-          } catch (e) {
-            lastError = e && e.message ? e.message : String(e);
-            showError();
-            sea.run = null;
-          }
-          if (population) drawSea($("pop-country").value, population.names[$("pop-country").value]);
+          backgroundRun("sea", sea, SEA_SCENARIO, seaOverrides(), () => {
+            if (population) drawSea($("pop-country").value, population.names[$("pop-country").value]);
+          });
         });
       },
     });
@@ -928,14 +898,9 @@ function loadForest() {
         pending = true;
         requestAnimationFrame(() => {
           pending = false;
-          try {
-            forest.run = JSON.parse(wasm_bindgen.run_loaded(FOREST_SCENARIO, forestOverrides()));
-          } catch (e) {
-            lastError = e && e.message ? e.message : String(e);
-            showError();
-            forest.run = null;
-          }
-          if (population) drawForest($("pop-country").value, population.names[$("pop-country").value]);
+          backgroundRun("forest", forest, FOREST_SCENARIO, forestOverrides(), () => {
+            if (population) drawForest($("pop-country").value, population.names[$("pop-country").value]);
+          });
         });
       },
     });
@@ -1043,14 +1008,9 @@ function loadFish() {
         pending = true;
         requestAnimationFrame(() => {
           pending = false;
-          try {
-            fish.run = JSON.parse(wasm_bindgen.run_loaded(FISH_SCENARIO, fishOverrides()));
-          } catch (e) {
-            lastError = e && e.message ? e.message : String(e);
-            showError();
-            fish.run = null;
-          }
-          if (population) drawFish($("pop-country").value, population.names[$("pop-country").value]);
+          backgroundRun("fish", fish, FISH_SCENARIO, fishOverrides(), () => {
+            if (population) drawFish($("pop-country").value, population.names[$("pop-country").value]);
+          });
         });
       },
     });
@@ -1165,14 +1125,9 @@ function loadDisaster() {
         pending = true;
         requestAnimationFrame(() => {
           pending = false;
-          try {
-            disaster.run = JSON.parse(wasm_bindgen.run_loaded(DISASTER_SCENARIO, disasterOverrides()));
-          } catch (e) {
-            lastError = e && e.message ? e.message : String(e);
-            showError();
-            disaster.run = null;
-          }
-          if (population) drawDisaster($("pop-country").value, population.names[$("pop-country").value]);
+          backgroundRun("disaster", disaster, DISASTER_SCENARIO, disasterOverrides(), () => {
+            if (population) drawDisaster($("pop-country").value, population.names[$("pop-country").value]);
+          });
         });
       },
     });
@@ -1288,14 +1243,9 @@ function loadGovernance() {
         pending = true;
         requestAnimationFrame(() => {
           pending = false;
-          try {
-            governance.run = JSON.parse(wasm_bindgen.run_loaded(GOVERNANCE_SCENARIO, governanceOverrides()));
-          } catch (e) {
-            lastError = e && e.message ? e.message : String(e);
-            showError();
-            governance.run = null;
-          }
-          if (population) drawGovernance($("pop-country").value, population.names[$("pop-country").value]);
+          backgroundRun("governance", governance, GOVERNANCE_SCENARIO, governanceOverrides(), () => {
+            if (population) drawGovernance($("pop-country").value, population.names[$("pop-country").value]);
+          });
         });
       },
     });
@@ -1404,16 +1354,9 @@ function loadUrban() {
       pending = true;
       requestAnimationFrame(() => {
         pending = false;
-        try {
-          urban.run = JSON.parse(
-            wasm_bindgen.run_loaded(URBAN_SCENARIO, `[modules.stock_flow.${URBAN_KEY}]\nvalue = ${tomlNumber(urban.speed)}\n`),
-          );
-        } catch (e) {
-          lastError = e && e.message ? e.message : String(e);
-          showError();
-          urban.run = null;
-        }
-        if (population) drawUrban($("pop-country").value, population.names[$("pop-country").value]);
+        backgroundRun("urban", urban, URBAN_SCENARIO, `[modules.stock_flow.${URBAN_KEY}]\nvalue = ${tomlNumber(urban.speed)}\n`, () => {
+          if (population) drawUrban($("pop-country").value, population.names[$("pop-country").value]);
+        });
       });
     },
   });
@@ -1515,14 +1458,9 @@ function loadConflict() {
         pending = true;
         requestAnimationFrame(() => {
           pending = false;
-          try {
-            conflict.run = JSON.parse(wasm_bindgen.run_loaded(CONFLICT_SCENARIO, conflictOverrides()));
-          } catch (e) {
-            lastError = e && e.message ? e.message : String(e);
-            showError();
-            conflict.run = null;
-          }
-          if (population) drawConflict($("pop-country").value, population.names[$("pop-country").value]);
+          backgroundRun("conflict", conflict, CONFLICT_SCENARIO, conflictOverrides(), () => {
+            if (population) drawConflict($("pop-country").value, population.names[$("pop-country").value]);
+          });
         });
       },
     });
@@ -1907,17 +1845,16 @@ function backtestOverrides() {
 
 function runBacktest() {
   $("bt-summary").textContent = t("bt_running");
-  // Let the browser show the text before the computation blocks it for a moment.
-  setTimeout(() => {
-    try {
-      backtestReport = JSON.parse(wasm_bindgen.backtest_loaded(POPULATION_BACKTEST, backtestOverrides()));
-    } catch (e) {
+  engineLater("backtest_loaded", POPULATION_BACKTEST, backtestOverrides())
+    .catch((e) => {
       lastError = e && e.message ? e.message : String(e);
       showError();
-      backtestReport = null;
-    }
-    drawBacktest($("pop-country").value);
-  }, 20);
+      return null;
+    })
+    .then((report) => {
+      backtestReport = report;
+      drawBacktest($("pop-country").value);
+    });
 }
 
 function drawBacktest(id) {

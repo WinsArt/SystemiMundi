@@ -805,6 +805,8 @@ for (const [label, file, sets] of [
   ["climate damage", "scenarios/climate_damage.toml", []],
   ["meat and climate", "scenarios/livestock_climate.toml", []],
   ["debt and climate damage", "scenarios/finance_climate.toml", []],
+  ["world model", "scenarios/world_model.toml", []],
+  ["world model", "scenarios/world_model.toml", ["modules.stock_flow.education.constants.education_path.value=0.5", "modules.stock_flow.co2.constants.intensity_extra.value=-0.03", "modules.stock_flow.poverty.constants.spread_factor.value=0.9", "modules.population_ages.birth_rate_factor=0.9"]],
   ["refugees and population", "scenarios/conflict_population.toml", []],
   ["towns and household water", "scenarios/urban_water.toml", []],
   ["inequality and health", "scenarios/poverty_health.toml", []],
@@ -919,6 +921,33 @@ rule = "${rule}"`;
     () => wasm.run_with_data(harvestText, ruleToml, packs),
     () => wasm.run_loaded(harvestText, ruleToml),
   );
+}
+
+// The missions of the web page (docs/missions.md): with no measure no mission is solved, its example reaches all goals.
+{
+  const page = ["coupled", "world", "missions"].map((name) => readFileSync(path.join(root, `web/${name}.js`), "utf8")).join("\n");
+  // Only constants and functions without the page are used; `use strict` and the page's helpers are not needed for them.
+  const { MISSIONS, MISSION_POINTS, MISSION_YEAR, missionCost, missionSettings, goalReached, worldNumbers, WORLD_KEYS } = new Function(
+    `${page}\nreturn { MISSIONS, MISSION_POINTS, MISSION_YEAR, missionCost, missionSettings, goalReached, worldNumbers, WORLD_KEYS };`,
+  )();
+  const text = readFileSync(path.join(root, "scenarios/world_model.toml"), "utf8");
+  for (const mission of MISSIONS) {
+    for (const [levels, wanted] of [[mission.example.map(() => 0), false], [mission.example, true]]) {
+      const sets = Object.entries(missionSettings(levels)).map(([id, v]) => {
+        const k = WORLD_KEYS.find((x) => x.id === id);
+        const x = v / (k.scale || 1);
+        return `modules.${k.key}.value=${Number.isInteger(x) ? x.toFixed(1) : x}`;
+      });
+      const run = JSON.parse(wasm.run_loaded(text, overridesToml(sets)));
+      const numbers = worldNumbers(run, MISSION_YEAR);
+      const solved = mission.goals.every((goal) => goalReached(goal, numbers)) && missionCost(levels) <= MISSION_POINTS;
+      checks++;
+      if (solved !== wanted) {
+        failures++;
+        console.error(`MISSION ${mission.id}, levels ${levels}: solved ${solved}, expected ${wanted}: ${JSON.stringify(numbers)}`);
+      }
+    }
+  }
 }
 
 // 6. Errors arrive as JavaScript exceptions, not as crashes.

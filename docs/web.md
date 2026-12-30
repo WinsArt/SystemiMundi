@@ -58,6 +58,9 @@ JavaScript do not fit together):
 cargo install wasm-bindgen-cli --version 0.2.130 --locked
 ```
 
+The 3D globe needs three.js and esbuild from `web/package-lock.json`: run `npm ci` in `web/` once before
+`node web/build.mjs` ([globe.md](globe.md)).
+
 ## Check: terminal and browser compute the same
 
 `crates/wasm/check.mjs` runs the WebAssembly build in Node.js (the same WebAssembly engine as Chrome)
@@ -138,6 +141,17 @@ and the link to the source code. Both choices are written to the browser's stora
   `r_`). A slider the address does not name goes back to its default. The sliders of *Sharing water* are not
   part of links (they depend on the place and the rule). The questions on the start page are such links;
   "Copy a link" makes one from what is shown. Nothing of it is sent anywhere.
+- **Shared settings** (29 Dec 2026, `web/levers.js`): the same assumption used to have a slider in several
+  parts that knew nothing of each other (births four times, productivity four times). Now 15 settings are
+  shared: moving one slider moves the others, in other topics when they are opened. A sign at the slider says
+  so, and a line above the topics lists the changed settings with one button to take them back. A slider with
+  a smaller range stops at its end and leaves the setting as it is. Every part still runs its own scenario;
+  results do not flow from one part to another. An address with settings resets what it does not name; a topic
+  link without settings keeps what was set.
+- **Calculations in the background** (29 Dec 2026, `web/background.js`): slider runs happen in a Web Worker
+  with the same engine, model files and packs, so the page stays usable. While a run is going on, only the
+  newest further request of a part is kept. Without a worker the page's own engine runs. The first run of a
+  topic, the cereal backtest and the water topic still use the page's own engine.
 - **Population as the template:** key figures (1950, 2023, UN 2100, the model with your factors), the
   "what if" sliders beside the chart, the difference to the UN projection as a coloured area and the value
   of a year at the pointer. The calculation explained under "How is this calculated?".
@@ -157,6 +171,8 @@ links: the page loads nothing from GitHub, and only a click leaves it.
 | `web/i18n.js` | all texts (currently English only) |
 | `web/style.css` | styles, light and dark mode, phone layout |
 | `web/core.js` | shared helpers: engine calls, texts, number formats, browser storage |
+| `web/background.js` | slider runs in a second copy of the engine in a Web Worker |
+| `web/levers.js` | settings shared by several parts and topics |
 | `web/water.js` | water model: rules, sliders, one run, comparison, sensitivity, terminal command |
 | `web/place.js` | "Whose water?": a real country's water sectors |
 | `web/harvest.js` | water and harvest: the cereal model together with the water model |
@@ -165,6 +181,9 @@ links: the page loads nothing from GitHub, and only a click leaves it.
 | `web/food.js` | food: cereals and the model editor |
 | `web/balance.js` | food balance: is there enough to eat? |
 | `web/climate.js` | climate: CO₂ by country with the Kaya identity |
+| `web/world.js` | topic *World*: what the globe shows, years, numbers of a country ([globe.md](globe.md)) |
+| `web/missions.js` | three missions with the world model ([missions.md](missions.md)) |
+| `web/globe/globe.mjs` | the 3D globe (three.js), bundled into a script of its own |
 | `web/topics.js` | topics: start page, navigation, loading engine and packs per topic, feedback links |
 | `web/main.js` | `start()`: shows the topic of the address, starts the engine and wires the buttons (runs last) |
 | `web/types.d.ts` | types of the engine JSON and of the build's globals (only for the type check) |
@@ -173,7 +192,7 @@ links: the page loads nothing from GitHub, and only a click leaves it.
 The page scripts compute nothing themselves. They are plain scripts that share one global scope, not
 ES modules with `import`: a page opened from `file://` cannot load modules from other files. The
 build puts each one into the page as its own inline `<script>`, in the order of `index.html`
-(core, water, place, harvest, population, map, food, balance, climate, topics, main); a new script needs a line in both places
+(core, background, levers, water, place, harvest, population, map, food, balance, climate, coupled, world, missions, webmcp, topics, main); a new script needs a line in both places
 and in `web/tsconfig.json`.
 
 **Type check:** the scripts carry JSDoc comments (`@param`, `@type`, ...) that TypeScript checks
@@ -186,9 +205,9 @@ npm run typecheck
 ```
 
 `npm run typecheck` runs `tsc -p .` with `web/tsconfig.json` (`checkJs`, `strict` except
-`strictNullChecks`, `noEmit`) and must report no errors; CI runs it too. The only dependency is
-`typescript` (pinned in `web/package.json` and `web/package-lock.json`, licence Apache-2.0); it is a
-dev tool and nothing of it goes into the page. `deny.toml` covers only Rust crates, so npm
+`strictNullChecks`, `noEmit`) and must report no errors; CI runs it too. The dependencies are pinned
+in `web/package.json` and `web/package-lock.json`: `typescript` (Apache-2.0) and `esbuild` (MIT) are tools and
+nothing of them goes into the page; `three` (MIT) goes into the globe's script with its licence text. `deny.toml` covers only Rust crates, so npm
 dependencies are reviewed by hand: only add ones with licences from `deny.toml`. If the engine JSON
 changes, change `web/types.d.ts` as well.
 

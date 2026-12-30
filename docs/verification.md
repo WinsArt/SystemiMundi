@@ -128,7 +128,7 @@ are the same; nothing changes before 2026; faster schooling gives fewer child de
 to the effect of births and income (`education_health.rs`, [education_health.md](education_health.md)). Debt with climate damage: the regions are the 127 CO₂
 countries of the growth model and the debt pack and the rests hold the countries left out; in the first year the
 damage changes no debt; in the second year it raises the debt ratio of every country with debt; a stronger damage
-gives a higher debt ratio of all countries together (`finance_climate.rs`, [finance_climate.md](finance_climate.md)). Refugees and population: with all factors 1
+gives a higher debt ratio of all countries together (`finance_climate.rs`, [finance_climate.md](finance_climate.md)). World model: the regions are the countries with at least 1 million people, every value of `world_estimates` fills a gap and a gap without one is an error, the rests agree with the packs, without damage the GDP and the people are bit for bit those of `climate_economy`, the loops act a year later, the link from food to child mortality is exactly 0 while it is off and is recalculated bit for bit when on, and education, less CO₂ and more equal incomes reach the other parts (`world_model.rs`, [world_model.md](world_model.md)). Refugees and population: with all factors 1
 the migration change is exactly 0 and every value equals the conflict scenario bit for bit; in the first year the
 people do not change; in the second year they differ by the change of the year before; peace gives Ukraine, Syria,
 Afghanistan and Sudan more people and Germany and the USA fewer, more war the opposite (`conflict_population.rs`,

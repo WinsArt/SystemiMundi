@@ -47,6 +47,10 @@ declare const BUILD: "site" | "offline";
 declare const PACK_SOURCES: Record<string, string>;
 /** Site: the engine's .wasm file. Offline: the engine as base64. */
 declare const WASM_SOURCE: string;
+/** The 3D globe (web/globe/globe.mjs with three.js). Site: its file. Offline: its text. */
+declare const GLOBE_SOURCE: string;
+/** Set by that script when the topic "World" has loaded it. */
+declare const SystemiGlobe: { createGlobe(box: HTMLElement, shapes: string[][], options: object): any };
 /** Site only: the name of the offline file offered for download. */
 declare const OFFLINE_FILE: string;
 /** Site only: its size in MB (rounded). */

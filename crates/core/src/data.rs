@@ -145,6 +145,13 @@ impl DataPack {
         Ok(series)
     }
 
+    /// Whether `series.toml` of this pack lists the series `name`.
+    pub fn has_series(&self, name: &str) -> Result<bool, EngineError> {
+        let all: BTreeMap<String, SeriesMeta> = toml::from_str(self.file("series.toml")?)
+            .map_err(|e| data_error(format!("pack '{}', series.toml: {e}", self.meta.id)))?;
+        Ok(all.contains_key(name))
+    }
+
     /// Reads one series from its file (see [`DataPack::series`]).
     fn read_series(&self, name: &str) -> Result<Series, EngineError> {
         let at = |m: String| data_error(format!("pack '{}', series '{name}': {m}", self.meta.id));

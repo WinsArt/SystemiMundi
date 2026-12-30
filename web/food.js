@@ -367,15 +367,12 @@ function scheduleFoodWhatif() {
 
 function runFoodWhatif() {
   if (!food) return;
-  try {
-    food.whatif = foodFactorsAreOne() ? null : JSON.parse(wasm_bindgen.run_loaded(FOOD_FORECAST, foodWhatifOverrides()));
-  } catch (e) {
-    lastError = e && e.message ? e.message : String(e);
-    showError();
-    food.whatif = null;
-  }
-  drawFoodWhatif();
-  drawFoodCommand();
+  const run = foodFactorsAreOne() ? null : { scenario: FOOD_FORECAST, overrides: foodWhatifOverrides() };
+  backgroundRuns("food-whatif", [run], ([report]) => {
+    food.whatif = report;
+    drawFoodWhatif();
+    drawFoodCommand();
+  });
 }
 
 function drawFoodWhatif() {

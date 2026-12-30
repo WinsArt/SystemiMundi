@@ -137,7 +137,7 @@ Kinder, Stillstand mehr, und der Weg wirkt zusätzlich zu Geburten und Einkommen
 des Wachstumsmodells und des Schuldenpakets, und die Reste enthalten die weggelassenen Länder; im ersten Jahr ändert
 der Schaden keine Schuld; im zweiten Jahr hebt er die Schuldenquote jedes Landes mit Schulden; ein stärkerer Schaden
 gibt eine höhere Schuldenquote aller Länder zusammen (`finance_climate.rs`,
-[staatsfinanzen_klima.md](staatsfinanzen_klima.md)). Geflüchtete und Bevölkerung: Mit allen Faktoren 1 ist die
+[staatsfinanzen_klima.md](staatsfinanzen_klima.md)). Weltmodell: Die Länder sind die mit mindestens 1 Million Menschen, jeder Wert von `world_estimates` füllt eine Lücke und eine Lücke ohne ihn ist ein Fehler, die Reste stimmen mit den Paketen überein, ohne Schaden sind BIP und Menschen bitgenau die von `climate_economy`, die Kreise wirken ein Jahr später, die Verbindung von Nahrung zu Kindersterblichkeit ist genau 0, solange sie aus ist, und wird sonst bitgenau nachgerechnet, und Bildung, weniger CO₂ und gleichere Einkommen erreichen die anderen Teile (`world_model.rs`, [weltmodell.md](weltmodell.md)). Geflüchtete und Bevölkerung: Mit allen Faktoren 1 ist die
 Wanderungsänderung genau 0 und jeder Wert bitgenau der des Konfliktszenarios; im ersten Jahr ändern sich die
 Menschen nicht; im zweiten Jahr unterscheiden sie sich um die Änderung des Vorjahres; Frieden gibt der Ukraine,
 Syrien, Afghanistan und dem Sudan mehr Menschen und Deutschland und den USA weniger, mehr Krieg das Gegenteil
